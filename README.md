@@ -103,6 +103,7 @@ Cozy-Sand/
     STATUS.md
     reports/
       M0.md
+      M1.md
 ```
 
 ---
@@ -155,3 +156,4 @@ Consulta [docs/TESTING.md](docs/TESTING.md) y [docs/ANDROID-BUILD.md](docs/ANDRO
 - [docs/TESTING.md](docs/TESTING.md) — Estrategia de pruebas automatizadas y benchmarks.
 - [docs/STATUS.md](docs/STATUS.md) — Estado vivo del proyecto, avance, pruebas, bloqueos y próximos pasos.
 - [docs/reports/M0.md](docs/reports/M0.md) — Informe de auditoría del hito M0.
+- [docs/reports/M1.md](docs/reports/M1.md) — Informe de auditoría del hito M1 (motor granular, GPU shader, extracción selectiva, benchmarks y APK Android).
