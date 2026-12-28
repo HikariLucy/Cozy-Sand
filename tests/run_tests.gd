@@ -1,0 +1,38 @@
+extends SceneTree
+
+## Headless test runner for Cozy Sand (M0.6).
+## Run with: godot --headless --path . --script res://tests/run_tests.gd
+
+
+func _init() -> void:
+	print("=== Cozy Sand — Headless Test Suite (M0.6) ===")
+	var info: Dictionary = Engine.get_version_info()
+	print("Engine: Godot %s" % str(info.get("string", "unknown")))
+
+	var suites: Array[Dictionary] = [
+		{"name": "TestProjectBoot", "instance": TestProjectBoot.new()},
+		{"name": "TestSandSimulation", "instance": TestSandSimulation.new()},
+		{"name": "TestVehicleBlocker", "instance": TestVehicleBlocker.new()},
+	]
+
+	var total_passed: int = 0
+	var total_failed: int = 0
+
+	for entry: Dictionary in suites:
+		var suite_name: String = str(entry["name"])
+		var suite_obj: RefCounted = entry["instance"]
+		var res: Dictionary = suite_obj.call("run_all")
+		var p: int = int(res["passed"])
+		var fails: Array[String] = res["failures"]
+		total_passed += p
+		total_failed += fails.size()
+		if fails.is_empty():
+			print("[PASS] %s (%d assertions)" % [suite_name, p])
+		else:
+			print("[FAIL] %s (%d passed, %d failed)" % [suite_name, p, fails.size()])
+			for f: String in fails:
+				printerr("  - %s" % f)
+
+	print("----------------------------------------------")
+	print("TOTAL: %d passed, %d failed" % [total_passed, total_failed])
+	quit(0 if total_failed == 0 else 1)
