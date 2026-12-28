@@ -372,10 +372,10 @@ func _build_bay_hud_chips() -> void:
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var chip: PanelContainer = PanelContainer.new()
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.custom_minimum_size = Vector2(92, 34)
+		chip.custom_minimum_size = Vector2(68, 30)
 		chip.add_theme_stylebox_override(
 			"panel",
-			AppConfig.make_panel_style(Color(1.0, 0.99, 0.96, 0.92), AppConfig.WOOD_FRAME, 10, 2, 4)
+			AppConfig.make_panel_style(Color(1.0, 0.99, 0.96, 0.94), AppConfig.WOOD_FRAME, 9, 2, 3)
 		)
 		_bay_overlay_root.add_child(chip)
 
@@ -398,7 +398,7 @@ func _build_bay_hud_chips() -> void:
 		bar.max_value = 100.0
 		bar.value = 0.0
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(78, 8)
+		bar.custom_minimum_size = Vector2(56, 7)
 		var bg_sb: StyleBoxFlat = StyleBoxFlat.new()
 		bg_sb.bg_color = Color("#EFE0C4")
 		bg_sb.set_corner_radius_all(4)
@@ -472,23 +472,23 @@ func _rebuild_3d_environment() -> void:
 	var lot_w: float = bounds.size.x
 	var lot_h: float = bounds.size.y
 
-	# 1. Turquoise Ocean Plane
-	_add_3d_box(_env_root, Vector3(60.0, 0.1, 60.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#1FB7C9"), 0.35), false)
+	# 1. Rich Turquoise Ocean Plane (calibrated albedo for gl_compatibility directional + ambient light)
+	_add_3d_box(_env_root, Vector3(60.0, 0.1, 60.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#1597AA"), 0.40), false)
 
-	# 2. Creamy Ocean Foam Shoreline Band
+	# 2. Soft Ocean Foam Shoreline Band
 	var island_w: float = maxf(lot_w + 5.6, 17.5)
 	var island_top: float = PuzzleSession.STATION_Z - 2.3
 	var island_bot: float = bounds.position.y + bounds.size.y + 3.4
 	var island_h: float = island_bot - island_top
 	var island_cz: float = (island_top + island_bot) * 0.5
-	_add_3d_box(_env_root, Vector3(island_w + 1.3, 0.12, island_h + 1.3), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#D8F8FA"), 0.55), false)
+	_add_3d_box(_env_root, Vector3(island_w + 1.3, 0.12, island_h + 1.3), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#B2E8EE"), 0.62), false)
 
 	# 3. Warm Golden Tropical Beach Sand Island
-	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(Color("#F7D488"), 0.90), false)
+	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(Color("#D6AE66"), 0.92), false)
 
 	# 4. Perimeter Boardwalk / Beach Road connecting parking lot -> station -> exit
-	var road_mat: StandardMaterial3D = _mat(Color("#8D7D70"), 0.88)
-	var dash_mat: StandardMaterial3D = _mat(Color("#FFF5DE"), 0.65)
+	var road_mat: StandardMaterial3D = _mat(Color("#6F645B"), 0.90)
+	var dash_mat: StandardMaterial3D = _mat(Color("#E8DEC8"), 0.72)
 	var perim_l: float = bounds.position.x - 0.85
 	var perim_r: float = bounds.position.x + bounds.size.x + 0.85
 	var perim_b: float = bounds.position.y + bounds.size.y + 0.75
@@ -512,18 +512,18 @@ func _rebuild_3d_environment() -> void:
 	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_r, -0.05, side_cz), road_mat, false)
 	_add_3d_box(_env_root, Vector3((perim_r - perim_l) + road_w, 0.08, road_w), Vector3(lot_cx, -0.05, perim_b), road_mat, false)
 
-	# 5. Beachfront Parking Lot Pad (warm sand-stone surface + wooden curb frame)
-	_add_3d_box(_env_root, Vector3(lot_w + 0.25, 0.09, lot_h + 0.25), Vector3(lot_cx, -0.055, lot_cz), _mat(Color("#B68452"), 0.85), false)
-	_add_3d_box(_env_root, Vector3(lot_w - 0.08, 0.10, lot_h - 0.08), Vector3(lot_cx, -0.045, lot_cz), _mat(Color("#EAD0A8"), 0.90), false)
+	# 5. Beachfront Parking Lot Pad (warm terracotta sand-stone surface + wooden curb frame for crisp vehicle contrast)
+	_add_3d_box(_env_root, Vector3(lot_w + 0.25, 0.09, lot_h + 0.25), Vector3(lot_cx, -0.055, lot_cz), _mat(Color("#9A693C"), 0.88), false)
+	_add_3d_box(_env_root, Vector3(lot_w - 0.08, 0.10, lot_h - 0.08), Vector3(lot_cx, -0.045, lot_cz), _mat(Color("#C2A27A"), 0.92), false)
 
 	# 6. Five-Slot Wooden Beach Collection Station (z = STATION_Z)
-	_add_3d_box(_env_root, Vector3(11.6, 0.14, 2.35), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(Color("#C98A4B"), 0.82), false)
-	_add_3d_box(_env_root, Vector3(11.3, 0.04, 0.16), Vector3(0.0, 0.02, PuzzleSession.STATION_Z - 1.08), _mat(Color("#8C5527"), 0.82), false)
+	_add_3d_box(_env_root, Vector3(11.6, 0.14, 2.35), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(Color("#A9703A"), 0.85), false)
+	_add_3d_box(_env_root, Vector3(11.3, 0.04, 0.16), Vector3(0.0, 0.02, PuzzleSession.STATION_Z - 1.08), _mat(Color("#73441E"), 0.85), false)
 
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var sx: float = PuzzleSession.STATION_SLOT_XS[i]
-		# Recessed sand-cream bay floor
-		_add_3d_box(_env_root, Vector3(1.80, 0.06, 1.92), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(Color("#FFF5DF"), 0.78), false)
+		# Recessed warm cream-sand bay floor
+		_add_3d_box(_env_root, Vector3(1.80, 0.06, 1.92), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(Color("#DECAA5"), 0.84), false)
 		# Dynamic color-coded front status rim
 		var rim_mesh: MeshInstance3D = _add_3d_box(
 			_env_root,
@@ -851,7 +851,7 @@ func _update_hud_and_bays() -> void:
 			chip.position = Vector2(clampf(sx - chip.custom_minimum_size.x * 0.5, 4.0, cont_size.x - chip.custom_minimum_size.x - 4.0), maxf(4.0, sy - 16.0))
 
 			if v == null:
-				lbl.text = "Espacio %d" % (i + 1)
+				lbl.text = "#%d" % (i + 1)
 				lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 				bar.value = 0.0
 				chip.modulate = Color(1.0, 1.0, 1.0, 0.72)
@@ -863,10 +863,10 @@ func _update_hud_and_bays() -> void:
 					fill_sb.bg_color = AppConfig.get_color_by_id(v.color_id)
 				bar.value = float(fill_pct)
 				if occ_id == "":
-					lbl.text = "En ruta..."
+					lbl.text = "Ruta..."
 					lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 				elif col != null and col.state == SandCollector.CollectorState.WAITING_FOR_COLOR:
-					lbl.text = "Esperando"
+					lbl.text = "Espera"
 					lbl.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
 				else:
 					lbl.text = "%d%%" % fill_pct

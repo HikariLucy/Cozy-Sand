@@ -99,4 +99,28 @@ godot --headless --path . --export-debug "Android Debug" build/android/cozy-sand
 3. Si Android lo solicita, conceder permiso temporal de *"Instalar apps desconocidas"* para el gestor de archivos y pulsar **Instalar**.
 4. Abrir **Cozy Sand** (no requiere conexión a Internet).
 
-Los resultados exactos de compilación (tamaño, versión, SHA256 y estado de pruebas en dispositivo) se documentan en `docs/reports/M1.md`.
+Los resultados exactos de compilación (tamaño, versión, SHA256 y estado de pruebas en dispositivo) se documentan en `docs/reports/M1.md` y `docs/reports/M2.md`.
+
+---
+
+## 7. Compilación Android en M2 (`0.3.0-m2`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m2-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand`
+- **Versión:** `0.3.0-m2` (`versionCode=3`)
+- **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100% offline) • Orientación vertical (`handheld/orientation=1`)
+- **Tamaño:** `29,38 MB` (`30.812.220 bytes`)
+- **SHA256:** `4BFFC212BE5C210B33EFAE065928D7216A0875323F38A514557DFF31A8CF4AD3`
+- **Estado de validación física:** **Pendiente de prueba física** (`adb devices` sin dispositivo conectado porque el propietario trabaja en terreno durante M2).
+
+### Comando de exportación M2 (PowerShell)
+```powershell
+New-Item -ItemType Directory -Force -Path build\android | Out-Null
+& "C:\Users\FGS\Tools\godot-4.8-stable\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m2-debug.apk"
+```
+
+### Instalación en el teléfono al regresar
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m2-debug.apk
+```
+*(O copiar `build\android\cozy-sand-m2-debug.apk` al almacenamiento interno e instalar desde la app Archivos.)*

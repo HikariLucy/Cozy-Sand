@@ -15,6 +15,7 @@ var _sand_cargo_root: Node3D = null
 var _sand_mound: MeshInstance3D = null
 var _sand_mound_base_y: float = 0.0
 var _sand_mound_max_h: float = 0.36
+var _sand_mound_scale_xz: Vector2 = Vector2(0.8, 1.2)
 var _last_fill_ratio: float = -1.0
 
 var _bump_time: float = 0.0
@@ -54,9 +55,9 @@ func update_fill_visual(ratio: float) -> void:
 	_sand_cargo_root.visible = show_cargo
 	if not show_cargo:
 		return
-	var scale_y: float = lerpf(0.06, 1.0, r)
-	_sand_mound.scale = Vector3(1.0, scale_y, 1.0)
-	_sand_mound.position.y = _sand_mound_base_y + (_sand_mound_max_h * 0.45 * scale_y)
+	var scale_y: float = lerpf(0.08, 1.0, r)
+	_sand_mound.scale = Vector3(_sand_mound_scale_xz.x, scale_y, _sand_mound_scale_xz.y)
+	_sand_mound.position.y = _sand_mound_base_y + (_sand_mound_max_h * 0.42 * scale_y)
 
 
 func trigger_blocked_feedback() -> void:
@@ -247,7 +248,8 @@ func _rebuild_mesh() -> void:
 	sand_mat.emission_energy_multiplier = 0.14
 	_sand_mound.material_override = sand_mat
 	_sand_mound.position = Vector3(0.0, _sand_mound_base_y, cabin_z)
-	_sand_mound.scale = Vector3(tray_w * 0.92, 0.06, tray_l * 0.92)
+	_sand_mound_scale_xz = Vector2(tray_w * 0.94, tray_l * 0.94)
+	_sand_mound.scale = Vector3(_sand_mound_scale_xz.x, 0.08, _sand_mound_scale_xz.y)
 	_sand_mound.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_sand_cargo_root.add_child(_sand_mound)
 

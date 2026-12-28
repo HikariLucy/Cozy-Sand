@@ -2,7 +2,7 @@
 
 **Cozy Sand** es un videojuego móvil original de rompecabezas para Android construido en **Godot 4**, inspirado en las mecánicas de *Sandy Bus: ASMR Masterpiece*, con estética cozy, kawaii y pastel, sin publicidad, sin micropagos y 100% offline.
 
-> **Estado actual:** Hito **M1 — Granular Physics Engine** (en desarrollo continuo en rama `feat/m1-granular-physics`, PR #2; M0 aprobado en PR #1).
+> **Estado actual:** Hito **M2 — Vehicle Puzzle Engine & Playable Vertical Slice ("Cozy Sand Summer")** completado y en espera de auditoría en rama `feat/m2-vehicle-puzzle` (PR #3; M0 en PR #1 y M1 en PR #2 aprobados sin merge automático).
 
 ---
 
@@ -33,13 +33,13 @@
 | :--- | :--- | :--- |
 | Documentación base y arquitectura | **Implementado (M0)** | `docs/`, `AGENTS.md`, `README.md` |
 | Proyecto Godot 4.8-stable (Compatibility, 720×1280) | **Implementado (M0)** | `project.godot`, escena principal y menú de laboratorio |
-| Granular Physics Engine (Dirty Chunks 16×16 + GPU Shader + Extracción Selectiva) | **Implementado (M1)** | 3 ilustraciones originales, 5 recolectores selectivos de prueba, flujo visual, presets Lenta/Normal/Rápida, comparador M0/M1 y HUD ocultable |
-| Vehicle 3D Technical Playground (cámara ortográfica) | **Experimental (M0)** | Auto, minibús y bus 3D provisionales, flechas direccionales, bloqueo físico y avance libre |
-| Pruebas automatizadas headless y benchmarks comparativos | **Implementado (M0–M1)** | `tests/run_tests.gd` (151 aserciones), `tools/benchmark_sand.gd`, `tools/benchmark_gui_fps.tscn` |
-| Preset de exportación Android | **Implementado (M0–M1)** | `export_presets.cfg` sin secretos; ver `docs/ANDROID-BUILD.md` |
-| Motor de puzzles de estacionamiento y estación de 5 espacios | **Planificado (M2–M3)** | Ver `docs/GAME-DESIGN.md` |
-| Solucionador automático y campaña de niveles | **Planificado (M4, M7)** | Ver `docs/LEVEL-DESIGN.md` |
-| Audio ASMR, progresión local y lanzamiento Android | **Planificado (M6, M8–M9)** | Ver `docs/ROADMAP.md` |
+| Granular Physics Engine (Dirty Chunks 16×16 + GPU Shader + Extracción Selectiva) | **Implementado (M1)** | 3 ilustraciones de laboratorio + 5 ilustraciones de campaña, shader GPU Dual-R8 y extracción selectiva sin túneles |
+| Motor de Puzzles 3D, Estación 5 Espacios y Vertical Slice Jugable ("Cozy Sand Summer") | **Implementado (M2)** | Menú tropical con Camila, 3 clases de vehículos 3D con carga de arena, 8 orientaciones, SAT swept-OBB, 5 niveles verificados, Victoria/Derrota, Ajustes, SFX procedurales y guardado offline |
+| Laboratorios Técnicos M0/M1 | **Disponible en menú `Dev`** | Accesibles desde el botón discreto `Dev` del menú principal |
+| Pruebas automatizadas headless y benchmarks activos | **Implementado (M0–M2)** | `tests/run_tests.gd` (**247/247 aserciones**), `tools/verify_levels.gd`, `tools/benchmark_sand.gd`, `tools/benchmark_m2_gameplay.tscn` |
+| Preset y APK Debug Android local | **Implementado (M0–M2)** | `export_presets.cfg` (`0.3.0-m2`, `permissions/internet=false`, sin secretos); ver `docs/ANDROID-BUILD.md` |
+| Refinamiento completo M3, Solver de producción y campaña extendida | **Planificado (M3–M4, M7)** | Ver `docs/GAME-DESIGN.md` y `docs/LEVEL-DESIGN.md` |
+| Audio ASMR / música original, galería ampliada y lanzamiento Android | **Planificado (M5–M6, M8–M9)** | Ver `docs/ROADMAP.md` |
 
 ---
 
@@ -157,3 +157,4 @@ Consulta [docs/TESTING.md](docs/TESTING.md) y [docs/ANDROID-BUILD.md](docs/ANDRO
 - [docs/STATUS.md](docs/STATUS.md) — Estado vivo del proyecto, avance, pruebas, bloqueos y próximos pasos.
 - [docs/reports/M0.md](docs/reports/M0.md) — Informe de auditoría del hito M0.
 - [docs/reports/M1.md](docs/reports/M1.md) — Informe de auditoría del hito M1 (motor granular, GPU shader, extracción selectiva, benchmarks y APK Android).
+- [docs/reports/M2.md](docs/reports/M2.md) — Informe de auditoría del hito M2 (Cozy Sand Summer, Camila, vehículos 3D de 8 orientaciones, 5 niveles verificados, 247 pruebas, benchmarks activos, videos y APK M2).
