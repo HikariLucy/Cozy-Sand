@@ -1,33 +1,46 @@
 class_name AppConfig
 extends RefCounted
 
-## Core palette, resolution constants, cozy pastel UI theme builder, and safe-area helper.
+## Cozy Sand Summer — Core vibrant tropical palette, resolution constants, 3D-depth UI theme, and safe-area helper.
 
 const LOGICAL_WIDTH: int = 720
 const LOGICAL_HEIGHT: int = 1280
 
+# Core sand & vehicle color IDs (100% compatible with M0/M1 tests, upgraded to vibrant tropical summer tones)
 const COLOR_EMPTY: int = 0
-const COLOR_STRAWBERRY: int = 1
-const COLOR_SKY: int = 2
-const COLOR_LEMON: int = 3
-const COLOR_MINT: int = 4
-const COLOR_LAVENDER: int = 5
-const COLOR_PEACH: int = 6
+const COLOR_STRAWBERRY: int = 1   # Cherry / Coral Pink
+const COLOR_SKY: int = 2          # Tropical Sky / Turquoise
+const COLOR_LEMON: int = 3        # Sunny Golden Lemon
+const COLOR_MINT: int = 4         # Tropical Palm Mint
+const COLOR_LAVENDER: int = 5     # Sunset Berry Lavender
+const COLOR_PEACH: int = 6        # Warm Beach Peach / Sand Coral
 const CELL_SOLID: int = 255
 
-const BG_CREAM: Color = Color("#FAF4EC")
-const SURFACE_CARD: Color = Color("#FFF9F2")
-const SURFACE_PANEL: Color = Color("#F3E8DA")
-const BORDER_COCOA: Color = Color("#D7C4B0")
-const TEXT_DARK: Color = Color("#4A3B32")
-const TEXT_MUTED: Color = Color("#7A675B")
-const ACCENT_ROSE: Color = Color("#F48FB1")
-const ACCENT_ROSE_HOVER: Color = Color("#F06292")
-const ACCENT_SKY: Color = Color("#81D4FA")
-const ACCENT_MINT: Color = Color("#80CBC4")
-const ACCENT_LEMON: Color = Color("#FFE082")
-const ACCENT_PEACH: Color = Color("#FFAB91")
-const ACCENT_LAVENDER: Color = Color("#CE93D8")
+# Cozy Sand Summer UI & Beach Palette
+const BG_CREAM: Color = Color("#FFF6E5")
+const BG_SAND_LIGHT: Color = Color("#FCE8BE")
+const BG_SAND_GOLD: Color = Color("#F2CB7E")
+const OCEAN_TURQUOISE: Color = Color("#1EB8C8")
+const OCEAN_DEEP: Color = Color("#1289A1")
+const SKY_SUMMER: Color = Color("#5CD3F7")
+const PALM_GREEN: Color = Color("#2FA866")
+const CHERRY_RED: Color = Color("#E83F5B")
+const WOOD_FRAME: Color = Color("#C98A4B")
+const WOOD_DARK: Color = Color("#8C5527")
+
+const SURFACE_CARD: Color = Color("#FFFDF7")
+const SURFACE_PANEL: Color = Color("#F9E7C4")
+const BORDER_COCOA: Color = Color("#C89B63")
+const TEXT_DARK: Color = Color("#3D281C")
+const TEXT_MUTED: Color = Color("#7A5942")
+
+const ACCENT_ROSE: Color = Color("#F25C7D")
+const ACCENT_ROSE_HOVER: Color = Color("#E14367")
+const ACCENT_SKY: Color = Color("#35BDF2")
+const ACCENT_MINT: Color = Color("#2DC79E")
+const ACCENT_LEMON: Color = Color("#FFD045")
+const ACCENT_PEACH: Color = Color("#FF8A54")
+const ACCENT_LAVENDER: Color = Color("#B574EB")
 
 static var _palette_cache: Dictionary = {}
 
@@ -35,14 +48,14 @@ static var _palette_cache: Dictionary = {}
 static func get_palette() -> Dictionary:
 	if _palette_cache.is_empty():
 		_palette_cache = {
-			COLOR_EMPTY: Color("#FFF8F0"),
-			COLOR_STRAWBERRY: Color("#F48FB1"),
-			COLOR_SKY: Color("#81D4FA"),
-			COLOR_LEMON: Color("#FFE082"),
-			COLOR_MINT: Color("#80CBC4"),
-			COLOR_LAVENDER: Color("#CE93D8"),
-			COLOR_PEACH: Color("#FFAB91"),
-			CELL_SOLID: Color("#D7C4B0"),
+			COLOR_EMPTY: Color("#FFF9ED"),
+			COLOR_STRAWBERRY: Color("#F25C7D"),
+			COLOR_SKY: Color("#38BDF2"),
+			COLOR_LEMON: Color("#FFD247"),
+			COLOR_MINT: Color("#32C79A"),
+			COLOR_LAVENDER: Color("#B574EB"),
+			COLOR_PEACH: Color("#FF8F5A"),
+			CELL_SOLID: Color("#C9965B"),
 		}
 	return _palette_cache
 
@@ -57,35 +70,39 @@ static func get_color_by_id(color_id: int) -> Color:
 static func get_color_name(color_id: int) -> String:
 	match color_id:
 		COLOR_STRAWBERRY:
-			return "Strawberry"
+			return "Fresa"
 		COLOR_SKY:
-			return "Sky"
+			return "Cielo"
 		COLOR_LEMON:
-			return "Lemon"
+			return "Limón"
 		COLOR_MINT:
-			return "Mint"
+			return "Menta"
 		COLOR_LAVENDER:
-			return "Lavender"
+			return "Lavanda"
 		COLOR_PEACH:
-			return "Peach"
+			return "Durazno"
 		CELL_SOLID:
-			return "Solid"
+			return "Sólido"
 		_:
-			return "Empty"
+			return "Vacío"
 
 
 static func make_panel_style(
 	bg_color: Color = SURFACE_CARD,
 	border_color: Color = BORDER_COCOA,
-	radius: int = 16,
-	border_width: int = 2,
+	radius: int = 18,
+	border_width: int = 3,
 	padding: int = 12
 ) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = bg_color
 	style.border_color = border_color
 	style.set_border_width_all(border_width)
+	style.border_width_bottom = border_width + 3
 	style.set_corner_radius_all(radius)
+	style.shadow_color = Color(0.24, 0.14, 0.06, 0.16)
+	style.shadow_size = 5
+	style.shadow_offset = Vector2(0.0, 3.0)
 	style.content_margin_left = padding
 	style.content_margin_right = padding
 	style.content_margin_top = padding
@@ -96,18 +113,39 @@ static func make_panel_style(
 static func make_button_style(
 	bg_color: Color,
 	border_color: Color = BORDER_COCOA,
-	radius: int = 14
+	radius: int = 16,
+	depth: int = 5
 ) -> StyleBoxFlat:
+	## Juicy mobile-game tactile button with bottom 3D bevel depth and soft drop shadow.
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = bg_color
 	style.border_color = border_color
-	style.set_border_width_all(2)
+	style.border_width_left = 2
+	style.border_width_right = 2
+	style.border_width_top = 2
+	style.border_width_bottom = 2 + maxi(0, depth)
 	style.set_corner_radius_all(radius)
+	style.shadow_color = Color(0.18, 0.10, 0.04, 0.22)
+	style.shadow_size = 4
+	style.shadow_offset = Vector2(0.0, 3.0)
 	style.content_margin_left = 14
 	style.content_margin_right = 14
 	style.content_margin_top = 10
-	style.content_margin_bottom = 10
+	style.content_margin_bottom = 10 + maxi(0, depth - 2)
 	return style
+
+
+static func style_juicy_button(btn: Button, bg: Color, text_col: Color = Color("#FFFFFF"), radius: int = 18, depth: int = 6) -> void:
+	var rim: Color = bg.darkened(0.28)
+	btn.add_theme_stylebox_override("normal", make_button_style(bg, rim, radius, depth))
+	btn.add_theme_stylebox_override("hover", make_button_style(bg.lightened(0.08), rim, radius, depth))
+	btn.add_theme_stylebox_override("pressed", make_button_style(bg.darkened(0.08), rim, radius, 2))
+	btn.add_theme_stylebox_override("focus", make_button_style(bg.lightened(0.06), rim, radius, depth))
+	btn.add_theme_stylebox_override("disabled", make_button_style(Color("#D9CCB8"), Color("#B09F89"), radius, 3))
+	btn.add_theme_color_override("font_color", text_col)
+	btn.add_theme_color_override("font_hover_color", text_col)
+	btn.add_theme_color_override("font_pressed_color", text_col)
+	btn.add_theme_color_override("font_focus_color", text_col)
 
 
 static func build_cozy_theme() -> Theme:
@@ -121,31 +159,26 @@ static func build_cozy_theme() -> Theme:
 	theme.set_color("font_focus_color", "Button", TEXT_DARK)
 	theme.set_color("font_disabled_color", "Button", TEXT_MUTED)
 
-	var btn_normal: StyleBoxFlat = make_button_style(SURFACE_CARD, BORDER_COCOA)
-	var btn_hover: StyleBoxFlat = make_button_style(Color("#FFF1E6"), ACCENT_ROSE)
-	var btn_pressed: StyleBoxFlat = make_button_style(Color("#F6DFD2"), ACCENT_ROSE_HOVER)
-	var btn_disabled: StyleBoxFlat = make_button_style(SURFACE_PANEL, BORDER_COCOA)
-
-	theme.set_stylebox("normal", "Button", btn_normal)
-	theme.set_stylebox("hover", "Button", btn_hover)
-	theme.set_stylebox("pressed", "Button", btn_pressed)
-	theme.set_stylebox("focus", "Button", btn_hover)
-	theme.set_stylebox("disabled", "Button", btn_disabled)
+	theme.set_stylebox("normal", "Button", make_button_style(SURFACE_CARD, BORDER_COCOA, 14, 4))
+	theme.set_stylebox("hover", "Button", make_button_style(Color("#FFF2DA"), ACCENT_PEACH, 14, 4))
+	theme.set_stylebox("pressed", "Button", make_button_style(Color("#F6DFB8"), ACCENT_ROSE, 14, 2))
+	theme.set_stylebox("focus", "Button", make_button_style(Color("#FFF2DA"), ACCENT_PEACH, 14, 4))
+	theme.set_stylebox("disabled", "Button", make_button_style(SURFACE_PANEL, BORDER_COCOA, 14, 2))
 
 	theme.set_stylebox("panel", "PanelContainer", make_panel_style())
 
 	var slider_bg: StyleBoxFlat = StyleBoxFlat.new()
-	slider_bg.bg_color = SURFACE_PANEL
+	slider_bg.bg_color = Color("#EEDBB8")
 	slider_bg.border_color = BORDER_COCOA
-	slider_bg.set_border_width_all(1)
-	slider_bg.set_corner_radius_all(6)
-	slider_bg.content_margin_top = 4
-	slider_bg.content_margin_bottom = 4
+	slider_bg.set_border_width_all(2)
+	slider_bg.set_corner_radius_all(8)
+	slider_bg.content_margin_top = 5
+	slider_bg.content_margin_bottom = 5
 	theme.set_stylebox("slider", "HSlider", slider_bg)
 
 	var grabber_area: StyleBoxFlat = StyleBoxFlat.new()
-	grabber_area.bg_color = ACCENT_ROSE
-	grabber_area.set_corner_radius_all(6)
+	grabber_area.bg_color = OCEAN_TURQUOISE
+	grabber_area.set_corner_radius_all(8)
 	theme.set_stylebox("grabber_area", "HSlider", grabber_area)
 	theme.set_stylebox("grabber_area_highlight", "HSlider", grabber_area)
 
