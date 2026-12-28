@@ -36,14 +36,31 @@ Este documento define las normas obligatorias para cualquier agente o colaborado
 - Mantener la semilla determinista (`RandomNumberGenerator` con semilla explícita) en toda simulación comprobable por tests.
 - Toda funcionalidad crítica nueva debe incluir pruebas automatizadas ejecutables con `godot --headless`.
 
-## 5. Reglas de Git y flujo de trabajo
+## 5. Reglas de Git, flujo de trabajo y sincronización continua con GitHub
+
+**Repositorio oficial:** `https://github.com/HikariLucy/Cozy-Sand`
+
+### Política obligatoria de sincronización continua (vigente desde M0)
+
+- **Publicar avances funcionales en GitHub durante el desarrollo**, no solamente al finalizar cada hito.
+- **Realizar commits atómicos** después de cada subhito verificable (formato Conventional Commits: `docs:`, `feat:`, `test:`, `chore:`, `fix:`).
+- **Ejecutar `git push` después de cada commit relevante** en la rama activa.
+- **Mantener actualizado el PR en borrador** correspondiente al hito activo conforme se suman subhitos, pruebas y evidencias.
+- **Actualizar `README.md`, `docs/ROADMAP.md` y los informes técnicos (`docs/reports/<HITO>.md`)** conforme avance el proyecto.
+- **Mantener actualizado `docs/STATUS.md`** con el hito actual, porcentaje estimado de avance, funcionalidades implementadas, pruebas, bloqueos y próximos pasos.
+- **Publicar capturas reales** de las mejoras visuales y **evidencias verificables** de las pruebas ejecutadas.
+- **Registrar los resultados de compilación Android** (éxitos, versiones de SDK/JDK y cualquier bloqueo exacto).
+- **Verificar siempre que el SHA local coincida con el SHA remoto** tras cada `git push` (`git rev-parse HEAD` == `git rev-parse origin/<rama>`).
+
+### Reglas estrictas de seguridad e higiene en Git
 
 - **Nunca** ejecutar `git add .` ni `git add -A`. Añadir archivos de forma explícita (`git add <ruta1> <ruta2>`).
 - Trabajar siempre en ramas temáticas por hito o funcionalidad (`feat/m0-foundation`, `feat/m1-...`, etc.).
-- **Prohibido** hacer `force push`, eliminar ramas o hacer `merge` automático a `main`.
-- **Prohibido** activar GitHub Actions (`.github/workflows/`) o usar Codex Cloud sin autorización explícita.
-- **Prohibido** subir secretos, contraseñas, certificados, keystores (`*.keystore`, `*.jks`), `export_credentials.cfg`, cachés `.godot/` o binarios compilados (`*.apk`, `*.aab`).
-- Commits descriptivos, atómicos y coherentes (formato Conventional Commits: `docs:`, `feat:`, `test:`, `chore:`, `fix:`).
+- **Prohibido** hacer `force push`.
+- **Prohibido** eliminar ramas o realizar merges sin autorización expresa del propietario.
+- **Prohibido** utilizar GitHub Actions (`.github/workflows/`) mientras exista incertidumbre sobre la cuota disponible.
+- **Prohibido** utilizar Codex Cloud.
+- **Prohibido** publicar o versionar credenciales, secretos, contraseñas, certificados, keystores (`*.keystore`, `*.jks`), `export_credentials.cfg`, cachés `.godot/` o binarios compilados (`*.apk`, `*.aab`).
 
 ## 6. Reglas de entorno
 

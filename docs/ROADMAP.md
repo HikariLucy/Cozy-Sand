@@ -6,7 +6,7 @@ Este documento refleja la secuencia oficial de hitos del proyecto. **Ningún hit
 
 | Hito | Nombre | Estado | Resumen del alcance |
 | :--- | :--- | :--- | :--- |
-| **M0** | **Foundation & Technical Playground** | **En curso (actual)** | Diagnóstico del entorno, documentación completa, arquitectura Godot 4, Granular Physics Playground, Vehicle 3D Technical Playground, pruebas headless, benchmark de partículas, preparación Android. |
+| **M0** | **Foundation & Technical Playground** | **Completado — En auditoría (`100%`)** | Diagnóstico del entorno, documentación completa, arquitectura Godot 4, Granular Physics Playground, Vehicle 3D Technical Playground, pruebas headless (`60/60`), benchmark de partículas, evidencia visual/video, preparación Android y política de sincronización continua. |
 | **M1** | **Granular Physics Engine** | Planificado | Motor granular de producción: extracción selectiva por color/boquilla, estabilización de avalanchas, caudal orgánico, rendimiento optimizado y perfilado en Android real. |
 | **M2** | **Vehicle Puzzle Engine** | Planificado | Tablero completo de estacionamiento con múltiples orientaciones, obstáculos, detección robusta de bloqueos, trayectorias de salida y feedback táctil de bloqueo. |
 | **M3** | **Core Gameplay & Collection Station** | Planificado | Integración total: estación de 5 espacios, flujo arena-vehículo por color y capacidad, condiciones de victoria y derrota (deadlock), bucle completo de partida. |
@@ -21,4 +21,4 @@ Este documento refleja la secuencia oficial de hitos del proyecto. **Ningún hit
 
 ## Criterio de transición M0 → M1
 
-Al concluir M0, el trabajo se detiene en la rama `feat/m0-foundation` con informe de auditoría completo (`docs/reports/M0.md`) y PR en borrador, a la espera de revisión antes de iniciar M1.
+Al concluir M0, el trabajo se detiene en la rama `feat/m0-foundation` con informe de auditoría completo (`docs/reports/M0.md`), tablero vivo de estado (`docs/STATUS.md`) y PR en borrador (`#1`), a la espera de revisión antes de iniciar M1.

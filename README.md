@@ -101,6 +101,7 @@ Cozy-Sand/
     LEVEL-DESIGN.md
     ANDROID-BUILD.md
     TESTING.md
+    STATUS.md
     reports/
       M0.md
 ```
@@ -153,4 +154,5 @@ Consulta [docs/TESTING.md](docs/TESTING.md) y [docs/ANDROID-BUILD.md](docs/ANDRO
 - [docs/ROADMAP.md](docs/ROADMAP.md) — Plan oficial por hitos M0–M9.
 - [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Configuración y exportación Android.
 - [docs/TESTING.md](docs/TESTING.md) — Estrategia de pruebas automatizadas y benchmarks.
+- [docs/STATUS.md](docs/STATUS.md) — Estado vivo del proyecto, avance, pruebas, bloqueos y próximos pasos.
 - [docs/reports/M0.md](docs/reports/M0.md) — Informe de auditoría del hito M0.
