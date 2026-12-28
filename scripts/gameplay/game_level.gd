@@ -54,6 +54,8 @@ var _stream_overlay: _SandStreamCanvas = null
 var _victory_overlay: Control = null
 var _victory_souvenir_rect: TextureRect = null
 var _victory_subtitle_lbl: Label = null
+var _victory_reward_banner: PanelContainer = null
+var _victory_reward_lbl: Label = null
 var _victory_next_btn: Button = null
 
 var _defeat_overlay: Control = null
@@ -1016,6 +1018,20 @@ func _build_victory_overlay() -> void:
 	souv_vb.add_child(souv_cap)
 	art_row.add_child(souv_frame)
 
+	_victory_reward_banner = PanelContainer.new()
+	_victory_reward_banner.visible = false
+	_victory_reward_banner.add_theme_stylebox_override(
+		"panel",
+		AppConfig.make_panel_style(Color("#FFF2CF"), AppConfig.ACCENT_PEACH, 14, 2, 10)
+	)
+	_victory_reward_lbl = Label.new()
+	_victory_reward_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_victory_reward_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_victory_reward_lbl.add_theme_font_size_override("font_size", 15)
+	_victory_reward_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	_victory_reward_banner.add_child(_victory_reward_lbl)
+	vb.add_child(_victory_reward_banner)
+
 	_victory_next_btn = Button.new()
 	_victory_next_btn.text = "Siguiente Nivel"
 	_victory_next_btn.custom_minimum_size = Vector2(0, 62)
@@ -1152,7 +1168,7 @@ func _build_settings_overlay() -> void:
 
 
 func _show_victory_overlay() -> void:
-	save_manager.mark_level_completed(_current_level_num, LevelCatalog.LEVEL_COUNT)
+	var grants: Dictionary = save_manager.claim_level_victory(_current_level_num, LevelCatalog.LEVEL_COUNT)
 	sfx.play("victory")
 	sfx.vibrate(45)
 
@@ -1160,17 +1176,35 @@ func _show_victory_overlay() -> void:
 		_victory_souvenir_rect.texture = _initial_souvenir_texture
 	if _victory_subtitle_lbl != null:
 		_victory_subtitle_lbl.text = "%s • %d granos recolectados" % [session.level_name, session.initial_total_particles]
+
+	if _victory_reward_banner != null and _victory_reward_lbl != null:
+		var lines: Array[String] = []
+		var new_pcs: Array = grants.get("new_postcards", [])
+		for pc_id: Variant in new_pcs:
+			var pc_meta: Dictionary = DestinationCatalog.get_postcard_for_level(_current_level_num)
+			var pc_title: String = str(pc_meta.get("title", str(pc_id)))
+			lines.append("✉ ¡Nueva postal desbloqueada: «%s»! (Ver en Recuerdos)" % pc_title)
+		var new_badges: Array = grants.get("new_badges", [])
+		for _b: Variant in new_badges:
+			lines.append("★ ¡Capítulo completado! Distintivo: Recuerdo de Playa de las Cerezas")
+		if lines.is_empty():
+			_victory_reward_banner.visible = false
+		else:
+			_victory_reward_lbl.text = "\n".join(lines)
+			_victory_reward_banner.visible = true
+
 	if _victory_next_btn != null:
 		if _current_level_num < LevelCatalog.LEVEL_COUNT:
 			_victory_next_btn.text = "Siguiente: Nivel %d" % (_current_level_num + 1)
 		else:
-			_victory_next_btn.text = "¡Jugar de nuevo Nivel 1!"
+			_victory_next_btn.text = "¡Destino Completado! Volver al Menú"
 	if _stream_overlay != null:
 		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng)
 	_victory_overlay.visible = true
 
 
 func _show_defeat_overlay() -> void:
+	save_manager.record_defeat()
 	sfx.play("defeat")
 	sfx.vibrate(65)
 	_defeat_overlay.visible = true
@@ -1221,8 +1255,10 @@ func _on_restart_pressed() -> void:
 
 func _on_next_level_pressed() -> void:
 	sfx.play("tap_ok")
-	var next_lvl: int = _current_level_num + 1 if _current_level_num < LevelCatalog.LEVEL_COUNT else 1
-	load_level(next_lvl)
+	if _current_level_num < LevelCatalog.LEVEL_COUNT:
+		load_level(_current_level_num + 1)
+	else:
+		_on_go_home()
 
 
 func _on_go_home() -> void:

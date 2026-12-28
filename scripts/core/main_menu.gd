@@ -1,10 +1,14 @@
 class_name MainMenu
 extends Control
 
-## Cozy Sand Summer — Player-Facing Tropical Main Menu (M2).
-## Features Camila's beach hero illustration, big Play/Continue CTA, Level Select (5 levels),
-## Settings modal (Music/SFX/Vibration + local SaveManager), and a discreet Dev Labs modal
-## keeping M0/M1 technical playgrounds accessible without cluttering the game experience.
+## Cozy Sand Summer — Player-Facing Tropical Main Menu (M3).
+## Features:
+## - Camila beach hero presentation (approved design preserved).
+## - Big Play/Continue CTA launching Destination 1 (Playa de las Cerezas, Levels 1-10).
+## - Destinations Selector modal (10-destination / 100-level roadmap; Dest 1 playable, Dest 2-10 "Próximamente").
+## - 10-Level Grid modal for Playa de las Cerezas with completion checkmarks & postcard milestones.
+## - Camila's Memories & Rewards Gallery (Postcards #1 & #2, non-spoiler locked envelopes, badges & stats).
+## - Settings modal (Music/SFX/Vibration + hidden Dev Labs access removed from normal player screen).
 
 const GAME_LEVEL_SCENE: String = "res://scenes/gameplay/game_level.tscn"
 const GRANULAR_SCENE: String = "res://scenes/playground/granular_playground.tscn"
@@ -19,8 +23,16 @@ var _margin: MarginContainer = null
 var _play_btn: Button = null
 var _progress_lbl: Label = null
 
+var _destinations_modal: Control = null
+var _destinations_list: VBoxContainer = null
 var _levels_modal: Control = null
 var _levels_list_box: VBoxContainer = null
+var _memories_modal: Control = null
+var _memories_body: VBoxContainer = null
+var _postcard_viewer_modal: Control = null
+var _postcard_viewer_img: TextureRect = null
+var _postcard_viewer_title: Label = null
+var _postcard_viewer_caption: Label = null
 var _settings_modal: Control = null
 var _dev_modal: Control = null
 
@@ -43,30 +55,59 @@ func _ready() -> void:
 	_refresh_progress_ui()
 
 
+func open_destinations_modal() -> void:
+	close_all_modals()
+	_rebuild_destinations_list()
+	if _destinations_modal != null:
+		_destinations_modal.visible = true
+
+
 func open_levels_modal() -> void:
+	close_all_modals()
 	_rebuild_level_buttons()
 	if _levels_modal != null:
 		_levels_modal.visible = true
 
 
+func open_memories_modal() -> void:
+	close_all_modals()
+	_rebuild_memories_gallery()
+	if _memories_modal != null:
+		_memories_modal.visible = true
+
+
+func open_postcard_viewer(postcard_id: String) -> void:
+	for pc: Dictionary in DestinationCatalog.get_postcards():
+		if str(pc["id"]) == postcard_id and bool(pc["implemented"]):
+			if _postcard_viewer_title != null:
+				_postcard_viewer_title.text = "Postal • %s" % str(pc["title"])
+			if _postcard_viewer_caption != null:
+				_postcard_viewer_caption.text = str(pc["caption"])
+			if _postcard_viewer_img != null:
+				var tex: Texture2D = load(str(pc["image_path"])) as Texture2D
+				_postcard_viewer_img.texture = tex
+			if _postcard_viewer_modal != null:
+				_postcard_viewer_modal.visible = true
+			return
+
+
 func open_settings_modal() -> void:
+	close_all_modals()
 	_sync_settings_controls()
 	if _settings_modal != null:
 		_settings_modal.visible = true
 
 
 func open_dev_modal() -> void:
+	close_all_modals()
 	if _dev_modal != null:
 		_dev_modal.visible = true
 
 
 func close_all_modals() -> void:
-	if _levels_modal != null:
-		_levels_modal.visible = false
-	if _settings_modal != null:
-		_settings_modal.visible = false
-	if _dev_modal != null:
-		_dev_modal.visible = false
+	for m: Control in [_destinations_modal, _levels_modal, _memories_modal, _postcard_viewer_modal, _settings_modal, _dev_modal]:
+		if m != null:
+			m.visible = false
 
 
 func _build_ui() -> void:
@@ -80,7 +121,7 @@ func _build_ui() -> void:
 
 	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 18)
+	vbox.add_theme_constant_override("separation", 16)
 	_margin.add_child(vbox)
 
 	# --- SCULPTED COZY SAND LOGO HEADER ---
@@ -96,8 +137,8 @@ func _build_ui() -> void:
 	logo_style.shadow_offset = Vector2(0.0, 4.0)
 	logo_style.content_margin_left = 20
 	logo_style.content_margin_right = 20
-	logo_style.content_margin_top = 14
-	logo_style.content_margin_bottom = 14
+	logo_style.content_margin_top = 12
+	logo_style.content_margin_bottom = 12
 	logo_card.add_theme_stylebox_override("panel", logo_style)
 	vbox.add_child(logo_card)
 
@@ -109,33 +150,25 @@ func _build_ui() -> void:
 	var title_lbl: Label = Label.new()
 	title_lbl.text = "COZY SAND"
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 50)
+	title_lbl.add_theme_font_size_override("font_size", 48)
 	title_lbl.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
 	logo_vb.add_child(title_lbl)
 
 	var sub_lbl: Label = Label.new()
-	sub_lbl.text = "Rompecabezas de Playa y Arena • 100% Offline"
+	sub_lbl.text = "Playa de las Cerezas • Rompecabezas 100% Offline"
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_lbl.add_theme_font_size_override("font_size", 16)
+	sub_lbl.add_theme_font_size_override("font_size", 15)
 	sub_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 	logo_vb.add_child(sub_lbl)
 
-	# Vibrant summer color dots under title
 	var dots: HBoxContainer = HBoxContainer.new()
 	dots.alignment = BoxContainer.ALIGNMENT_CENTER
 	dots.add_theme_constant_override("separation", 10)
 	logo_vb.add_child(dots)
-	for cid: int in [
-		AppConfig.COLOR_STRAWBERRY,
-		AppConfig.COLOR_PEACH,
-		AppConfig.COLOR_LEMON,
-		AppConfig.COLOR_MINT,
-		AppConfig.COLOR_SKY,
-		AppConfig.COLOR_LAVENDER,
-	]:
+	for cid: int in SandColorPalette.get_functional_ids():
 		var pill: Panel = Panel.new()
 		pill.custom_minimum_size = Vector2(30, 10)
-		pill.add_theme_stylebox_override("panel", AppConfig.make_panel_style(AppConfig.get_color_by_id(cid), AppConfig.WOOD_FRAME, 5, 1, 0))
+		pill.add_theme_stylebox_override("panel", AppConfig.make_panel_style(SandColorPalette.get_sand_color(cid), AppConfig.WOOD_FRAME, 5, 1, 0))
 		dots.add_child(pill)
 
 	# --- CAMILA HERO TROPICAL ARTWORK CARD ---
@@ -161,7 +194,7 @@ func _build_ui() -> void:
 	hero_frame.add_child(hero_vb)
 
 	var hero_img: TextureRect = TextureRect.new()
-	hero_img.custom_minimum_size = Vector2(0, 440)
+	hero_img.custom_minimum_size = Vector2(0, 420)
 	hero_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hero_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var hero_tex: Texture2D = load(CAMILA_HERO_PATH) as Texture2D
@@ -170,72 +203,75 @@ func _build_ui() -> void:
 	hero_vb.add_child(hero_img)
 
 	_progress_lbl = Label.new()
-	_progress_lbl.text = "Camila te espera en la playa • 0 / 5 niveles completados"
+	_progress_lbl.text = "Playa de las Cerezas • 0 / 10 niveles • 0 / 2 postales"
 	_progress_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_progress_lbl.add_theme_font_size_override("font_size", 16)
+	_progress_lbl.add_theme_font_size_override("font_size", 15)
 	_progress_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 	hero_vb.add_child(_progress_lbl)
 
 	# --- BIG PRIMARY PLAY / CONTINUE CTA ---
 	_play_btn = Button.new()
 	_play_btn.text = "¡Jugar Nivel 1!"
-	_play_btn.custom_minimum_size = Vector2(0, 84)
-	_play_btn.add_theme_font_size_override("font_size", 28)
-	AppConfig.style_juicy_button(_play_btn, AppConfig.ACCENT_ROSE, Color("#FFFFFF"), 24, 8)
+	_play_btn.custom_minimum_size = Vector2(0, 82)
+	_play_btn.add_theme_font_size_override("font_size", 26)
+	AppConfig.style_juicy_button(_play_btn, SandColorPalette.get_sand_color(AppConfig.COLOR_STRAWBERRY), Color("#FFFFFF"), 24, 8)
 	_play_btn.pressed.connect(_on_play_pressed)
 	vbox.add_child(_play_btn)
 
-	# --- SECONDARY ROW: LEVELS + SETTINGS ---
+	# --- CLEAN 3-BUTTON NAVIGATION ROW: DESTINOS | RECUERDOS | AJUSTES ---
 	var sec_row: HBoxContainer = HBoxContainer.new()
-	sec_row.add_theme_constant_override("separation", 14)
+	sec_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(sec_row)
 
-	var levels_btn: Button = Button.new()
-	levels_btn.text = "Niveles"
-	levels_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	levels_btn.custom_minimum_size = Vector2(0, 64)
-	levels_btn.add_theme_font_size_override("font_size", 22)
-	AppConfig.style_juicy_button(levels_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 20, 6)
-	levels_btn.pressed.connect(func() -> void:
+	var dest_btn: Button = Button.new()
+	dest_btn.text = "Destinos"
+	dest_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dest_btn.custom_minimum_size = Vector2(0, 62)
+	dest_btn.add_theme_font_size_override("font_size", 19)
+	AppConfig.style_juicy_button(dest_btn, SandColorPalette.get_sand_color(AppConfig.COLOR_SKY), Color("#FFFFFF"), 18, 6)
+	dest_btn.pressed.connect(func() -> void:
 		sfx.play("tap_ok")
-		open_levels_modal()
+		open_destinations_modal()
 	)
-	sec_row.add_child(levels_btn)
+	sec_row.add_child(dest_btn)
+
+	var mem_btn: Button = Button.new()
+	mem_btn.text = "Recuerdos"
+	mem_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mem_btn.custom_minimum_size = Vector2(0, 62)
+	mem_btn.add_theme_font_size_override("font_size", 19)
+	AppConfig.style_juicy_button(mem_btn, SandColorPalette.get_sand_color(AppConfig.COLOR_LAVENDER), Color("#FFFFFF"), 18, 6)
+	mem_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_memories_modal()
+	)
+	sec_row.add_child(mem_btn)
 
 	var settings_btn: Button = Button.new()
 	settings_btn.text = "Ajustes"
 	settings_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings_btn.custom_minimum_size = Vector2(0, 64)
-	settings_btn.add_theme_font_size_override("font_size", 22)
-	AppConfig.style_juicy_button(settings_btn, AppConfig.ACCENT_LEMON, AppConfig.TEXT_DARK, 20, 6)
+	settings_btn.custom_minimum_size = Vector2(0, 62)
+	settings_btn.add_theme_font_size_override("font_size", 19)
+	AppConfig.style_juicy_button(settings_btn, AppConfig.ACCENT_LEMON, AppConfig.TEXT_DARK, 18, 6)
 	settings_btn.pressed.connect(func() -> void:
 		sfx.play("tap_ok")
 		open_settings_modal()
 	)
 	sec_row.add_child(settings_btn)
 
-	# --- SUBTLE FOOTER WITH DISCREET DEV LABS BUTTON ---
-	var foot_row: HBoxContainer = HBoxContainer.new()
-	foot_row.add_theme_constant_override("separation", 10)
-	vbox.add_child(foot_row)
-
+	# Clean player-facing footer (Dev button removed from normal experience per M3 Section 5!)
 	var foot_lbl: Label = Label.new()
 	foot_lbl.text = "Sin anuncios • Sin micropagos • Sin vidas limitadas"
-	foot_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot_lbl.add_theme_font_size_override("font_size", 14)
 	foot_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
-	foot_row.add_child(foot_lbl)
-
-	var dev_btn: Button = Button.new()
-	dev_btn.text = "Dev"
-	dev_btn.custom_minimum_size = Vector2(64, 34)
-	dev_btn.add_theme_font_size_override("font_size", 13)
-	AppConfig.style_juicy_button(dev_btn, Color("#E9D7B7"), AppConfig.TEXT_MUTED, 10, 2)
-	dev_btn.pressed.connect(open_dev_modal)
-	foot_row.add_child(dev_btn)
+	vbox.add_child(foot_lbl)
 
 	# Build Modals
+	_build_destinations_modal()
 	_build_levels_modal()
+	_build_memories_modal()
+	_build_postcard_viewer_modal()
 	_build_settings_modal()
 	_build_dev_modal()
 
@@ -245,6 +281,7 @@ func _refresh_progress_ui() -> void:
 	var target_lvl: int = clampi(save_manager.highest_unlocked_level, 1, LevelCatalog.LEVEL_COUNT)
 	var meta: Dictionary = summaries[target_lvl - 1]
 	var completed_cnt: int = save_manager.completed_levels.size()
+	var pc_cnt: int = save_manager.unlocked_postcards.size()
 
 	if _play_btn != null:
 		if completed_cnt == 0:
@@ -252,7 +289,7 @@ func _refresh_progress_ui() -> void:
 		else:
 			_play_btn.text = "Continuar • Nivel %d: %s" % [target_lvl, str(meta["name"])]
 	if _progress_lbl != null:
-		_progress_lbl.text = "Camila te espera en la playa • %d / %d niveles completados" % [completed_cnt, LevelCatalog.LEVEL_COUNT]
+		_progress_lbl.text = "Playa de las Cerezas • %d / %d niveles • %d / 2 postales" % [completed_cnt, LevelCatalog.LEVEL_COUNT, pc_cnt]
 
 
 func _on_play_pressed() -> void:
@@ -266,31 +303,113 @@ func _launch_level(level_num: int) -> void:
 	get_tree().change_scene_to_file(GAME_LEVEL_SCENE)
 
 
-func _build_levels_modal() -> void:
-	_levels_modal = _make_backdrop(Color(0.06, 0.22, 0.28, 0.74))
-	var card: PanelContainer = _make_card(_levels_modal, AppConfig.OCEAN_TURQUOISE)
+func _build_destinations_modal() -> void:
+	_destinations_modal = _make_backdrop(Color(0.06, 0.22, 0.28, 0.76))
+	var card: PanelContainer = _make_card(_destinations_modal, SandColorPalette.get_sand_color(AppConfig.COLOR_SKY))
 	var vb: VBoxContainer = VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
+	vb.add_theme_constant_override("separation", 10)
 	card.add_child(vb)
 
 	var heading: Label = Label.new()
-	heading.text = "Seleccionar Nivel"
+	heading.text = "Destinos del Viaje (100 Niveles)"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 28)
+	heading.add_theme_font_size_override("font_size", 24)
 	heading.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
 	vb.add_child(heading)
 
-	_levels_list_box = VBoxContainer.new()
-	_levels_list_box.add_theme_constant_override("separation", 10)
-	vb.add_child(_levels_list_box)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 520)
+	vb.add_child(scroll)
+
+	_destinations_list = VBoxContainer.new()
+	_destinations_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_destinations_list.add_theme_constant_override("separation", 8)
+	scroll.add_child(_destinations_list)
 
 	var close_btn: Button = Button.new()
 	close_btn.text = "Cerrar"
-	close_btn.custom_minimum_size = Vector2(0, 52)
+	close_btn.custom_minimum_size = Vector2(0, 50)
 	close_btn.add_theme_font_size_override("font_size", 18)
 	AppConfig.style_juicy_button(close_btn, AppConfig.ACCENT_PEACH, Color("#FFFFFF"), 16, 4)
 	close_btn.pressed.connect(close_all_modals)
 	vb.add_child(close_btn)
+
+
+func _rebuild_destinations_list() -> void:
+	if _destinations_list == null:
+		return
+	for ch: Node in _destinations_list.get_children():
+		ch.queue_free()
+
+	for d: Dictionary in DestinationCatalog.get_destinations():
+		var avail: bool = bool(d["available"])
+		var btn: Button = Button.new()
+		btn.custom_minimum_size = Vector2(0, 74 if avail else 58)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.add_theme_font_size_override("font_size", 16 if avail else 15)
+		var l_start: int = int(d["level_start"])
+		var l_end: int = int(d["level_end"])
+		if avail:
+			var done_in_dest: int = 0
+			for lv: int in range(l_start, l_end + 1):
+				if save_manager.is_level_completed(lv):
+					done_in_dest += 1
+			var badge_str: String = "  ★ Completado" if save_manager.has_badge(str(d["chapter_badge_id"])) else ("  (%d/10)" % done_in_dest)
+			btn.text = "%d. %s%s\nNiveles %d–%d • %s" % [int(d["index"]), str(d["name"]), badge_str, l_start, l_end, str(d["subtitle"])]
+			AppConfig.style_juicy_button(btn, d["accent_color"], Color("#FFFFFF"), 16, 5)
+			btn.pressed.connect(func() -> void:
+				sfx.play("tap_ok")
+				open_levels_modal()
+			)
+		else:
+			btn.disabled = true
+			btn.text = "%d. %s  •  Próximamente\nNiveles %d–%d • %s" % [int(d["index"]), str(d["name"]), l_start, l_end, str(d["subtitle"])]
+			AppConfig.style_juicy_button(btn, Color("#DFD3C0"), AppConfig.TEXT_MUTED, 14, 2)
+		_destinations_list.add_child(btn)
+
+
+func _build_levels_modal() -> void:
+	_levels_modal = _make_backdrop(Color(0.06, 0.22, 0.28, 0.76))
+	var card: PanelContainer = _make_card(_levels_modal, AppConfig.OCEAN_TURQUOISE)
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	card.add_child(vb)
+
+	var heading: Label = Label.new()
+	heading.text = "Playa de las Cerezas • Niveles 1–10"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 24)
+	heading.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
+	vb.add_child(heading)
+
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 520)
+	vb.add_child(scroll)
+
+	_levels_list_box = VBoxContainer.new()
+	_levels_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_levels_list_box.add_theme_constant_override("separation", 8)
+	scroll.add_child(_levels_list_box)
+
+	var row_act: HBoxContainer = HBoxContainer.new()
+	row_act.add_theme_constant_override("separation", 10)
+	vb.add_child(row_act)
+
+	var back_btn: Button = Button.new()
+	back_btn.text = "Destinos"
+	back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_btn.custom_minimum_size = Vector2(0, 50)
+	AppConfig.style_juicy_button(back_btn, SandColorPalette.get_sand_color(AppConfig.COLOR_SKY), Color("#FFFFFF"), 14, 4)
+	back_btn.pressed.connect(open_destinations_modal)
+	row_act.add_child(back_btn)
+
+	var close_btn: Button = Button.new()
+	close_btn.text = "Cerrar"
+	close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close_btn.custom_minimum_size = Vector2(0, 50)
+	AppConfig.style_juicy_button(close_btn, AppConfig.ACCENT_PEACH, Color("#FFFFFF"), 14, 4)
+	close_btn.pressed.connect(close_all_modals)
+	row_act.add_child(close_btn)
 
 
 func _rebuild_level_buttons() -> void:
@@ -300,30 +419,27 @@ func _rebuild_level_buttons() -> void:
 		ch.queue_free()
 
 	var summaries: Array[Dictionary] = LevelCatalog.get_level_summaries()
-	var accents: Array[Color] = [
-		AppConfig.ACCENT_ROSE,
-		AppConfig.ACCENT_SKY,
-		AppConfig.ACCENT_MINT,
-		AppConfig.ACCENT_PEACH,
-		AppConfig.ACCENT_LAVENDER,
-	]
+	var ids: Array[int] = SandColorPalette.get_functional_ids()
 	for i: int in range(summaries.size()):
 		var meta: Dictionary = summaries[i]
 		var lvl_idx: int = int(meta["index"])
 		var unlocked: bool = save_manager.is_level_unlocked(lvl_idx)
 		var done: bool = save_manager.is_level_completed(lvl_idx)
+		var pc_mark: String = "  ✉" if (lvl_idx == 5 or lvl_idx == 10) else ""
 
 		var btn: Button = Button.new()
-		btn.custom_minimum_size = Vector2(0, 68)
+		btn.custom_minimum_size = Vector2(0, 62)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.add_theme_font_size_override("font_size", 18)
+		btn.add_theme_font_size_override("font_size", 16)
 		var status_tag: String = "  ✓ Completado" if done else ("  ▶ Disponible" if unlocked else "  🔒 Bloqueado")
-		btn.text = "Nivel %d — %s%s\n%s" % [lvl_idx, str(meta["name"]), status_tag, str(meta["subtitle"])]
+		btn.text = "Nivel %d — %s%s%s\n%s" % [lvl_idx, str(meta["name"]), pc_mark, status_tag, str(meta["subtitle"])]
 		btn.disabled = not unlocked
 		if unlocked:
-			AppConfig.style_juicy_button(btn, accents[i % accents.size()], Color("#FFFFFF"), 16, 5)
+			var col: Color = SandColorPalette.get_sand_color(ids[i % ids.size()])
+			var tcol: Color = AppConfig.TEXT_DARK if ids[i % ids.size()] == AppConfig.COLOR_LEMON else Color("#FFFFFF")
+			AppConfig.style_juicy_button(btn, col, tcol, 14, 4)
 		else:
-			AppConfig.style_juicy_button(btn, Color("#D9CCB8"), AppConfig.TEXT_MUTED, 16, 3)
+			AppConfig.style_juicy_button(btn, Color("#D9CCB8"), AppConfig.TEXT_MUTED, 14, 2)
 		btn.pressed.connect(func() -> void:
 			sfx.play("tap_ok")
 			_launch_level(lvl_idx)
@@ -331,11 +447,183 @@ func _rebuild_level_buttons() -> void:
 		_levels_list_box.add_child(btn)
 
 
+func _build_memories_modal() -> void:
+	_memories_modal = _make_backdrop(Color(0.06, 0.18, 0.26, 0.78))
+	var card: PanelContainer = _make_card(_memories_modal, SandColorPalette.get_sand_color(AppConfig.COLOR_LAVENDER))
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	card.add_child(vb)
+
+	var heading: Label = Label.new()
+	heading.text = "Diario de Recuerdos de Camila"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 24)
+	heading.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(heading)
+
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 540)
+	vb.add_child(scroll)
+
+	_memories_body = VBoxContainer.new()
+	_memories_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_memories_body.add_theme_constant_override("separation", 12)
+	scroll.add_child(_memories_body)
+
+	var close_btn: Button = Button.new()
+	close_btn.text = "Cerrar Diario"
+	close_btn.custom_minimum_size = Vector2(0, 50)
+	close_btn.add_theme_font_size_override("font_size", 18)
+	AppConfig.style_juicy_button(close_btn, SandColorPalette.get_sand_color(AppConfig.COLOR_LAVENDER), Color("#FFFFFF"), 16, 4)
+	close_btn.pressed.connect(close_all_modals)
+	vb.add_child(close_btn)
+
+
+func _rebuild_memories_gallery() -> void:
+	if _memories_body == null:
+		return
+	for ch: Node in _memories_body.get_children():
+		ch.queue_free()
+
+	# 1. Player Stats & Chapter Badge Summary Card
+	var stats_card: PanelContainer = PanelContainer.new()
+	stats_card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF6E3"), AppConfig.WOOD_FRAME, 16, 2, 12))
+	_memories_body.add_child(stats_card)
+	var svb: VBoxContainer = VBoxContainer.new()
+	svb.add_theme_constant_override("separation", 4)
+	stats_card.add_child(svb)
+
+	var st_lbl: Label = Label.new()
+	st_lbl.text = "Progreso: %d/10 niveles  •  Victorias: %d  •  Derrotas: %d\nPostales: %d/2 (de 20 en campaña)  •  Recompensas únicas: %d" % [
+		save_manager.completed_levels.size(),
+		save_manager.total_victories,
+		save_manager.total_defeats,
+		save_manager.unlocked_postcards.size(),
+		save_manager.claimed_rewards.size(),
+	]
+	st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	st_lbl.add_theme_font_size_override("font_size", 14)
+	st_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	svb.add_child(st_lbl)
+
+	var has_ch1: bool = save_manager.has_badge("badge_dest_01")
+	var badge_lbl: Label = Label.new()
+	badge_lbl.text = "★ Distintivo obtenido: Recuerdo de Playa de las Cerezas" if has_ch1 else "☆ Distintivo pendiente: Completa los 10 niveles de Playa de las Cerezas"
+	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge_lbl.add_theme_font_size_override("font_size", 14)
+	badge_lbl.add_theme_color_override("font_color", Color("#0E8A50") if has_ch1 else AppConfig.TEXT_MUTED)
+	svb.add_child(badge_lbl)
+
+	# 2. First Two Live Postcards (Levels 5 & 10)
+	for pc: Dictionary in DestinationCatalog.get_postcards():
+		if not bool(pc["implemented"]):
+			continue
+		var pc_id: String = str(pc["id"])
+		var unlocked: bool = save_manager.is_postcard_unlocked(pc_id)
+
+		var pc_card: PanelContainer = PanelContainer.new()
+		pc_card.add_theme_stylebox_override(
+			"panel",
+			AppConfig.make_panel_style(Color("#FFFDF8") if unlocked else Color("#F3EAD9"), AppConfig.ACCENT_PEACH if unlocked else AppConfig.BORDER_COCOA, 18, 3, 10)
+		)
+		_memories_body.add_child(pc_card)
+
+		var pvb: VBoxContainer = VBoxContainer.new()
+		pvb.add_theme_constant_override("separation", 6)
+		pc_card.add_child(pvb)
+
+		var p_title: Label = Label.new()
+		p_title.text = "Postal Nivel %d — %s" % [int(pc["unlock_level"]), str(pc["title"]) if unlocked else "Recuerdo por descubrir"]
+		p_title.add_theme_font_size_override("font_size", 17)
+		p_title.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP if unlocked else AppConfig.TEXT_MUTED)
+		pvb.add_child(p_title)
+
+		if unlocked:
+			var tr: TextureRect = TextureRect.new()
+			tr.custom_minimum_size = Vector2(0, 210)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			var tex: Texture2D = load(str(pc["image_path"])) as Texture2D
+			if tex != null:
+				tr.texture = tex
+			pvb.add_child(tr)
+
+			var cap: Label = Label.new()
+			cap.text = str(pc["caption"])
+			cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			cap.add_theme_font_size_override("font_size", 14)
+			cap.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+			pvb.add_child(cap)
+
+			var view_btn: Button = Button.new()
+			view_btn.text = "Ampliar Postal"
+			view_btn.custom_minimum_size = Vector2(0, 42)
+			AppConfig.style_juicy_button(view_btn, SandColorPalette.get_sand_color(AppConfig.COLOR_SKY), Color("#FFFFFF"), 12, 3)
+			view_btn.pressed.connect(func() -> void: open_postcard_viewer(pc_id))
+			pvb.add_child(view_btn)
+		else:
+			# Non-spoiler sealed envelope placeholder
+			var lock_panel: PanelContainer = PanelContainer.new()
+			lock_panel.custom_minimum_size = Vector2(0, 110)
+			lock_panel.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E6D7BC"), AppConfig.BORDER_COCOA, 14, 2, 16))
+			var lock_lbl: Label = Label.new()
+			lock_lbl.text = "✉ Postal sellada\nCompleta el Nivel %d en Playa de las Cerezas para revelar este recuerdo de Camila." % int(pc["unlock_level"])
+			lock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lock_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lock_lbl.add_theme_font_size_override("font_size", 14)
+			lock_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+			lock_panel.add_child(lock_lbl)
+			pvb.add_child(lock_panel)
+
+	var note: Label = Label.new()
+	note.text = "18 postales adicionales llegarán con los próximos 9 destinos (Niveles 11–100).\nTodas las recompensas se obtienen jugando."
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 13)
+	note.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	_memories_body.add_child(note)
+
+
+func _build_postcard_viewer_modal() -> void:
+	_postcard_viewer_modal = _make_backdrop(Color(0.04, 0.10, 0.16, 0.86))
+	var card: PanelContainer = _make_card(_postcard_viewer_modal, AppConfig.ACCENT_LEMON)
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	card.add_child(vb)
+
+	_postcard_viewer_title = Label.new()
+	_postcard_viewer_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_postcard_viewer_title.add_theme_font_size_override("font_size", 24)
+	_postcard_viewer_title.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
+	vb.add_child(_postcard_viewer_title)
+
+	_postcard_viewer_img = TextureRect.new()
+	_postcard_viewer_img.custom_minimum_size = Vector2(0, 410)
+	_postcard_viewer_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_postcard_viewer_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	vb.add_child(_postcard_viewer_img)
+
+	_postcard_viewer_caption = Label.new()
+	_postcard_viewer_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_postcard_viewer_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_postcard_viewer_caption.add_theme_font_size_override("font_size", 16)
+	_postcard_viewer_caption.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(_postcard_viewer_caption)
+
+	var close_btn: Button = Button.new()
+	close_btn.text = "Volver al Diario"
+	close_btn.custom_minimum_size = Vector2(0, 50)
+	AppConfig.style_juicy_button(close_btn, SandColorPalette.get_sand_color(AppConfig.COLOR_MINT), Color("#FFFFFF"), 14, 4)
+	close_btn.pressed.connect(func() -> void: _postcard_viewer_modal.visible = false)
+	vb.add_child(close_btn)
+
+
 func _build_settings_modal() -> void:
 	_settings_modal = _make_backdrop(Color(0.06, 0.22, 0.28, 0.74))
 	var card: PanelContainer = _make_card(_settings_modal, AppConfig.ACCENT_LEMON)
 	var vb: VBoxContainer = VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
+	vb.add_theme_constant_override("separation", 12)
 	card.add_child(vb)
 
 	var heading: Label = Label.new()
@@ -391,8 +679,8 @@ func _build_settings_modal() -> void:
 
 	var reset_btn: Button = Button.new()
 	reset_btn.text = "Reiniciar progreso de niveles"
-	reset_btn.custom_minimum_size = Vector2(0, 48)
-	reset_btn.add_theme_font_size_override("font_size", 16)
+	reset_btn.custom_minimum_size = Vector2(0, 46)
+	reset_btn.add_theme_font_size_override("font_size", 15)
 	AppConfig.style_juicy_button(reset_btn, Color("#E7C6B6"), AppConfig.TEXT_DARK, 14, 3)
 	reset_btn.pressed.connect(func() -> void:
 		save_manager.reset_progress()
@@ -401,11 +689,20 @@ func _build_settings_modal() -> void:
 	)
 	vb.add_child(reset_btn)
 
+	# Discreet developer tools option tucked inside Settings (removed from main player screen!)
+	var dev_opt_btn: Button = Button.new()
+	dev_opt_btn.text = "Opciones de desarrollo (Laboratorios M0/M1)"
+	dev_opt_btn.custom_minimum_size = Vector2(0, 42)
+	dev_opt_btn.add_theme_font_size_override("font_size", 14)
+	AppConfig.style_juicy_button(dev_opt_btn, Color("#E9DFCE"), AppConfig.TEXT_MUTED, 12, 2)
+	dev_opt_btn.pressed.connect(open_dev_modal)
+	vb.add_child(dev_opt_btn)
+
 	var close_btn: Button = Button.new()
 	close_btn.text = "Listo"
-	close_btn.custom_minimum_size = Vector2(0, 54)
+	close_btn.custom_minimum_size = Vector2(0, 52)
 	close_btn.add_theme_font_size_override("font_size", 20)
-	AppConfig.style_juicy_button(close_btn, AppConfig.ACCENT_MINT, Color("#FFFFFF"), 16, 5)
+	AppConfig.style_juicy_button(close_btn, SandColorPalette.get_sand_color(AppConfig.COLOR_MINT), Color("#FFFFFF"), 16, 5)
 	close_btn.pressed.connect(close_all_modals)
 	vb.add_child(close_btn)
 
@@ -414,30 +711,22 @@ func _build_dev_modal() -> void:
 	_dev_modal = _make_backdrop(Color(0.08, 0.12, 0.16, 0.78))
 	var card: PanelContainer = _make_card(_dev_modal, AppConfig.BORDER_COCOA)
 	var vb: VBoxContainer = VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
+	vb.add_theme_constant_override("separation", 10)
 	card.add_child(vb)
 
 	var heading: Label = Label.new()
 	heading.text = "Laboratorios Técnicos (M0 / M1)"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 24)
+	heading.add_theme_font_size_override("font_size", 22)
 	vb.add_child(heading)
-
-	var sub: Label = Label.new()
-	sub.text = "Herramientas de diagnóstico mantenidas aparte del juego principal."
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub.add_theme_font_size_override("font_size", 14)
-	sub.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
-	vb.add_child(sub)
 
 	_add_dev_btn(vb, "M1 — Granular Physics & Collection Lab", GRANULAR_SCENE, AppConfig.ACCENT_ROSE)
 	_add_dev_btn(vb, "M0.4 — Vehicle 3D Playground", VEHICLE_SCENE, AppConfig.ACCENT_SKY)
 	_add_dev_btn(vb, "M0 — Vista Combinada 2D + 3D", COMBINED_SCENE, AppConfig.ACCENT_MINT)
 
 	var unlock_btn: Button = Button.new()
-	unlock_btn.text = "Dev: Desbloquear los 5 niveles"
-	unlock_btn.custom_minimum_size = Vector2(0, 48)
+	unlock_btn.text = "Dev: Desbloquear los 10 niveles (Playa)"
+	unlock_btn.custom_minimum_size = Vector2(0, 46)
 	AppConfig.style_juicy_button(unlock_btn, AppConfig.ACCENT_LEMON, AppConfig.TEXT_DARK, 14, 3)
 	unlock_btn.pressed.connect(func() -> void:
 		save_manager.highest_unlocked_level = LevelCatalog.LEVEL_COUNT
@@ -449,7 +738,7 @@ func _build_dev_modal() -> void:
 
 	var close_btn: Button = Button.new()
 	close_btn.text = "Cerrar"
-	close_btn.custom_minimum_size = Vector2(0, 48)
+	close_btn.custom_minimum_size = Vector2(0, 46)
 	AppConfig.style_juicy_button(close_btn, AppConfig.WOOD_FRAME, Color("#FFFFFF"), 14, 3)
 	close_btn.pressed.connect(close_all_modals)
 	vb.add_child(close_btn)
@@ -458,7 +747,7 @@ func _build_dev_modal() -> void:
 func _add_dev_btn(parent: VBoxContainer, label: String, scene_path: String, col: Color) -> void:
 	var btn: Button = Button.new()
 	btn.text = label
-	btn.custom_minimum_size = Vector2(0, 52)
+	btn.custom_minimum_size = Vector2(0, 48)
 	AppConfig.style_juicy_button(btn, col, Color("#FFFFFF"), 14, 4)
 	btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(scene_path))
 	parent.add_child(btn)
@@ -488,10 +777,10 @@ func _make_card(parent: Control, border_col: Color) -> PanelContainer:
 	parent.add_child(center)
 
 	var card: PanelContainer = PanelContainer.new()
-	card.custom_minimum_size = Vector2(610, 0)
+	card.custom_minimum_size = Vector2(616, 0)
 	card.add_theme_stylebox_override(
 		"panel",
-		AppConfig.make_panel_style(AppConfig.SURFACE_CARD, border_col, 26, 4, 22)
+		AppConfig.make_panel_style(AppConfig.SURFACE_CARD, border_col, 26, 4, 20)
 	)
 	center.add_child(card)
 	return card
@@ -523,11 +812,9 @@ class _MenuBeachBackdrop:
 				col = c_sand.lerp(c_gold, (t0 - 0.58) / 0.42)
 			draw_rect(Rect2(0.0, y0, r.size.x, h), col)
 
-		# Warm tropical sun glow in upper right
 		draw_circle(Vector2(r.size.x * 0.86, 86.0), 74.0, Color(1.0, 0.96, 0.72, 0.34))
 		draw_circle(Vector2(r.size.x * 0.86, 86.0), 46.0, Color(1.0, 0.95, 0.65, 0.52))
 
-		# Soft stylized clouds
 		var cloud: Color = Color(1.0, 1.0, 1.0, 0.40)
 		draw_circle(Vector2(110.0, 92.0), 44.0, cloud)
 		draw_circle(Vector2(165.0, 84.0), 54.0, cloud)

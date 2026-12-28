@@ -12,8 +12,8 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Hito actual** | **M3 — Gameplay Refinement & Journey Foundations** |
-| **Estado del hito** | **En desarrollo activo (M3.1–M3.3 completados y sincronizados)** |
-| **Porcentaje estimado de avance (M3)** | **50%** (M3.1 tránsito sin colisiones + M3.2 calibración cromática + M3.3 pulido visual/animaciones/UX verificados; siguen M3.4 catálogo 10 destinos y niveles 6–10, M3.5 diario de Camila/recompensas/Save v2 y M3.6 tests/benchmarks/APK) |
+| **Estado del hito** | **En desarrollo activo (M3.1–M3.5 completados y sincronizados)** |
+| **Porcentaje estimado de avance (M3)** | **80%** (M3.1–M3.5 completos: 10 niveles verificados con `0` colisiones en `12.544` ticks, 2 postales de Camila, galería de recuerdos, recompensas idempotentes, `SaveManager` v2 con migración M2 y `362/362` pruebas; falta M3.6: benchmarks activos, capturas/video, APK `0.4.0-m3` y reporte final `M3.md`) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
@@ -39,13 +39,20 @@
   - Bahías *drive-through* limpias con postes divisores de madera y etiquetas flotantes únicamente en bahías ocupadas (`%` / `⏳`).
   - Sombras de contacto bajo cada vehículo, vegetación tropical, rocas y conchas fuera del anillo vial, y dirección interpolada suave (`lerp_angle`) con balanceo lateral y cabeceo de suspensión en aceleración/frenado.
   - Vista previa verificada en `docs/reports/evidence/m3/02_m3_gameplay_polished.png` mostrando un bus largo azul circulando tras un bus largo amarillo con amplia holgura física real.
+- **M3.4 — Fundaciones de campaña Arcade 100 niveles y niveles 1–10 jugables (`destination_catalog.gd`, `sand_artwork_generator.gd`, `level_catalog.gd`):**
+  - Catálogo modular de 10 destinos temáticos (`1–100`): solo Destino 1 (*Playa de las Cerezas*, `1–10`) disponible; Destinos 2–10 (`11–100`) marcados honestamente como *Próximamente*.
+  - Cinco nuevos niveles originales (6: *Palmera al Sol*, 7: *Estrella de Mar*, 8: *Velero Tropical*, 9: *Piña Colada*, 10: *Atardecer de Despedida*), todos verificados en victoria (`0` granos), trampa de derrota y **`0` colisiones en `12.544` ticks**.
+- **M3.5 — Diario de Camila, recompensas idempotentes, `SaveManager` v2 y preparación de *Garage Challenge* (`save_manager.gd`, `main_menu.gd`, `game_level.gd`, `docs/GARAGE-CHALLENGE.md`):**
+  - Dos primeras postales originales consistentes con Camila: **Postal Nivel 5 (*Nuestro primer atardecer*)** y **Postal Nivel 10 (*Hasta pronto, playa*)**, galería de recuerdos sin spoilers, distintivo de capítulo y estadísticas de victorias/derrotas.
+  - Migración segura M2 (`v1`) → M3 (`v2`) sin pérdida de progreso, respaldo `.bak`, recuperación ante JSON corrupto, recompensas estrictamente idempotentes y clave aislada `garage_challenge`.
+  - Botón `Dev` retirado de la portada normal y movido a *Opciones de desarrollo* dentro de Ajustes.
 
 ---
 
 ## 3. Pruebas actuales
 
-- **Suite headless (`tests/run_tests.gd`):** **247/247 aserciones aprobadas (`0` fallos)**.
-- **Auditor continuo de tráfico (`tools/audit_traffic_collisions.gd`):** **PASS (`6.049` ticks, `0` colisiones)**.
+- **Suite headless (`tests/run_tests.gd`):** **362/362 aserciones aprobadas (`0` fallos)** (`151` M0/M1 + `116` M2 + `95` M3).
+- **Auditor continuo de tráfico (`tools/audit_traffic_collisions.gd`):** **PASS (`12.544` ticks en los 10 niveles, `0` colisiones)**.
 
 ---
 
