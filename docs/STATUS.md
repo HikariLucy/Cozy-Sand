@@ -12,8 +12,8 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Hito actual** | **M1 — Granular Physics Engine** |
-| **Estado del hito** | **En desarrollo activo (M1.1–M1.4 completados)** |
-| **Porcentaje estimado de avance (M1)** | **55%** (M1.1 dirty chunks, M1.2 GPU shader, M1.3 física gradual + 3 ilustraciones y M1.4 extracción selectiva completados) |
+| **Estado del hito** | **En desarrollo activo (M1.1–M1.5 completados)** |
+| **Porcentaje estimado de avance (M1)** | **68%** (M1.1–M1.4 + M1.5 laboratorio visual de recolección completados) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
@@ -42,6 +42,10 @@
 - **M1.4 — Extracción selectiva por color (`scripts/sand/sand_collector.gd`, `scripts/sand/sand_simulation.gd`):**
   - Contrato desacoplado `SandCollector` preparado para múltiples recolectores simultáneos (base para la estación de 5 vehículos en M3).
   - Extracción estricta únicamente del color solicitado y únicamente de granos físicamente accesibles en `region_y` (cero túneles a través de capas, cero superación de capacidad, consumo lógico único y estado `WAITING_FOR_COLOR` cuando el color es inaccesible).
+- **M1.5 — Laboratorio visual de recolección (`scripts/sand/granular_playground.gd`, `scripts/ui/perf_overlay.gd`):**
+  - Selector de las 3 ilustraciones originales y resoluciones (`128×128`, `192×192`, `256×256`).
+  - 5 recolectores de prueba con colores, capacidades, activación/desactivación individual, barras de llenado, estados en vivo y flujo visual decorativo de granos hacia cada recolector.
+  - Presets `Lenta` / `Normal` / `Rápida`, controles independientes de velocidad, gravedad y caudal, selector `M1 GPU` vs `M0 CPU`, y panel de diagnóstico ocultable.
 
 ---
 
