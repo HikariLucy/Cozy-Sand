@@ -12,8 +12,8 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Hito actual** | **M2 — Vehicle Puzzle Engine & Playable Vertical Slice ("Cozy Sand Summer")** |
-| **Estado del hito** | **En desarrollo activo (subhito M2.1–M2.3 sincronizado)** |
-| **Porcentaje estimado de avance (M2)** | **40%** (motor de puzzle 8-direcciones + SAT swept-OBB, 5 niveles verificados, Camila 3 ilustraciones, SFX procedurales, guardado offline listos; faltan escena jugable vertical, menú principal tropical, tests M2, benchmarks activos, evidencias y APK M2) |
+| **Estado del hito** | **En desarrollo activo (escena jugable y menú principal sincronizados)** |
+| **Porcentaje estimado de avance (M2)** | **60%** (escena jugable vertical completa `game_level.tscn` + menú principal tropical `main.tscn` implementados; faltan suite de tests M2, benchmarks de partida activa, evidencias visuales/video, APK M2 y reporte final) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
@@ -35,6 +35,8 @@
   4. *Castillo de Arena* (24 vehículos, 7.873 granos) — `[WIN OK]` 825 ticks + `[DEFEAT TRAP OK]`
   5. *Cerezas de Camila* (30 vehículos, 7.861 granos) — `[WIN OK]` 1.303 ticks + `[DEFEAT TRAP OK]`
 - **Audio procedural y persistencia offline (`scripts/core/sound_fx.gd`, `scripts/persistence/save_manager.gd`):** efectos táctiles sintetizados en PCM WAV en memoria + vibración + guardado JSON local 100% offline.
+- **Escena jugable vertical completa (`scenes/gameplay/game_level.tscn`, `scripts/gameplay/game_level.gd`):** cuadro superior de madera con arena GPU Dual-R8, barra de progreso y controles compactos; `SubViewport` 3D tropical unificado (océano turquesa, playa dorada, palmeras 3D, sombrillas, carretera perimetral, estación de 5 bahías con indicadores flotantes y estacionamiento irregular); chorros decorativos de arena cayendo hacia el vehículo recolector; overlays de Victoria y Derrota con Camila y recuerdo de la ilustración; modal de Ajustes.
+- **Menú Principal "Cozy Sand Summer" (`scenes/main/main.tscn`, `scripts/core/main_menu.gd`):** presentación tropical con Camila como protagonista, botón principal Jugar/Continuar, selector de los 5 niveles con estado de desbloqueo/completado, modal de Ajustes y acceso discreto `Dev` separado para laboratorios M0/M1.
 
 ---
 
