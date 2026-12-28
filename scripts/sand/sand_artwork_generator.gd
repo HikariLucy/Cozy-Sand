@@ -9,12 +9,17 @@ const ARTWORK_FLOWER: String = "flower_leaves"
 const ARTWORK_KITTY: String = "sleeping_kitty"
 const ARTWORK_SUNDAE: String = "pastel_sundae"
 
-# M2 Playable Campaign Artworks (5 original Cozy Sand Summer levels)
+# M2/M3 Playable Campaign Artworks — Destination 1: Playa de las Cerezas (Levels 1-10)
 const ARTWORK_SUMMER_STRAWBERRY: String = "summer_strawberry"
 const ARTWORK_RAINBOW_ICECREAM: String = "rainbow_icecream"
 const ARTWORK_BEACH_KITTY: String = "beach_kitty"
 const ARTWORK_SANDCASTLE: String = "sandcastle"
 const ARTWORK_CAMILAS_CHERRIES: String = "camilas_cherries"
+const ARTWORK_SUNNY_PALM: String = "sunny_palm"
+const ARTWORK_STARFISH_COVE: String = "starfish_cove"
+const ARTWORK_TROPICAL_SAILBOAT: String = "tropical_sailboat"
+const ARTWORK_PINEAPPLE_JUICE: String = "pineapple_juice"
+const ARTWORK_SUNSET_FAREWELL: String = "sunset_farewell"
 
 
 static func get_m1_artwork_catalog() -> Array[Dictionary]:
@@ -43,6 +48,16 @@ static func populate_by_key(sim: SandSimulation, key: String, p_seed: int = 2026
 			populate_sandcastle(sim, p_seed)
 		ARTWORK_CAMILAS_CHERRIES:
 			populate_camilas_cherries(sim, p_seed)
+		ARTWORK_SUNNY_PALM:
+			populate_sunny_palm(sim, p_seed)
+		ARTWORK_STARFISH_COVE:
+			populate_starfish_cove(sim, p_seed)
+		ARTWORK_TROPICAL_SAILBOAT:
+			populate_tropical_sailboat(sim, p_seed)
+		ARTWORK_PINEAPPLE_JUICE:
+			populate_pineapple_juice(sim, p_seed)
+		ARTWORK_SUNSET_FAREWELL:
+			populate_sunset_farewell(sim, p_seed)
 		_:
 			populate_pastel_sundae(sim, p_seed)
 
@@ -328,6 +343,202 @@ static func populate_camilas_cherries(sim: SandSimulation, p_seed: int = 2026405
 				if Vector2(nx - 0.28, ny - 0.60).length() < 0.036 or Vector2(nx - 0.62, ny - 0.63).length() < 0.036:
 					cid = AppConfig.COLOR_PEACH
 
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_sunny_palm(sim: SandSimulation, p_seed: int = 2026406) -> void:
+	## Level 6 — Palmera al Sol (5 colors: Lemon, Peach, Sky, Mint, Strawberry).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_SKY
+			if ny >= 0.80:
+				cid = AppConfig.COLOR_LEMON
+			elif ny >= 0.66:
+				cid = AppConfig.COLOR_PEACH
+			if Vector2(nx - 0.22, ny - 0.24).length() < 0.105:
+				cid = AppConfig.COLOR_LEMON
+			var trunk_cx: float = 0.56 - 0.14 * sin((ny - 0.34) * 2.5)
+			if ny >= 0.34 and ny <= 0.84 and absf(nx - trunk_cx) < lerpf(0.036, 0.058, (ny - 0.34) / 0.50):
+				cid = AppConfig.COLOR_PEACH
+			var dx: float = nx - 0.56
+			var dy: float = ny - 0.34
+			var rad: float = Vector2(dx, dy).length()
+			if rad < 0.30 and ny < 0.54:
+				var ang: float = atan2(dy, dx)
+				var frond_wave: float = absf(sin(ang * 3.0 + 0.35))
+				if rad < 0.10 + 0.20 * frond_wave:
+					cid = AppConfig.COLOR_MINT
+			if Vector2(nx - 0.53, ny - 0.38).length() < 0.042 or Vector2(nx - 0.61, ny - 0.39).length() < 0.042:
+				cid = AppConfig.COLOR_STRAWBERRY
+			if Vector2(nx - 0.28, ny - 0.78).length() < 0.065 or Vector2(nx - 0.78, ny - 0.76).length() < 0.058:
+				cid = AppConfig.COLOR_STRAWBERRY
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_starfish_cove(sim: SandSimulation, p_seed: int = 2026407) -> void:
+	## Level 7 — Estrella de Mar (5 colors: Sky, Lemon, Mint, Peach, Strawberry).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_SKY
+			if ny >= 0.74:
+				cid = AppConfig.COLOR_LEMON
+			elif ny >= 0.62:
+				cid = AppConfig.COLOR_MINT
+			if ny >= 0.36 and (absf(nx - (0.14 + 0.025 * sin(ny * 16.0))) < 0.032 or absf(nx - (0.86 + 0.025 * cos(ny * 16.0))) < 0.032):
+				cid = AppConfig.COLOR_MINT
+			var dx: float = nx - 0.50
+			var dy: float = ny - 0.50
+			var r: float = Vector2(dx, dy).length()
+			var ang: float = atan2(dy, dx) + PI * 0.5
+			var star_r: float = 0.20 + 0.14 * cos(ang * 5.0)
+			if r <= star_r:
+				cid = AppConfig.COLOR_PEACH if r <= star_r * 0.62 else AppConfig.COLOR_STRAWBERRY
+				if r > 0.16 and r < 0.24 and cos(ang * 5.0) > 0.80:
+					cid = AppConfig.COLOR_LEMON
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_tropical_sailboat(sim: SandSimulation, p_seed: int = 2026408) -> void:
+	## Level 8 — Velero Tropical (5 colors: Sky, Mint, Strawberry, Lemon, Lavender).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_LAVENDER
+			if ny >= 0.72 + 0.02 * sin(nx * PI * 6.0):
+				cid = AppConfig.COLOR_SKY
+			elif ny >= 0.62:
+				cid = AppConfig.COLOR_MINT
+			if Vector2(nx - 0.78, ny - 0.24).length() < 0.095:
+				cid = AppConfig.COLOR_LEMON
+			if ny >= 0.64 and ny <= 0.79:
+				var ht: float = (ny - 0.64) / 0.15
+				var hw: float = lerpf(0.28, 0.19, ht)
+				if absf(nx - 0.50) <= hw:
+					cid = AppConfig.COLOR_LEMON if ny < 0.68 else AppConfig.COLOR_STRAWBERRY
+			if ny >= 0.20 and ny <= 0.64 and absf(nx - 0.49) <= 0.018:
+				cid = AppConfig.COLOR_LEMON
+			if ny >= 0.22 and ny <= 0.61:
+				var st: float = (ny - 0.22) / 0.39
+				if nx > 0.51 and nx <= 0.51 + 0.27 * st:
+					cid = AppConfig.COLOR_STRAWBERRY
+				if nx < 0.47 and nx >= 0.47 - 0.20 * st and ny >= 0.30:
+					cid = AppConfig.COLOR_LEMON
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_pineapple_juice(sim: SandSimulation, p_seed: int = 2026409) -> void:
+	## Level 9 — Piña Colada (5 colors: Peach, Lemon, Sky, Mint, Lavender).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_SKY
+			if ny >= 0.80:
+				cid = AppConfig.COLOR_PEACH
+			elif ny >= 0.68:
+				cid = AppConfig.COLOR_LAVENDER
+			var pdx: float = (nx - 0.50) / 0.23
+			var pdy: float = (ny - 0.62) / 0.24
+			if pdx * pdx + pdy * pdy <= 1.0:
+				var d1: int = int(floor((nx + ny) * 18.0)) % 3
+				var d2: int = int(floor((nx - ny + 2.0) * 18.0)) % 3
+				cid = AppConfig.COLOR_PEACH if (d1 == 0 or d2 == 0) else AppConfig.COLOR_LEMON
+			if ny >= 0.18 and ny <= 0.42:
+				var ct: float = (ny - 0.18) / 0.24
+				if absf(nx - 0.50) <= 0.07 * ct + 0.025:
+					cid = AppConfig.COLOR_MINT
+				elif ny >= 0.25 and (absf(nx - (0.50 - 0.14 * (1.0 - ct))) <= 0.045 or absf(nx - (0.50 + 0.14 * (1.0 - ct))) <= 0.045):
+					cid = AppConfig.COLOR_MINT
+			if Vector2((nx - 0.76) * 1.1, (ny - 0.28) * 1.6).length() < 0.13 and ny <= 0.30:
+				cid = AppConfig.COLOR_LAVENDER
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_sunset_farewell(sim: SandSimulation, p_seed: int = 2026410) -> void:
+	## Level 10 — Atardecer de Despedida (Destination 1 Finale — 5 colors: Peach, Strawberry, Lemon, Lavender, Mint).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_LAVENDER
+			if ny >= 0.80:
+				cid = AppConfig.COLOR_PEACH
+			elif ny >= 0.64:
+				cid = AppConfig.COLOR_STRAWBERRY
+			elif ny >= 0.44:
+				cid = AppConfig.COLOR_PEACH
+			var sun_d: float = Vector2(nx - 0.50, ny - 0.52).length()
+			if sun_d < 0.19 and ny <= 0.64:
+				cid = AppConfig.COLOR_LEMON
+			if ny > 0.64 and ny < 0.88:
+				var ref_w: float = lerpf(0.18, 0.06, (ny - 0.64) / 0.24)
+				if absf(nx - 0.50) <= ref_w and (int(y / 3) % 2 == 0):
+					cid = AppConfig.COLOR_LEMON
+			if (nx < 0.22 and ny > 0.24 and ny < 0.44) or (nx > 0.78 and ny > 0.26 and ny < 0.46):
+				if Vector2((nx - (0.10 if nx < 0.5 else 0.90)) * 1.1, (ny - 0.34) * 1.4).length() < 0.17:
+					cid = AppConfig.COLOR_MINT
+			if ny >= 0.42 and ny <= 0.84 and (absf(nx - 0.10) < 0.032 or absf(nx - 0.90) < 0.032):
+				cid = AppConfig.COLOR_MINT
 			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
 	_finalize_m1_artwork(sim)
 

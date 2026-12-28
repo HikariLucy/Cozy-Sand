@@ -124,3 +124,28 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m2-debug.apk
 ```
 *(O copiar `build\android\cozy-sand-m2-debug.apk` al almacenamiento interno e instalar desde la app Archivos.)*
+
+---
+
+## 8. Compilación Android en M3 (`0.4.0-m3`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m3-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand` (conservado para actualización directa sobre M2 con migración automática `v1 → v2` de `SaveManager`)
+- **Versión:** `0.4.0-m3` (`versionCode=4`)
+- **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100% offline) • Orientación vertical (`handheld/orientation=1`) • `gl_compatibility`
+- **Tamaño:** `31,53 MB` (`33.061.949 bytes`)
+- **SHA256:** `B923E434E83D3611B3D92B18909E93637804E391DBD1F93FE0AE6A8F55C9A245`
+- **Estado de validación física:** **Pendiente de prueba física en dispositivo** (`adb devices -l` no detectó ningún teléfono conectado durante el cierre de M3; la APK quedó firmada, verificada y lista para instalación inmediata con `adb install -r` conservando el guardado M2 real del propietario).
+
+### Comando de exportación M3 (PowerShell)
+```powershell
+New-Item -ItemType Directory -Force -Path build\android | Out-Null
+& "C:\Users\FGS\Tools\godot-4.8-stable\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m3-debug.apk"
+```
+
+### Instalación y actualización sin pérdida de progreso (PowerShell / ADB)
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices -l
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m3-debug.apk
+```
+*(El modificador `-r` actualiza la app conservando `user://cozy_sand_save.json` para que `SaveManager` migre automáticamente el progreso M2 a formato v2 con respaldo `.bak`.)*

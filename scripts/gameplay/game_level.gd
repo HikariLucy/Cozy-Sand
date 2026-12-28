@@ -29,6 +29,7 @@ var _margin: MarginContainer = null
 var _level_title_lbl: Label = null
 var _progress_bar: ProgressBar = null
 var _station_badge_lbl: Label = null
+var _station_pips: Array[Panel] = []
 var _sand_rect: TextureRect = null
 var _sand_frame_panel: PanelContainer = null
 
@@ -53,6 +54,8 @@ var _stream_overlay: _SandStreamCanvas = null
 var _victory_overlay: Control = null
 var _victory_souvenir_rect: TextureRect = null
 var _victory_subtitle_lbl: Label = null
+var _victory_reward_banner: PanelContainer = null
+var _victory_reward_lbl: Label = null
 var _victory_next_btn: Button = null
 
 var _defeat_overlay: Control = null
@@ -164,7 +167,7 @@ func _process(delta: float) -> void:
 	renderer.apply_to_texture_rect(_sand_rect, session.sim, false)
 	_render_sync_ms = float(Time.get_ticks_usec() - tr0) / 1000.0
 
-	_sync_3d_vehicles()
+	_sync_3d_vehicles(delta)
 	_spawn_sand_streams()
 	_process_session_events()
 	_update_hud_and_bays()
@@ -187,25 +190,26 @@ func _build_ui() -> void:
 	main_vbox.add_theme_constant_override("separation", 8)
 	_margin.add_child(main_vbox)
 
-	# --- TOP BAR (Compact, Clean, Mobile-Friendly) ---
+	# --- TOP BAR (Clean Mobile Icons, Zero Awkward Abbreviations, Safe-Area Aware) ---
 	var top_bar: HBoxContainer = HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 8)
 	main_vbox.add_child(top_bar)
 
 	var home_btn: Button = Button.new()
-	home_btn.text = "Inicio"
-	home_btn.custom_minimum_size = Vector2(82, 48)
-	home_btn.add_theme_font_size_override("font_size", 16)
-	AppConfig.style_juicy_button(home_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 14, 4)
+	home_btn.text = "⌂"
+	home_btn.tooltip_text = "Volver al Inicio"
+	home_btn.custom_minimum_size = Vector2(56, 50)
+	home_btn.add_theme_font_size_override("font_size", 24)
+	AppConfig.style_juicy_button(home_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 15, 4)
 	home_btn.pressed.connect(_on_go_home)
 	top_bar.add_child(home_btn)
 
-	# Center Level Pill + Sleek Progress Bar
+	# Center Level Pill + Sleek Progress Bar + 5 Color-Coded Station Pips
 	var title_card: PanelContainer = PanelContainer.new()
 	title_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_card.add_theme_stylebox_override(
 		"panel",
-		AppConfig.make_panel_style(AppConfig.SURFACE_CARD, AppConfig.WOOD_FRAME, 16, 2, 6)
+		AppConfig.make_panel_style(AppConfig.SURFACE_CARD, AppConfig.WOOD_FRAME, 16, 2, 7)
 	)
 	top_bar.add_child(title_card)
 
@@ -224,10 +228,20 @@ func _build_ui() -> void:
 	_level_title_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 	title_row.add_child(_level_title_lbl)
 
+	var pips_row: HBoxContainer = HBoxContainer.new()
+	pips_row.add_theme_constant_override("separation", 4)
+	title_row.add_child(pips_row)
+	_station_pips.clear()
+	for _pi: int in range(PuzzleSession.STATION_SLOT_COUNT):
+		var pip: Panel = Panel.new()
+		pip.custom_minimum_size = Vector2(12, 12)
+		pip.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E9D7B7"), AppConfig.WOOD_FRAME, 6, 1, 0))
+		pips_row.add_child(pip)
+		_station_pips.append(pip)
+
 	_station_badge_lbl = Label.new()
 	_station_badge_lbl.text = "0/5"
-	_station_badge_lbl.add_theme_font_size_override("font_size", 14)
-	_station_badge_lbl.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
+	_station_badge_lbl.visible = false
 	title_row.add_child(_station_badge_lbl)
 
 	_progress_bar = ProgressBar.new()
@@ -235,48 +249,50 @@ func _build_ui() -> void:
 	_progress_bar.max_value = 100.0
 	_progress_bar.value = 0.0
 	_progress_bar.show_percentage = false
-	_progress_bar.custom_minimum_size = Vector2(0, 12)
+	_progress_bar.custom_minimum_size = Vector2(0, 11)
 	var pbg: StyleBoxFlat = StyleBoxFlat.new()
 	pbg.bg_color = Color("#F3DEC0")
 	pbg.set_corner_radius_all(6)
 	var pfill: StyleBoxFlat = StyleBoxFlat.new()
-	pfill.bg_color = AppConfig.ACCENT_MINT
+	pfill.bg_color = SandColorPalette.get_ui_accent_color(AppConfig.COLOR_MINT)
 	pfill.set_corner_radius_all(6)
 	_progress_bar.add_theme_stylebox_override("background", pbg)
 	_progress_bar.add_theme_stylebox_override("fill", pfill)
 	title_vb.add_child(_progress_bar)
 
 	var restart_btn: Button = Button.new()
-	restart_btn.text = "Rein."
-	restart_btn.custom_minimum_size = Vector2(68, 48)
-	restart_btn.add_theme_font_size_override("font_size", 15)
-	AppConfig.style_juicy_button(restart_btn, AppConfig.ACCENT_PEACH, Color("#FFFFFF"), 14, 4)
+	restart_btn.text = "↻"
+	restart_btn.tooltip_text = "Reiniciar Nivel"
+	restart_btn.custom_minimum_size = Vector2(56, 50)
+	restart_btn.add_theme_font_size_override("font_size", 24)
+	AppConfig.style_juicy_button(restart_btn, AppConfig.ACCENT_PEACH, Color("#FFFFFF"), 15, 4)
 	restart_btn.pressed.connect(_on_restart_pressed)
 	top_bar.add_child(restart_btn)
 
 	var settings_btn: Button = Button.new()
-	settings_btn.text = "Ajust."
-	settings_btn.custom_minimum_size = Vector2(72, 48)
-	settings_btn.add_theme_font_size_override("font_size", 15)
-	AppConfig.style_juicy_button(settings_btn, AppConfig.ACCENT_LEMON, AppConfig.TEXT_DARK, 14, 4)
+	settings_btn.text = "⚙"
+	settings_btn.tooltip_text = "Ajustes"
+	settings_btn.custom_minimum_size = Vector2(56, 50)
+	settings_btn.add_theme_font_size_override("font_size", 22)
+	AppConfig.style_juicy_button(settings_btn, AppConfig.ACCENT_LEMON, AppConfig.TEXT_DARK, 15, 4)
 	settings_btn.pressed.connect(open_settings)
 	top_bar.add_child(settings_btn)
 
-	# --- TOP ~35% ZONE: SCULPTED WOODEN SAND ARTWORK FRAME ---
+	# --- TOP ~36% ZONE: GENEROUS SCULPTED WOODEN SAND ARTWORK FRAME ---
 	var sand_center: CenterContainer = CenterContainer.new()
 	sand_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_vbox.add_child(sand_center)
 
 	_sand_frame_panel = PanelContainer.new()
 	var frame_style: StyleBoxFlat = StyleBoxFlat.new()
-	frame_style.bg_color = AppConfig.WOOD_FRAME
-	frame_style.border_color = AppConfig.WOOD_DARK
-	frame_style.set_border_width_all(4)
-	frame_style.border_width_bottom = 9
-	frame_style.set_corner_radius_all(22)
-	frame_style.shadow_color = Color(0.18, 0.10, 0.03, 0.28)
-	frame_style.shadow_size = 8
-	frame_style.shadow_offset = Vector2(0.0, 4.0)
+	frame_style.bg_color = Color("#BA7B3E")
+	frame_style.border_color = Color("#7A461C")
+	frame_style.set_border_width_all(5)
+	frame_style.border_width_bottom = 11
+	frame_style.set_corner_radius_all(24)
+	frame_style.shadow_color = Color(0.14, 0.08, 0.02, 0.34)
+	frame_style.shadow_size = 10
+	frame_style.shadow_offset = Vector2(0.0, 5.0)
 	frame_style.content_margin_left = 10
 	frame_style.content_margin_right = 10
 	frame_style.content_margin_top = 10
@@ -287,8 +303,8 @@ func _build_ui() -> void:
 	var inner_tray: PanelContainer = PanelContainer.new()
 	var inner_style: StyleBoxFlat = StyleBoxFlat.new()
 	inner_style.bg_color = Color("#FFF9ED")
-	inner_style.border_color = Color("#9F6735")
-	inner_style.set_border_width_all(2)
+	inner_style.border_color = Color("#8D5627")
+	inner_style.set_border_width_all(3)
 	inner_style.set_corner_radius_all(12)
 	inner_style.content_margin_left = 2
 	inner_style.content_margin_right = 2
@@ -298,7 +314,7 @@ func _build_ui() -> void:
 	_sand_frame_panel.add_child(inner_tray)
 
 	_sand_rect = TextureRect.new()
-	_sand_rect.custom_minimum_size = Vector2(336, 336)
+	_sand_rect.custom_minimum_size = Vector2(376, 376)
 	_sand_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sand_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_sand_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -424,15 +440,15 @@ func _setup_3d_world() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("#24B9CB")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#FFF4E2")
+	env.ambient_light_color = Color("#F5F8FC")
 	env.ambient_light_energy = 0.28
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env_node.environment = env
 	_world_root.add_child(env_node)
 
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.light_color = Color("#FFF3D8")
-	sun.light_energy = 0.56
+	sun.light_color = Color("#FFF9F0")
+	sun.light_energy = 0.54
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -467,86 +483,108 @@ func _rebuild_3d_environment() -> void:
 	_bay_rim_meshes.clear()
 
 	var bounds: Rect2 = session.lot_bounds
+	var perim: Rect2 = session.get_perimeter_rect()
+	var perim_l: float = perim.position.x
+	var perim_r: float = perim.position.x + perim.size.x
+	var perim_b: float = perim.position.y + perim.size.y
 	var lot_cx: float = bounds.position.x + bounds.size.x * 0.5
 	var lot_cz: float = bounds.position.y + bounds.size.y * 0.5
 	var lot_w: float = bounds.size.x
 	var lot_h: float = bounds.size.y
+	var road_w: float = 1.65
 
 	# 1. Rich Turquoise Ocean Plane (calibrated albedo for gl_compatibility directional + ambient light)
-	_add_3d_box(_env_root, Vector3(60.0, 0.1, 60.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#1597AA"), 0.40), false)
+	_add_3d_box(_env_root, Vector3(72.0, 0.1, 72.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#1597AA"), 0.40), false)
 
 	# 2. Soft Ocean Foam Shoreline Band
-	var island_w: float = maxf(lot_w + 5.6, 17.5)
-	var island_top: float = PuzzleSession.STATION_Z - 2.3
-	var island_bot: float = bounds.position.y + bounds.size.y + 3.4
+	var island_w: float = maxf((perim_r - perim_l) + 5.2, 22.0)
+	var island_top: float = PuzzleSession.DEPART_ROAD_Z - 1.45
+	var island_bot: float = perim_b + 2.4
 	var island_h: float = island_bot - island_top
 	var island_cz: float = (island_top + island_bot) * 0.5
-	_add_3d_box(_env_root, Vector3(island_w + 1.3, 0.12, island_h + 1.3), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#B2E8EE"), 0.62), false)
+	_add_3d_box(_env_root, Vector3(island_w + 1.5, 0.12, island_h + 1.5), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#B2E8EE"), 0.62), false)
 
 	# 3. Warm Golden Tropical Beach Sand Island
 	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(Color("#D6AE66"), 0.92), false)
 
-	# 4. Perimeter Boardwalk / Beach Road connecting parking lot -> station -> exit
+	# 4. One-Way Clockwise Perimeter Boardwalk + Dedicated Drive-Through Departure Boulevard
 	var road_mat: StandardMaterial3D = _mat(Color("#6F645B"), 0.90)
 	var dash_mat: StandardMaterial3D = _mat(Color("#E8DEC8"), 0.72)
-	var perim_l: float = bounds.position.x - 0.85
-	var perim_r: float = bounds.position.x + bounds.size.x + 0.85
-	var perim_b: float = bounds.position.y + bounds.size.y + 0.75
-	var road_w: float = 1.45
 
-	# Horizontal station transit lane (ROAD_Z) extending out to exit
-	var top_lane_len: float = (session.exit_road_x + 4.0) - (perim_l - 1.2)
-	var top_lane_cx: float = ((perim_l - 1.2) + (session.exit_road_x + 4.0)) * 0.5
+	# Arrival horizontal station road (ROAD_Z = -4.60, one-way Eastbound)
+	var top_lane_len: float = (perim_r - perim_l) + road_w
+	var top_lane_cx: float = (perim_l + perim_r) * 0.5
 	_add_3d_box(_env_root, Vector3(top_lane_len, 0.08, road_w), Vector3(top_lane_cx, -0.05, PuzzleSession.ROAD_Z), road_mat, false)
 
-	# Dashed cream lane markers along ROAD_Z
-	var dash_x: float = perim_l
-	while dash_x < session.exit_road_x + 2.0:
+	# Dedicated coastal departure boulevard (DEPART_ROAD_Z = -11.20, one-way Eastbound off-screen!)
+	var dep_x0: float = PuzzleSession.STATION_SLOT_XS[0] - 1.6
+	var dep_x1: float = session.exit_road_x + 4.0
+	_add_3d_box(_env_root, Vector3(dep_x1 - dep_x0, 0.08, road_w), Vector3((dep_x0 + dep_x1) * 0.5, -0.05, PuzzleSession.DEPART_ROAD_Z), road_mat, false)
+
+	# Dashed cream lane markers along ROAD_Z & DEPART_ROAD_Z
+	var dash_x: float = perim_l + 0.6
+	while dash_x < perim_r - 0.5:
 		_add_3d_box(_env_root, Vector3(0.75, 0.02, 0.12), Vector3(dash_x, 0.0, PuzzleSession.ROAD_Z), dash_mat, false)
 		dash_x += 1.65
+	var dep_dx: float = dep_x0 + 0.6
+	while dep_dx < dep_x1 - 0.5:
+		_add_3d_box(_env_root, Vector3(0.75, 0.02, 0.12), Vector3(dep_dx, 0.0, PuzzleSession.DEPART_ROAD_Z), dash_mat, false)
+		dep_dx += 1.65
 
 	# Left, right, and bottom perimeter road segments around parking lot
 	var side_len: float = (perim_b - PuzzleSession.ROAD_Z) + road_w
 	var side_cz: float = (PuzzleSession.ROAD_Z + perim_b) * 0.5
 	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_l, -0.05, side_cz), road_mat, false)
 	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_r, -0.05, side_cz), road_mat, false)
-	_add_3d_box(_env_root, Vector3((perim_r - perim_l) + road_w, 0.08, road_w), Vector3(lot_cx, -0.05, perim_b), road_mat, false)
+	_add_3d_box(_env_root, Vector3((perim_r - perim_l) + road_w, 0.08, road_w), Vector3(top_lane_cx, -0.05, perim_b), road_mat, false)
 
-	# 5. Beachfront Parking Lot Pad (warm terracotta sand-stone surface + wooden curb frame for crisp vehicle contrast)
-	_add_3d_box(_env_root, Vector3(lot_w + 0.25, 0.09, lot_h + 0.25), Vector3(lot_cx, -0.055, lot_cz), _mat(Color("#9A693C"), 0.88), false)
-	_add_3d_box(_env_root, Vector3(lot_w - 0.08, 0.10, lot_h - 0.08), Vector3(lot_cx, -0.045, lot_cz), _mat(Color("#C2A27A"), 0.92), false)
+	# 5. Beachfront Parking Lot Pad (warm sand-stone surface + sculpted stone curb + inner lane border)
+	_add_3d_box(_env_root, Vector3(lot_w + 0.50, 0.10, lot_h + 0.50), Vector3(lot_cx, -0.055, lot_cz), _mat(Color("#8E623A"), 0.88), false)
+	_add_3d_box(_env_root, Vector3(lot_w - 0.06, 0.11, lot_h - 0.06), Vector3(lot_cx, -0.044, lot_cz), _mat(Color("#B29470"), 0.94), false)
+	# Subtle warm stone inner trim border
+	_add_3d_box(_env_root, Vector3(lot_w - 0.36, 0.015, 0.08), Vector3(lot_cx, 0.016, bounds.position.y + 0.16), dash_mat, false)
+	_add_3d_box(_env_root, Vector3(lot_w - 0.36, 0.015, 0.08), Vector3(lot_cx, 0.016, bounds.position.y + bounds.size.y - 0.16), dash_mat, false)
 
-	# 6. Five-Slot Wooden Beach Collection Station (z = STATION_Z)
-	_add_3d_box(_env_root, Vector3(11.6, 0.14, 2.35), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(Color("#A9703A"), 0.85), false)
-	_add_3d_box(_env_root, Vector3(11.3, 0.04, 0.16), Vector3(0.0, 0.02, PuzzleSession.STATION_Z - 1.08), _mat(Color("#73441E"), 0.85), false)
+	# 6. Five-Slot Drive-Through Wooden Beach Collection Terminal (sized for LONG_BUS: L=3.72, spacing=2.60!)
+	var term_w: float = (PuzzleSession.STATION_SLOT_XS[PuzzleSession.STATION_SLOT_COUNT - 1] - PuzzleSession.STATION_SLOT_XS[0]) + 2.8
+	_add_3d_box(_env_root, Vector3(term_w, 0.14, 4.16), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(Color("#9D6532"), 0.86), false)
+	var post_mat: StandardMaterial3D = _mat(Color("#76461D"), 0.85)
 
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var sx: float = PuzzleSession.STATION_SLOT_XS[i]
-		# Recessed warm cream-sand bay floor
-		_add_3d_box(_env_root, Vector3(1.80, 0.06, 1.92), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(Color("#DECAA5"), 0.84), false)
-		# Dynamic color-coded front status rim
+		# Drive-through recessed warm sand-stone bay floor sized for LONG_BUS
+		_add_3d_box(_env_root, Vector3(1.88, 0.06, 3.88), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(Color("#CCB58E"), 0.86), false)
+		# Wooden deck divider posts flanking bays (strictly outside bay footprint, never overlapping!)
+		if i < PuzzleSession.STATION_SLOT_COUNT - 1:
+			var div_x: float = (sx + PuzzleSession.STATION_SLOT_XS[i + 1]) * 0.5
+			_add_3d_box(_env_root, Vector3(0.18, 0.14, 3.70), Vector3(div_x, 0.04, PuzzleSession.STATION_Z), post_mat, false)
+		# Dynamic color-coded front & rear status rim strips
 		var rim_mesh: MeshInstance3D = _add_3d_box(
 			_env_root,
-			Vector3(1.76, 0.09, 0.20),
-			Vector3(sx, 0.03, PuzzleSession.STATION_Z - 0.92),
-			_mat(Color("#E3C28D"), 0.55),
+			Vector3(1.84, 0.09, 0.24),
+			Vector3(sx, 0.03, PuzzleSession.STATION_Z - 1.96),
+			_mat(Color("#D4B483"), 0.55),
 			false
 		)
 		_bay_rim_meshes.append(rim_mesh)
 
-	# 7. Stylized Low-Poly 3D Palm Trees & Beach Props outside road perimeter!
+	# 7. Stylized Low-Poly 3D Tropical Props (strictly outside perimeter roads — zero gameplay obstruction!)
 	var palm_spots: Array[Vector3] = [
-		Vector3(perim_l - 1.55, 0.0, PuzzleSession.STATION_Z - 0.5),
-		Vector3(perim_r + 1.55, 0.0, PuzzleSession.STATION_Z - 0.5),
-		Vector3(perim_l - 1.55, 0.0, perim_b + 1.15),
-		Vector3(perim_r + 1.55, 0.0, perim_b + 1.15),
+		Vector3(perim_l - 1.85, 0.0, PuzzleSession.STATION_Z - 0.4),
+		Vector3(perim_r + 1.85, 0.0, PuzzleSession.STATION_Z - 0.4),
+		Vector3(perim_l - 1.85, 0.0, perim_b + 1.15),
+		Vector3(perim_r + 1.85, 0.0, perim_b + 1.15),
 	]
 	for idx_p: int in range(palm_spots.size()):
 		_add_palm_tree(_env_root, palm_spots[idx_p], float(idx_p) * 1.15)
 
-	# Cute beach umbrellas on left/right beach sand edges
-	_add_beach_umbrella(_env_root, Vector3(perim_l - 1.65, 0.0, lot_cz), AppConfig.ACCENT_ROSE)
-	_add_beach_umbrella(_env_root, Vector3(perim_r + 1.65, 0.0, lot_cz), AppConfig.ACCENT_SKY)
+	# Beach umbrellas, coastal bushes, smooth pebbles, and warm starfish accents
+	_add_beach_umbrella(_env_root, Vector3(perim_l - 1.85, 0.0, lot_cz), SandColorPalette.get_sand_color(AppConfig.COLOR_STRAWBERRY))
+	_add_beach_umbrella(_env_root, Vector3(perim_r + 1.85, 0.0, lot_cz), SandColorPalette.get_sand_color(AppConfig.COLOR_SKY))
+	_add_coastal_prop_cluster(_env_root, Vector3(perim_l - 1.60, 0.0, PuzzleSession.ROAD_Z + 1.5))
+	_add_coastal_prop_cluster(_env_root, Vector3(perim_r + 1.60, 0.0, PuzzleSession.ROAD_Z + 1.5))
+	_add_coastal_prop_cluster(_env_root, Vector3(lot_cx - 3.5, 0.0, perim_b + 1.35))
+	_add_coastal_prop_cluster(_env_root, Vector3(lot_cx + 3.5, 0.0, perim_b + 1.35))
 
 
 func _add_palm_tree(parent: Node3D, base_pos: Vector3, yaw: float) -> void:
@@ -616,6 +654,42 @@ func _add_beach_umbrella(parent: Node3D, base_pos: Vector3, accent: Color) -> vo
 	u.add_child(top)
 
 
+func _add_coastal_prop_cluster(parent: Node3D, base_pos: Vector3) -> void:
+	## Original low-poly tropical vegetation, smooth coastal stones & coral shell accent outside roads.
+	var grp: Node3D = Node3D.new()
+	grp.position = base_pos
+	parent.add_child(grp)
+
+	var bush_mat: StandardMaterial3D = _mat(Color("#249E5A"), 0.78)
+	var stone_mat: StandardMaterial3D = _mat(Color("#9A958C"), 0.90)
+	var shell_mat: StandardMaterial3D = _mat(Color("#F0745C"), 0.65)
+
+	for b_off: Vector3 in [Vector3(0.0, 0.20, 0.0), Vector3(0.32, 0.16, 0.18), Vector3(-0.26, 0.15, 0.22)]:
+		var sp: SphereMesh = SphereMesh.new()
+		sp.radius = 0.28
+		sp.height = 0.42
+		sp.radial_segments = 8
+		sp.rings = 5
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = sp
+		mi.material_override = bush_mat
+		mi.position = b_off
+		grp.add_child(mi)
+
+	var rock: SphereMesh = SphereMesh.new()
+	rock.radius = 0.22
+	rock.height = 0.24
+	rock.radial_segments = 7
+	rock.rings = 4
+	var rmi: MeshInstance3D = MeshInstance3D.new()
+	rmi.mesh = rock
+	rmi.material_override = stone_mat
+	rmi.position = Vector3(-0.48, 0.08, -0.20)
+	grp.add_child(rmi)
+
+	_add_3d_box(grp, Vector3(0.22, 0.05, 0.22), Vector3(0.55, 0.02, -0.25), shell_mat, false)
+
+
 func _rebuild_3d_vehicles() -> void:
 	for ch: Node in _vehicles_root.get_children():
 		ch.queue_free()
@@ -628,21 +702,21 @@ func _rebuild_3d_vehicles() -> void:
 		_vehicle_nodes[sp.id] = node
 
 
-func _sync_3d_vehicles() -> void:
+func _sync_3d_vehicles(delta: float = 0.0) -> void:
 	for sp: VehicleSpec in session.vehicles:
 		var node: StylizedVehicle3D = _vehicle_nodes.get(sp.id, null)
 		if node != null:
-			node.sync_transform()
+			node.sync_transform(delta)
 
 
 func _frame_camera_to_level() -> void:
 	if _camera == null or session == null:
 		return
-	var bounds: Rect2 = session.lot_bounds
-	var min_x: float = minf(-6.2, bounds.position.x - 1.3)
-	var max_x: float = maxf(6.2, bounds.position.x + bounds.size.x + 1.3)
-	var min_z: float = PuzzleSession.STATION_Z - 1.85
-	var max_z: float = bounds.position.y + bounds.size.y + 1.45
+	var perim: Rect2 = session.get_perimeter_rect()
+	var min_x: float = perim.position.x - 1.2
+	var max_x: float = perim.position.x + perim.size.x + 1.2
+	var min_z: float = PuzzleSession.DEPART_ROAD_Z - 1.4
+	var max_z: float = perim.position.y + perim.size.y + 1.2
 
 	var cx: float = (min_x + max_x) * 0.5
 	var cz: float = (min_z + max_z) * 0.5
@@ -783,7 +857,7 @@ func _spawn_sand_streams() -> void:
 			(proj.x / vp_size.x) * vp_rect_global.size.x,
 			(proj.y / vp_size.y) * vp_rect_global.size.y
 		)
-		var col: Color = AppConfig.get_color_by_id(int(ev["color_id"]))
+		var col: Color = SandColorPalette.get_stream_color(int(ev["color_id"]))
 		_stream_overlay.spawn_grain(start_pt, end_pt, col, _rng)
 
 
@@ -800,6 +874,9 @@ func _process_session_events() -> void:
 			"vehicle_full_departing":
 				sfx.play("vehicle_full")
 				sfx.vibrate(24)
+				var fvn: StylizedVehicle3D = _vehicle_nodes.get(str(ev.get("vehicle_id", "")), null)
+				if fvn != null:
+					fvn.trigger_pop_feedback()
 			"victory":
 				if not _end_overlay_shown:
 					_end_overlay_shown = true
@@ -824,53 +901,69 @@ func _update_hud_and_bays() -> void:
 			AppConfig.CHERRY_RED if reserved >= PuzzleSession.STATION_SLOT_COUNT else AppConfig.OCEAN_DEEP
 		)
 
-	# Update 3D bay rim glow colors & floating compact HUD chips projected above each bay
+	# Update 5 color-coded station status pips in top header
+	for pi: int in range(mini(_station_pips.size(), session.slots.size())):
+		var psl: Dictionary = session.slots[pi]
+		var p_state: int = int(psl["state"])
+		var p_vid: String = str(psl["occupant_id"]) if str(psl["occupant_id"]) != "" else str(psl["reserved_by"])
+		var pv: VehicleSpec = session.find_vehicle(p_vid) if p_vid != "" else null
+		var p_col: Color = Color("#E9D7B7")
+		if p_state == PuzzleSession.SlotState.RELEASING:
+			p_col = Color("#B5E6C8")
+		elif pv != null:
+			p_col = SandColorPalette.get_ui_accent_color(pv.color_id)
+		var p_sb: StyleBoxFlat = _station_pips[pi].get_theme_stylebox("panel") as StyleBoxFlat
+		if p_sb != null:
+			p_sb.bg_color = p_col
+
+	# Update 3D bay rim glow colors & clean non-technical floating HUD chips (visible ONLY when occupied!)
 	var cont_size: Vector2 = _viewport_container.size if _viewport_container != null else Vector2.ZERO
 	var vp_size: Vector2 = Vector2(_subviewport.size) if _subviewport != null else Vector2.ONE
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var sl: Dictionary = session.slots[i]
+		var sl_state: int = int(sl["state"])
 		var res_id: String = str(sl["reserved_by"])
 		var occ_id: String = str(sl["occupant_id"])
 		var col: SandCollector = sl["collector"]
 
-		var v: VehicleSpec = session.find_vehicle(res_id) if res_id != "" else null
+		var v: VehicleSpec = session.find_vehicle(occ_id if occ_id != "" else res_id) if (occ_id != "" or res_id != "") else null
 		if i < _bay_rim_meshes.size():
 			var rim_mat: StandardMaterial3D = _bay_rim_meshes[i].material_override as StandardMaterial3D
 			if rim_mat != null:
-				rim_mat.albedo_color = AppConfig.get_color_by_id(v.color_id) if v != null else Color("#E3C28D")
+				if sl_state == PuzzleSession.SlotState.RELEASING:
+					rim_mat.albedo_color = Color("#9BE0B2")
+				elif v != null:
+					rim_mat.albedo_color = SandColorPalette.get_ui_accent_color(v.color_id)
+				else:
+					rim_mat.albedo_color = Color("#D4B483")
 
 		if i < _bay_labels.size() and _camera != null and cont_size.x > 10.0 and vp_size.x > 1.0:
 			var chip: PanelContainer = _bay_labels[i]
 			var bar: ProgressBar = _bay_fill_bars[i]
 			var lbl: Label = _bay_title_lbls[i]
 
-			var world_anchor: Vector3 = Vector3(PuzzleSession.STATION_SLOT_XS[i], 0.25, PuzzleSession.STATION_Z - 1.50)
+			if v == null or occ_id == "":
+				chip.visible = false
+				continue
+
+			chip.visible = true
+			var world_anchor: Vector3 = Vector3(PuzzleSession.STATION_SLOT_XS[i], 0.35, PuzzleSession.STATION_Z - 2.15)
 			var proj: Vector2 = _camera.unproject_position(world_anchor)
 			var sx: float = (proj.x / vp_size.x) * cont_size.x
 			var sy: float = (proj.y / vp_size.y) * cont_size.y
-			chip.position = Vector2(clampf(sx - chip.custom_minimum_size.x * 0.5, 4.0, cont_size.x - chip.custom_minimum_size.x - 4.0), maxf(4.0, sy - 16.0))
+			chip.position = Vector2(clampf(sx - chip.custom_minimum_size.x * 0.5, 4.0, cont_size.x - chip.custom_minimum_size.x - 4.0), maxf(4.0, sy - 14.0))
 
-			if v == null:
-				lbl.text = "#%d" % (i + 1)
-				lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
-				bar.value = 0.0
-				chip.modulate = Color(1.0, 1.0, 1.0, 0.72)
+			var fill_pct: int = int(round(v.get_fill_ratio() * 100.0))
+			var fill_sb: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
+			if fill_sb != null:
+				fill_sb.bg_color = SandColorPalette.get_ui_accent_color(v.color_id)
+			bar.value = float(fill_pct)
+			if col != null and col.state == SandCollector.CollectorState.WAITING_FOR_COLOR:
+				lbl.text = "⏳ %d%%" % fill_pct if fill_pct > 0 else "⏳"
+				lbl.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
 			else:
-				chip.modulate = Color(1.0, 1.0, 1.0, 1.0)
-				var fill_pct: int = int(round(v.get_fill_ratio() * 100.0))
-				var fill_sb: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
-				if fill_sb != null:
-					fill_sb.bg_color = AppConfig.get_color_by_id(v.color_id)
-				bar.value = float(fill_pct)
-				if occ_id == "":
-					lbl.text = "Ruta..."
-					lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
-				elif col != null and col.state == SandCollector.CollectorState.WAITING_FOR_COLOR:
-					lbl.text = "Espera"
-					lbl.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
-				else:
-					lbl.text = "%d%%" % fill_pct
-					lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+				lbl.text = "%d%%" % fill_pct
+				lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 
 
 func _build_victory_overlay() -> void:
@@ -924,6 +1017,20 @@ func _build_victory_overlay() -> void:
 	souv_cap.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 	souv_vb.add_child(souv_cap)
 	art_row.add_child(souv_frame)
+
+	_victory_reward_banner = PanelContainer.new()
+	_victory_reward_banner.visible = false
+	_victory_reward_banner.add_theme_stylebox_override(
+		"panel",
+		AppConfig.make_panel_style(Color("#FFF2CF"), AppConfig.ACCENT_PEACH, 14, 2, 10)
+	)
+	_victory_reward_lbl = Label.new()
+	_victory_reward_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_victory_reward_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_victory_reward_lbl.add_theme_font_size_override("font_size", 15)
+	_victory_reward_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	_victory_reward_banner.add_child(_victory_reward_lbl)
+	vb.add_child(_victory_reward_banner)
 
 	_victory_next_btn = Button.new()
 	_victory_next_btn.text = "Siguiente Nivel"
@@ -1061,7 +1168,7 @@ func _build_settings_overlay() -> void:
 
 
 func _show_victory_overlay() -> void:
-	save_manager.mark_level_completed(_current_level_num, LevelCatalog.LEVEL_COUNT)
+	var grants: Dictionary = save_manager.claim_level_victory(_current_level_num, LevelCatalog.LEVEL_COUNT)
 	sfx.play("victory")
 	sfx.vibrate(45)
 
@@ -1069,17 +1176,35 @@ func _show_victory_overlay() -> void:
 		_victory_souvenir_rect.texture = _initial_souvenir_texture
 	if _victory_subtitle_lbl != null:
 		_victory_subtitle_lbl.text = "%s • %d granos recolectados" % [session.level_name, session.initial_total_particles]
+
+	if _victory_reward_banner != null and _victory_reward_lbl != null:
+		var lines: Array[String] = []
+		var new_pcs: Array = grants.get("new_postcards", [])
+		for pc_id: Variant in new_pcs:
+			var pc_meta: Dictionary = DestinationCatalog.get_postcard_for_level(_current_level_num)
+			var pc_title: String = str(pc_meta.get("title", str(pc_id)))
+			lines.append("✉ ¡Nueva postal desbloqueada: «%s»! (Ver en Recuerdos)" % pc_title)
+		var new_badges: Array = grants.get("new_badges", [])
+		for _b: Variant in new_badges:
+			lines.append("★ ¡Capítulo completado! Distintivo: Recuerdo de Playa de las Cerezas")
+		if lines.is_empty():
+			_victory_reward_banner.visible = false
+		else:
+			_victory_reward_lbl.text = "\n".join(lines)
+			_victory_reward_banner.visible = true
+
 	if _victory_next_btn != null:
 		if _current_level_num < LevelCatalog.LEVEL_COUNT:
 			_victory_next_btn.text = "Siguiente: Nivel %d" % (_current_level_num + 1)
 		else:
-			_victory_next_btn.text = "¡Jugar de nuevo Nivel 1!"
+			_victory_next_btn.text = "¡Destino Completado! Volver al Menú"
 	if _stream_overlay != null:
 		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng)
 	_victory_overlay.visible = true
 
 
 func _show_defeat_overlay() -> void:
+	save_manager.record_defeat()
 	sfx.play("defeat")
 	sfx.vibrate(65)
 	_defeat_overlay.visible = true
@@ -1130,8 +1255,10 @@ func _on_restart_pressed() -> void:
 
 func _on_next_level_pressed() -> void:
 	sfx.play("tap_ok")
-	var next_lvl: int = _current_level_num + 1 if _current_level_num < LevelCatalog.LEVEL_COUNT else 1
-	load_level(next_lvl)
+	if _current_level_num < LevelCatalog.LEVEL_COUNT:
+		load_level(_current_level_num + 1)
+	else:
+		_on_go_home()
 
 
 func _on_go_home() -> void:
