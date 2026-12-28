@@ -1,0 +1,284 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "tropical_sailboat",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l8_lav_bus1",
+			"l8_lem_car1",
+			"l8_str_car2",
+			"l8_lav_car2",
+			"l8_lem_mini2"
+		]
+	],
+	"destination_id": "dest_01_cherry_beach",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Velero Tropical",
+	"level_id": "level_08_tropical_sailboat",
+	"level_index": 8,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026408,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_08"
+	},
+	"schema_version": 2,
+	"subtitle": "Orden de colores • 20 vehículos",
+	"vehicles": [
+		{
+			"capacity": 659,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l8_sky_bus1",
+			"pos": [
+				-2.6,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1169,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l8_lav_bus1",
+			"pos": [
+				2.6,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 195,
+			"color": 3,
+			"dir_key": "NW",
+			"id": "l8_lem_car1",
+			"pos": [
+				-5.4,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 166,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l8_mnt_mini1",
+			"pos": [
+				-2.6,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 428,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l8_sky_mini2",
+			"pos": [
+				0.0,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 354,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l8_str_mini1",
+			"pos": [
+				2.6,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 192,
+			"color": 1,
+			"dir_key": "NE",
+			"id": "l8_str_car2",
+			"pos": [
+				5.4,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 410,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l8_lav_car2",
+			"pos": [
+				-5.2,
+				2.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 256,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l8_mnt_bus2",
+			"pos": [
+				-0.6,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 362,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l8_lem_mini2",
+			"pos": [
+				4.2,
+				2.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 231,
+			"color": 2,
+			"dir_key": "SW",
+			"id": "l8_sky_car3",
+			"pos": [
+				-5.4,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 192,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l8_str_car3",
+			"pos": [
+				-2.8,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 759,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l8_lav_mini3",
+			"pos": [
+				-0.6,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 195,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l8_lem_car3",
+			"pos": [
+				1.6,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 410,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l8_lav_car4",
+			"pos": [
+				3.8,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 191,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l8_str_car4",
+			"pos": [
+				6.2,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 758,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l8_lav_mini5",
+			"pos": [
+				-4.2,
+				7.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 660,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l8_sky_bus4",
+			"pos": [
+				-0.6,
+				7.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 90,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l8_mnt_car3",
+			"pos": [
+				3.0,
+				7.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 196,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l8_lem_car4",
+			"pos": [
+				5.4,
+				7.8
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l8_sky_bus1",
+			"l8_lav_bus1",
+			"l8_lem_car4",
+			"l8_str_car2",
+			"l8_mnt_car3",
+			"l8_sky_mini2",
+			"l8_mnt_mini1",
+			"l8_lav_mini5",
+			"l8_sky_bus4",
+			"l8_str_mini1",
+			"l8_lem_mini2",
+			"l8_lem_car1",
+			"l8_sky_car3",
+			"l8_lav_car2",
+			"l8_mnt_bus2",
+			"l8_str_car3",
+			"l8_lav_mini3",
+			"l8_str_car4",
+			"l8_lem_car3",
+			"l8_lav_car4"
+		]
+	]
+}

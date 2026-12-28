@@ -17,6 +17,7 @@ func _init() -> void:
 		{"name": "TestVehicleBlocker", "instance": TestVehicleBlocker.new()},
 		{"name": "TestM2Puzzle", "instance": TestM2Puzzle.new()},
 		{"name": "TestM3Refinement", "instance": TestM3Refinement.new()},
+		{"name": "TestM4Intelligence", "instance": TestM4Intelligence.new()},
 	]
 
 	var total_passed: int = 0

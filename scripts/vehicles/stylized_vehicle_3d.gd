@@ -17,6 +17,8 @@ var _sand_mound_base_y: float = 0.0
 var _sand_mound_max_h: float = 0.36
 var _sand_mound_scale_xz: Vector2 = Vector2(0.8, 1.2)
 var _last_fill_ratio: float = -1.0
+var _display_fill_ratio: float = 0.0
+var _fill_pulse: float = 0.0
 
 var _bump_time: float = 0.0
 var _bump_duration: float = 0.26
@@ -33,6 +35,8 @@ func setup(p_spec: VehicleSpec) -> void:
 	spec = p_spec
 	name = "Vehicle_%s" % spec.id
 	_last_fill_ratio = -1.0
+	_display_fill_ratio = spec.get_fill_ratio()
+	_fill_pulse = 0.0
 	_yaw_initialized = false
 	_prev_speed = 0.0
 	_body_pitch = 0.0
@@ -68,12 +72,22 @@ func sync_transform(delta: float = 0.0) -> void:
 	visible = not spec.exited
 	if _arrow_root != null:
 		_arrow_root.visible = (spec.state == VehicleSpec.VehicleState.PARKED or spec.state == VehicleSpec.VehicleState.EXITING_LOT)
-	update_fill_visual(spec.get_fill_ratio())
+	var target_fill: float = spec.get_fill_ratio()
+	if delta > 0.0:
+		if target_fill > _display_fill_ratio + 0.001:
+			_fill_pulse = minf(1.0, _fill_pulse + delta * 9.0)
+		else:
+			_fill_pulse = maxf(0.0, _fill_pulse - delta * 6.0)
+		_display_fill_ratio = lerpf(_display_fill_ratio, target_fill, clampf(delta * 10.5, 0.0, 1.0))
+	else:
+		_display_fill_ratio = target_fill
+		_fill_pulse = 0.0
+	update_fill_visual(_display_fill_ratio)
 
 
 func update_fill_visual(ratio: float) -> void:
 	var r: float = clampf(ratio, 0.0, 1.0)
-	if absf(r - _last_fill_ratio) < 0.005:
+	if absf(r - _last_fill_ratio) < 0.002 and _fill_pulse <= 0.01:
 		return
 	_last_fill_ratio = r
 	if _sand_cargo_root == null or _sand_mound == null:
@@ -82,8 +96,9 @@ func update_fill_visual(ratio: float) -> void:
 	_sand_cargo_root.visible = show_cargo
 	if not show_cargo:
 		return
-	var scale_y: float = lerpf(0.08, 1.0, r)
-	_sand_mound.scale = Vector3(_sand_mound_scale_xz.x, scale_y, _sand_mound_scale_xz.y)
+	var pulse_bump: float = 1.0 + sin(float(Time.get_ticks_msec()) * 0.022) * 0.055 * _fill_pulse
+	var scale_y: float = lerpf(0.08, 1.05, r) * pulse_bump
+	_sand_mound.scale = Vector3(_sand_mound_scale_xz.x * (1.0 + 0.03 * _fill_pulse), scale_y, _sand_mound_scale_xz.y * (1.0 + 0.03 * _fill_pulse))
 	_sand_mound.position.y = _sand_mound_base_y + (_sand_mound_max_h * 0.42 * scale_y)
 
 

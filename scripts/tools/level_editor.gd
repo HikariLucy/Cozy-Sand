@@ -113,7 +113,8 @@ func _build_ui() -> void:
 
 	_level_select = OptionButton.new()
 	_level_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_level_select.custom_minimum_size = Vector2(0, 36)
+	_level_select.clip_text = true
+	_level_select.custom_minimum_size = Vector2(120, 36)
 	for s: Dictionary in LevelCatalog.get_level_summaries():
 		_level_select.add_item("N%02d: %s" % [int(s["index"]), str(s["name"])], int(s["index"]))
 	_level_select.item_selected.connect(func(idx: int) -> void:
@@ -123,7 +124,8 @@ func _build_ui() -> void:
 
 	_artwork_select = OptionButton.new()
 	_artwork_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_artwork_select.custom_minimum_size = Vector2(0, 36)
+	_artwork_select.clip_text = true
+	_artwork_select.custom_minimum_size = Vector2(120, 36)
 	var art_keys: Array[String] = _get_all_artwork_keys()
 	for ak: String in art_keys:
 		_artwork_select.add_item(ak)
@@ -349,6 +351,11 @@ func _make_small_btn(txt: String, bg: Color, fg: Color) -> Button:
 	btn.custom_minimum_size = Vector2(0, 34)
 	btn.add_theme_font_size_override("font_size", 12)
 	AppConfig.style_juicy_button(btn, bg, fg, 10, 3)
+	for st_name: String in ["normal", "hover", "pressed", "focus"]:
+		var sb: StyleBoxFlat = btn.get_theme_stylebox(st_name) as StyleBoxFlat
+		if sb != null:
+			sb.content_margin_left = 8
+			sb.content_margin_right = 8
 	return btn
 
 
@@ -677,11 +684,11 @@ func _refresh_artwork_and_validation(recalibrate: bool) -> void:
 
 
 func _sync_preview_from_sim(sim: SandSimulation) -> void:
-	if preview_renderer == null or preview_renderer.width != sim.width or preview_renderer.height != sim.height:
-		preview_renderer = SandRenderer.new(sim.width, sim.height, SandRenderer.RenderMode.CPU_DIAGNOSTIC)
-	preview_renderer.sync_from_simulation(sim, true)
+	if preview_renderer == null:
+		preview_renderer = SandRenderer.new(SandRenderer.RenderMode.GPU_DUAL_R8)
+		preview_renderer.show_outlet_gate = false
 	if _sand_preview_rect != null:
-		_sand_preview_rect.texture = preview_renderer.get_texture()
+		preview_renderer.apply_to_texture_rect(_sand_preview_rect, sim, true)
 
 
 func _update_audit_labels() -> void:

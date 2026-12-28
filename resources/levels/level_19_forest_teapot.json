@@ -1,0 +1,248 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "forest_teapot",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l19_c1_08",
+			"l19_c3_12",
+			"l19_c5_09",
+			"l19_c6_01",
+			"l19_c6_13",
+			"l19_c6_05",
+			"l19_c5_11",
+			"l19_c5_10"
+		]
+	],
+	"destination_id": "dest_02_firefly_forest",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 3.6,
+			"avg_station_pressure": 2.73,
+			"color_anticipation_ratio": 0.133,
+			"dependency_edges": 9,
+			"diagonal_ratio": 0.067,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 9,
+			"initially_blocked_ratio": 0.6,
+			"max_dependency_depth": 3,
+			"orientation_count": 4,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 10,
+			"random_win_rate": 0.2,
+			"random_wins": 2,
+			"score": 58.7,
+			"tier": "Difícil",
+			"trap_gap": 0.8,
+			"vehicle_count": 15
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Tetera del Bosque",
+	"level_id": "level_19_forest_teapot",
+	"level_index": 19,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026419,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_19"
+	},
+	"schema_version": 2,
+	"subtitle": "Bosque • 20 vehículos",
+	"vehicles": [
+		{
+			"capacity": 618,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l19_c6_01",
+			"pos": [
+				3.55,
+				1.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 431,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l19_c4_02",
+			"pos": [
+				-3.55,
+				1.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 513,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l19_c1_03",
+			"pos": [
+				2.3,
+				4.85
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1299,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l19_c5_04",
+			"pos": [
+				-0.15,
+				4.75
+			],
+			"type": 2
+		},
+		{
+			"capacity": 401,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l19_c6_05",
+			"pos": [
+				-5.15,
+				-1.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 401,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l19_c6_06",
+			"pos": [
+				-0.1,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 279,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l19_c4_07",
+			"pos": [
+				-2.05,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 333,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l19_c1_08",
+			"pos": [
+				4.8,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 843,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l19_c5_09",
+			"pos": [
+				-3.35,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 843,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l19_c5_10",
+			"pos": [
+				2.3,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 456,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l19_c5_11",
+			"pos": [
+				-2.4,
+				-2.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 568,
+			"color": 3,
+			"dir_key": "NE",
+			"id": "l19_c3_12",
+			"pos": [
+				5.0,
+				-1.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 217,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l19_c6_13",
+			"pos": [
+				-4.55,
+				4.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 216,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l19_c6_14",
+			"pos": [
+				-4.95,
+				2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 455,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l19_c5_15",
+			"pos": [
+				-2.45,
+				4.8
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l19_c6_01",
+			"l19_c6_05",
+			"l19_c6_13",
+			"l19_c1_08",
+			"l19_c6_14",
+			"l19_c5_11",
+			"l19_c4_02",
+			"l19_c5_10",
+			"l19_c1_03",
+			"l19_c3_12",
+			"l19_c5_09",
+			"l19_c6_06",
+			"l19_c5_04",
+			"l19_c4_07",
+			"l19_c5_15"
+		]
+	]
+}

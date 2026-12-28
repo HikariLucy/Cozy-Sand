@@ -1,0 +1,357 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sunset_farewell",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l10_lav_car1",
+			"l10_lav_car2",
+			"l10_mnt_car2",
+			"l10_lav_car5",
+			"l10_mnt_car4"
+		]
+	],
+	"destination_id": "dest_01_cherry_beach",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Atardecer de Despedida",
+	"level_id": "level_10_sunset_farewell",
+	"level_index": 10,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026410,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_10",
+		"postcard_id": "pc_02_farewell_beach"
+	},
+	"schema_version": 2,
+	"subtitle": "Final de Playa • 26 vehículos",
+	"vehicles": [
+		{
+			"capacity": 688,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l10_pch_bus1",
+			"pos": [
+				-2.8,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 373,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l10_str_bus1",
+			"pos": [
+				2.8,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 179,
+			"color": 5,
+			"dir_key": "NW",
+			"id": "l10_lav_car1",
+			"pos": [
+				-6.0,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 380,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l10_lem_mini1",
+			"pos": [
+				-3.4,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 447,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l10_pch_mini2",
+			"pos": [
+				-1.1,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 131,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l10_str_car2",
+			"pos": [
+				1.1,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 447,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l10_mnt_mini1",
+			"pos": [
+				3.4,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 179,
+			"color": 5,
+			"dir_key": "NE",
+			"id": "l10_lav_car2",
+			"pos": [
+				6.0,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 242,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l10_mnt_car2",
+			"pos": [
+				-5.8,
+				2.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 688,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l10_pch_bus3",
+			"pos": [
+				-1.6,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 509,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l10_lav_bus3",
+			"pos": [
+				3.0,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 205,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l10_lem_car2",
+			"pos": [
+				6.4,
+				2.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 131,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l10_str_car3",
+			"pos": [
+				-6.2,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 205,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l10_lem_car3",
+			"pos": [
+				-4.0,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 242,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l10_str_mini4",
+			"pos": [
+				-1.9,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 241,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l10_pch_car4",
+			"pos": [
+				0.2,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l10_lav_mini4",
+			"pos": [
+				2.2,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 242,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l10_mnt_car3",
+			"pos": [
+				4.3,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 179,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l10_lav_car5",
+			"pos": [
+				6.4,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 242,
+			"color": 6,
+			"dir_key": "SW",
+			"id": "l10_pch_car5",
+			"pos": [
+				-6.0,
+				8.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l10_lav_mini6",
+			"pos": [
+				-3.5,
+				8.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 381,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l10_lem_mini4",
+			"pos": [
+				-1.2,
+				8.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 131,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l10_str_car5",
+			"pos": [
+				1.0,
+				8.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l10_lav_mini7",
+			"pos": [
+				3.2,
+				8.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 241,
+			"color": 4,
+			"dir_key": "SE",
+			"id": "l10_mnt_car4",
+			"pos": [
+				5.4,
+				8.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 177,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l10_lav_car8",
+			"pos": [
+				7.9,
+				8.05
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l10_pch_bus1",
+			"l10_str_bus1",
+			"l10_mnt_car2",
+			"l10_lem_car2",
+			"l10_lav_mini6",
+			"l10_pch_bus3",
+			"l10_str_car2",
+			"l10_lem_mini1",
+			"l10_mnt_mini1",
+			"l10_pch_mini2",
+			"l10_lav_bus3",
+			"l10_str_mini4",
+			"l10_lem_mini4",
+			"l10_str_car3",
+			"l10_lav_mini4",
+			"l10_pch_car5",
+			"l10_str_car5",
+			"l10_lav_mini7",
+			"l10_lem_car3",
+			"l10_mnt_car3",
+			"l10_pch_car4",
+			"l10_lav_car1",
+			"l10_lav_car2",
+			"l10_lav_car5",
+			"l10_mnt_car4",
+			"l10_lav_car8"
+		]
+	]
+}

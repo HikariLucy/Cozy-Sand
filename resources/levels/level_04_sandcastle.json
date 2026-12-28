@@ -1,0 +1,332 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sandcastle",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l4_pch_bus1",
+			"l4_mnt_car1",
+			"l4_pch_mini3",
+			"l4_pch_car2",
+			"l4_str_car1"
+		]
+	],
+	"destination_id": "dest_01_cherry_beach",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Castillo de Arena",
+	"level_id": "level_04_sandcastle",
+	"level_index": 4,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026404,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_04"
+	},
+	"schema_version": 2,
+	"subtitle": "8 orientaciones • 24 vehículos",
+	"vehicles": [
+		{
+			"capacity": 1035,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l4_sky_bus1",
+			"pos": [
+				-2.6,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 332,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l4_pch_bus1",
+			"pos": [
+				2.6,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 363,
+			"color": 2,
+			"dir_key": "NW",
+			"id": "l4_sky_car1",
+			"pos": [
+				-5.6,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 504,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l4_lem_mini1",
+			"pos": [
+				-3.2,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 672,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l4_sky_mini2",
+			"pos": [
+				-1.1,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 116,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l4_pch_car2",
+			"pos": [
+				1.1,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 272,
+			"color": 3,
+			"dir_key": "NE",
+			"id": "l4_lem_car2",
+			"pos": [
+				3.4,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 164,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l4_mnt_car1",
+			"pos": [
+				5.8,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 216,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l4_pch_mini3",
+			"pos": [
+				-5.2,
+				2.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 776,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l4_lem_bus3",
+			"pos": [
+				-1.0,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 147,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l4_str_mini1",
+			"pos": [
+				3.0,
+				2.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 80,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l4_str_car1",
+			"pos": [
+				6.0,
+				2.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 164,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l4_mnt_car2",
+			"pos": [
+				-5.6,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 363,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l4_sky_car3",
+			"pos": [
+				-3.1,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 303,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l4_mnt_mini2",
+			"pos": [
+				-1.0,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 272,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l4_lem_car4",
+			"pos": [
+				1.2,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 672,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l4_sky_mini4",
+			"pos": [
+				3.6,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 80,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l4_str_car2",
+			"pos": [
+				6.0,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 163,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l4_mnt_car3",
+			"pos": [
+				-5.4,
+				7.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 503,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l4_lem_mini5",
+			"pos": [
+				-3.1,
+				7.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 364,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l4_sky_car5",
+			"pos": [
+				-1.0,
+				7.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 116,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l4_pch_car3",
+			"pos": [
+				1.2,
+				7.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 117,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l4_pch_car4",
+			"pos": [
+				3.4,
+				7.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 79,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l4_str_car3",
+			"pos": [
+				5.8,
+				7.9
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l4_sky_bus1",
+			"l4_pch_bus1",
+			"l4_lem_mini1",
+			"l4_str_car1",
+			"l4_mnt_car1",
+			"l4_pch_mini3",
+			"l4_str_mini1",
+			"l4_sky_mini2",
+			"l4_lem_bus3",
+			"l4_pch_car4",
+			"l4_mnt_mini2",
+			"l4_sky_car5",
+			"l4_str_car3",
+			"l4_pch_car2",
+			"l4_lem_mini5",
+			"l4_sky_mini4",
+			"l4_mnt_car2",
+			"l4_pch_car3",
+			"l4_lem_car2",
+			"l4_str_car2",
+			"l4_sky_car1",
+			"l4_lem_car4",
+			"l4_mnt_car3",
+			"l4_sky_car3"
+		]
+	]
+}

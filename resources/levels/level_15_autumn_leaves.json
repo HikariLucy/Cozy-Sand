@@ -1,0 +1,270 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "forest_autumn_leaves",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l15_c5_02",
+			"l15_c5_14",
+			"l15_c5_16",
+			"l15_c4_05",
+			"l15_c1_08"
+		]
+	],
+	"destination_id": "dest_02_firefly_forest",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.59,
+			"avg_station_pressure": 2.76,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.118,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.412,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 1,
+			"random_defeats": 10,
+			"random_trials": 10,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 56.8,
+			"tier": "Estratégico",
+			"trap_gap": 1.0,
+			"vehicle_count": 17
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Hojas Otoñales",
+	"level_id": "level_15_autumn_leaves",
+	"level_index": 15,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026415,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_15",
+		"postcard_id": "pc_03_fireflies_trail"
+	},
+	"schema_version": 2,
+	"subtitle": "Postal Nivel 15 • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 703,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l15_c6_01",
+			"pos": [
+				-4.9,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 964,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l15_c5_02",
+			"pos": [
+				0.0,
+				6.75
+			],
+			"type": 2
+		},
+		{
+			"capacity": 457,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l15_c6_03",
+			"pos": [
+				-2.15,
+				2.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 457,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l15_c6_04",
+			"pos": [
+				3.2,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 451,
+			"color": 4,
+			"dir_key": "SE",
+			"id": "l15_c4_05",
+			"pos": [
+				5.05,
+				2.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 450,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l15_c4_06",
+			"pos": [
+				2.55,
+				0.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 415,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l15_c1_07",
+			"pos": [
+				-2.4,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 415,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l15_c1_08",
+			"pos": [
+				-4.55,
+				4.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 626,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l15_c5_09",
+			"pos": [
+				4.65,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 626,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l15_c5_10",
+			"pos": [
+				2.75,
+				2.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 247,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l15_c6_11",
+			"pos": [
+				1.15,
+				3.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 246,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l15_c6_12",
+			"pos": [
+				-3.25,
+				6.85
+			],
+			"type": 0
+		},
+		{
+			"capacity": 462,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l15_c3_13",
+			"pos": [
+				-2.45,
+				-2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 338,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l15_c5_14",
+			"pos": [
+				0.0,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 338,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l15_c5_15",
+			"pos": [
+				5.15,
+				-1.55
+			],
+			"type": 0
+		},
+		{
+			"capacity": 338,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l15_c5_16",
+			"pos": [
+				5.1,
+				0.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 340,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l15_c5_17",
+			"pos": [
+				2.25,
+				-2.25
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l15_c6_01",
+			"l15_c6_04",
+			"l15_c4_05",
+			"l15_c1_07",
+			"l15_c6_12",
+			"l15_c5_16",
+			"l15_c4_06",
+			"l15_c5_15",
+			"l15_c5_17",
+			"l15_c6_11",
+			"l15_c3_13",
+			"l15_c5_02",
+			"l15_c6_03",
+			"l15_c5_09",
+			"l15_c1_08",
+			"l15_c5_10",
+			"l15_c5_14"
+		]
+	]
+}

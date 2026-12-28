@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "forest_cabin",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l16_c1_07",
+			"l16_c3_15",
+			"l16_c6_06",
+			"l16_c5_10",
+			"l16_c5_03"
+		]
+	],
+	"destination_id": "dest_02_firefly_forest",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.2,
+			"avg_station_pressure": 2.6,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.067,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.467,
+			"max_dependency_depth": 3,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 1,
+			"random_defeats": 4,
+			"random_trials": 10,
+			"random_win_rate": 0.6,
+			"random_wins": 6,
+			"score": 43.2,
+			"tier": "Relajante",
+			"trap_gap": 0.4,
+			"vehicle_count": 15
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Cabaña del Bosque",
+	"level_id": "level_16_forest_cabin",
+	"level_index": 16,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026416,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_16"
+	},
+	"schema_version": 2,
+	"subtitle": "Bosque • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 848,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l16_c4_01",
+			"pos": [
+				-4.95,
+				0.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 505,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l16_c6_02",
+			"pos": [
+				-0.05,
+				4.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1046,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l16_c5_03",
+			"pos": [
+				0.15,
+				0.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 551,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l16_c4_04",
+			"pos": [
+				3.65,
+				3.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 551,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l16_c4_05",
+			"pos": [
+				-3.6,
+				3.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 327,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l16_c6_06",
+			"pos": [
+				3.7,
+				1.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 432,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l16_c1_07",
+			"pos": [
+				0.0,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 431,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l16_c1_08",
+			"pos": [
+				0.4,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 679,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l16_c5_09",
+			"pos": [
+				-2.45,
+				-2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 679,
+			"color": 5,
+			"dir_key": "NE",
+			"id": "l16_c5_10",
+			"pos": [
+				5.15,
+				-1.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 679,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l16_c5_11",
+			"pos": [
+				-2.55,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 298,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l16_c4_12",
+			"pos": [
+				2.55,
+				-2.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 298,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l16_c4_13",
+			"pos": [
+				-2.2,
+				2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 296,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l16_c4_14",
+			"pos": [
+				3.2,
+				7.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 253,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l16_c3_15",
+			"pos": [
+				-3.3,
+				6.8
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l16_c4_01",
+			"l16_c4_04",
+			"l16_c6_02",
+			"l16_c4_05",
+			"l16_c1_07",
+			"l16_c5_10",
+			"l16_c4_12",
+			"l16_c5_03",
+			"l16_c3_15",
+			"l16_c4_13",
+			"l16_c6_06",
+			"l16_c5_09",
+			"l16_c1_08",
+			"l16_c5_11",
+			"l16_c4_14"
+		]
+	]
+}

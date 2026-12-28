@@ -1,0 +1,405 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "camilas_cherries",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l5_lem_bus1",
+			"l5_lem_car5",
+			"l5_str_car1",
+			"l5_str_car2",
+			"l5_lem_bus2"
+		]
+	],
+	"destination_id": "dest_01_cherry_beach",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Cerezas de Camila",
+	"level_id": "level_05_camilas_cherries",
+	"level_index": 5,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026405,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_05",
+		"postcard_id": "pc_01_sunset"
+	},
+	"schema_version": 2,
+	"subtitle": "Postal Nivel 5 • 30 vehículos",
+	"vehicles": [
+		{
+			"capacity": 525,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l5_pch_bus1",
+			"pos": [
+				-2.8,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 251,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l5_lem_bus1",
+			"pos": [
+				2.8,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 184,
+			"color": 6,
+			"dir_key": "NW",
+			"id": "l5_pch_car1",
+			"pos": [
+				-6.2,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 341,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l5_pch_mini2",
+			"pos": [
+				-3.7,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 88,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l5_lem_car2",
+			"pos": [
+				-1.4,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 174,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l5_str_car1",
+			"pos": [
+				0.9,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 163,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l5_lem_mini3",
+			"pos": [
+				3.2,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 88,
+			"color": 3,
+			"dir_key": "NE",
+			"id": "l5_lem_car5",
+			"pos": [
+				5.9,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 174,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l5_str_car2",
+			"pos": [
+				-5.8,
+				2.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 496,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l5_str_bus3",
+			"pos": [
+				-1.6,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 251,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l5_lem_bus2",
+			"pos": [
+				3.2,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l5_lav_car1",
+			"pos": [
+				-6.2,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 184,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l5_pch_car3",
+			"pos": [
+				-4.0,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 88,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l5_lem_car4",
+			"pos": [
+				-2.0,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 174,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l5_str_car4",
+			"pos": [
+				0.0,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l5_lav_car8",
+			"pos": [
+				2.0,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 115,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l5_mnt_car1",
+			"pos": [
+				4.0,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l5_lav_car2",
+			"pos": [
+				6.2,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 115,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l5_mnt_car2",
+			"pos": [
+				-6.0,
+				7.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 612,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l5_lav_mini4",
+			"pos": [
+				-3.1,
+				7.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 115,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l5_mnt_car3",
+			"pos": [
+				-0.3,
+				7.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 322,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l5_str_mini5",
+			"pos": [
+				2.2,
+				7.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l5_lav_car3",
+			"pos": [
+				4.9,
+				7.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l5_lav_car4",
+			"pos": [
+				7.3,
+				7.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l5_lav_car5",
+			"pos": [
+				-5.8,
+				9.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 184,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l5_pch_car5",
+			"pos": [
+				-3.5,
+				9.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 173,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l5_str_car6",
+			"pos": [
+				-1.2,
+				9.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 115,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l5_mnt_car4",
+			"pos": [
+				1.1,
+				9.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 612,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l5_lav_mini6",
+			"pos": [
+				3.4,
+				9.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 331,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l5_lav_car7",
+			"pos": [
+				5.7,
+				9.9
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l5_pch_bus1",
+			"l5_lem_bus1",
+			"l5_mnt_car2",
+			"l5_str_car2",
+			"l5_lav_car7",
+			"l5_pch_mini2",
+			"l5_str_bus3",
+			"l5_lav_car3",
+			"l5_lem_bus2",
+			"l5_pch_car1",
+			"l5_str_car1",
+			"l5_pch_car3",
+			"l5_lav_car4",
+			"l5_pch_car5",
+			"l5_str_car4",
+			"l5_lem_car2",
+			"l5_lav_car1",
+			"l5_lav_car8",
+			"l5_mnt_car3",
+			"l5_str_car6",
+			"l5_lem_mini3",
+			"l5_str_mini5",
+			"l5_lav_car2",
+			"l5_lav_car5",
+			"l5_lav_mini4",
+			"l5_lav_mini6",
+			"l5_mnt_car1",
+			"l5_lem_car5",
+			"l5_mnt_car4",
+			"l5_lem_car4"
+		]
+	]
+}

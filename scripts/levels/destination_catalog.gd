@@ -1,14 +1,15 @@
 class_name DestinationCatalog
 extends RefCounted
 
-## Modular Arcade Campaign Catalog (M3.4 / M3.5).
+## Modular Arcade Campaign Catalog (M3.4 / M3.5 / M4.7).
 ## Prepared for exactly 100 main Arcade levels distributed across 10 themed destinations (10 levels each),
 ## 20 narrative postcards (every 5 levels), and idempotent chapter/milestone badges.
-## In M3, ONLY Destination 1 (Playa de las Cerezas, levels 1-10) and Postcards 1-2 (levels 5 & 10)
-## are playable/available; Destinations 2-10 (levels 11-100) are honestly marked "Próximamente".
+## In M4, Destination 1 (Playa de las Cerezas, levels 1-10) and Destination 2 (Bosque de las Luciérnagas,
+## levels 11-20) plus Postcards 1-4 (levels 5, 10, 15, 20) are live & verified;
+## Destinations 3-10 (levels 21-100) are honestly marked "Próximamente".
 
 const TOTAL_PLANNED_LEVELS: int = 100
-const PLAYABLE_LEVELS_COUNT: int = 10
+const PLAYABLE_LEVELS_COUNT: int = 20
 const TOTAL_PLANNED_POSTCARDS: int = 20
 
 
@@ -31,20 +32,20 @@ static func get_destinations() -> Array[Dictionary]:
 			"chapter_badge_name": "Recuerdo de Playa de las Cerezas",
 		},
 		{
-			"id": "dest_02_enchanted_garden",
+			"id": "dest_02_firefly_forest",
 			"index": 2,
-			"name": "Jardín Encantado",
-			"subtitle": "Flores luminosas y senderos de pétalos",
+			"name": "Bosque de las Luciérnagas",
+			"subtitle": "Hongos mágicos, luciérnagas y senderos bajo la luna",
 			"level_start": 11,
 			"level_end": 20,
-			"available": false,
-			"theme_key": "enchanted_garden",
+			"available": true,
+			"theme_key": "firefly_forest",
 			"accent_color": Color("#1CB872"),
-			"cover_path": "",
-			"ambient_audio_hint": "Pájaros y brisa entre flores (M6)",
-			"postcards": ["pc_03_garden_gate", "pc_04_garden_tea"],
+			"cover_path": "res://assets/textures/camila/postcard_03_fireflies_trail.jpg",
+			"ambient_audio_hint": "Brisa suave, hojas y luciérnagas nocturnas (M6)",
+			"postcards": ["pc_03_fireflies_trail", "pc_04_forest_moon"],
 			"chapter_badge_id": "badge_dest_02",
-			"chapter_badge_name": "Llave del Jardín Encantado",
+			"chapter_badge_name": "Farol del Bosque de las Luciérnagas",
 		},
 		{
 			"id": "dest_03_candy_village",
@@ -185,7 +186,7 @@ static func get_destination_for_level(level_number: int) -> Dictionary:
 
 
 static func get_postcards() -> Array[Dictionary]:
-	## Complete 20-postcard diary blueprint; Postcards 1 & 2 (Levels 5 & 10) are live & illustrated in M3!
+	## Complete 20-postcard diary blueprint; Postcards 1-4 (Levels 5, 10, 15, 20) are live & illustrated in M4!
 	var list: Array[Dictionary] = [
 		{
 			"id": "pc_01_sunset",
@@ -203,13 +204,33 @@ static func get_postcards() -> Array[Dictionary]:
 			"unlock_level": 10,
 			"destination_id": "dest_01_cherry_beach",
 			"title": "Hasta pronto, playa",
-			"caption": "Con la arena en los recuerdos y una sonrisa enorme, Camila se despide del mar rumbo a un jardín encantado.",
+			"caption": "Con la arena en los recuerdos y una sonrisa enorme, Camila se despide del mar rumbo al Bosque de las Luciérnagas.",
 			"image_path": "res://assets/textures/camila/postcard_02_farewell_beach.jpg",
+			"implemented": true,
+		},
+		{
+			"id": "pc_03_fireflies_trail",
+			"index": 3,
+			"unlock_level": 15,
+			"destination_id": "dest_02_firefly_forest",
+			"title": "Sendero de luciérnagas",
+			"caption": "Entre hongos encantados y luces doradas, Camila camina feliz por el sendero del bosque al anochecer.",
+			"image_path": "res://assets/textures/camila/postcard_03_fireflies_trail.jpg",
+			"implemented": true,
+		},
+		{
+			"id": "pc_04_forest_moon",
+			"index": 4,
+			"unlock_level": 20,
+			"destination_id": "dest_02_firefly_forest",
+			"title": "Té bajo la luna del bosque",
+			"caption": "Tras resolver los diez misterios del bosque, Camila disfruta una taza tibia bajo la luna rodeada de luciérnagas.",
+			"image_path": "res://assets/textures/camila/postcard_04_forest_moon.jpg",
 			"implemented": true,
 		},
 	]
 	var dests: Array[Dictionary] = get_destinations()
-	for d_idx: int in range(1, dests.size()):
+	for d_idx: int in range(2, dests.size()):
 		var d: Dictionary = dests[d_idx]
 		var pcs: Array = d["postcards"]
 		var lvl_a: int = int(d["level_start"]) + 4

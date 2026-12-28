@@ -9,7 +9,7 @@ extends RefCounted
 ## - Recorded verified winning sequence + genuine strategic defeat sequence for auditability.
 
 const SIM_GRID_SIZE: int = 96
-const LEVEL_COUNT: int = 10
+const LEVEL_COUNT: int = 20
 
 
 static func get_level_summaries() -> Array[Dictionary]:
@@ -104,6 +104,97 @@ static func get_level_summaries() -> Array[Dictionary]:
 			"artwork_key": SandArtworkGenerator.ARTWORK_SUNSET_FAREWELL,
 			"seed": 2026410,
 		},
+		# Destination 2: Bosque de las Luciérnagas (Levels 11-20 — Schema v2 JSON data-driven!)
+		{
+			"index": 11,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_11_magic_mushroom",
+			"name": "Hongo Mágico",
+			"subtitle": "Bosque • 14 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_MAGIC_MUSHROOM,
+			"seed": 2026411,
+		},
+		{
+			"index": 12,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_12_butterfly",
+			"name": "Mariposa",
+			"subtitle": "Bosque • 15 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_BUTTERFLY,
+			"seed": 2026412,
+		},
+		{
+			"index": 13,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_13_owl",
+			"name": "Búho",
+			"subtitle": "Bosque • 15 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_OWL,
+			"seed": 2026413,
+		},
+		{
+			"index": 14,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_14_wildflowers",
+			"name": "Flores Silvestres",
+			"subtitle": "Bosque • 16 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_WILDFLOWERS,
+			"seed": 2026414,
+		},
+		{
+			"index": 15,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_15_autumn_leaves",
+			"name": "Hojas Otoñales",
+			"subtitle": "Postal Nivel 15 • 18 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_AUTUMN_LEAVES,
+			"seed": 2026415,
+		},
+		{
+			"index": 16,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_16_forest_cabin",
+			"name": "Cabaña del Bosque",
+			"subtitle": "Bosque • 18 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_FOREST_CABIN,
+			"seed": 2026416,
+		},
+		{
+			"index": 17,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_17_fireflies",
+			"name": "Luciérnagas",
+			"subtitle": "Bosque • 19 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_FIREFLIES,
+			"seed": 2026417,
+		},
+		{
+			"index": 18,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_18_fox",
+			"name": "Zorro",
+			"subtitle": "Bosque • 20 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_FOX,
+			"seed": 2026418,
+		},
+		{
+			"index": 19,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_19_forest_teapot",
+			"name": "Tetera del Bosque",
+			"subtitle": "Bosque • 20 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_FOREST_TEAPOT,
+			"seed": 2026419,
+		},
+		{
+			"index": 20,
+			"destination_id": "dest_02_firefly_forest",
+			"id": "level_20_moon_trees",
+			"name": "Luna entre Árboles",
+			"subtitle": "Final del Bosque • 22 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_MOON_TREES,
+			"seed": 2026420,
+		},
 	]
 
 
@@ -111,6 +202,15 @@ static func build_level(level_number: int) -> Dictionary:
 	var idx: int = clampi(level_number, 1, LEVEL_COUNT)
 	var summaries: Array[Dictionary] = get_level_summaries()
 	var meta: Dictionary = summaries[idx - 1]
+
+	# Levels 11-20 (Destination 2: Bosque de las Luciérnagas) load directly from verified Schema v2 JSON resources!
+	if idx >= 11:
+		var json_path: String = "res://resources/levels/%s.json" % str(meta["id"])
+		var loaded: Dictionary = LevelSchema.load_level_json(json_path)
+		if not loaded.is_empty():
+			loaded["level_index"] = idx
+			loaded["destination_id"] = str(meta["destination_id"])
+			return loaded
 
 	var raw_specs: Array[Dictionary] = []
 	var solution: Array[String] = []

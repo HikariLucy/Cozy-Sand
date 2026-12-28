@@ -1,0 +1,308 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "pineapple_juice",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l9_sky_bus1",
+			"l9_mnt_car1",
+			"l9_sky_car2",
+			"l9_mnt_car2",
+			"l9_sky_bus3"
+		]
+	],
+	"destination_id": "dest_01_cherry_beach",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Piña Colada",
+	"level_id": "level_09_pineapple_juice",
+	"level_index": 9,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026409,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_09"
+	},
+	"schema_version": 2,
+	"subtitle": "Doble cerrojo • 22 vehículos",
+	"vehicles": [
+		{
+			"capacity": 1003,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l9_pch_bus1",
+			"pos": [
+				-2.7,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 935,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l9_sky_bus1",
+			"pos": [
+				2.7,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 78,
+			"color": 4,
+			"dir_key": "NW",
+			"id": "l9_mnt_car1",
+			"pos": [
+				-5.8,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 250,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l9_lav_mini1",
+			"pos": [
+				-3.2,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 352,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l9_pch_car2",
+			"pos": [
+				-1.0,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 153,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l9_lem_mini1",
+			"pos": [
+				1.2,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 328,
+			"color": 2,
+			"dir_key": "NE",
+			"id": "l9_sky_car2",
+			"pos": [
+				3.5,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 78,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l9_mnt_car2",
+			"pos": [
+				5.9,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 135,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l9_lav_car2",
+			"pos": [
+				-5.4,
+				2.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 236,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l9_lem_bus2",
+			"pos": [
+				-1.0,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 935,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l9_sky_bus3",
+			"pos": [
+				4.02,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 352,
+			"color": 6,
+			"dir_key": "SW",
+			"id": "l9_pch_car3",
+			"pos": [
+				-5.6,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 607,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l9_sky_mini4",
+			"pos": [
+				-3.0,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 145,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l9_mnt_mini3",
+			"pos": [
+				-0.8,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 650,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l9_pch_mini4",
+			"pos": [
+				1.4,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 135,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l9_lav_car3",
+			"pos": [
+				3.8,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 83,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l9_lem_car3",
+			"pos": [
+				6.2,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 328,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l9_sky_car5",
+			"pos": [
+				-5.0,
+				7.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 153,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l9_lem_mini4",
+			"pos": [
+				-2.5,
+				7.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 608,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l9_sky_mini6",
+			"pos": [
+				0.0,
+				7.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 251,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l9_lav_mini4",
+			"pos": [
+				2.5,
+				7.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 78,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l9_mnt_car4",
+			"pos": [
+				5.0,
+				7.9
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l9_pch_bus1",
+			"l9_mnt_car4",
+			"l9_lav_car2",
+			"l9_sky_bus1",
+			"l9_lem_car3",
+			"l9_lav_car3",
+			"l9_pch_car2",
+			"l9_sky_car2",
+			"l9_lem_bus2",
+			"l9_lav_mini1",
+			"l9_pch_car3",
+			"l9_lem_mini1",
+			"l9_sky_car5",
+			"l9_pch_mini4",
+			"l9_sky_mini4",
+			"l9_lem_mini4",
+			"l9_sky_mini6",
+			"l9_sky_bus3",
+			"l9_lav_mini4",
+			"l9_mnt_car1",
+			"l9_mnt_car2",
+			"l9_mnt_mini3"
+		]
+	]
+}

@@ -155,7 +155,22 @@ func _apply_v2_data(data: Dictionary) -> void:
 	unlocked_destinations = _read_str_array(arcade.get("unlocked_destinations", ["dest_01_cherry_beach"]))
 	if not unlocked_destinations.has("dest_01_cherry_beach"):
 		unlocked_destinations.insert(0, "dest_01_cherry_beach")
+	# Backward-compatible destination rename harmonization (M3 -> M4 Dest 2)
+	if unlocked_destinations.has("dest_02_enchanted_garden"):
+		unlocked_destinations.erase("dest_02_enchanted_garden")
+		if not unlocked_destinations.has("dest_02_firefly_forest"):
+			unlocked_destinations.append("dest_02_firefly_forest")
 	completed_destinations = _read_str_array(arcade.get("completed_destinations", []))
+	if completed_destinations.has("dest_02_enchanted_garden"):
+		completed_destinations.erase("dest_02_enchanted_garden")
+		if not completed_destinations.has("dest_02_firefly_forest"):
+			completed_destinations.append("dest_02_firefly_forest")
+	# Auto-unlock Destination 2 & Level 11 for players who already completed Level 10 in M3!
+	if completed_levels.has(10):
+		if highest_unlocked_level < 11:
+			highest_unlocked_level = 11
+		if not unlocked_destinations.has("dest_02_firefly_forest"):
+			unlocked_destinations.append("dest_02_firefly_forest")
 	unlocked_postcards = _read_str_array(arcade.get("unlocked_postcards", []))
 	earned_badges = _read_str_array(arcade.get("earned_badges", []))
 	claimed_rewards = _read_str_array(arcade.get("claimed_rewards", []))
@@ -245,6 +260,10 @@ func claim_level_victory(level_number: int, total_levels: int = LevelCatalog.LEV
 	var next_lvl: int = mini(total_levels, level_number + 1)
 	if next_lvl > highest_unlocked_level:
 		highest_unlocked_level = next_lvl
+	var next_dest: Dictionary = DestinationCatalog.get_destination_for_level(next_lvl)
+	var next_dest_id: String = str(next_dest.get("id", ""))
+	if next_dest_id != "" and bool(next_dest.get("available", false)) and not unlocked_destinations.has(next_dest_id):
+		unlocked_destinations.append(next_dest_id)
 
 	var grants: Dictionary = _grant_level_milestones_idempotent(level_number)
 	grants["first_clear"] = is_first_clear

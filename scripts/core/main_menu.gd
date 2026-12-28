@@ -27,7 +27,9 @@ var _progress_lbl: Label = null
 var _destinations_modal: Control = null
 var _destinations_list: VBoxContainer = null
 var _levels_modal: Control = null
+var _levels_heading_lbl: Label = null
 var _levels_list_box: VBoxContainer = null
+var _selected_dest_id: String = "dest_01_cherry_beach"
 var _memories_modal: Control = null
 var _memories_body: VBoxContainer = null
 var _postcard_viewer_modal: Control = null
@@ -290,7 +292,8 @@ func _refresh_progress_ui() -> void:
 		else:
 			_play_btn.text = "Continuar • Nivel %d: %s" % [target_lvl, str(meta["name"])]
 	if _progress_lbl != null:
-		_progress_lbl.text = "Playa de las Cerezas • %d / %d niveles • %d / 2 postales" % [completed_cnt, LevelCatalog.LEVEL_COUNT, pc_cnt]
+		var dest_meta: Dictionary = DestinationCatalog.get_destination_for_level(target_lvl)
+		_progress_lbl.text = "%s • %d / %d niveles • %d / 4 postales" % [str(dest_meta["name"]), completed_cnt, LevelCatalog.LEVEL_COUNT, pc_cnt]
 
 
 func _on_play_pressed() -> void:
@@ -356,10 +359,12 @@ func _rebuild_destinations_list() -> void:
 				if save_manager.is_level_completed(lv):
 					done_in_dest += 1
 			var badge_str: String = "  ★ Completado" if save_manager.has_badge(str(d["chapter_badge_id"])) else ("  (%d/10)" % done_in_dest)
+			var dest_id_cap: String = str(d["id"])
 			btn.text = "%d. %s%s\nNiveles %d–%d • %s" % [int(d["index"]), str(d["name"]), badge_str, l_start, l_end, str(d["subtitle"])]
 			AppConfig.style_juicy_button(btn, d["accent_color"], Color("#FFFFFF"), 16, 5)
 			btn.pressed.connect(func() -> void:
 				sfx.play("tap_ok")
+				_selected_dest_id = dest_id_cap
 				open_levels_modal()
 			)
 		else:
@@ -376,12 +381,12 @@ func _build_levels_modal() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	card.add_child(vb)
 
-	var heading: Label = Label.new()
-	heading.text = "Playa de las Cerezas • Niveles 1–10"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 24)
-	heading.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
-	vb.add_child(heading)
+	_levels_heading_lbl = Label.new()
+	_levels_heading_lbl.text = "Playa de las Cerezas • Niveles 1–10"
+	_levels_heading_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_levels_heading_lbl.add_theme_font_size_override("font_size", 24)
+	_levels_heading_lbl.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
+	vb.add_child(_levels_heading_lbl)
 
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 520)
@@ -419,14 +424,24 @@ func _rebuild_level_buttons() -> void:
 	for ch: Node in _levels_list_box.get_children():
 		ch.queue_free()
 
+	var dest_info: Dictionary = DestinationCatalog.get_destinations()[0]
+	for d: Dictionary in DestinationCatalog.get_destinations():
+		if str(d["id"]) == _selected_dest_id:
+			dest_info = d
+			break
+	if _levels_heading_lbl != null:
+		_levels_heading_lbl.text = "%s • Niveles %d–%d" % [str(dest_info["name"]), int(dest_info["level_start"]), int(dest_info["level_end"])]
+
 	var summaries: Array[Dictionary] = LevelCatalog.get_level_summaries()
 	var ids: Array[int] = SandColorPalette.get_functional_ids()
 	for i: int in range(summaries.size()):
 		var meta: Dictionary = summaries[i]
+		if str(meta.get("destination_id", "dest_01_cherry_beach")) != _selected_dest_id:
+			continue
 		var lvl_idx: int = int(meta["index"])
 		var unlocked: bool = save_manager.is_level_unlocked(lvl_idx)
 		var done: bool = save_manager.is_level_completed(lvl_idx)
-		var pc_mark: String = "  ✉" if (lvl_idx == 5 or lvl_idx == 10) else ""
+		var pc_mark: String = "  ✉" if (lvl_idx % 5 == 0) else ""
 
 		var btn: Button = Button.new()
 		btn.custom_minimum_size = Vector2(0, 62)
@@ -495,8 +510,9 @@ func _rebuild_memories_gallery() -> void:
 	stats_card.add_child(svb)
 
 	var st_lbl: Label = Label.new()
-	st_lbl.text = "Progreso: %d/10 niveles  •  Victorias: %d  •  Derrotas: %d\nPostales: %d/2 (de 20 en campaña)  •  Recompensas únicas: %d" % [
+	st_lbl.text = "Progreso: %d/%d niveles  •  Victorias: %d  •  Derrotas: %d\nPostales: %d/4 (de 20 en campaña)  •  Recompensas únicas: %d" % [
 		save_manager.completed_levels.size(),
+		LevelCatalog.LEVEL_COUNT,
 		save_manager.total_victories,
 		save_manager.total_defeats,
 		save_manager.unlocked_postcards.size(),
@@ -508,11 +524,15 @@ func _rebuild_memories_gallery() -> void:
 	svb.add_child(st_lbl)
 
 	var has_ch1: bool = save_manager.has_badge("badge_dest_01")
+	var has_ch2: bool = save_manager.has_badge("badge_dest_02")
 	var badge_lbl: Label = Label.new()
-	badge_lbl.text = "★ Distintivo obtenido: Recuerdo de Playa de las Cerezas" if has_ch1 else "☆ Distintivo pendiente: Completa los 10 niveles de Playa de las Cerezas"
+	badge_lbl.text = "%s\n%s" % [
+		"★ Recuerdo de Playa de las Cerezas (Niveles 1–10)" if has_ch1 else "☆ Distintivo 1 pendiente: Playa de las Cerezas (1–10)",
+		"★ Farol del Bosque de las Luciérnagas (Niveles 11–20)" if has_ch2 else "☆ Distintivo 2 pendiente: Bosque de las Luciérnagas (11–20)",
+	]
 	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge_lbl.add_theme_font_size_override("font_size", 14)
-	badge_lbl.add_theme_color_override("font_color", Color("#0E8A50") if has_ch1 else AppConfig.TEXT_MUTED)
+	badge_lbl.add_theme_font_size_override("font_size", 13)
+	badge_lbl.add_theme_color_override("font_color", Color("#0E8A50") if (has_ch1 or has_ch2) else AppConfig.TEXT_MUTED)
 	svb.add_child(badge_lbl)
 
 	# 2. First Two Live Postcards (Levels 5 & 10)
@@ -568,7 +588,8 @@ func _rebuild_memories_gallery() -> void:
 			lock_panel.custom_minimum_size = Vector2(0, 110)
 			lock_panel.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E6D7BC"), AppConfig.BORDER_COCOA, 14, 2, 16))
 			var lock_lbl: Label = Label.new()
-			lock_lbl.text = "✉ Postal sellada\nCompleta el Nivel %d en Playa de las Cerezas para revelar este recuerdo de Camila." % int(pc["unlock_level"])
+			var pc_dest: Dictionary = DestinationCatalog.get_destination_for_level(int(pc["unlock_level"]))
+			lock_lbl.text = "✉ Postal sellada\nCompleta el Nivel %d en %s para revelar este recuerdo de Camila." % [int(pc["unlock_level"]), str(pc_dest["name"])]
 			lock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lock_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -578,7 +599,7 @@ func _rebuild_memories_gallery() -> void:
 			pvb.add_child(lock_panel)
 
 	var note: Label = Label.new()
-	note.text = "18 postales adicionales llegarán con los próximos 9 destinos (Niveles 11–100).\nTodas las recompensas se obtienen jugando."
+	note.text = "16 postales adicionales llegarán con los próximos 8 destinos (Niveles 21–100).\nTodas las recompensas se obtienen jugando."
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 13)
@@ -727,7 +748,7 @@ func _build_dev_modal() -> void:
 	_add_dev_btn(vb, "M0 — Vista Combinada 2D + 3D", COMBINED_SCENE, AppConfig.ACCENT_MINT)
 
 	var unlock_btn: Button = Button.new()
-	unlock_btn.text = "Dev: Desbloquear los 10 niveles (Playa)"
+	unlock_btn.text = "Dev: Desbloquear los 20 niveles (Playa + Bosque)"
 	unlock_btn.custom_minimum_size = Vector2(0, 46)
 	AppConfig.style_juicy_button(unlock_btn, AppConfig.ACCENT_LEMON, AppConfig.TEXT_DARK, 14, 3)
 	unlock_btn.pressed.connect(func() -> void:
