@@ -41,7 +41,7 @@
   - Nivel 3 (18 vehículos): `avg=28,88 ms` (`34,6 FPS`), `sim=4,71 ms`, `gpu_sync=0,06 ms`, `69,0 MB`.
   - Nivel 5 (30 vehículos): `avg=32,29 ms` (`31,0 FPS`), `sim=4,29 ms`, `gpu_sync=0,07 ms`, `72,9 MB`.
   - Tiempos de renderizado sin cuantización VSync (Movie Maker): `CPU 2,20 ms/frame`, `GPU 3,29 ms/frame` (partida ganada).
-- **Evidencia real publicada (`docs/reports/evidence/m2/`):** **15 capturas 9:16** (`405×720`) + **2 videos reales** (`m2_playthrough_win.avi`, `17,0 s` y `m2_playthrough_defeat.avi`, `10,1 s`).
+- **Evidencia real publicada (`docs/reports/evidence/m2/`):** **15 capturas 9:16 de escritorio** (`405×720`) + **3 capturas reales en Android físico** (`1220×2712` en Xiaomi `24115RA8EG`) + **2 videos reales** (`m2_playthrough_win.avi`, `17,0 s` y `m2_playthrough_defeat.avi`, `10,1 s`).
 
 ---
 
@@ -50,12 +50,11 @@
 | Aspecto | Estado | Detalle |
 | :--- | :--- | :--- |
 | **APK Debug local** | **Compilada y firmada** | `build/android/cozy-sand-m2-debug.apk` (no versionada en Git), `0.3.0-m2` (`versionCode=3`), `29,38 MB`, SHA256 `4BFFC212BE5C210B33EFAE065928D7216A0875323F38A514557DFF31A8CF4AD3`, `com.hikarilucy.cozysand`, `arm64-v8a`, `permissions/internet=false`, orientación vertical |
-| **Prueba física por ADB** | **Pendiente de prueba física** | `adb devices` sin dispositivos conectados (propietario en terreno). Lista para instalar a su regreso. |
+| **Prueba física por ADB** | **Ejecutada y aprobada** | **Xiaomi `24115RA8EG`** (Android 16, `1220×2712`, Adreno 810, `OpenGL ES 3.2 - Compatibility`, `GPU P50/P95: 2 ms / 3 ms`, `0` errores en `logcat`, Nivel 1 jugado y completado a `7861/7861` granos + Nivel 2 activo verificado offline). |
 
 ---
 
 ## 5. Próximos pasos
 
 1. **Detener desarrollo y esperar auditoría de ChatGPT sobre M2** (`docs/reports/M2.md` y PR #3).
-2. Validación física de `cozy-sand-m2-debug.apk` en el teléfono Android del propietario cuando regrese de terreno.
-3. No avanzar a M3 sin aprobación explícita.
+2. No avanzar a M3 sin aprobación explícita.

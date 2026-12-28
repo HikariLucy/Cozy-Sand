@@ -111,7 +111,7 @@ Los resultados exactos de compilación (tamaño, versión, SHA256 y estado de pr
 - **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100% offline) • Orientación vertical (`handheld/orientation=1`)
 - **Tamaño:** `29,38 MB` (`30.812.220 bytes`)
 - **SHA256:** `4BFFC212BE5C210B33EFAE065928D7216A0875323F38A514557DFF31A8CF4AD3`
-- **Estado de validación física:** **Pendiente de prueba física** (`adb devices` sin dispositivo conectado porque el propietario trabaja en terreno durante M2).
+- **Estado de validación física:** **Ejecutada y aprobada en Xiaomi `24115RA8EG`** (Android 16, `1220×2712`, Qualcomm Adreno 810, `OpenGL ES 3.2 - Compatibility`, `0` errores/crashes en `logcat`, Nivel 1 jugado y completado a `7861/7861` granos + Nivel 2 activo con chorros y montículos 3D verificados).
 
 ### Comando de exportación M2 (PowerShell)
 ```powershell
