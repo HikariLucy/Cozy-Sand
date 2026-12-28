@@ -62,6 +62,7 @@ var _quiet_deadlock_ticks: int = 0
 var _last_events: Array[Dictionary] = []
 var _sim_fixed_dt: float = 1.0 / 60.0
 var _sim_accum: float = 0.0
+var _collector_flow: int = DEFAULT_COLLECTOR_FLOW
 var paused: bool = false
 var last_traffic_time_ms: float = 0.0
 var technical_stall_count: int = 0
@@ -76,11 +77,11 @@ func setup_level(level_data: Dictionary) -> void:
 	var grid_w: int = int(level_data.get("sim_width", 96))
 	var grid_h: int = int(level_data.get("sim_height", 96))
 	var seed_val: int = int(level_data.get("rng_seed", 2026200))
-	var art_key: String = str(level_data.get("artwork_key", SandArtworkGenerator.ARTWORK_CUPCAKE))
+	_collector_flow = clampi(int(level_data.get("collector_flow", DEFAULT_COLLECTOR_FLOW)), 1, 64)
 
 	sim = SandSimulation.new(grid_w, grid_h, seed_val)
 	sim.use_dirty_chunks = true
-	SandArtworkGenerator.populate_by_key(sim, art_key, seed_val)
+	LevelSchema.populate_sim_from_level_data(sim, level_data)
 
 	initial_total_particles = sim.count_particles_exact()
 	initial_by_color.clear()
@@ -426,7 +427,7 @@ func _activate_station_collector(v: VehicleSpec) -> void:
 		v.id,
 		v.color_id,
 		v.get_capacity(),
-		DEFAULT_COLLECTOR_FLOW,
+		_collector_flow,
 		inner_lo,
 		inner_hi,
 		sim.height - 3,

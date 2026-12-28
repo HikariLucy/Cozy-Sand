@@ -14,6 +14,7 @@ const GAME_LEVEL_SCENE: String = "res://scenes/gameplay/game_level.tscn"
 const GRANULAR_SCENE: String = "res://scenes/playground/granular_playground.tscn"
 const VEHICLE_SCENE: String = "res://scenes/playground/vehicle_playground.tscn"
 const COMBINED_SCENE: String = "res://scenes/playground/combined_playground.tscn"
+const LEVEL_EDITOR_SCENE: String = "res://scenes/tools/level_editor.tscn"
 const CAMILA_HERO_PATH: String = "res://assets/textures/camila/camila_beach_hero.jpg"
 
 var save_manager: SaveManager = null
@@ -691,7 +692,7 @@ func _build_settings_modal() -> void:
 
 	# Discreet developer tools option tucked inside Settings (removed from main player screen!)
 	var dev_opt_btn: Button = Button.new()
-	dev_opt_btn.text = "Opciones de desarrollo (Laboratorios M0/M1)"
+	dev_opt_btn.text = "Opciones de desarrollo (Editor M4 y Laboratorios)"
 	dev_opt_btn.custom_minimum_size = Vector2(0, 42)
 	dev_opt_btn.add_theme_font_size_override("font_size", 14)
 	AppConfig.style_juicy_button(dev_opt_btn, Color("#E9DFCE"), AppConfig.TEXT_MUTED, 12, 2)
@@ -715,11 +716,12 @@ func _build_dev_modal() -> void:
 	card.add_child(vb)
 
 	var heading: Label = Label.new()
-	heading.text = "Laboratorios Técnicos (M0 / M1)"
+	heading.text = "Herramientas de Desarrollo (M0–M4)"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 22)
 	vb.add_child(heading)
 
+	_add_dev_btn(vb, "M4 — Editor Visual de Niveles & Solver", LEVEL_EDITOR_SCENE, AppConfig.ACCENT_LAVENDER)
 	_add_dev_btn(vb, "M1 — Granular Physics & Collection Lab", GRANULAR_SCENE, AppConfig.ACCENT_ROSE)
 	_add_dev_btn(vb, "M0.4 — Vehicle 3D Playground", VEHICLE_SCENE, AppConfig.ACCENT_SKY)
 	_add_dev_btn(vb, "M0 — Vista Combinada 2D + 3D", COMBINED_SCENE, AppConfig.ACCENT_MINT)
