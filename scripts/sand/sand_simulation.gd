@@ -44,6 +44,7 @@ var active_chunks: int = 0
 var sleeping_chunks: int = 0
 var _chunk_active: PackedByteArray = PackedByteArray()
 var _chunk_next: PackedByteArray = PackedByteArray()
+var _empty_bytes: PackedByteArray = PackedByteArray()
 
 # Metrics & read-only revision tracking
 var tick_count: int = 0
@@ -566,12 +567,17 @@ func _step_legacy_outlet() -> int:
 
 func _step_gravity_full_scan() -> int:
 	## Reference full-scan cellular automaton pass (no chunk skipping).
-	## Mutates cells/shades directly in place to prevent PackedByteArray CoW copies.
+	## Moves PackedByteArray ownership to local variables (refcount=1) for fast local indexing with zero CoW copy.
 	var moved: int = 0
 	var w: int = width
 	var h: int = height
 	var tick_parity: int = gravity_tick_count & 1
 	var tick_hash: int = (gravity_tick_count * 1442695041 + rng_seed * 1664525) & 0x7FFFFFFF
+
+	var c: PackedByteArray = cells
+	cells = _empty_bytes
+	var s: PackedByteArray = shades
+	shades = _empty_bytes
 
 	for y: int in range(h - 2, -1, -1):
 		var row_offset: int = y * w
@@ -585,41 +591,43 @@ func _step_gravity_full_scan() -> int:
 
 		while x != x_end:
 			var idx: int = row_offset + x
-			var color_id: int = cells[idx]
+			var color_id: int = c[idx]
 			if color_id != CELL_EMPTY and color_id != CELL_SOLID:
 				var below_idx: int = below_offset + x
-				if cells[below_idx] == CELL_EMPTY:
-					cells[below_idx] = color_id
-					shades[below_idx] = shades[idx]
-					cells[idx] = CELL_EMPTY
+				if c[below_idx] == CELL_EMPTY:
+					c[below_idx] = color_id
+					s[below_idx] = s[idx]
+					c[idx] = CELL_EMPTY
 					moved += 1
 				else:
-					var can_left: bool = x > 0 and cells[below_idx - 1] == CELL_EMPTY
-					var can_right: bool = x < w - 1 and cells[below_idx + 1] == CELL_EMPTY
+					var can_left: bool = x > 0 and c[below_idx - 1] == CELL_EMPTY
+					var can_right: bool = x < w - 1 and c[below_idx + 1] == CELL_EMPTY
 					if can_left and can_right:
 						var h_val: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
 						h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF
 						if (h_val & 65536) != 0:
-							cells[below_idx - 1] = color_id
-							shades[below_idx - 1] = shades[idx]
-							cells[idx] = CELL_EMPTY
+							c[below_idx - 1] = color_id
+							s[below_idx - 1] = s[idx]
+							c[idx] = CELL_EMPTY
 						else:
-							cells[below_idx + 1] = color_id
-							shades[below_idx + 1] = shades[idx]
-							cells[idx] = CELL_EMPTY
+							c[below_idx + 1] = color_id
+							s[below_idx + 1] = s[idx]
+							c[idx] = CELL_EMPTY
 						moved += 1
 					elif can_left:
-						cells[below_idx - 1] = color_id
-						shades[below_idx - 1] = shades[idx]
-						cells[idx] = CELL_EMPTY
+						c[below_idx - 1] = color_id
+						s[below_idx - 1] = s[idx]
+						c[idx] = CELL_EMPTY
 						moved += 1
 					elif can_right:
-						cells[below_idx + 1] = color_id
-						shades[below_idx + 1] = shades[idx]
-						cells[idx] = CELL_EMPTY
+						c[below_idx + 1] = color_id
+						s[below_idx + 1] = s[idx]
+						c[idx] = CELL_EMPTY
 						moved += 1
 			x += x_step
 
+	cells = c
+	shades = s
 	active_chunks = total_chunks
 	sleeping_chunks = 0
 	return moved
@@ -629,6 +637,7 @@ func _step_gravity_chunked() -> int:
 	## Dirty-chunk cellular automaton pass.
 	## Visits rows bottom-to-top and active chunks in exact row scan order so results are
 	## bit-for-bit identical to _step_gravity_full_scan() while skipping sleeping regions.
+	## Uses local move-semantics (refcount=1) to eliminate PackedByteArray CoW copies and member lookups.
 	var moved: int = 0
 	var w: int = width
 	var h: int = height
@@ -638,16 +647,24 @@ func _step_gravity_chunked() -> int:
 	var tick_parity: int = gravity_tick_count & 1
 	var tick_hash: int = (gravity_tick_count * 1442695041 + rng_seed * 1664525) & 0x7FFFFFFF
 
-	_chunk_next.fill(0)
+	var c: PackedByteArray = cells
+	cells = _empty_bytes
+	var s: PackedByteArray = shades
+	shades = _empty_bytes
+	var ca: PackedByteArray = _chunk_active
+	_chunk_active = _empty_bytes
+	var cn: PackedByteArray = _chunk_next
+	_chunk_next = _empty_bytes
+	cn.fill(0)
+
 	var processed_chunks: int = 0
 
 	for cy: int in range(cy_count - 1, -1, -1):
 		var c_row_base: int = cy * cx_count
 
-		# Fast check: skip entire chunk-row if all chunks in this band are sleeping
 		var row_has_active: bool = false
 		for cx_check: int in range(cx_count):
-			if _chunk_active[c_row_base + cx_check] != 0:
+			if ca[c_row_base + cx_check] != 0:
 				row_has_active = true
 				processed_chunks += 1
 		if not row_has_active:
@@ -670,7 +687,7 @@ func _step_gravity_chunked() -> int:
 			var cx: int = cx_start
 
 			while cx != cx_end:
-				if _chunk_active[c_row_base + cx] != 0:
+				if ca[c_row_base + cx] != 0:
 					var chunk_x0: int = cx * cs
 					var chunk_x1: int = mini(w - 1, chunk_x0 + cs - 1)
 					var x: int = chunk_x0 if left_to_right else chunk_x1
@@ -679,92 +696,97 @@ func _step_gravity_chunked() -> int:
 					var chunk_moved: bool = false
 					var touched_left: bool = false
 					var touched_right: bool = false
+					var left_guard: int = chunk_x0 + 1
+					var right_guard: int = chunk_x1 - 1
 
 					while x != x_end:
 						var idx: int = row_offset + x
-						var color_id: int = cells[idx]
+						var color_id: int = c[idx]
 						if color_id != CELL_EMPTY and color_id != CELL_SOLID:
 							var below_idx: int = below_offset + x
-							var dest_dx: int = 2  # 2 means no move; -1, 0, +1 mean moved
-							if cells[below_idx] == CELL_EMPTY:
-								cells[below_idx] = color_id
-								shades[below_idx] = shades[idx]
-								cells[idx] = CELL_EMPTY
-								dest_dx = 0
+							if c[below_idx] == CELL_EMPTY:
+								c[below_idx] = color_id
+								s[below_idx] = s[idx]
+								c[idx] = CELL_EMPTY
+								moved += 1
+								chunk_moved = true
+								if x <= left_guard:
+									touched_left = true
+								elif x >= right_guard:
+									touched_right = true
 							else:
-								var can_left: bool = x > 0 and cells[below_idx - 1] == CELL_EMPTY
-								var can_right: bool = x < w - 1 and cells[below_idx + 1] == CELL_EMPTY
+								var can_left: bool = x > 0 and c[below_idx - 1] == CELL_EMPTY
+								var can_right: bool = x < w - 1 and c[below_idx + 1] == CELL_EMPTY
 								if can_left and can_right:
 									var h_val: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
 									h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF
 									if (h_val & 65536) != 0:
-										cells[below_idx - 1] = color_id
-										shades[below_idx - 1] = shades[idx]
-										cells[idx] = CELL_EMPTY
-										dest_dx = -1
+										c[below_idx - 1] = color_id
+										s[below_idx - 1] = s[idx]
+										c[idx] = CELL_EMPTY
+										if x <= left_guard:
+											touched_left = true
 									else:
-										cells[below_idx + 1] = color_id
-										shades[below_idx + 1] = shades[idx]
-										cells[idx] = CELL_EMPTY
-										dest_dx = 1
+										c[below_idx + 1] = color_id
+										s[below_idx + 1] = s[idx]
+										c[idx] = CELL_EMPTY
+										if x >= right_guard:
+											touched_right = true
+									moved += 1
+									chunk_moved = true
 								elif can_left:
-									cells[below_idx - 1] = color_id
-									shades[below_idx - 1] = shades[idx]
-									cells[idx] = CELL_EMPTY
-									dest_dx = -1
+									c[below_idx - 1] = color_id
+									s[below_idx - 1] = s[idx]
+									c[idx] = CELL_EMPTY
+									moved += 1
+									chunk_moved = true
+									if x <= left_guard:
+										touched_left = true
 								elif can_right:
-									cells[below_idx + 1] = color_id
-									shades[below_idx + 1] = shades[idx]
-									cells[idx] = CELL_EMPTY
-									dest_dx = 1
-
-							if dest_dx != 2:
-								moved += 1
-								chunk_moved = true
-								if x <= chunk_x0 + 1 or (x + dest_dx) <= chunk_x0:
-									touched_left = true
-								if x >= chunk_x1 - 1 or (x + dest_dx) >= chunk_x1:
-									touched_right = true
+									c[below_idx + 1] = color_id
+									s[below_idx + 1] = s[idx]
+									c[idx] = CELL_EMPTY
+									moved += 1
+									chunk_moved = true
+									if x >= right_guard:
+										touched_right = true
 						x += x_step
 
 					if chunk_moved:
-						_chunk_next[c_row_base + cx] = 1
-						# Wake neighbors on same row & above/below rows if near horizontal seams
+						cn[c_row_base + cx] = 1
 						if touched_left and cx > 0:
-							_chunk_next[c_row_base + cx - 1] = 1
-							_chunk_active[c_row_base + cx - 1] = 1
+							cn[c_row_base + cx - 1] = 1
+							ca[c_row_base + cx - 1] = 1
 							if cy > 0:
-								_chunk_next[c_row_base - cx_count + cx - 1] = 1
-								_chunk_active[c_row_base - cx_count + cx - 1] = 1
+								cn[c_row_base - cx_count + cx - 1] = 1
+								ca[c_row_base - cx_count + cx - 1] = 1
 							if cy + 1 < cy_count:
-								_chunk_next[c_row_base + cx_count + cx - 1] = 1
+								cn[c_row_base + cx_count + cx - 1] = 1
 						if touched_right and cx + 1 < cx_count:
-							_chunk_next[c_row_base + cx + 1] = 1
-							_chunk_active[c_row_base + cx + 1] = 1
+							cn[c_row_base + cx + 1] = 1
+							ca[c_row_base + cx + 1] = 1
 							if cy > 0:
-								_chunk_next[c_row_base - cx_count + cx + 1] = 1
-								_chunk_active[c_row_base - cx_count + cx + 1] = 1
+								cn[c_row_base - cx_count + cx + 1] = 1
+								ca[c_row_base - cx_count + cx + 1] = 1
 							if cy + 1 < cy_count:
-								_chunk_next[c_row_base + cx_count + cx + 1] = 1
-						# Wake chunk directly above in BOTH _chunk_active (same-tick propagation) and _chunk_next
+								cn[c_row_base + cx_count + cx + 1] = 1
 						if y == y_min and cy > 0:
-							_chunk_next[c_row_base - cx_count + cx] = 1
-							_chunk_active[c_row_base - cx_count + cx] = 1
+							cn[c_row_base - cx_count + cx] = 1
+							ca[c_row_base - cx_count + cx] = 1
 							if cx > 0:
-								_chunk_next[c_row_base - cx_count + cx - 1] = 1
-								_chunk_active[c_row_base - cx_count + cx - 1] = 1
+								cn[c_row_base - cx_count + cx - 1] = 1
+								ca[c_row_base - cx_count + cx - 1] = 1
 							if cx + 1 < cx_count:
-								_chunk_next[c_row_base - cx_count + cx + 1] = 1
-								_chunk_active[c_row_base - cx_count + cx + 1] = 1
-						# Wake chunk directly below if bottom row of this chunk dropped grains across seam
+								cn[c_row_base - cx_count + cx + 1] = 1
+								ca[c_row_base - cx_count + cx + 1] = 1
 						if y == y_max and cy + 1 < cy_count:
-							_chunk_next[c_row_base + cx_count + cx] = 1
+							cn[c_row_base + cx_count + cx] = 1
 				cx += cx_step
 
-	# Swap chunk buffers without allocating new PackedByteArrays
-	var tmp: PackedByteArray = _chunk_active
-	_chunk_active = _chunk_next
-	_chunk_next = tmp
+	cells = c
+	shades = s
+	_chunk_active = cn
+	_chunk_next = ca
 
 	active_chunks = processed_chunks
 	sleeping_chunks = total_chunks - processed_chunks

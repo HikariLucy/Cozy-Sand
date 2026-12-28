@@ -12,8 +12,8 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Hito actual** | **M1 — Granular Physics Engine** |
-| **Estado del hito** | **En desarrollo activo (M1.1–M1.5 completados)** |
-| **Porcentaje estimado de avance (M1)** | **68%** (M1.1–M1.4 + M1.5 laboratorio visual de recolección completados) |
+| **Estado del hito** | **En desarrollo activo (M1.1–M1.6 completados; M1.7 Android en progreso)** |
+| **Porcentaje estimado de avance (M1)** | **82%** (M1.1–M1.6 completos y medidos; generando APK debug M1.7 y evidencias visuales/video) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
@@ -52,11 +52,15 @@
 ## 3. Pruebas y benchmarks
 
 - **Suite automatizada headless (`tests/run_tests.gd`):** **151/151 aserciones aprobadas (`0` fallos)** en Godot `4.8-stable` (`TestProjectBoot`: 17, `TestSandSimulation`: 28, `TestSandM1Engine`: 50, `TestSandCollectors`: 41, `TestVehicleBlocker`: 15).
-- **Benchmark granular headless (`tools/benchmark_sand.gd`, escritorio Windows 11 / AMD Ryzen 7 3700U — NO Android):**
-  - `10.000` partículas (`128×140`): `6,13 ms` tick prom. | `6,64 ms` render sync CPU.
-  - `25.000` partículas (`200×210`): `12,05 ms` tick prom. | `12,52 ms` render sync CPU.
-  - `50.000` partículas (`280×290`): `25,98 ms` tick prom. | `29,22 ms` render sync CPU.
-  - `100.000` partículas (`380×400`): `51,83 ms` tick prom. | `57,64 ms` render sync CPU.
+- **Benchmark comparativo M0 vs M1 (`tools/benchmark_sand.gd`, escritorio Windows 11 / AMD Ryzen 7 3700U — NO Android):**
+  - Escenario B (gameplay representativo, Cupcake + 2 recolectores selectivos):
+    - `10k` (`112×112`): `12,41 ms` (M0) → **`4,44 ms`** (M1, **+64,2%**; Render `5,84 ms` → `0,01 ms`).
+    - `25k` (`174×174`): `31,52 ms` (M0) → **`8,56 ms`** (M1, **+72,8%**; Render `14,77 ms` → `0,02 ms`).
+    - `50k` (`244×244`): `63,25 ms` (M0) → **`12,21 ms`** (M1, **+80,7%**; Render `29,47 ms` → `0,02 ms`).
+    - `100k` (`344×344`): `122,86 ms` (M0) → **`20,76 ms`** (M1, **+83,1%**; Render `57,23 ms` → `0,03 ms`).
+  - Benchmark de fotograma real GPU (`tools/benchmark_gui_fps.tscn`, Radeon RX Vega 10):
+    - `128×128` (`14.074` granos): M0 `20,7 FPS` (`48,33 ms`) → M1 **`31,8 FPS`** (`31,47 ms`, Sim `5,17 ms`, Render GPU `0,06 ms`).
+    - `192×192` (`32.244` granos): M0 `9,1 FPS` (`110,20 ms`) → M1 **`22,4 FPS`** (`44,65 ms`, Sim `7,89 ms`, Render GPU `0,05 ms`).
 
 ---
 

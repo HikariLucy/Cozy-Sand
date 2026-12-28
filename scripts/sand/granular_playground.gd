@@ -467,6 +467,15 @@ func _rebuild_collector_cards() -> void:
 			"bar": bar,
 			"count_lbl": count_lbl,
 			"state_lbl": state_lbl,
+			"last_mode": -1,
+			"last_count": -1,
+			"last_state": -1,
+			"style_btn_off": AppConfig.make_button_style(base_c.lightened(0.40), AppConfig.BORDER_COCOA, 10),
+			"style_btn_on": AppConfig.make_button_style(base_c, AppConfig.TEXT_DARK, 10),
+			"style_btn_full": AppConfig.make_button_style(base_c.darkened(0.05), AppConfig.TEXT_DARK, 10),
+			"style_card_off": AppConfig.make_panel_style(AppConfig.SURFACE_CARD, AppConfig.BORDER_COCOA, 12, 2, 6),
+			"style_card_on": AppConfig.make_panel_style(Color("#FFFDF9"), base_c.darkened(0.25), 12, 3, 6),
+			"style_card_full": AppConfig.make_panel_style(Color("#F0F7F4"), AppConfig.ACCENT_MINT, 12, 2, 6),
 		})
 
 
@@ -493,29 +502,35 @@ func _refresh_collector_cards() -> void:
 	for i: int in range(mini(collectors.size(), _collector_cards.size())):
 		var col: SandCollector = collectors[i]
 		var ui: Dictionary = _collector_cards[i]
-		var base_c: Color = AppConfig.get_color_by_id(col.color_id)
-		var card: PanelContainer = ui["card"]
-		var btn: Button = ui["btn"]
-		var bar: ProgressBar = ui["bar"]
-		var count_lbl: Label = ui["count_lbl"]
-		var state_lbl: Label = ui["state_lbl"]
+		var mode_key: int = 2 if col.is_full() else (1 if col.active else 0)
+		if int(ui["last_mode"]) != mode_key:
+			ui["last_mode"] = mode_key
+			var card: PanelContainer = ui["card"]
+			var btn: Button = ui["btn"]
+			var tag: String = "LLENO" if mode_key == 2 else ("ON" if mode_key == 1 else "OFF")
+			btn.text = "%s\n%s" % [AppConfig.get_color_name(col.color_id), tag]
+			if mode_key == 2:
+				btn.add_theme_stylebox_override("normal", ui["style_btn_full"])
+				card.add_theme_stylebox_override("panel", ui["style_card_full"])
+			elif mode_key == 1:
+				btn.add_theme_stylebox_override("normal", ui["style_btn_on"])
+				card.add_theme_stylebox_override("panel", ui["style_card_on"])
+			else:
+				btn.add_theme_stylebox_override("normal", ui["style_btn_off"])
+				card.add_theme_stylebox_override("panel", ui["style_card_off"])
 
-		var tag: String = "LLENO" if col.is_full() else ("ON" if col.active else "OFF")
-		btn.text = "%s\n%s" % [AppConfig.get_color_name(col.color_id), tag]
-		if col.is_full():
-			btn.add_theme_stylebox_override("normal", AppConfig.make_button_style(base_c.darkened(0.05), AppConfig.TEXT_DARK, 10))
-			card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#F0F7F4"), AppConfig.ACCENT_MINT, 12, 2, 6))
-		elif col.active:
-			btn.add_theme_stylebox_override("normal", AppConfig.make_button_style(base_c, AppConfig.TEXT_DARK, 10))
-			card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFFDF9"), base_c.darkened(0.25), 12, 3, 6))
-		else:
-			btn.add_theme_stylebox_override("normal", AppConfig.make_button_style(base_c.lightened(0.40), AppConfig.BORDER_COCOA, 10))
-			card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(AppConfig.SURFACE_CARD, AppConfig.BORDER_COCOA, 12, 2, 6))
+		if int(ui["last_count"]) != col.collected_count:
+			ui["last_count"] = col.collected_count
+			var bar: ProgressBar = ui["bar"]
+			var count_lbl: Label = ui["count_lbl"]
+			bar.max_value = float(col.max_capacity)
+			bar.value = float(col.collected_count)
+			count_lbl.text = "%d/%d" % [col.collected_count, col.max_capacity]
 
-		bar.max_value = float(col.max_capacity)
-		bar.value = float(col.collected_count)
-		count_lbl.text = "%d/%d" % [col.collected_count, col.max_capacity]
-		state_lbl.text = col.get_state_label()
+		if int(ui["last_state"]) != int(col.state):
+			ui["last_state"] = int(col.state)
+			var state_lbl: Label = ui["state_lbl"]
+			state_lbl.text = col.get_state_label()
 
 
 func _process(delta: float) -> void:
