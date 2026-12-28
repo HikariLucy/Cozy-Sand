@@ -22,6 +22,7 @@ func run_all() -> Dictionary:
 	test_per_color_and_shade_conservation()
 	test_revision_counter_monotonic_and_reset()
 	test_hold_until_extraction_keeps_artwork_intact()
+	test_renderer_modes_and_read_only_contract()
 	return {"passed": passed, "failures": failures}
 
 
@@ -182,3 +183,33 @@ func test_hold_until_extraction_keeps_artwork_intact() -> void:
 	sim.set_outlet_open(true)
 	sim.step()
 	_assert(sim.get_state_hash() != hash_before, "M1.1 Hold: opening extraction activates gravity immediately")
+
+
+func test_renderer_modes_and_read_only_contract() -> void:
+	var sim: SandSimulation = SandSimulation.new(32, 32, 9090)
+	SandArtworkGenerator.populate_pastel_sundae(sim, 9090)
+	var rev_before: int = sim.state_revision
+	var dirty_before: bool = sim.is_dirty
+
+	for mode: SandRenderer.RenderMode in [
+		SandRenderer.RenderMode.GPU_DUAL_R8,
+		SandRenderer.RenderMode.GPU_RG8,
+		SandRenderer.RenderMode.CPU_RGBA8,
+	]:
+		var rend: SandRenderer = SandRenderer.new(mode)
+		var tex: ImageTexture = rend.sync_from_simulation(sim, false)
+		_assert(tex != null, "M1.2 Renderer (%s): must return valid ImageTexture" % rend.get_mode_name())
+		_assert(sim.state_revision == rev_before, "M1.2 Read-only: renderer must never mutate sim.state_revision")
+		_assert(sim.is_dirty == dirty_before, "M1.2 Read-only: renderer must never mutate sim.is_dirty")
+
+		# Second sync without simulation change must skip work (0.0 ms prep & upload)
+		rend.sync_from_simulation(sim, false)
+		_assert(
+			rend.last_total_sync_ms == 0.0,
+			"M1.2 Revision skip (%s): unchanged revision must skip texture upload" % rend.get_mode_name()
+		)
+
+	var gpu_rend: SandRenderer = SandRenderer.new(SandRenderer.RenderMode.GPU_DUAL_R8)
+	_assert(gpu_rend.get_active_material() is ShaderMaterial, "M1.2 Shader: GPU_DUAL_R8 must provide ShaderMaterial")
+	var cpu_rend: SandRenderer = SandRenderer.new(SandRenderer.RenderMode.CPU_RGBA8)
+	_assert(cpu_rend.get_active_material() == null, "M1.2 Fallback: CPU_RGBA8 must not attach a shader material")

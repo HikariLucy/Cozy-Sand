@@ -231,7 +231,7 @@ func _reset_all() -> void:
 	sim = SandSimulation.new(120, 120, 2026001)
 	SandArtworkGenerator.populate_pastel_sundae(sim, 2026001)
 	sim.drain_rate_per_tick = 10
-	_sand_view.texture = renderer.sync_from_simulation(sim, true)
+	renderer.apply_to_texture_rect(_sand_view, sim, true)
 	_update_gate_button()
 
 	for node: Node in vehicle_nodes.values():
@@ -258,7 +258,7 @@ func _reset_all() -> void:
 func _process(delta: float) -> void:
 	if sim != null:
 		sim.advance(delta, 4)
-		_sand_view.texture = renderer.sync_from_simulation(sim, false)
+		renderer.apply_to_texture_rect(_sand_view, sim, false)
 		_perf_overlay.update_metrics(sim)
 
 	for sp: VehicleSpec in specs:

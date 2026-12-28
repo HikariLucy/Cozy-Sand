@@ -12,8 +12,8 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Hito actual** | **M1 — Granular Physics Engine** |
-| **Estado del hito** | **En desarrollo activo (M1.1 completado)** |
-| **Porcentaje estimado de avance (M1)** | **15%** (M1.1 optimización del motor granular completado y verificado) |
+| **Estado del hito** | **En desarrollo activo (M1.1–M1.2 completados)** |
+| **Porcentaje estimado de avance (M1)** | **30%** (M1.1 motor con dirty chunks y M1.2 renderizador GPU shader completados) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
@@ -31,12 +31,16 @@
   - Eliminación de copias Copy-on-Write (`PackedByteArray`) durante `step()`.
   - Contador monotónico `state_revision` para desacoplar renderizado sin mutar la simulación.
   - Conteo exacto incremental por color (`color_counts`, `extracted_by_color`) y estado `hold_until_extraction`.
+- **M1.2 — Renderizado GPU Shader (`scripts/sand/sand_render.gdshader`, `scripts/sand/sand_renderer.gd`):**
+  - Shader `CanvasItem` compatible con `gl_compatibility` / Android OpenGL ES 3.0 con filtrado `nearest` y paleta `256×1` RGBA8.
+  - Modo principal `GPU_DUAL_R8` (subida directa de `cells` R8 y `shades` R8 sin bucle por píxel en CPU), modo `GPU_RG8` (para comparativa objetiva) y alternativa diagnóstica `CPU_RGBA8`.
+  - Contrato de solo lectura sobre `SandSimulation` basado en `state_revision` (cero mutación de la simulación y salto automático de subida si no hubo cambios).
 
 ---
 
 ## 3. Pruebas y benchmarks
 
-- **Suite automatizada headless (`tests/run_tests.gd`):** **96/96 aserciones aprobadas (`0` fallos)** en Godot `4.8-stable` (`TestProjectBoot`: 17, `TestSandSimulation`: 28, `TestSandM1Engine`: 36, `TestVehicleBlocker`: 15).
+- **Suite automatizada headless (`tests/run_tests.gd`):** **110/110 aserciones aprobadas (`0` fallos)** en Godot `4.8-stable` (`TestProjectBoot`: 17, `TestSandSimulation`: 28, `TestSandM1Engine`: 50, `TestVehicleBlocker`: 15).
 - **Benchmark granular headless (`tools/benchmark_sand.gd`, escritorio Windows 11 / AMD Ryzen 7 3700U — NO Android):**
   - `10.000` partículas (`128×140`): `6,13 ms` tick prom. | `6,64 ms` render sync CPU.
   - `25.000` partículas (`200×210`): `12,05 ms` tick prom. | `12,52 ms` render sync CPU.
