@@ -424,15 +424,15 @@ func _setup_3d_world() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("#24B9CB")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#FFF4E2")
+	env.ambient_light_color = Color("#F5F8FC")
 	env.ambient_light_energy = 0.28
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env_node.environment = env
 	_world_root.add_child(env_node)
 
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.light_color = Color("#FFF3D8")
-	sun.light_energy = 0.56
+	sun.light_color = Color("#FFF9F0")
+	sun.light_energy = 0.54
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -793,7 +793,7 @@ func _spawn_sand_streams() -> void:
 			(proj.x / vp_size.x) * vp_rect_global.size.x,
 			(proj.y / vp_size.y) * vp_rect_global.size.y
 		)
-		var col: Color = AppConfig.get_color_by_id(int(ev["color_id"]))
+		var col: Color = SandColorPalette.get_stream_color(int(ev["color_id"]))
 		_stream_overlay.spawn_grain(start_pt, end_pt, col, _rng)
 
 
@@ -847,7 +847,7 @@ func _update_hud_and_bays() -> void:
 		if i < _bay_rim_meshes.size():
 			var rim_mat: StandardMaterial3D = _bay_rim_meshes[i].material_override as StandardMaterial3D
 			if rim_mat != null:
-				rim_mat.albedo_color = AppConfig.get_color_by_id(v.color_id) if v != null else Color("#E3C28D")
+				rim_mat.albedo_color = SandColorPalette.get_ui_accent_color(v.color_id) if v != null else Color("#E3C28D")
 
 		if i < _bay_labels.size() and _camera != null and cont_size.x > 10.0 and vp_size.x > 1.0:
 			var chip: PanelContainer = _bay_labels[i]
@@ -870,7 +870,7 @@ func _update_hud_and_bays() -> void:
 				var fill_pct: int = int(round(v.get_fill_ratio() * 100.0))
 				var fill_sb: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
 				if fill_sb != null:
-					fill_sb.bg_color = AppConfig.get_color_by_id(v.color_id)
+					fill_sb.bg_color = SandColorPalette.get_ui_accent_color(v.color_id)
 				bar.value = float(fill_pct)
 				if occ_id == "":
 					lbl.text = "Ruta..."

@@ -12,8 +12,8 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Hito actual** | **M3 — Gameplay Refinement & Journey Foundations** |
-| **Estado del hito** | **En desarrollo activo (M3.1 completado y sincronizado)** |
-| **Porcentaje estimado de avance (M3)** | **20%** (M3.1 tránsito sin colisiones + estación *drive-through* + 4 estados de bahía + auditor continuo verificados con `0` colisiones en `6.049` ticks y `247/247` pruebas; siguen M3.2 color, M3.3 pulido visual/animación, M3.4 10 niveles, M3.5 diario de Camila/recompensas/Save v2 y M3.6 tests/benchmarks/APK) |
+| **Estado del hito** | **En desarrollo activo (M3.1 + M3.2 completados y sincronizados)** |
+| **Porcentaje estimado de avance (M3)** | **35%** (M3.1 tránsito sin colisiones + M3.2 calibración cromática `SandColorPalette` con comparativa Antes/Después verificada; siguen M3.3 pulido visual/animación, M3.4 10 niveles, M3.5 diario de Camila/recompensas/Save v2 y M3.6 tests/benchmarks/APK) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
@@ -29,6 +29,10 @@
   - Cuatro estados explícitos de bahía (`AVAILABLE`, `RESERVED`, `OCCUPIED`, `RELEASING`): una bahía **nunca** se reasigna hasta que el vehículo saliente abandona físicamente su huella OBB.
   - Curvas redondeadas de 4 segmentos, aceleración/frenado suaves, reserva de caja de incorporación (*merge-box*), protección de radio de giro (*tail-swing keepout*) y verificación OBB barrida en cada micro-paso.
   - **Auditoría continua (`tools/audit_traffic_collisions.gd`):** **`6.049` ticks auditados, `0` colisiones físicas, hasta `8` vehículos circulando simultáneamente y `5/5` niveles ganados a `0` granos.**
+- **M3.2 — Fuente única de verdad cromática (`scripts/core/color_palette.gd`, `tools/color_calibration_scene.tscn`):**
+  - `SandColorPalette` centraliza para los 6 identificadores lógicos (compatibles 100% con M0–M2) el color de arena 2D, albedo de carrocería 3D, albedo de techo compensado contra sol cenital, color de carga 3D, chorros 2D, acento UI y nombre legible.
+  - Materiales 3D compartidos en caché por `(color_id, rol)` y luz diurna neutra calibrada (`#FFF9F0`), logrando correspondencia inequívoca entre los 6 colores (separación clara Amarillo Limón vs Naranja, Azul Cielo vs Verde Menta, Fresa vs Morado Lavanda).
+  - Comparativa visual Antes (M2) vs Después (M3.2) publicada en `docs/reports/evidence/m3/01_color_calibration_before_after.png`.
 
 ---
 

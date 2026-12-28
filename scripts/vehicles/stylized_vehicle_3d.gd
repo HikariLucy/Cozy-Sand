@@ -106,21 +106,18 @@ func _rebuild_mesh() -> void:
 	var h: float = dims.y
 	var l: float = dims.z
 
-	var body_color: Color = AppConfig.get_color_by_id(spec.color_id)
-	var body_mat: StandardMaterial3D = _make_mat(body_color.darkened(0.10), 0.48, 0.05)
-	var roof_mat: StandardMaterial3D = _make_mat(body_color.lightened(0.08), 0.44, 0.02)
-	var trim_mat: StandardMaterial3D = _make_mat(Color("#FFF7EB"), 0.42, 0.04)
-	var bumper_mat: StandardMaterial3D = _make_mat(Color("#F0E4D2"), 0.50, 0.08)
-	var glass_mat: StandardMaterial3D = _make_mat(Color("#2D4D66"), 0.16, 0.20)
-	var wheel_mat: StandardMaterial3D = _make_mat(Color("#32261F"), 0.82, 0.0)
-	var hub_mat: StandardMaterial3D = _make_mat(Color("#FFF6E8"), 0.42, 0.06)
-	var headlight_mat: StandardMaterial3D = _make_mat(Color("#FFF2A6"), 0.20, 0.0)
-	headlight_mat.emission_enabled = true
-	headlight_mat.emission = Color("#FFE073")
-	headlight_mat.emission_energy_multiplier = 0.35
-	var taillight_mat: StandardMaterial3D = _make_mat(Color("#F24C5C"), 0.25, 0.0)
-	var arrow_mat: StandardMaterial3D = _make_mat(Color("#FFFFFF"), 0.32, 0.0)
-	var arrow_outline_mat: StandardMaterial3D = _make_mat(Color("#3D281C"), 0.65, 0.0)
+	# M3.2 Calibrated Single-Source-of-Truth shared materials (eliminates washout & boosts 3D GPU performance!)
+	var body_mat: StandardMaterial3D = SandColorPalette.get_cached_vehicle_material(spec.color_id, "body")
+	var roof_mat: StandardMaterial3D = SandColorPalette.get_cached_vehicle_material(spec.color_id, "roof")
+	var trim_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("trim")
+	var bumper_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("bumper")
+	var glass_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("glass")
+	var wheel_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("wheel")
+	var hub_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("hub")
+	var headlight_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("headlight")
+	var taillight_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("taillight")
+	var arrow_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("arrow")
+	var arrow_outline_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("arrow_outline")
 
 	var wheel_r: float = 0.19
 	var chassis_h: float = h * 0.48
@@ -230,7 +227,7 @@ func _rebuild_mesh() -> void:
 
 	var tray_w: float = cabin_w * 0.80
 	var tray_l: float = cabin_l * 0.78
-	var tray_mat: StandardMaterial3D = _make_mat(Color("#7D522D"), 0.80, 0.0)
+	var tray_mat: StandardMaterial3D = SandColorPalette.get_cached_shared_material("tray")
 	_add_box_to(_sand_cargo_root, Vector3(tray_w, 0.05, tray_l), Vector3(0.0, roof_top_y, cabin_z), tray_mat, false)
 
 	_sand_mound_base_y = roof_top_y + 0.02
@@ -242,10 +239,7 @@ func _rebuild_mesh() -> void:
 	dome.radial_segments = 14
 	dome.rings = 8
 	_sand_mound.mesh = dome
-	var sand_mat: StandardMaterial3D = _make_mat(body_color.lightened(0.14), 0.88, 0.0)
-	sand_mat.emission_enabled = true
-	sand_mat.emission = body_color
-	sand_mat.emission_energy_multiplier = 0.14
+	var sand_mat: StandardMaterial3D = SandColorPalette.get_cached_vehicle_material(spec.color_id, "cargo")
 	_sand_mound.material_override = sand_mat
 	_sand_mound.position = Vector3(0.0, _sand_mound_base_y, cabin_z)
 	_sand_mound_scale_xz = Vector2(tray_w * 0.94, tray_l * 0.94)

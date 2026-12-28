@@ -46,45 +46,15 @@ static var _palette_cache: Dictionary = {}
 
 
 static func get_palette() -> Dictionary:
-	if _palette_cache.is_empty():
-		_palette_cache = {
-			COLOR_EMPTY: Color("#FFF9ED"),
-			COLOR_STRAWBERRY: Color("#F25C7D"),
-			COLOR_SKY: Color("#38BDF2"),
-			COLOR_LEMON: Color("#FFD247"),
-			COLOR_MINT: Color("#32C79A"),
-			COLOR_LAVENDER: Color("#B574EB"),
-			COLOR_PEACH: Color("#FF8F5A"),
-			CELL_SOLID: Color("#C9965B"),
-		}
-	return _palette_cache
+	return SandColorPalette.get_sand_palette()
 
 
 static func get_color_by_id(color_id: int) -> Color:
-	var pal: Dictionary = get_palette()
-	if pal.has(color_id):
-		return pal[color_id]
-	return Color("#CCCCCC")
+	return SandColorPalette.get_sand_color(color_id)
 
 
 static func get_color_name(color_id: int) -> String:
-	match color_id:
-		COLOR_STRAWBERRY:
-			return "Fresa"
-		COLOR_SKY:
-			return "Cielo"
-		COLOR_LEMON:
-			return "Limón"
-		COLOR_MINT:
-			return "Menta"
-		COLOR_LAVENDER:
-			return "Lavanda"
-		COLOR_PEACH:
-			return "Durazno"
-		CELL_SOLID:
-			return "Sólido"
-		_:
-			return "Vacío"
+	return SandColorPalette.get_display_name(color_id)
 
 
 static func make_panel_style(
