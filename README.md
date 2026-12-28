@@ -1,160 +1,123 @@
 # Cozy Sand
 
-**Cozy Sand** es un videojuego móvil original de rompecabezas para Android construido en **Godot 4**, inspirado en las mecánicas de *Sandy Bus: ASMR Masterpiece*, con estética cozy, kawaii y pastel, sin publicidad, sin micropagos y 100% offline.
+**Cozy Sand** es un videojuego móvil original de rompecabezas para Android desarrollado en **Godot 4.8-stable**, que combina estacionamientos congestionados de vehículos direccionales en 3D, una estación de recolección de 5 espacios e ilustraciones construidas con miles de granos de arena de colores con física granular progresiva.
 
-> **Estado actual:** Hito **M2 — Vehicle Puzzle Engine & Playable Vertical Slice ("Cozy Sand Summer")** completado y en espera de auditoría en rama `feat/m2-vehicle-puzzle` (PR #3; M0 en PR #1 y M1 en PR #2 aprobados sin merge automático).
+**100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
+
+> **Estado de `main`:** Consolidado con los hitos aprobados **M0 + M1 + M2** (PRs `#1`, `#2` y `#3` integrados; Release de prueba Android **`v0.3.0-m2`**). El hito **M3** (`feat/m3-gameplay-refinement`, [PR #4](https://github.com/HikariLucy/Cozy-Sand/pull/4)) se encuentra completado y a la espera de aprobación antes de integrarse en `main`.
+
+---
+
+## Capturas Reales (`main` — `v0.3.0-m2`)
+
+| Menú Principal con Camila | Partida Real en Android (Xiaomi `24115RA8EG`) | Estación y Recolección Selectiva | Victoria y Recuerdo de Nivel |
+| :---: | :---: | :---: | :---: |
+| ![Menú Principal](docs/reports/evidence/m2/01_main_menu_camila.png) | ![Partida Real Android](docs/reports/evidence/m2/android_02_gameplay_level2.png) | ![Recolección Selectiva](docs/reports/evidence/m2/12_station_collecting_streams.png) | ![Victoria Android](docs/reports/evidence/m2/android_03_victory_level1.png) |
 
 ---
 
 ## Qué es Cozy Sand (y qué NO es)
 
 - **Es** un videojuego de rompecabezas estratégico que combina:
-  - Estacionamientos congestionados con vehículos 3D estilizados (autos, minibuses, buses) con flechas direccionales y bloqueos físicos.
-  - Una estación de recolección con 5 espacios de espera y gestión táctica del orden de extracción.
-  - Ilustraciones construidas con miles de partículas de arena de colores con física granular progresiva y satisfactoria.
-  - Condición real de derrota al saturar los 5 espacios sin poder recolectar.
-- **NO es** un sandbox libre de partículas, una aplicación de dibujo ni un simulador genérico de materiales.
+  - Estacionamientos irregulares con vehículos 3D estilizados (autos pequeños, minibuses y buses largos) en 8 orientaciones con flechas direccionales y bloqueos físicos reales.
+  - Una estación de recolección con **5 espacios de espera** que exige planificar el orden de extracción.
+  - Ilustraciones formadas por miles de partículas individuales de arena que caen por gravedad y revelan nuevos colores al ser recolectadas desde la base accesible.
+  - Condición auténtica de derrota al saturar los 5 espacios con vehículos cuyos colores no son accesibles.
+- **NO es** un sandbox libre de dibujo ni un simulador genérico de partículas.
 
 ---
 
-## Principios no negociables
+## Principios No Negociables
 
-- Sin publicidad, sin micropagos, sin monetización agresiva ni vidas limitadas artificialmente.
-- Funcionamiento 100% offline con guardado local.
-- Plataforma principal: **Android**, orientación vertical (`720 × 1280` lógico con adaptación responsive y safe areas), controles táctiles.
-- Rompecabezas auténticos con estrategia real (nunca resolubles pulsando al azar).
-- Todo el código, arte, sonidos, niveles e identidad visual son originales o con licencias compatibles.
-
----
-
-## Estado de funcionalidades
-
-| Área | Estado | Notas |
-| :--- | :--- | :--- |
-| Documentación base y arquitectura | **Implementado (M0)** | `docs/`, `AGENTS.md`, `README.md` |
-| Proyecto Godot 4.8-stable (Compatibility, 720×1280) | **Implementado (M0)** | `project.godot`, escena principal y menú de laboratorio |
-| Granular Physics Engine (Dirty Chunks 16×16 + GPU Shader + Extracción Selectiva) | **Implementado (M1)** | 3 ilustraciones de laboratorio + 5 ilustraciones de campaña, shader GPU Dual-R8 y extracción selectiva sin túneles |
-| Motor de Puzzles 3D, Estación 5 Espacios y Vertical Slice Jugable ("Cozy Sand Summer") | **Implementado (M2)** | Menú tropical con Camila, 3 clases de vehículos 3D con carga de arena, 8 orientaciones, SAT swept-OBB, 5 niveles verificados, Victoria/Derrota, Ajustes, SFX procedurales y guardado offline |
-| Laboratorios Técnicos M0/M1 | **Disponible en menú `Dev`** | Accesibles desde el botón discreto `Dev` del menú principal |
-| Pruebas automatizadas headless y benchmarks activos | **Implementado (M0–M2)** | `tests/run_tests.gd` (**247/247 aserciones**), `tools/verify_levels.gd`, `tools/benchmark_sand.gd`, `tools/benchmark_m2_gameplay.tscn` |
-| Preset y APK Debug Android local | **Implementado (M0–M2)** | `export_presets.cfg` (`0.3.0-m2`, `permissions/internet=false`, sin secretos); ver `docs/ANDROID-BUILD.md` |
-| Refinamiento completo M3, Solver de producción y campaña extendida | **Planificado (M3–M4, M7)** | Ver `docs/GAME-DESIGN.md` y `docs/LEVEL-DESIGN.md` |
-| Audio ASMR / música original, galería ampliada y lanzamiento Android | **Planificado (M5–M6, M8–M9)** | Ver `docs/ROADMAP.md` |
+- Sin publicidad, sin micropagos, sin monetización agresiva ni vidas o temporizadores artificiales.
+- Funcionamiento **100% offline** (`permissions/internet=false`) con guardado local.
+- Orientación vertical (`720 × 1280` lógico con adaptación responsive y *safe areas*) y controles táctiles.
+- Rompecabezas estratégicos verificados con soluciones y trampas de derrota reales (nunca resolubles pulsando al azar).
+- Código, arte, efectos de sonido y niveles originales o con licencias compatibles documentadas.
 
 ---
 
-## Stack tecnológico
+## Stack Tecnológico y Requisitos
 
 - **Motor:** Godot `4.8-stable` (GDScript con tipado estático estricto).
-- **Renderizador:** `gl_compatibility` (Compatibility) para compatibilidad y estabilidad en Android de gama media.
-- **Simulación granular:** Autómata celular 2D sobre matriz compacta `PackedByteArray`, desacoplado del nodo de renderizado (`Image` + `ImageTexture`). Nunca un `RigidBody2D` por grano.
-- **Vehículos:** Modelos 3D estilizados con cámara ortográfica (`Camera3D` en modo `ORTHOGONAL`) renderizados mediante `SubViewport` sobre interfaz `Control`.
-- **Pruebas:** Runner headless propio en GDScript (`godot --headless`) sin dependencias externas.
+- **Renderizador:** `gl_compatibility` (OpenGL ES 3.0 en Android / OpenGL 3.3 en escritorio).
+- **Simulación granular:** Autómata celular 2D sobre `PackedByteArray` con *dirty chunks* `16×16`, shader GPU Dual-R8 y extracción selectiva desacoplada de la capa visual (nunca un `RigidBody2D` por grano).
+- **Motor de puzzles 3D:** Vehículos estilizados con cámara ortográfica (`SubViewport`) y detección de bloqueos 2D SAT barrida independiente del árbol de escena.
+- **Pruebas automatizadas:** Runner headless propio (`godot --headless`) sin dependencias externas.
 
----
+### Abrir y probar desde `main`
 
-## Estructura del repositorio
+1. Clona el repositorio e instala/descomprime **Godot 4.8-stable** (estándar GDScript).
+2. Ejecuta el proyecto o las pruebas automatizadas:
 
-```text
-Cozy-Sand/
-  project.godot
-  export_presets.cfg
-  AGENTS.md
-  LICENSE
-  README.md
-  scenes/
-    main/          # Escena principal / lanzador de laboratorio
-    playground/    # Laboratorios técnicos M0 (arena, vehículos, combinado)
-    gameplay/      # Reservado para M3 (gameplay completo)
-    vehicles/      # Escenas reutilizables de vehículos 3D
-    ui/            # Componentes UI reutilizables (HUD de rendimiento, etc.)
-  scripts/
-    core/          # Configuración compartida, utilidades de paleta/pantalla
-    sand/          # Simulación granular pura (sin dependencias visuales) y renderer
-    vehicles/      # Lógica de geometría/bloqueo y controlador visual 3D
-    levels/        # Definición de recursos de nivel (base M0, expansión M4)
-    gameplay/      # Reservado para M3
-    persistence/   # Reservado para M8
-  resources/
-    levels/
-    vehicles/
-    themes/
-  assets/
-    models/
-    textures/
-    audio/
-    fonts/
-  tests/
-    unit/
-    integration/
-    run_tests.gd
-  tools/
-    benchmark_sand.gd
-    capture_evidence.gd
-  docs/
-    GAME-DESIGN.md
-    ARCHITECTURE.md
-    ROADMAP.md
-    ART-DIRECTION.md
-    PHYSICS-DESIGN.md
-    LEVEL-DESIGN.md
-    ANDROID-BUILD.md
-    TESTING.md
-    STATUS.md
-    reports/
-      M0.md
-      M1.md
+**Windows (PowerShell):**
+```powershell
+# Abrir juego / editor
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --path .
+
+# Suite completa de pruebas headless (247/247 en main)
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
+
+# Verificador real de soluciones y trampas de derrota de niveles
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/verify_levels.gd
+```
+
+**Linux:**
+```bash
+godot --path .
+godot --headless --path . --script res://tests/run_tests.gd
+godot --headless --path . --script res://tools/verify_levels.gd
 ```
 
 ---
 
-## Ejecución rápida
+## Instalación en Android
 
-### Abrir en Godot 4.8-stable
+### Opción 1 — Descargar la GitHub Release de prueba (`v0.3.0-m2`)
+1. Descarga `cozy-sand-m2-debug.apk` desde la sección [Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `arm64-v8a`, `100% offline`).
+2. Verifica opcionalmente el SHA256 publicado en las notas de la release.
+3. Instálala directamente desde la app **Archivos** del teléfono o mediante ADB:
+   ```powershell
+   adb install -r cozy-sand-m2-debug.apk
+   ```
 
-1. Instala o descomprime **Godot 4.8-stable** (versión estándar GDScript).
-2. Abre `project.godot` desde el Project Manager de Godot o ejecuta:
-   - **Windows (PowerShell):** `& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --path .`
-   - **Linux:** `godot --path .`
-
-### Ejecutar pruebas headless
-
-- **Windows (PowerShell):**
-  ```powershell
-  & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
-  ```
-- **Linux:**
-  ```bash
-  godot --headless --path . --script res://tests/run_tests.gd
-  ```
-
-### Ejecutar benchmark granular headless
-
-- **Windows (PowerShell):**
-  ```powershell
-  & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/benchmark_sand.gd
-  ```
-- **Linux:**
-  ```bash
-  godot --headless --path . --script res://tools/benchmark_sand.gd
-  ```
-
-Consulta [docs/TESTING.md](docs/TESTING.md) y [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) para instrucciones completas.
+### Opción 2 — Compilar la APK debug localmente
+Requiere **Godot 4.8-stable + Export Templates 4.8**, **OpenJDK 17** y **Android SDK** (`platform-tools`, `build-tools`, `platforms`). Consulta [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) para el procedimiento completo:
+```powershell
+New-Item -ItemType Directory -Force -Path build\android | Out-Null
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m2-debug.apk"
+```
 
 ---
 
-## Documentación
+## Roadmap Oficial (M0 – M10)
 
-- [AGENTS.md](AGENTS.md) — Reglas permanentes de ingeniería y Git para agentes de desarrollo.
+| Hito | Nombre | Estado |
+| :--- | :--- | :--- |
+| **M0** | Foundation | **Integrado en `main`** (PR #1) |
+| **M1** | Granular Physics | **Integrado en `main`** (PR #2) |
+| **M2** | Vehicle Puzzle & Vertical Slice | **Integrado en `main`** (PR #3 • Release `v0.3.0-m2`) |
+| **M3** | Gameplay Refinement & Journey Foundations | **En auditoría** (PR #4 borrador sobre `main`) |
+| **M4** | Level Intelligence, Editor & Solver | Planificado |
+| **M5** | Visual Experience & Themed Destinations | Planificado |
+| **M6** | ASMR & Audio | Planificado |
+| **M7** | Arcade Campaign — 100 niveles | Planificado |
+| **M8** | Rewards, Memories & Progression | Planificado |
+| **M9** | Garage Challenge | Planificado |
+| **M10** | Android Release | Planificado |
+
+---
+
+## Documentación Técnica
+
+- [AGENTS.md](AGENTS.md) — Reglas permanentes de ingeniería, flujo de ramas, integración en `main` y releases.
+- [docs/ROADMAP.md](docs/ROADMAP.md) — Roadmap oficial detallado M0–M10.
+- [docs/STATUS.md](docs/STATUS.md) — Estado vivo del repositorio, PRs, pruebas y bloqueos.
 - [docs/GAME-DESIGN.md](docs/GAME-DESIGN.md) — Diseño de juego, bucle principal y reglas estratégicas.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arquitectura modular y separación de capas.
-- [docs/PHYSICS-DESIGN.md](docs/PHYSICS-DESIGN.md) — Diseño de la simulación granular y optimización.
-- [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md) — Dirección artística cozy, kawaii y pastel.
-- [docs/LEVEL-DESIGN.md](docs/LEVEL-DESIGN.md) — Estructura de niveles y principios de diseño de puzzles.
-- [docs/ROADMAP.md](docs/ROADMAP.md) — Plan oficial por hitos M0–M9.
-- [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Configuración y exportación Android.
-- [docs/TESTING.md](docs/TESTING.md) — Estrategia de pruebas automatizadas y benchmarks.
-- [docs/STATUS.md](docs/STATUS.md) — Estado vivo del proyecto, avance, pruebas, bloqueos y próximos pasos.
-- [docs/reports/M0.md](docs/reports/M0.md) — Informe de auditoría del hito M0.
-- [docs/reports/M1.md](docs/reports/M1.md) — Informe de auditoría del hito M1 (motor granular, GPU shader, extracción selectiva, benchmarks y APK Android).
-- [docs/reports/M2.md](docs/reports/M2.md) — Informe de auditoría del hito M2 (Cozy Sand Summer, Camila, vehículos 3D de 8 orientaciones, 5 niveles verificados, 247 pruebas, benchmarks activos, videos y APK M2).
+- [docs/PHYSICS-DESIGN.md](docs/PHYSICS-DESIGN.md) — Simulación granular 2D, *dirty chunks* y render GPU.
+- [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md) — Dirección artística *Cozy Sand Summer*.
+- [docs/LEVEL-DESIGN.md](docs/LEVEL-DESIGN.md) — Principios de diseño y verificación de niveles.
+- [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Exportación, instalación y registro de compilaciones Android.
+- [docs/TESTING.md](docs/TESTING.md) — Estrategia de pruebas automatizadas headless y benchmarks.
+- [docs/reports/M0.md](docs/reports/M0.md) | [docs/reports/M1.md](docs/reports/M1.md) | [docs/reports/M2.md](docs/reports/M2.md) — Informes técnicos de auditoría integrados en `main`.

@@ -1,24 +1,19 @@
 # Cozy Sand — Roadmap Oficial
 
-Este documento refleja la secuencia oficial de hitos del proyecto. **Ningún hito se inicia antes de auditar y cerrar el anterior.**
+Este documento refleja la secuencia oficial de hitos del proyecto. **Cada hito parte desde `main` actualizado en una rama `feat/*` y se integra en `main` únicamente tras auditoría y aprobación explícita.**
 
 ---
 
 | Hito | Nombre | Estado | Resumen del alcance |
 | :--- | :--- | :--- | :--- |
-| **M0** | **Foundation & Technical Playground** | **Aprobado (PR #1 pendiente de merge por propietario)** | Diagnóstico del entorno, documentación completa, arquitectura Godot 4, Granular Physics Playground, Vehicle 3D Technical Playground, pruebas headless (`60/60`), benchmark de partículas, evidencia visual/video, preparación Android y política de sincronización continua. |
-| **M1** | **Granular Physics Engine** | **Aprobado (PR #2 pendiente de merge por propietario)** | Motor granular de producción: dirty chunks 16×16, renderizado GPU Dual-R8 (`gl_compatibility`), física gradual + 3 ilustraciones, extracción selectiva por color, laboratorio de 5 recolectores, benchmarks M0 vs M1 (`+64%` a `+83%`), `151/151` pruebas, primera APK debug probada en Xiaomi Android 16 a 60 FPS. |
-| **M2** | **Vehicle Puzzle Engine & Playable Vertical Slice** | **Completado — En auditoría (`100%`, PR #3)** | Dirección artística *Cozy Sand Summer*, Camila (3 ilustraciones), menú principal tropical, 3 clases de vehículos 3D con carga de arena, 8 orientaciones, colisión barrida 2D SAT, integración vertical de estación de 5 espacios, 5 niveles originales verificados, victoria/derrota real, Ajustes, SFX procedurales, guardado offline, `247/247` pruebas, benchmarks activos, 15 capturas + 3 capturas Android + 2 videos y APK debug `0.3.0-m2` validada físicamente en Xiaomi `24115RA8EG` (Android 16, Adreno 810). |
-| **M3** | **Core Gameplay & Collection Station** | Planificado | Integración total: estación de 5 espacios, flujo arena-vehículo por color y capacidad, condiciones de victoria y derrota (deadlock), bucle completo de partida. |
-| **M4** | **Level Intelligence & Solver** | Planificado | Formato definitivo de niveles, herramienta de creación/validación, solver automatizado para garantizar solucionabilidad y dificultad estratégica real (sin "tap al azar"). |
-| **M5** | **Cozy Visual Experience** | Planificado | Dirección artística final: modelos 3D estilizados pulidos, shaders suaves, marcos cozy, partículas secundarias, animaciones y UI pastel pulida. |
-| **M6** | **ASMR & Audio Experience** | Planificado | Diseño sonoro táctil: caída y succión de arena, clics suaves de vehículos, feedback de bloqueo no punitivo, música ambiental opcional y controles de volumen. |
-| **M7** | **Level Campaign** | Planificado | Campaña curada de niveles progresivos, curva de aprendizaje sin fricción, ilustraciones temáticas variadas y pruebas de equilibrio. |
-| **M8** | **Player Progression** | Planificado | Guardado local 100% offline, galería de ilustraciones completadas, estadísticas discretas, configuración de accesibilidad y respaldo seguro de datos locales. |
-| **M9** | **Android Release** | Planificado | Optimización final en dispositivos Android reales de gama media, empaquetado firmado (APK/AAB local), QA exhaustivo y checklist de publicación sin monetización intrusiva. |
-
----
-
-## Criterio de transición M0 → M1
-
-Al concluir M0, el trabajo se detiene en la rama `feat/m0-foundation` con informe de auditoría completo (`docs/reports/M0.md`), tablero vivo de estado (`docs/STATUS.md`) y PR en borrador (`#1`), a la espera de revisión antes de iniciar M1.
+| **M0** | **Foundation** | **Integrado en `main` (PR #1)** | Diagnóstico del entorno, documentación completa, arquitectura Godot 4, Granular Physics Playground, Vehicle 3D Technical Playground, pruebas headless (`60/60`), benchmark de partículas, evidencia visual/video y preparación Android. |
+| **M1** | **Granular Physics** | **Integrado en `main` (PR #2)** | Motor granular de producción: dirty chunks 16×16, renderizado GPU Dual-R8 (`gl_compatibility`), física gradual + 3 ilustraciones, extracción selectiva por color, laboratorio de 5 recolectores, benchmarks M0 vs M1 (`+64%` a `+83%`), `151/151` pruebas y primera APK debug probada en Xiaomi Android 16 a 60 FPS. |
+| **M2** | **Vehicle Puzzle & Vertical Slice** | **Integrado en `main` (PR #3 • Tag `v0.3.0-m2`)** | Dirección artística *Cozy Sand Summer*, Camila (3 ilustraciones), menú principal tropical, 3 clases de vehículos 3D con carga de arena, 8 orientaciones, colisión barrida 2D SAT, integración vertical de estación de 5 espacios, 5 niveles originales verificados, victoria/derrota real, Ajustes, SFX procedurales, guardado offline, `247/247` pruebas y APK debug `0.3.0-m2` validada físicamente en Xiaomi `24115RA8EG`. |
+| **M3** | **Gameplay Refinement & Journey Foundations** | **En auditoría (PR #4 borrador sobre `main` — pendiente de aprobación)** | Corrección estructural de tránsito y estación *drive-through*, fuente única cromática (`SandColorPalette`), pulido visual + batching `ArrayMesh`, catálogo de 10 destinos (`100` niveles planificados), 10 niveles jugables verificados (*Playa de las Cerezas*), Diario de Camila (2 postales), recompensas idempotentes, `SaveManager` v2, especificación de *Garage Challenge* y `362/362` pruebas. |
+| **M4** | **Level Intelligence, Editor & Solver** | Planificado | Formato definitivo de niveles, editor/validador de producción y solucionador automatizado general para garantizar solucionabilidad y dificultad estratégica real antes de escalar a 100 niveles. |
+| **M5** | **Visual Experience & Themed Destinations** | Planificado | Dirección artística pulida por destino, ambientaciones temáticas diferenciadas, partículas ambientales sutiles y acabados visuales móviles de gama comercial. |
+| **M6** | **ASMR & Audio** | Planificado | Diseño sonoro táctil ASMR: caída y succión granular orgánica, efectos de vehículos, feedback no punitivo de bloqueo, ambientación sonora por destino y música original opcional. |
+| **M7** | **Arcade Campaign — 100 niveles** | Planificado | Construcción y validación mediante el solver de M4 de los 100 niveles completos distribuidos en los 10 destinos temáticos (10 niveles por destino) y sus 20 postales narrativas de Camila. |
+| **M8** | **Rewards, Memories & Progression** | Planificado | Expansión del diario de recuerdos, logros y estadísticas de campaña, recompensas cosméticas 100% gratuitas ganadas jugando y respaldo local robusto. |
+| **M9** | **Garage Challenge** | Planificado | Modo secundario independiente de rompecabezas de vehículos deslizantes en eje propio: tablero con obstáculos, salida de vehículo especial, contador de movimientos, 3 medallas por eficiencia, pistas gratuitas y solver automático. |
+| **M10** | **Android Release** | Planificado | Optimización final en dispositivos Android reales de gama media y alta, empaquetado firmado (APK/AAB local), QA exhaustivo de campaña completa y checklist de publicación 100% offline sin publicidad ni micropagos. |
