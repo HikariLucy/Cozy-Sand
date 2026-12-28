@@ -1,0 +1,21 @@
+level_index,level_id,display_name,destination_id,valid,solver_status,solver_nodes,solver_ms,real_collisions,difficulty_tier,difficulty_score,vehicle_count,orientation_count,diagonal_ratio,dependency_edges,max_dependency_depth,peak_station_pressure,avg_station_pressure,color_anticipation_ratio,avg_legal_branching,random_win_rate,heuristic_win_rate,trap_gap
+1,level_01_summer_strawberry,Fresa de Verano,dest_01_cherry_beach,true,SOLVED,10,3717.7,0,Relajante,42.8,10,4,0.0,4,2,4,2.6,0.0,4.4,0.333,1.0,0.667
+2,level_02_rainbow_icecream,Helado Arcoíris,dest_01_cherry_beach,true,SOLVED,21,4541.8,0,Difícil,58.9,14,4,0.0,5,3,5,2.86,0.071,4.71,0.0,1.0,1.0
+3,level_03_beach_kitty,Gatito Playero,dest_01_cherry_beach,true,SOLVED,19,5183.7,0,Estratégico,50.0,18,8,0.222,7,2,4,2.39,0.0,6.39,0.167,1.0,0.833
+4,level_04_sandcastle,Castillo de Arena,dest_01_cherry_beach,true,SOLVED,26,6437.0,0,Difícil,60.0,24,8,0.167,11,2,5,2.75,0.0,9.38,0.0,1.0,1.0
+5,level_05_camilas_cherries,Cerezas de Camila,dest_01_cherry_beach,true,SOLVED,33,7380.6,0,Difícil,64.0,30,8,0.133,14,3,5,2.57,0.0,10.13,0.0,1.0,1.0
+6,level_06_sunny_palm,Palmera al Sol,dest_01_cherry_beach,true,SOLVED,36,14605.1,0,Difícil,60.0,16,7,0.25,5,2,5,3.44,0.125,5.69,0.0,1.0,1.0
+7,level_07_starfish_cove,Estrella de Mar,dest_01_cherry_beach,true,UNKNOWN,20,12134.6,0,Estratégico,57.5,18,8,0.222,5,1,5,3.56,0.111,8.11,0.0,1.0,1.0
+8,level_08_tropical_sailboat,Velero Tropical,dest_01_cherry_beach,true,SOLVED,23,6967.0,0,Estratégico,50.9,20,8,0.2,8,2,4,2.45,0.0,5.95,0.167,1.0,0.833
+9,level_09_pineapple_juice,Piña Colada,dest_01_cherry_beach,true,UNKNOWN,134,12092.2,0,Difícil,63.8,22,8,0.182,9,2,5,3.23,0.182,9.41,0.0,1.0,1.0
+10,level_10_sunset_farewell,Atardecer de Despedida,dest_01_cherry_beach,true,UNKNOWN,92,12015.0,0,Experto,68.5,26,8,0.154,11,2,5,3.22,0.333,17.44,0.0,1.0,1.0
+11,level_11_magic_mushroom,Hongo Mágico,dest_02_firefly_forest,true,SOLVED,15,5476.7,0,Difícil,58.4,14,4,0.0,3,2,5,3.08,0.231,6.38,0.0,1.0,1.0
+12,level_12_butterfly,Mariposa,dest_02_firefly_forest,true,SOLVED,15,4438.8,0,Difícil,61.4,15,7,0.267,8,3,5,3.27,0.067,4.0,0.083,1.0,0.917
+13,level_13_owl,Búho,dest_02_firefly_forest,true,SOLVED,16,4191.8,0,Difícil,59.8,15,5,0.067,7,2,5,3.13,0.2,4.8,0.083,1.0,0.917
+14,level_14_wildflowers,Flores Silvestres,dest_02_firefly_forest,true,SOLVED,19,4984.6,0,Difícil,65.1,16,7,0.25,7,3,5,2.2,0.3,7.1,0.0,1.0,1.0
+15,level_15_autumn_leaves,Hojas Otoñales,dest_02_firefly_forest,true,SOLVED,33,5237.9,0,Estratégico,56.8,17,5,0.118,7,2,5,2.76,0.0,5.59,0.0,1.0,1.0
+16,level_16_forest_cabin,Cabaña del Bosque,dest_02_firefly_forest,true,SOLVED,16,4764.3,0,Relajante,43.7,15,5,0.067,7,3,5,2.6,0.0,5.2,0.583,1.0,0.417
+17,level_17_fireflies,Luciérnagas,dest_02_firefly_forest,true,SOLVED,31,6160.6,0,Difícil,62.1,18,7,0.222,9,2,5,3.11,0.111,6.61,0.0,1.0,1.0
+18,level_18_fox,Zorro,dest_02_firefly_forest,true,SOLVED,17,4477.6,0,Difícil,61.4,17,7,0.176,12,3,5,2.53,0.118,3.53,0.167,1.0,0.833
+19,level_19_forest_teapot,Tetera del Bosque,dest_02_firefly_forest,true,SOLVED,27,4731.2,0,Estratégico,57.4,15,4,0.067,9,3,5,2.73,0.133,3.6,0.25,1.0,0.75
+20,level_20_moon_trees,Luna entre Árboles,dest_02_firefly_forest,true,SOLVED,24,5989.3,0,Difícil,66.3,16,4,0.0,11,3,5,3.25,0.125,4.75,0.0,1.0,1.0

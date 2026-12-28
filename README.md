@@ -4,7 +4,7 @@
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado de `main`:** Consolidado con los hitos **M0 + M1 + M2 + M3 + M3 Hotfix (`v0.4.1-m3`)** (PRs `#1`, `#2`, `#3` y `#4` integrados conservando el historial completo). Incluye **10 niveles originales verificados** (*Playa de las Cerezas*), tráfico determinista verificado con **`0` colisiones y `0` bloqueos técnicos en `1.120` simulaciones (`317.021` ticks)**, paleta cromática unificada (`SandColorPalette`), Diario de Camila (2 postales), recompensas idempotentes y `SaveManager` v2.
+> **Estado actual:** `main` consolidado en **M0–M3 + Hotfix Tráfico (`v0.4.1-m3`)**; **M4 — Level Intelligence, Editor & Solver** completo en PR #5 (`feat/m4-level-intelligence`, Pre-release **`v0.5.0-m4`**) con **20 niveles originales verificados** (*Playa de las Cerezas* `1–10` + *Bosque de las Luciérnagas* `11–20`), **4 postales originales de Camila**, formato Schema v2, solucionador real (`PuzzleSolver`), analizador de dificultad, editor visual interno, generador asistido y **`484/484` aserciones headless PASS (`0` colisiones en `64.656` ticks auditados)**.
 
 ---
 
@@ -100,7 +100,7 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M1** | Granular Physics | **Integrado en `main`** (PR #2) |
 | **M2** | Vehicle Puzzle & Vertical Slice | **Integrado en `main`** (PR #3 • Release `v0.3.0-m2`) |
 | **M3** | Gameplay Refinement & Journey Foundations + Hotfix Tráfico | **Integrado en `main`** (PR #4 • Release `v0.4.1-m3`) |
-| **M4** | Level Intelligence, Editor & Solver | **Próximo hito activo** |
+| **M4** | Level Intelligence, Editor & Solver | **Completado en PR #5** (Pre-release `v0.5.0-m4`) |
 | **M5** | Visual Experience & Themed Destinations | Planificado |
 | **M6** | ASMR & Audio | Planificado |
 | **M7** | Arcade Campaign — 100 niveles | Planificado |
@@ -120,7 +120,10 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 - [docs/PHYSICS-DESIGN.md](docs/PHYSICS-DESIGN.md) — Simulación granular 2D, *dirty chunks* y render GPU.
 - [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md) — Dirección artística *Cozy Sand Summer*.
 - [docs/LEVEL-DESIGN.md](docs/LEVEL-DESIGN.md) — Principios de diseño y verificación de niveles.
+- [docs/SOLVER.md](docs/SOLVER.md) — Documentación técnica del solucionador automatizado real (`PuzzleSolver`).
+- [docs/EDITOR-MANUAL.md](docs/EDITOR-MANUAL.md) — Manual del editor visual interno de niveles (importador PNG, dependencias, solver y reproducción).
+- [docs/DIFFICULTY-REPORT.md](docs/DIFFICULTY-REPORT.md) — Informe de dificultad estratégica de los 20 niveles (`JSON`/`CSV`).
 - [docs/GARAGE-CHALLENGE.md](docs/GARAGE-CHALLENGE.md) — Especificación arquitectónica del futuro modo *Garage Challenge* (M9).
 - [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Exportación, instalación y registro de compilaciones Android.
 - [docs/TESTING.md](docs/TESTING.md) — Estrategia de pruebas automatizadas headless y benchmarks.
-- Informes de auditoría: [M0.md](docs/reports/M0.md) | [M1.md](docs/reports/M1.md) | [M2.md](docs/reports/M2.md) | [M3.md](docs/reports/M3.md) | [M3-HOTFIX.md](docs/reports/M3-HOTFIX.md).
+- Informes de auditoría: [M0.md](docs/reports/M0.md) | [M1.md](docs/reports/M1.md) | [M2.md](docs/reports/M2.md) | [M3.md](docs/reports/M3.md) | [M3-HOTFIX.md](docs/reports/M3-HOTFIX.md) | [M4.md](docs/reports/M4.md).
