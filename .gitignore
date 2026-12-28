@@ -1,0 +1,49 @@
+# Godot 4 generated cache and metadata
+.godot/
+.import/
+
+# Godot Mono / C# (not used, ignored defensively)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Export artifacts and local Android builds
+build/
+dist/
+*.apk
+*.aab
+*.ipa
+*.pck
+*.zip
+*.tpz
+
+# Credentials, signing keys, and secrets (NEVER commit)
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+export_credentials.cfg
+android_signing.properties
+local.properties
+.env
+.env.*
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Python / tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local diagnostic / temporary outputs
+*.log
+tmp/

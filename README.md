@@ -1,5 +1,156 @@
 # Cozy Sand
 
-Videojuego móvil de rompecabezas de estacionamiento y arena granular desarrollado en Godot 4.
+**Cozy Sand** es un videojuego móvil original de rompecabezas para Android construido en **Godot 4**, inspirado en las mecánicas de *Sandy Bus: ASMR Masterpiece*, con estética cozy, kawaii y pastel, sin publicidad, sin micropagos y 100% offline.
 
-Repositorio inicializado para el desarrollo del hito **M0 — Foundation & Technical Playground**.
+> **Estado actual:** Hito **M0 — Foundation & Technical Playground** (en desarrollo en rama `feat/m0-foundation`).
+
+---
+
+## Qué es Cozy Sand (y qué NO es)
+
+- **Es** un videojuego de rompecabezas estratégico que combina:
+  - Estacionamientos congestionados con vehículos 3D estilizados (autos, minibuses, buses) con flechas direccionales y bloqueos físicos.
+  - Una estación de recolección con 5 espacios de espera y gestión táctica del orden de extracción.
+  - Ilustraciones construidas con miles de partículas de arena de colores con física granular progresiva y satisfactoria.
+  - Condición real de derrota al saturar los 5 espacios sin poder recolectar.
+- **NO es** un sandbox libre de partículas, una aplicación de dibujo ni un simulador genérico de materiales.
+
+---
+
+## Principios no negociables
+
+- Sin publicidad, sin micropagos, sin monetización agresiva ni vidas limitadas artificialmente.
+- Funcionamiento 100% offline con guardado local.
+- Plataforma principal: **Android**, orientación vertical (`720 × 1280` lógico con adaptación responsive y safe areas), controles táctiles.
+- Rompecabezas auténticos con estrategia real (nunca resolubles pulsando al azar).
+- Todo el código, arte, sonidos, niveles e identidad visual son originales o con licencias compatibles.
+
+---
+
+## Estado de funcionalidades
+
+| Área | Estado | Notas |
+| :--- | :--- | :--- |
+| Documentación base y arquitectura | **Implementado (M0)** | `docs/`, `AGENTS.md`, `README.md` |
+| Proyecto Godot 4.8-stable (Compatibility, 720×1280) | **Implementado (M0)** | `project.godot`, escena principal y menú de laboratorio |
+| Granular Physics Playground (CA 2D + ImageTexture) | **Experimental (M0)** | Ilustración pastel precargada, abertura controlada, velocidad regulable, pausa/reinicio, HUD de métricas |
+| Vehicle 3D Technical Playground (cámara ortográfica) | **Experimental (M0)** | Auto, minibús y bus 3D provisionales, flechas direccionales, bloqueo físico y avance libre |
+| Pruebas automatizadas headless y benchmark | **Implementado (M0)** | `tests/run_tests.gd`, `tools/benchmark_sand.gd` |
+| Preset de exportación Android | **Implementado (M0)** | `export_presets.cfg` sin secretos; ver `docs/ANDROID-BUILD.md` |
+| Motor granular avanzado (succión selectiva, shaders, efectos) | **Planificado (M1–M5)** | Ver `docs/ROADMAP.md` |
+| Motor de puzzles de estacionamiento y estación de 5 espacios | **Planificado (M2–M3)** | Ver `docs/GAME-DESIGN.md` |
+| Solucionador automático y campaña de niveles | **Planificado (M4, M7)** | Ver `docs/LEVEL-DESIGN.md` |
+| Audio ASMR, progresión local y lanzamiento Android | **Planificado (M6, M8–M9)** | Ver `docs/ROADMAP.md` |
+
+---
+
+## Stack tecnológico
+
+- **Motor:** Godot `4.8-stable` (GDScript con tipado estático estricto).
+- **Renderizador:** `gl_compatibility` (Compatibility) para compatibilidad y estabilidad en Android de gama media.
+- **Simulación granular:** Autómata celular 2D sobre matriz compacta `PackedByteArray`, desacoplado del nodo de renderizado (`Image` + `ImageTexture`). Nunca un `RigidBody2D` por grano.
+- **Vehículos:** Modelos 3D estilizados con cámara ortográfica (`Camera3D` en modo `ORTHOGONAL`) renderizados mediante `SubViewport` sobre interfaz `Control`.
+- **Pruebas:** Runner headless propio en GDScript (`godot --headless`) sin dependencias externas.
+
+---
+
+## Estructura del repositorio
+
+```text
+Cozy-Sand/
+  project.godot
+  export_presets.cfg
+  AGENTS.md
+  LICENSE
+  README.md
+  scenes/
+    main/          # Escena principal / lanzador de laboratorio
+    playground/    # Laboratorios técnicos M0 (arena, vehículos, combinado)
+    gameplay/      # Reservado para M3 (gameplay completo)
+    vehicles/      # Escenas reutilizables de vehículos 3D
+    ui/            # Componentes UI reutilizables (HUD de rendimiento, etc.)
+  scripts/
+    core/          # Configuración compartida, utilidades de paleta/pantalla
+    sand/          # Simulación granular pura (sin dependencias visuales) y renderer
+    vehicles/      # Lógica de geometría/bloqueo y controlador visual 3D
+    levels/        # Definición de recursos de nivel (base M0, expansión M4)
+    gameplay/      # Reservado para M3
+    persistence/   # Reservado para M8
+  resources/
+    levels/
+    vehicles/
+    themes/
+  assets/
+    models/
+    textures/
+    audio/
+    fonts/
+  tests/
+    unit/
+    integration/
+    run_tests.gd
+  tools/
+    benchmark_sand.gd
+    capture_evidence.gd
+  docs/
+    GAME-DESIGN.md
+    ARCHITECTURE.md
+    ROADMAP.md
+    ART-DIRECTION.md
+    PHYSICS-DESIGN.md
+    LEVEL-DESIGN.md
+    ANDROID-BUILD.md
+    TESTING.md
+    reports/
+      M0.md
+```
+
+---
+
+## Ejecución rápida
+
+### Abrir en Godot 4.8-stable
+
+1. Instala o descomprime **Godot 4.8-stable** (versión estándar GDScript).
+2. Abre `project.godot` desde el Project Manager de Godot o ejecuta:
+   - **Windows (PowerShell):** `& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --path .`
+   - **Linux:** `godot --path .`
+
+### Ejecutar pruebas headless
+
+- **Windows (PowerShell):**
+  ```powershell
+  & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
+  ```
+- **Linux:**
+  ```bash
+  godot --headless --path . --script res://tests/run_tests.gd
+  ```
+
+### Ejecutar benchmark granular headless
+
+- **Windows (PowerShell):**
+  ```powershell
+  & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/benchmark_sand.gd
+  ```
+- **Linux:**
+  ```bash
+  godot --headless --path . --script res://tools/benchmark_sand.gd
+  ```
+
+Consulta [docs/TESTING.md](docs/TESTING.md) y [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) para instrucciones completas.
+
+---
+
+## Documentación
+
+- [AGENTS.md](AGENTS.md) — Reglas permanentes de ingeniería y Git para agentes de desarrollo.
+- [docs/GAME-DESIGN.md](docs/GAME-DESIGN.md) — Diseño de juego, bucle principal y reglas estratégicas.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arquitectura modular y separación de capas.
+- [docs/PHYSICS-DESIGN.md](docs/PHYSICS-DESIGN.md) — Diseño de la simulación granular y optimización.
+- [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md) — Dirección artística cozy, kawaii y pastel.
+- [docs/LEVEL-DESIGN.md](docs/LEVEL-DESIGN.md) — Estructura de niveles y principios de diseño de puzzles.
+- [docs/ROADMAP.md](docs/ROADMAP.md) — Plan oficial por hitos M0–M9.
+- [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Configuración y exportación Android.
+- [docs/TESTING.md](docs/TESTING.md) — Estrategia de pruebas automatizadas y benchmarks.
+- [docs/reports/M0.md](docs/reports/M0.md) — Informe de auditoría del hito M0.
