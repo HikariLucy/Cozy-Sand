@@ -9,13 +9,14 @@ extends RefCounted
 ## - Recorded verified winning sequence + genuine strategic defeat sequence for auditability.
 
 const SIM_GRID_SIZE: int = 96
-const LEVEL_COUNT: int = 5
+const LEVEL_COUNT: int = 10
 
 
 static func get_level_summaries() -> Array[Dictionary]:
 	return [
 		{
 			"index": 1,
+			"destination_id": "dest_01_cherry_beach",
 			"id": "level_01_summer_strawberry",
 			"name": "Fresa de Verano",
 			"subtitle": "Introducción • 10 vehículos",
@@ -24,6 +25,7 @@ static func get_level_summaries() -> Array[Dictionary]:
 		},
 		{
 			"index": 2,
+			"destination_id": "dest_01_cherry_beach",
 			"id": "level_02_rainbow_icecream",
 			"name": "Helado Arcoíris",
 			"subtitle": "Bloqueos básicos • 14 vehículos",
@@ -32,6 +34,7 @@ static func get_level_summaries() -> Array[Dictionary]:
 		},
 		{
 			"index": 3,
+			"destination_id": "dest_01_cherry_beach",
 			"id": "level_03_beach_kitty",
 			"name": "Gatito Playero",
 			"subtitle": "Rutas diagonales • 18 vehículos",
@@ -40,6 +43,7 @@ static func get_level_summaries() -> Array[Dictionary]:
 		},
 		{
 			"index": 4,
+			"destination_id": "dest_01_cherry_beach",
 			"id": "level_04_sandcastle",
 			"name": "Castillo de Arena",
 			"subtitle": "8 orientaciones • 24 vehículos",
@@ -48,11 +52,57 @@ static func get_level_summaries() -> Array[Dictionary]:
 		},
 		{
 			"index": 5,
+			"destination_id": "dest_01_cherry_beach",
 			"id": "level_05_camilas_cherries",
 			"name": "Cerezas de Camila",
-			"subtitle": "Desafío estratégico • 30 vehículos",
+			"subtitle": "Postal Nivel 5 • 30 vehículos",
 			"artwork_key": SandArtworkGenerator.ARTWORK_CAMILAS_CHERRIES,
 			"seed": 2026405,
+		},
+		{
+			"index": 6,
+			"destination_id": "dest_01_cherry_beach",
+			"id": "level_06_sunny_palm",
+			"name": "Palmera al Sol",
+			"subtitle": "Cruces tácticos • 16 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_SUNNY_PALM,
+			"seed": 2026406,
+		},
+		{
+			"index": 7,
+			"destination_id": "dest_01_cherry_beach",
+			"id": "level_07_starfish_cove",
+			"name": "Estrella de Mar",
+			"subtitle": "Bloqueos diagonales • 18 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_STARFISH_COVE,
+			"seed": 2026407,
+		},
+		{
+			"index": 8,
+			"destination_id": "dest_01_cherry_beach",
+			"id": "level_08_tropical_sailboat",
+			"name": "Velero Tropical",
+			"subtitle": "Orden de colores • 20 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_TROPICAL_SAILBOAT,
+			"seed": 2026408,
+		},
+		{
+			"index": 9,
+			"destination_id": "dest_01_cherry_beach",
+			"id": "level_09_pineapple_juice",
+			"name": "Piña Colada",
+			"subtitle": "Doble cerrojo • 22 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_PINEAPPLE_JUICE,
+			"seed": 2026409,
+		},
+		{
+			"index": 10,
+			"destination_id": "dest_01_cherry_beach",
+			"id": "level_10_sunset_farewell",
+			"name": "Atardecer de Despedida",
+			"subtitle": "Final de Playa • 26 vehículos",
+			"artwork_key": SandArtworkGenerator.ARTWORK_SUNSET_FAREWELL,
+			"seed": 2026410,
 		},
 	]
 
@@ -78,6 +128,16 @@ static func build_level(level_number: int) -> Dictionary:
 			built = _level_4_data()
 		5:
 			built = _level_5_data()
+		6:
+			built = _level_6_data()
+		7:
+			built = _level_7_data()
+		8:
+			built = _level_8_data()
+		9:
+			built = _level_9_data()
+		10:
+			built = _level_10_data()
 
 	raw_specs.assign(built["vehicles"])
 	solution.assign(built["solution"])
@@ -367,4 +427,238 @@ static func _level_5_data() -> Dictionary:
 			"l5_mnt_car4", "l5_lav_mini6"
 		],
 		"defeat_trap": ["l5_lem_bus1", "l5_lem_car5", "l5_str_car1", "l5_str_car2", "l5_lem_bus2"],
+	}
+
+
+static func _level_6_data() -> Dictionary:
+	## Level 6 — Palmera al Sol (16 vehicles): tactical cross-locking buses & diagonal corners.
+	## Bottom colors: Lemon (beach) -> Peach (dune/trunk) -> Sky / Mint / Strawberry.
+	var C := VehicleSpec.VehicleType.SMALL_CAR
+	var M := VehicleSpec.VehicleType.MINIBUS
+	var B := VehicleSpec.VehicleType.LONG_BUS
+	var vehicles: Array[Dictionary] = [
+		# Band 0 (z = -2.2): top horizontal blockers (z in [-2.8, -1.6])
+		_v("l6_lem_bus1", B, AppConfig.COLOR_LEMON, -2.5, -2.2, "W"),
+		_v("l6_sky_mini1", M, AppConfig.COLOR_SKY, 2.2, -2.2, "E"),
+		# Band 1 (z = 0.2): diagonals + central verticals
+		_v("l6_str_car1", C, AppConfig.COLOR_STRAWBERRY, -5.0, 0.2, "NW"),     # Buried trap!
+		_v("l6_pch_mini1", M, AppConfig.COLOR_PEACH, -2.3, 0.2, "N"),          # Blocked by l6_lem_bus1!
+		_v("l6_lem_car2", C, AppConfig.COLOR_LEMON, 0.0, 0.0, "N"),            # Free North!
+		_v("l6_mnt_mini1", M, AppConfig.COLOR_MINT, 2.2, 0.2, "N"),            # Blocked by l6_sky_mini1!
+		_v("l6_str_car2", C, AppConfig.COLOR_STRAWBERRY, 4.9, 0.2, "NE"),      # Buried trap!
+		# Band 2 (z = 2.6): interlocking horizontal bus & flanking cars
+		_v("l6_sky_car2", C, AppConfig.COLOR_SKY, -4.6, 2.6, "W"),             # Buried!
+		_v("l6_sky_bus3", B, AppConfig.COLOR_SKY, -0.3, 2.6, "E"),             # Blocked by l6_mnt_car2!
+		_v("l6_mnt_car2", C, AppConfig.COLOR_MINT, 4.4, 2.6, "E"),             # Buried trap!
+		# Band 3 (z = 5.1): lower diagonals & verticals
+		_v("l6_pch_car2", C, AppConfig.COLOR_PEACH, -4.6, 5.1, "SW"),
+		_v("l6_lem_mini3", M, AppConfig.COLOR_LEMON, -1.9, 5.1, "N"),          # Blocked by l6_sky_bus3!
+		_v("l6_sky_mini4", M, AppConfig.COLOR_SKY, 0.4, 5.1, "N"),             # Blocked by l6_sky_bus3!
+		_v("l6_mnt_car3", C, AppConfig.COLOR_MINT, 2.8, 5.1, "SE"),            # Buried trap!
+		# Band 4 (z = 7.4): bottom anchor buses
+		_v("l6_pch_bus3", B, AppConfig.COLOR_PEACH, -2.2, 7.5, "W"),
+		_v("l6_sky_mini5", M, AppConfig.COLOR_SKY, 2.6, 7.5, "E"),
+	]
+	return {
+		"vehicles": vehicles,
+		"solution": [
+			"l6_lem_bus1", "l6_sky_mini1", "l6_mnt_car2", "l6_pch_bus3",
+			"l6_str_car1", "l6_lem_car2", "l6_pch_mini1", "l6_sky_bus3",
+			"l6_lem_mini3", "l6_mnt_mini1", "l6_sky_mini5", "l6_str_car2",
+			"l6_pch_car2", "l6_sky_mini4", "l6_mnt_car3", "l6_sky_car2"
+		],
+		"defeat_trap": ["l6_str_car1", "l6_str_car2", "l6_sky_car2", "l6_mnt_car2", "l6_mnt_car3"],
+	}
+
+
+static func _level_7_data() -> Dictionary:
+	## Level 7 — Estrella de Mar (18 vehicles): diagonal blockers & buried starfish colors.
+	## Bottom colors: Lemon (sand) -> Mint (seaweed) -> Sky / Peach / Strawberry.
+	var C := VehicleSpec.VehicleType.SMALL_CAR
+	var M := VehicleSpec.VehicleType.MINIBUS
+	var B := VehicleSpec.VehicleType.LONG_BUS
+	var vehicles: Array[Dictionary] = [
+		# Band 0 (z = -2.2)
+		_v("l7_lem_bus1", B, AppConfig.COLOR_LEMON, -2.6, -2.2, "W"),
+		_v("l7_mnt_bus1", B, AppConfig.COLOR_MINT, 2.6, -2.2, "E"),
+		# Band 1 (z = 0.2): 5 cars/minibuses including diagonals
+		_v("l7_str_car1", C, AppConfig.COLOR_STRAWBERRY, -5.2, 0.2, "NW"),
+		_v("l7_sky_mini1", M, AppConfig.COLOR_SKY, -2.5, 0.2, "N"),            # Blocked by l7_lem_bus1
+		_v("l7_lem_car2", C, AppConfig.COLOR_LEMON, 0.0, 0.0, "N"),
+		_v("l7_pch_mini1", M, AppConfig.COLOR_PEACH, 2.5, 0.2, "N"),           # Blocked by l7_mnt_bus1
+		_v("l7_pch_car2", C, AppConfig.COLOR_PEACH, 5.2, 0.2, "NE"),
+		# Band 2 (z = 2.6): double cross-buses
+		_v("l7_sky_bus2", B, AppConfig.COLOR_SKY, -2.4, 2.6, "W"),
+		_v("l7_str_mini2", M, AppConfig.COLOR_STRAWBERRY, 2.4, 2.6, "E"),
+		# Band 3 (z = 5.1): 5 vehicles
+		_v("l7_mnt_car2", C, AppConfig.COLOR_MINT, -5.2, 5.1, "SW"),
+		_v("l7_lem_mini3", M, AppConfig.COLOR_LEMON, -2.5, 5.1, "N"),          # Blocked by l7_sky_bus2
+		_v("l7_sky_car3", C, AppConfig.COLOR_SKY, 0.0, 4.9, "N"),
+		_v("l7_str_mini3", M, AppConfig.COLOR_STRAWBERRY, 2.5, 5.1, "N"),      # Blocked by l7_str_mini2
+		_v("l7_sky_car4", C, AppConfig.COLOR_SKY, 5.2, 5.1, "SE"),
+		# Band 4 (z = 8.05): 4 south exits (clean clearance below Band 3 minibuses)
+		_v("l7_pch_car3", C, AppConfig.COLOR_PEACH, -4.0, 8.05, "S"),
+		_v("l7_mnt_mini3", M, AppConfig.COLOR_MINT, -1.4, 8.05, "S"),
+		_v("l7_sky_mini5", M, AppConfig.COLOR_SKY, 1.4, 8.05, "S"),
+		_v("l7_str_car4", C, AppConfig.COLOR_STRAWBERRY, 4.0, 8.05, "S"),
+	]
+	return {
+		"vehicles": vehicles,
+		"solution": [
+			"l7_lem_bus1", "l7_mnt_bus1", "l7_sky_bus2", "l7_str_mini2",
+			"l7_pch_car2", "l7_lem_car2", "l7_sky_mini1", "l7_lem_mini3",
+			"l7_pch_mini1", "l7_str_car4", "l7_mnt_mini3", "l7_str_mini3",
+			"l7_sky_mini5", "l7_mnt_car2", "l7_pch_car3", "l7_str_car1",
+			"l7_sky_car3", "l7_sky_car4"
+		],
+		"defeat_trap": ["l7_str_car1", "l7_pch_car2", "l7_str_mini2", "l7_sky_car4", "l7_pch_car3"],
+	}
+
+
+static func _level_8_data() -> Dictionary:
+	## Level 8 — Velero Tropical (20 vehicles): key Sky ocean buses locked behind mixed-color blockers!
+	## Bottom colors: Sky (waves) -> Mint (island) -> Strawberry/Lemon (boat) -> Lavender (twilight).
+	var C := VehicleSpec.VehicleType.SMALL_CAR
+	var M := VehicleSpec.VehicleType.MINIBUS
+	var B := VehicleSpec.VehicleType.LONG_BUS
+	var vehicles: Array[Dictionary] = [
+		# Band 0 (z = -2.2)
+		_v("l8_sky_bus1", B, AppConfig.COLOR_SKY, -2.6, -2.2, "W"),
+		_v("l8_lav_bus1", B, AppConfig.COLOR_LAVENDER, 2.6, -2.2, "E"),        # Buried trap!
+		# Band 1 (z = 0.2): 5 vehicles
+		_v("l8_lem_car1", C, AppConfig.COLOR_LEMON, -5.4, 0.2, "NW"),
+		_v("l8_mnt_mini1", M, AppConfig.COLOR_MINT, -2.6, 0.2, "N"),           # Blocked by l8_sky_bus1
+		_v("l8_sky_mini2", M, AppConfig.COLOR_SKY, 0.0, 0.2, "N"),
+		_v("l8_str_mini1", M, AppConfig.COLOR_STRAWBERRY, 2.6, 0.2, "N"),      # Blocked by l8_lav_bus1
+		_v("l8_str_car2", C, AppConfig.COLOR_STRAWBERRY, 5.4, 0.2, "NE"),
+		# Band 2 (z = 2.6): 3 horizontal cross-blockers
+		_v("l8_lav_car2", C, AppConfig.COLOR_LAVENDER, -5.2, 2.6, "W"),
+		_v("l8_mnt_bus2", B, AppConfig.COLOR_MINT, -0.6, 2.6, "W"),            # Blocked by l8_lav_car2!
+		_v("l8_lem_mini2", M, AppConfig.COLOR_LEMON, 4.2, 2.6, "E"),
+		# Band 3 (z = 5.1): 6 vehicles
+		_v("l8_sky_car3", C, AppConfig.COLOR_SKY, -5.4, 5.1, "SW"),
+		_v("l8_str_car3", C, AppConfig.COLOR_STRAWBERRY, -2.8, 4.9, "N"),      # Blocked by l8_mnt_bus2
+		_v("l8_lav_mini3", M, AppConfig.COLOR_LAVENDER, -0.6, 5.1, "N"),       # Blocked by l8_mnt_bus2
+		_v("l8_lem_car3", C, AppConfig.COLOR_LEMON, 1.6, 4.9, "N"),
+		_v("l8_lav_car4", C, AppConfig.COLOR_LAVENDER, 3.8, 5.1, "SE"),
+		_v("l8_str_car4", C, AppConfig.COLOR_STRAWBERRY, 6.2, 5.1, "E"),
+		# Band 4 (z = 7.8): 4 vehicles
+		_v("l8_lav_mini5", M, AppConfig.COLOR_LAVENDER, -4.2, 7.8, "S"),
+		_v("l8_sky_bus4", B, AppConfig.COLOR_SKY, -0.6, 7.8, "W"),             # Blocked by l8_lav_mini5!
+		_v("l8_mnt_car3", C, AppConfig.COLOR_MINT, 3.0, 7.8, "S"),
+		_v("l8_lem_car4", C, AppConfig.COLOR_LEMON, 5.4, 7.8, "S"),
+	]
+	return {
+		"vehicles": vehicles,
+		"solution": [
+			"l8_sky_bus1", "l8_lav_bus1", "l8_lem_car4", "l8_str_car2",
+			"l8_mnt_car3", "l8_sky_mini2", "l8_mnt_mini1", "l8_lav_mini5",
+			"l8_sky_bus4", "l8_str_mini1", "l8_lem_mini2", "l8_lem_car1",
+			"l8_sky_car3", "l8_lav_car2", "l8_mnt_bus2", "l8_str_car3",
+			"l8_lav_mini3", "l8_str_car4", "l8_lem_car3", "l8_lav_car4"
+		],
+		"defeat_trap": ["l8_lav_bus1", "l8_lem_car1", "l8_str_car2", "l8_lav_car2", "l8_lem_mini2"],
+	}
+
+
+static func _level_9_data() -> Dictionary:
+	## Level 9 — Piña Colada (22 vehicles): double-locked inner courtyard requiring deliberate sequencing.
+	## Bottom colors: Peach (sand) -> Lavender (mat) -> Lemon/Peach (pineapple) -> Sky / Mint.
+	var C := VehicleSpec.VehicleType.SMALL_CAR
+	var M := VehicleSpec.VehicleType.MINIBUS
+	var B := VehicleSpec.VehicleType.LONG_BUS
+	var vehicles: Array[Dictionary] = [
+		# Band 0 (z = -2.2)
+		_v("l9_pch_bus1", B, AppConfig.COLOR_PEACH, -2.7, -2.2, "W"),
+		_v("l9_sky_bus1", B, AppConfig.COLOR_SKY, 2.7, -2.2, "E"),
+		# Band 1 (z = 0.2): 6 vehicles
+		_v("l9_mnt_car1", C, AppConfig.COLOR_MINT, -5.8, 0.2, "NW"),
+		_v("l9_lav_mini1", M, AppConfig.COLOR_LAVENDER, -3.2, 0.2, "N"),
+		_v("l9_pch_car2", C, AppConfig.COLOR_PEACH, -1.0, 0.0, "N"),
+		_v("l9_lem_mini1", M, AppConfig.COLOR_LEMON, 1.2, 0.2, "N"),
+		_v("l9_sky_car2", C, AppConfig.COLOR_SKY, 3.5, 0.2, "NE"),
+		_v("l9_mnt_car2", C, AppConfig.COLOR_MINT, 5.9, 0.2, "E"),
+		# Band 2 (z = 2.6): 3 horizontal gatekeepers
+		_v("l9_lav_car2", C, AppConfig.COLOR_LAVENDER, -5.4, 2.6, "W"),
+		_v("l9_lem_bus2", B, AppConfig.COLOR_LEMON, -1.0, 2.6, "W"),           # Blocked by l9_lav_car2!
+		_v("l9_sky_bus3", B, AppConfig.COLOR_SKY, 4.02, 2.6, "E"),
+		# Band 3 (z = 5.1): 6 vehicles
+		_v("l9_pch_car3", C, AppConfig.COLOR_PEACH, -5.6, 5.1, "SW"),
+		_v("l9_sky_mini4", M, AppConfig.COLOR_SKY, -3.0, 5.1, "N"),            # Blocked by l9_lem_bus2
+		_v("l9_mnt_mini3", M, AppConfig.COLOR_MINT, -0.8, 5.1, "N"),           # Blocked by l9_lem_bus2
+		_v("l9_pch_mini4", M, AppConfig.COLOR_PEACH, 1.4, 5.1, "N"),           # Blocked by l9_sky_bus3
+		_v("l9_lav_car3", C, AppConfig.COLOR_LAVENDER, 3.8, 5.1, "SE"),
+		_v("l9_lem_car3", C, AppConfig.COLOR_LEMON, 6.2, 5.1, "E"),
+		# Band 4 (z = 7.9): 5 south vehicles
+		_v("l9_sky_car5", C, AppConfig.COLOR_SKY, -5.0, 7.9, "S"),
+		_v("l9_lem_mini4", M, AppConfig.COLOR_LEMON, -2.5, 7.9, "S"),
+		_v("l9_sky_mini6", M, AppConfig.COLOR_SKY, 0.0, 7.9, "S"),
+		_v("l9_lav_mini4", M, AppConfig.COLOR_LAVENDER, 2.5, 7.9, "S"),
+		_v("l9_mnt_car4", C, AppConfig.COLOR_MINT, 5.0, 7.9, "S"),
+	]
+	return {
+		"vehicles": vehicles,
+		"solution": [
+			"l9_pch_bus1", "l9_mnt_car4", "l9_lav_car2", "l9_sky_bus1",
+			"l9_lem_car3", "l9_lav_car3", "l9_pch_car2", "l9_sky_car2",
+			"l9_lem_bus2", "l9_lav_mini1", "l9_pch_car3", "l9_lem_mini1",
+			"l9_sky_car5", "l9_pch_mini4", "l9_sky_mini4", "l9_lem_mini4",
+			"l9_mnt_car1", "l9_mnt_car2", "l9_lav_mini4", "l9_sky_mini6",
+			"l9_mnt_mini3", "l9_sky_bus3"
+		],
+		"defeat_trap": ["l9_sky_bus1", "l9_mnt_car1", "l9_sky_car2", "l9_mnt_car2", "l9_sky_bus3"],
+	}
+
+
+static func _level_10_data() -> Dictionary:
+	## Level 10 — Atardecer de Despedida (26 vehicles, Destination 1 Finale — unlocks Postcard #2!).
+	## Bottom colors: Peach (shore) -> Strawberry/Lemon (sea) -> Peach/Lemon (sun) -> Lavender / Mint.
+	var C := VehicleSpec.VehicleType.SMALL_CAR
+	var M := VehicleSpec.VehicleType.MINIBUS
+	var B := VehicleSpec.VehicleType.LONG_BUS
+	var vehicles: Array[Dictionary] = [
+		# Band 0 (z = -2.2): twin long buses
+		_v("l10_pch_bus1", B, AppConfig.COLOR_PEACH, -2.8, -2.2, "W"),
+		_v("l10_str_bus1", B, AppConfig.COLOR_STRAWBERRY, 2.8, -2.2, "E"),
+		# Band 1 (z = 0.2): 6 vehicles across 8 orientations
+		_v("l10_lav_car1", C, AppConfig.COLOR_LAVENDER, -6.0, 0.2, "NW"),
+		_v("l10_lem_mini1", M, AppConfig.COLOR_LEMON, -3.4, 0.2, "N"),
+		_v("l10_pch_mini2", M, AppConfig.COLOR_PEACH, -1.1, 0.2, "N"),
+		_v("l10_str_car2", C, AppConfig.COLOR_STRAWBERRY, 1.1, 0.0, "N"),
+		_v("l10_mnt_mini1", M, AppConfig.COLOR_MINT, 3.4, 0.2, "N"),
+		_v("l10_lav_car2", C, AppConfig.COLOR_LAVENDER, 6.0, 0.2, "NE"),
+		# Band 2 (z = 2.6): 4 horizontal blockers
+		_v("l10_mnt_car2", C, AppConfig.COLOR_MINT, -5.8, 2.6, "W"),
+		_v("l10_pch_bus3", B, AppConfig.COLOR_PEACH, -1.6, 2.6, "W"),          # Blocked by l10_mnt_car2
+		_v("l10_lav_bus3", B, AppConfig.COLOR_LAVENDER, 3.0, 2.6, "E"),        # Blocked by l10_lem_car2
+		_v("l10_lem_car2", C, AppConfig.COLOR_LEMON, 6.4, 2.6, "E"),
+		# Band 3 (z = 5.1): 7 vehicles
+		_v("l10_str_car3", C, AppConfig.COLOR_STRAWBERRY, -6.2, 5.1, "W"),
+		_v("l10_lem_car3", C, AppConfig.COLOR_LEMON, -4.0, 4.9, "N"),
+		_v("l10_str_mini4", M, AppConfig.COLOR_STRAWBERRY, -1.9, 5.1, "N"),
+		_v("l10_pch_car4", C, AppConfig.COLOR_PEACH, 0.2, 4.9, "N"),
+		_v("l10_lav_mini4", M, AppConfig.COLOR_LAVENDER, 2.2, 5.1, "N"),
+		_v("l10_mnt_car3", C, AppConfig.COLOR_MINT, 4.3, 4.9, "N"),
+		_v("l10_lav_car5", C, AppConfig.COLOR_LAVENDER, 6.4, 5.1, "E"),
+		# Band 4 (z = 8.05): 7 lower vehicles (SW/SE + S, clean clearance below Band 3 minibuses)
+		_v("l10_pch_car5", C, AppConfig.COLOR_PEACH, -6.0, 8.05, "SW"),
+		_v("l10_lav_mini6", M, AppConfig.COLOR_LAVENDER, -3.5, 8.05, "S"),
+		_v("l10_lem_mini4", M, AppConfig.COLOR_LEMON, -1.2, 8.05, "S"),
+		_v("l10_str_car5", C, AppConfig.COLOR_STRAWBERRY, 1.0, 8.05, "S"),
+		_v("l10_lav_mini7", M, AppConfig.COLOR_LAVENDER, 3.2, 8.05, "S"),
+		_v("l10_mnt_car4", C, AppConfig.COLOR_MINT, 5.4, 8.05, "SE"),
+		_v("l10_lav_car8", C, AppConfig.COLOR_LAVENDER, 7.90, 8.05, "S"),
+	]
+	return {
+		"vehicles": vehicles,
+		"solution": [
+			"l10_pch_bus1", "l10_str_bus1", "l10_mnt_car2", "l10_lem_car2",
+			"l10_lav_mini6", "l10_pch_bus3", "l10_str_car2", "l10_lem_mini1",
+			"l10_mnt_mini1", "l10_pch_mini2", "l10_lav_bus3", "l10_str_mini4",
+			"l10_lem_mini4", "l10_str_car3", "l10_lav_mini4", "l10_pch_car5",
+			"l10_str_car5", "l10_lav_mini7", "l10_lem_car3", "l10_mnt_car3",
+			"l10_pch_car4", "l10_lav_car1", "l10_lav_car2", "l10_lav_car5",
+			"l10_mnt_car4", "l10_lav_car8"
+		],
+		"defeat_trap": ["l10_lav_car1", "l10_lav_car2", "l10_mnt_car2", "l10_lav_car5", "l10_mnt_car4"],
 	}
