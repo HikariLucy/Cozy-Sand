@@ -40,10 +40,20 @@ Este documento define las normas obligatorias para cualquier agente o colaborado
 
 **Repositorio oficial:** `https://github.com/HikariLucy/Cozy-Sand`
 
+### Política permanente de flujo de ramas, integración en `main` y releases
+
+- **Cada hito comienza desde `main` actualizado** (`git fetch origin` y crear la rama desde `origin/main`).
+- **Los avances intermedios se publican en una rama temática `feat/*`** (`feat/m0-foundation`, `feat/m1-...`, `feat/m4-...`).
+- **Tras la auditoría y aprobación del hito, integrar en `main`** respetando el orden y conservando el historial de commits (sin `squash` ni `rebase` destructivo que rompa la ascendencia).
+- **Mantener `main` funcional y actualizado** (verificando siempre que el proyecto abre y pasa la suite de regresión al clonarlo).
+- **Publicar GitHub Releases Android en hitos relevantes** con la APK verificada y su SHA256, sin utilizar GitHub Actions.
+- **No eliminar ramas históricas** hasta comprobar que sus cambios están integrados y existe autorización del propietario.
+- **No iniciar una integración mientras otro proceso esté modificando activamente la rama correspondiente.**
+
 ### Política obligatoria de sincronización continua (vigente desde M0)
 
 - **Publicar avances funcionales en GitHub durante el desarrollo**, no solamente al finalizar cada hito.
-- **Realizar commits atómicos** después de cada subhito verificable (formato Conventional Commits: `docs:`, `feat:`, `test:`, `chore:`, `fix:`).
+- **Realizar commits atómicos** después de cada subhito verificable (formato Conventional Commits: `docs:`, `feat:`, `test:`, `chore:`, `fix:`, `perf:`).
 - **Ejecutar `git push` después de cada commit relevante** en la rama activa.
 - **Mantener actualizado el PR en borrador** correspondiente al hito activo conforme se suman subhitos, pruebas y evidencias.
 - **Actualizar `README.md`, `docs/ROADMAP.md` y los informes técnicos (`docs/reports/<HITO>.md`)** conforme avance el proyecto.
@@ -55,11 +65,9 @@ Este documento define las normas obligatorias para cualquier agente o colaborado
 ### Reglas estrictas de seguridad e higiene en Git
 
 - **Nunca** ejecutar `git add .` ni `git add -A`. Añadir archivos de forma explícita (`git add <ruta1> <ruta2>`).
-- Trabajar siempre en ramas temáticas por hito o funcionalidad (`feat/m0-foundation`, `feat/m1-...`, etc.).
 - **Prohibido** hacer `force push`.
-- **Prohibido** eliminar ramas o realizar merges sin autorización expresa del propietario.
-- **Prohibido** utilizar GitHub Actions (`.github/workflows/`) mientras exista incertidumbre sobre la cuota disponible.
-- **Prohibido** utilizar Codex Cloud.
+- **Prohibido** realizar merges o eliminar ramas sin autorización expresa del propietario tras auditoría del hito.
+- **Prohibido** utilizar GitHub Actions (`.github/workflows/`) ni Codex Cloud sin autorización expresa.
 - **Prohibido** publicar o versionar credenciales, secretos, contraseñas, certificados, keystores (`*.keystore`, `*.jks`), `export_credentials.cfg`, cachés `.godot/` o binarios compilados (`*.apk`, `*.aab`).
 
 ## 6. Reglas de entorno
