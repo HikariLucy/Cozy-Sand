@@ -341,7 +341,7 @@ func _build_ui() -> void:
 	_subviewport.own_world_3d = true
 	_subviewport.handle_input_locally = false
 	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	_subviewport.msaa_3d = Viewport.MSAA_2X
+	_subviewport.msaa_3d = Viewport.MSAA_DISABLED
 	_viewport_container.add_child(_subviewport)
 
 	_setup_3d_world()
@@ -436,6 +436,7 @@ func _setup_3d_world() -> void:
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 36.0
 	sun.rotation_degrees = Vector3(-56.0, 32.0, 0.0)
 	_world_root.add_child(sun)
 
@@ -746,15 +747,16 @@ static func _point_in_vehicle_obb(pt: Vector2, v: VehicleSpec, touch_margin: flo
 	var rel: Vector2 = pt - v.position
 	var fwd: Vector2 = v.direction.normalized()
 	var right: Vector2 = Vector2(-fwd.y, fwd.x)
+	var dims: Vector3 = v.get_dimensions()
 	var local_x: float = absf(rel.dot(right))
 	var local_z: float = absf(rel.dot(fwd))
-	return local_x <= (v.get_half_width() + touch_margin) and local_z <= (v.get_half_length() + touch_margin)
+	return local_x <= (dims.x * 0.5 + touch_margin) and local_z <= (dims.z * 0.5 + touch_margin)
 
 
 func _spawn_sand_streams() -> void:
 	if _stream_overlay == null or _sand_rect == null or _camera == null or _viewport_container == null:
 		return
-	var events: Array[Dictionary] = session.sim.last_extracted_events
+	var events: Array[Dictionary] = session.sim.last_extraction_events
 	if events.is_empty():
 		return
 
@@ -781,7 +783,7 @@ func _spawn_sand_streams() -> void:
 			(proj.x / vp_size.x) * vp_rect_global.size.x,
 			(proj.y / vp_size.y) * vp_rect_global.size.y
 		)
-		var col: Color = AppConfig.get_color_by_id(int(ev["color"]))
+		var col: Color = AppConfig.get_color_by_id(int(ev["color_id"]))
 		_stream_overlay.spawn_grain(start_pt, end_pt, col, _rng)
 
 

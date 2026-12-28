@@ -12,8 +12,8 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Hito actual** | **M2 — Vehicle Puzzle Engine & Playable Vertical Slice ("Cozy Sand Summer")** |
-| **Estado del hito** | **En desarrollo activo (escena jugable y menú principal sincronizados)** |
-| **Porcentaje estimado de avance (M2)** | **60%** (escena jugable vertical completa `game_level.tscn` + menú principal tropical `main.tscn` implementados; faltan suite de tests M2, benchmarks de partida activa, evidencias visuales/video, APK M2 y reporte final) |
+| **Estado del hito** | **En desarrollo activo (247/247 tests y benchmark activo completados)** |
+| **Porcentaje estimado de avance (M2)** | **75%** (motor M2, escena jugable, menú principal, 247/247 aserciones headless y benchmarks de partida activa listos; faltan capturas/videos, APK M2 y reporte final) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
@@ -42,8 +42,11 @@
 
 ## 3. Pruebas y verificación actual
 
-- **Regresión M0/M1 (`tests/run_tests.gd`):** **151/151 aserciones aprobadas (`0` fallos)**.
-- **Verificador de niveles reales (`tools/verify_levels.gd`):** **5/5 niveles PASS** (`0` solapamientos estáticos, capacidades exactas por color, solución real hasta `0` granos y trampa de derrota real verificada).
+- **Suite automatizada headless (`tests/run_tests.gd`):** **247/247 aserciones aprobadas (`0` fallos)** — conserva las 151 aserciones de M0/M1 y añade **96 aserciones M2** (`TestM2Puzzle`: dimensiones, 8 orientaciones, bloqueos SAT cardinales/diagonales/barridos, bus largo, picking OBB táctil, reservas atómicas 5 espacios, concurrencia, espera de color, extracción selectiva, capacidades exactas, liberación de espacios, derrota real sin falsos positivos, victoria exacta, reinicio determinista, persistencia `SaveManager`, ejecución real de los 5 niveles y validación offline).
+- **Benchmark de partida activa (`tools/benchmark_m2_gameplay.tscn`, Windows 11 / Ryzen 7 3700U / Radeon RX Vega 10 OpenGL 3.3 Compatibility — NO Android):**
+  - Nivel 1 (10 vehículos, arena activa + sombras + chorros + UI): `avg=32,28 ms` (`31,0 FPS`), `P95=50,59 ms`, `sim=5,60 ms`, `gpu_sync=0,08 ms`, `66,5 MB`.
+  - Nivel 3 (18 vehículos): `avg=28,88 ms` (`34,6 FPS`), `P95=50,11 ms`, `sim=4,71 ms`, `gpu_sync=0,06 ms`, `69,0 MB`.
+  - Nivel 5 (30 vehículos): `avg=32,29 ms` (`31,0 FPS`), `P95=50,01 ms`, `sim=4,29 ms`, `gpu_sync=0,07 ms`, `72,9 MB`.
 
 ---
 

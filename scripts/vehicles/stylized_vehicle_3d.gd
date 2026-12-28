@@ -125,15 +125,15 @@ func _rebuild_mesh() -> void:
 	var chassis_h: float = h * 0.48
 	var chassis_y: float = wheel_r + chassis_h * 0.5
 
-	# Rounded toy lower body (main core + slightly inset cream trim skirt + beveled rounded caps)
+	# Rounded toy lower body (main core casts shadow; decorative bevels & trims skip redundant shadow pass)
 	_add_box(Vector3(w, chassis_h, l * 0.94), Vector3(0.0, chassis_y, 0.0), body_mat)
-	_add_box(Vector3(w * 0.94, chassis_h * 0.86, l), Vector3(0.0, chassis_y, 0.0), body_mat)
+	_add_box_to(_visual_root, Vector3(w * 0.94, chassis_h * 0.86, l), Vector3(0.0, chassis_y, 0.0), body_mat, false)
 	# Cheerful white racing / beach trim stripe along sides
-	_add_box(Vector3(w + 0.02, 0.075, l * 0.88), Vector3(0.0, chassis_y - 0.04, 0.0), trim_mat)
+	_add_box_to(_visual_root, Vector3(w + 0.02, 0.075, l * 0.88), Vector3(0.0, chassis_y - 0.04, 0.0), trim_mat, false)
 
 	# Chunky rounded front & rear bumpers
-	_add_box(Vector3(w * 0.96, 0.13, 0.14), Vector3(0.0, wheel_r + 0.08, l * 0.5 + 0.02), bumper_mat)
-	_add_box(Vector3(w * 0.96, 0.13, 0.14), Vector3(0.0, wheel_r + 0.08, -l * 0.5 - 0.02), bumper_mat)
+	_add_box_to(_visual_root, Vector3(w * 0.96, 0.13, 0.14), Vector3(0.0, wheel_r + 0.08, l * 0.5 + 0.02), bumper_mat, false)
+	_add_box_to(_visual_root, Vector3(w * 0.96, 0.13, 0.14), Vector3(0.0, wheel_r + 0.08, -l * 0.5 - 0.02), bumper_mat, false)
 
 	# Upper cabin proportions by class
 	var cabin_w: float = w * 0.86
@@ -151,24 +151,28 @@ func _rebuild_mesh() -> void:
 	var cabin_y: float = chassis_y + chassis_h * 0.5 + cabin_h * 0.5 - 0.03
 	_add_box(Vector3(cabin_w, cabin_h, cabin_l), Vector3(0.0, cabin_y, cabin_z), roof_mat)
 	# Soft rounded roof cap bevel
-	_add_box(Vector3(cabin_w * 0.90, 0.06, cabin_l * 0.92), Vector3(0.0, cabin_y + cabin_h * 0.5 + 0.02, cabin_z), roof_mat)
+	_add_box_to(_visual_root, Vector3(cabin_w * 0.90, 0.06, cabin_l * 0.92), Vector3(0.0, cabin_y + cabin_h * 0.5 + 0.02, cabin_z), roof_mat, false)
 
 	# Front & rear windshields
-	_add_box(
+	_add_box_to(
+		_visual_root,
 		Vector3(cabin_w * 0.84, cabin_h * 0.64, 0.05),
 		Vector3(0.0, cabin_y + 0.02, cabin_z + cabin_l * 0.5 + 0.008),
-		glass_mat
+		glass_mat,
+		false
 	)
-	_add_box(
+	_add_box_to(
+		_visual_root,
 		Vector3(cabin_w * 0.78, cabin_h * 0.54, 0.05),
 		Vector3(0.0, cabin_y + 0.02, cabin_z - cabin_l * 0.5 - 0.008),
-		glass_mat
+		glass_mat,
+		false
 	)
 
 	# Side mirrors (cute rounded stubs near front cabin)
 	var mirror_z: float = cabin_z + cabin_l * 0.40
-	_add_box(Vector3(0.11, 0.08, 0.08), Vector3(-cabin_w * 0.5 - 0.05, cabin_y - 0.02, mirror_z), body_mat)
-	_add_box(Vector3(0.11, 0.08, 0.08), Vector3(cabin_w * 0.5 + 0.05, cabin_y - 0.02, mirror_z), body_mat)
+	_add_box_to(_visual_root, Vector3(0.11, 0.08, 0.08), Vector3(-cabin_w * 0.5 - 0.05, cabin_y - 0.02, mirror_z), body_mat, false)
+	_add_box_to(_visual_root, Vector3(0.11, 0.08, 0.08), Vector3(cabin_w * 0.5 + 0.05, cabin_y - 0.02, mirror_z), body_mat, false)
 
 	# Side window bays according to vehicle class
 	var window_count: int = 1
@@ -182,18 +186,20 @@ func _rebuild_mesh() -> void:
 	for i: int in range(window_count):
 		var frac: float = (float(i) + 0.5) / float(window_count) - 0.5
 		var wz: float = cabin_z + frac * bay_span
-		_add_box(
+		_add_box_to(
+			_visual_root,
 			Vector3(cabin_w + 0.03, cabin_h * 0.56, win_len),
 			Vector3(0.0, cabin_y + 0.03, wz),
-			glass_mat
+			glass_mat,
+			false
 		)
 
 	# Warm headlights (+Z) & ruby taillights (-Z)
 	var hl_z: float = l * 0.5 + 0.012
-	_add_box(Vector3(0.19, 0.14, 0.06), Vector3(-w * 0.30, chassis_y + 0.03, hl_z), headlight_mat)
-	_add_box(Vector3(0.19, 0.14, 0.06), Vector3(w * 0.30, chassis_y + 0.03, hl_z), headlight_mat)
-	_add_box(Vector3(0.18, 0.12, 0.05), Vector3(-w * 0.30, chassis_y + 0.03, -hl_z), taillight_mat)
-	_add_box(Vector3(0.18, 0.12, 0.05), Vector3(w * 0.30, chassis_y + 0.03, -hl_z), taillight_mat)
+	_add_box_to(_visual_root, Vector3(0.19, 0.14, 0.06), Vector3(-w * 0.30, chassis_y + 0.03, hl_z), headlight_mat, false)
+	_add_box_to(_visual_root, Vector3(0.19, 0.14, 0.06), Vector3(w * 0.30, chassis_y + 0.03, hl_z), headlight_mat, false)
+	_add_box_to(_visual_root, Vector3(0.18, 0.12, 0.05), Vector3(-w * 0.30, chassis_y + 0.03, -hl_z), taillight_mat, false)
+	_add_box_to(_visual_root, Vector3(0.18, 0.12, 0.05), Vector3(w * 0.30, chassis_y + 0.03, -hl_z), taillight_mat, false)
 
 	# Chunky wheels + cream hubcaps
 	var axle_z: float = l * 0.31
@@ -292,7 +298,7 @@ func _add_wheel(pos: Vector3, radius: float, width: float, tire_mat: StandardMat
 	tire.material_override = tire_mat
 	tire.position = pos
 	tire.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-	tire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	tire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_visual_root.add_child(tire)
 
 	var hub: MeshInstance3D = MeshInstance3D.new()
