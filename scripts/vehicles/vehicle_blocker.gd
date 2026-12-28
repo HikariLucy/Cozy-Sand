@@ -1,9 +1,9 @@
 class_name VehicleBlocker
 extends RefCounted
 
-## Exact 2D Separating Axis Theorem (SAT) swept-OBB collision & blocking detector.
+## Exact 2D Separating Axis Theorem (SAT) swept-OBB collision, blocking, and live-traffic detector.
 ## Supports all 8 orientations (cardinal + diagonal), full vehicle body dimensions,
-## irregular parking layouts, and full-path trajectory verification without PhysicsServer3D.
+## curved-turn swept micro-step collision checking, and exact clearance calculation without PhysicsServer3D.
 
 
 static func _project_corners(corners: Array[Vector2], axis: Vector2) -> Vector2:
@@ -36,6 +36,97 @@ static func _obbs_intersect(
 		if pa.y <= pb.x + eps or pb.y <= pa.x + eps:
 			return false
 	return true
+
+
+static func obbs_overlap_poses(
+	pos_a: Vector2,
+	dir_a: Vector2,
+	spec_a: VehicleSpec,
+	pos_b: Vector2,
+	dir_b: Vector2,
+	spec_b: VehicleSpec,
+	safety_padding: float = 0.0
+) -> bool:
+	## Exact 4-axis SAT test between two arbitrary oriented poses (with optional safety inflation).
+	if spec_a == null or spec_b == null:
+		return false
+	var fa: Vector2 = dir_a.normalized() if dir_a.length_squared() > 0.0001 else Vector2.RIGHT
+	var ra: Vector2 = Vector2(-fa.y, fa.x)
+	var fb: Vector2 = dir_b.normalized() if dir_b.length_squared() > 0.0001 else Vector2.RIGHT
+	var rb: Vector2 = Vector2(-fb.y, fb.x)
+	var half_pad: float = safety_padding * 0.5
+	return _obbs_intersect(
+		spec_a.get_corners_at(pos_a, fa, half_pad),
+		[fa, ra],
+		spec_b.get_corners_at(pos_b, fb, half_pad),
+		[fb, rb],
+		0.0005
+	)
+
+
+static func obbs_overlap_exact(a: VehicleSpec, b: VehicleSpec, safety_padding: float = 0.0) -> bool:
+	## True if current physical OBBs of a and b intersect (safety_padding=0 tests real geometric overlap).
+	if a == null or b == null or a == b or a.id == b.id:
+		return false
+	if not a.is_active_in_world() or not b.is_active_in_world():
+		return false
+	return obbs_overlap_poses(a.position, a.direction, a, b.position, b.direction, b, safety_padding)
+
+
+static func swept_step_collides(
+	spec_a: VehicleSpec,
+	from_pos: Vector2,
+	to_pos: Vector2,
+	from_dir: Vector2,
+	to_dir: Vector2,
+	other: VehicleSpec,
+	safety_padding: float = 0.14
+) -> bool:
+	## Verifies a moving & rotating vehicle's full OBB across a micro-step (start/mid/end + swept corridor)
+	## against another active vehicle. Prevents tunneling, corner-clipping on turns, and rear-ending.
+	if spec_a == null or other == null or spec_a == other or spec_a.id == other.id:
+		return false
+	if not other.is_active_in_world():
+		return false
+
+	# Fast bounding-circle rejection before exact SAT
+	var max_reach: float = spec_a.get_turning_radius() + other.get_turning_radius() + safety_padding + from_pos.distance_to(to_pos) + 0.25
+	if from_pos.distance_squared_to(other.position) > max_reach * max_reach and to_pos.distance_squared_to(other.position) > max_reach * max_reach:
+		return false
+
+	# Test end pose and intermediate turning pose (captures full rotation envelope)
+	if obbs_overlap_poses(to_pos, to_dir, spec_a, other.position, other.direction, other, safety_padding):
+		return true
+	var mid_pos: Vector2 = (from_pos + to_pos) * 0.5
+	var mid_dir: Vector2 = (from_dir + to_dir)
+	if mid_dir.length_squared() < 0.0001:
+		mid_dir = to_dir
+	else:
+		mid_dir = mid_dir.normalized()
+	if obbs_overlap_poses(mid_pos, mid_dir, spec_a, other.position, other.direction, other, safety_padding):
+		return true
+
+	# Also test swept forward OBB along step direction if translating noticeably
+	var delta_v: Vector2 = to_pos - from_pos
+	var step_dist: float = delta_v.length()
+	if step_dist > 0.04:
+		var fwd: Vector2 = to_dir.normalized()
+		var right: Vector2 = Vector2(-fwd.y, fwd.x)
+		var half_pad: float = safety_padding * 0.5
+		var swept_c: Array[Vector2] = _build_swept_corners(
+			from_pos,
+			fwd,
+			right,
+			spec_a.get_length() * 0.5 + half_pad,
+			spec_a.get_width() * 0.5 + half_pad,
+			step_dist
+		)
+		var fb: Vector2 = other.direction.normalized()
+		var rb: Vector2 = Vector2(-fb.y, fb.x)
+		if _obbs_intersect(swept_c, [fwd, right], other.get_corners_2d(half_pad), [fb, rb], 0.0005):
+			return true
+
+	return false
 
 
 static func _build_swept_corners(

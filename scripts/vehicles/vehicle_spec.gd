@@ -1,8 +1,9 @@
 class_name VehicleSpec
 extends RefCounted
 
-## Pure data specification of a vehicle in the parking grid (XZ plane).
-## Supports 3 vehicle classes (Small Car, Minibus, Long Bus) and 8 orientations (4 cardinal + 4 diagonal).
+## Pure data specification of a vehicle in the parking grid & road traffic system (XZ plane).
+## Supports 3 vehicle classes (Small Car, Minibus, Long Bus), 8 orientations (4 cardinal + 4 diagonal),
+## smooth acceleration/braking kinematics, and exact OBB corner queries at arbitrary poses.
 
 enum VehicleType {
 	SMALL_CAR = 0,
@@ -38,16 +39,19 @@ var direction: Vector2 = Vector2.RIGHT
 var spawn_position: Vector2 = Vector2.ZERO
 var spawn_direction: Vector2 = Vector2.RIGHT
 
-var speed: float = 8.5
+var speed: float = 11.5
+var current_speed: float = 0.0
+var is_waiting_traffic: bool = false
 var capacity: int = 0
 var collected_sand: int = 0
 var assigned_slot: int = -1
 var state: VehicleState = VehicleState.PARKED
 var exited: bool = false
 
-# Smooth multi-waypoint path for road transit & station arrival
+# Smooth multi-waypoint rounded polyline for road transit, station entry & departure
 var waypoints: Array[Vector2] = []
 var waypoint_index: int = 0
+var lot_exit_waypoint_index: int = 1
 
 
 func _init(
@@ -73,12 +77,15 @@ func _init(
 func reset_to_spawn() -> void:
 	position = spawn_position
 	direction = spawn_direction
+	current_speed = 0.0
+	is_waiting_traffic = false
 	collected_sand = 0
 	assigned_slot = -1
 	state = VehicleState.PARKED
 	exited = false
 	waypoints.clear()
 	waypoint_index = 0
+	lot_exit_waypoint_index = 1
 
 
 func get_dimensions() -> Vector3:
@@ -104,6 +111,11 @@ func get_height() -> float:
 
 func get_length() -> float:
 	return get_dimensions().z
+
+
+func get_turning_radius() -> float:
+	var d: Vector3 = get_dimensions()
+	return sqrt((d.x * 0.5) * (d.x * 0.5) + (d.z * 0.5) * (d.z * 0.5))
 
 
 func get_capacity() -> int:
@@ -147,6 +159,10 @@ func is_occupying_lot() -> bool:
 	return (state == VehicleState.PARKED or state == VehicleState.EXITING_LOT) and not exited
 
 
+func is_active_in_world() -> bool:
+	return state != VehicleState.COMPLETED and not exited
+
+
 func get_type_label() -> String:
 	match vehicle_type:
 		VehicleType.SMALL_CAR:
@@ -159,19 +175,23 @@ func get_type_label() -> String:
 			return "Vehículo"
 
 
-func get_corners_2d(padding: float = 0.0) -> Array[Vector2]:
-	var fwd: Vector2 = direction.normalized()
+func get_corners_at(p_pos: Vector2, p_dir: Vector2, padding: float = 0.0) -> Array[Vector2]:
+	var fwd: Vector2 = p_dir.normalized() if p_dir.length_squared() > 0.0001 else Vector2.RIGHT
 	var right: Vector2 = Vector2(-fwd.y, fwd.x)
 	var half_l: float = maxf(0.05, get_length() * 0.5 + padding)
 	var half_w: float = maxf(0.05, get_width() * 0.5 + padding)
 	var f_vec: Vector2 = fwd * half_l
 	var r_vec: Vector2 = right * half_w
 	return [
-		position + f_vec + r_vec,
-		position + f_vec - r_vec,
-		position - f_vec - r_vec,
-		position - f_vec + r_vec,
+		p_pos + f_vec + r_vec,
+		p_pos + f_vec - r_vec,
+		p_pos - f_vec - r_vec,
+		p_pos - f_vec + r_vec,
 	]
+
+
+func get_corners_2d(padding: float = 0.0) -> Array[Vector2]:
+	return get_corners_at(position, direction, padding)
 
 
 static func dir_from_key(key: String) -> Vector2:

@@ -467,68 +467,78 @@ func _rebuild_3d_environment() -> void:
 	_bay_rim_meshes.clear()
 
 	var bounds: Rect2 = session.lot_bounds
+	var perim: Rect2 = session.get_perimeter_rect()
+	var perim_l: float = perim.position.x
+	var perim_r: float = perim.position.x + perim.size.x
+	var perim_b: float = perim.position.y + perim.size.y
 	var lot_cx: float = bounds.position.x + bounds.size.x * 0.5
 	var lot_cz: float = bounds.position.y + bounds.size.y * 0.5
 	var lot_w: float = bounds.size.x
 	var lot_h: float = bounds.size.y
+	var road_w: float = 1.65
 
 	# 1. Rich Turquoise Ocean Plane (calibrated albedo for gl_compatibility directional + ambient light)
-	_add_3d_box(_env_root, Vector3(60.0, 0.1, 60.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#1597AA"), 0.40), false)
+	_add_3d_box(_env_root, Vector3(72.0, 0.1, 72.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#1597AA"), 0.40), false)
 
 	# 2. Soft Ocean Foam Shoreline Band
-	var island_w: float = maxf(lot_w + 5.6, 17.5)
-	var island_top: float = PuzzleSession.STATION_Z - 2.3
-	var island_bot: float = bounds.position.y + bounds.size.y + 3.4
+	var island_w: float = maxf((perim_r - perim_l) + 5.2, 22.0)
+	var island_top: float = PuzzleSession.DEPART_ROAD_Z - 1.45
+	var island_bot: float = perim_b + 2.4
 	var island_h: float = island_bot - island_top
 	var island_cz: float = (island_top + island_bot) * 0.5
-	_add_3d_box(_env_root, Vector3(island_w + 1.3, 0.12, island_h + 1.3), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#B2E8EE"), 0.62), false)
+	_add_3d_box(_env_root, Vector3(island_w + 1.5, 0.12, island_h + 1.5), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#B2E8EE"), 0.62), false)
 
 	# 3. Warm Golden Tropical Beach Sand Island
 	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(Color("#D6AE66"), 0.92), false)
 
-	# 4. Perimeter Boardwalk / Beach Road connecting parking lot -> station -> exit
+	# 4. One-Way Clockwise Perimeter Boardwalk + Dedicated Drive-Through Departure Boulevard
 	var road_mat: StandardMaterial3D = _mat(Color("#6F645B"), 0.90)
 	var dash_mat: StandardMaterial3D = _mat(Color("#E8DEC8"), 0.72)
-	var perim_l: float = bounds.position.x - 0.85
-	var perim_r: float = bounds.position.x + bounds.size.x + 0.85
-	var perim_b: float = bounds.position.y + bounds.size.y + 0.75
-	var road_w: float = 1.45
 
-	# Horizontal station transit lane (ROAD_Z) extending out to exit
-	var top_lane_len: float = (session.exit_road_x + 4.0) - (perim_l - 1.2)
-	var top_lane_cx: float = ((perim_l - 1.2) + (session.exit_road_x + 4.0)) * 0.5
+	# Arrival horizontal station road (ROAD_Z = -4.60, one-way Eastbound)
+	var top_lane_len: float = (perim_r - perim_l) + road_w
+	var top_lane_cx: float = (perim_l + perim_r) * 0.5
 	_add_3d_box(_env_root, Vector3(top_lane_len, 0.08, road_w), Vector3(top_lane_cx, -0.05, PuzzleSession.ROAD_Z), road_mat, false)
 
-	# Dashed cream lane markers along ROAD_Z
-	var dash_x: float = perim_l
-	while dash_x < session.exit_road_x + 2.0:
+	# Dedicated coastal departure boulevard (DEPART_ROAD_Z = -11.20, one-way Eastbound off-screen!)
+	var dep_x0: float = PuzzleSession.STATION_SLOT_XS[0] - 1.6
+	var dep_x1: float = session.exit_road_x + 4.0
+	_add_3d_box(_env_root, Vector3(dep_x1 - dep_x0, 0.08, road_w), Vector3((dep_x0 + dep_x1) * 0.5, -0.05, PuzzleSession.DEPART_ROAD_Z), road_mat, false)
+
+	# Dashed cream lane markers along ROAD_Z & DEPART_ROAD_Z
+	var dash_x: float = perim_l + 0.6
+	while dash_x < perim_r - 0.5:
 		_add_3d_box(_env_root, Vector3(0.75, 0.02, 0.12), Vector3(dash_x, 0.0, PuzzleSession.ROAD_Z), dash_mat, false)
 		dash_x += 1.65
+	var dep_dx: float = dep_x0 + 0.6
+	while dep_dx < dep_x1 - 0.5:
+		_add_3d_box(_env_root, Vector3(0.75, 0.02, 0.12), Vector3(dep_dx, 0.0, PuzzleSession.DEPART_ROAD_Z), dash_mat, false)
+		dep_dx += 1.65
 
 	# Left, right, and bottom perimeter road segments around parking lot
 	var side_len: float = (perim_b - PuzzleSession.ROAD_Z) + road_w
 	var side_cz: float = (PuzzleSession.ROAD_Z + perim_b) * 0.5
 	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_l, -0.05, side_cz), road_mat, false)
 	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_r, -0.05, side_cz), road_mat, false)
-	_add_3d_box(_env_root, Vector3((perim_r - perim_l) + road_w, 0.08, road_w), Vector3(lot_cx, -0.05, perim_b), road_mat, false)
+	_add_3d_box(_env_root, Vector3((perim_r - perim_l) + road_w, 0.08, road_w), Vector3(top_lane_cx, -0.05, perim_b), road_mat, false)
 
 	# 5. Beachfront Parking Lot Pad (warm terracotta sand-stone surface + wooden curb frame for crisp vehicle contrast)
-	_add_3d_box(_env_root, Vector3(lot_w + 0.25, 0.09, lot_h + 0.25), Vector3(lot_cx, -0.055, lot_cz), _mat(Color("#9A693C"), 0.88), false)
+	_add_3d_box(_env_root, Vector3(lot_w + 0.35, 0.09, lot_h + 0.35), Vector3(lot_cx, -0.055, lot_cz), _mat(Color("#9A693C"), 0.88), false)
 	_add_3d_box(_env_root, Vector3(lot_w - 0.08, 0.10, lot_h - 0.08), Vector3(lot_cx, -0.045, lot_cz), _mat(Color("#C2A27A"), 0.92), false)
 
-	# 6. Five-Slot Wooden Beach Collection Station (z = STATION_Z)
-	_add_3d_box(_env_root, Vector3(11.6, 0.14, 2.35), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(Color("#A9703A"), 0.85), false)
-	_add_3d_box(_env_root, Vector3(11.3, 0.04, 0.16), Vector3(0.0, 0.02, PuzzleSession.STATION_Z - 1.08), _mat(Color("#73441E"), 0.85), false)
+	# 6. Five-Slot Drive-Through Wooden Beach Collection Terminal (sized for LONG_BUS: L=3.72, spacing=2.60!)
+	var term_w: float = (PuzzleSession.STATION_SLOT_XS[PuzzleSession.STATION_SLOT_COUNT - 1] - PuzzleSession.STATION_SLOT_XS[0]) + 2.8
+	_add_3d_box(_env_root, Vector3(term_w, 0.14, 4.10), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(Color("#A9703A"), 0.85), false)
 
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var sx: float = PuzzleSession.STATION_SLOT_XS[i]
-		# Recessed warm cream-sand bay floor
-		_add_3d_box(_env_root, Vector3(1.80, 0.06, 1.92), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(Color("#DECAA5"), 0.84), false)
-		# Dynamic color-coded front status rim
+		# Drive-through recessed sand-cream bay floor sized for LONG_BUS (3.84 long x 1.85 wide)
+		_add_3d_box(_env_root, Vector3(1.86, 0.06, 3.84), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(Color("#DECAA5"), 0.84), false)
+		# Dynamic color-coded front & rear status rim strips
 		var rim_mesh: MeshInstance3D = _add_3d_box(
 			_env_root,
-			Vector3(1.76, 0.09, 0.20),
-			Vector3(sx, 0.03, PuzzleSession.STATION_Z - 0.92),
+			Vector3(1.82, 0.09, 0.24),
+			Vector3(sx, 0.03, PuzzleSession.STATION_Z - 1.94),
 			_mat(Color("#E3C28D"), 0.55),
 			false
 		)
@@ -638,11 +648,11 @@ func _sync_3d_vehicles() -> void:
 func _frame_camera_to_level() -> void:
 	if _camera == null or session == null:
 		return
-	var bounds: Rect2 = session.lot_bounds
-	var min_x: float = minf(-6.2, bounds.position.x - 1.3)
-	var max_x: float = maxf(6.2, bounds.position.x + bounds.size.x + 1.3)
-	var min_z: float = PuzzleSession.STATION_Z - 1.85
-	var max_z: float = bounds.position.y + bounds.size.y + 1.45
+	var perim: Rect2 = session.get_perimeter_rect()
+	var min_x: float = perim.position.x - 1.2
+	var max_x: float = perim.position.x + perim.size.x + 1.2
+	var min_z: float = PuzzleSession.DEPART_ROAD_Z - 1.4
+	var max_z: float = perim.position.y + perim.size.y + 1.2
 
 	var cx: float = (min_x + max_x) * 0.5
 	var cz: float = (min_z + max_z) * 0.5

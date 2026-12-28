@@ -2,8 +2,8 @@
 
 **Última actualización:** 2026-12-28  
 **Repositorio oficial:** https://github.com/HikariLucy/Cozy-Sand  
-**Rama activa:** `feat/m2-vehicle-puzzle` (creada desde `feat/m1-granular-physics` en `a0c17c8`)  
-**PRs en borrador:** PR #1 (`feat/m0-foundation` → `main`, aprobado sin merge) | PR #2 (`feat/m1-granular-physics` → `feat/m0-foundation`, aprobado sin merge) | PR #3 (`feat/m2-vehicle-puzzle` → `feat/m1-granular-physics`, **listo para auditoría**)
+**Rama activa:** `feat/m3-gameplay-refinement` (creada desde `feat/m2-vehicle-puzzle` en `8be3307`)  
+**PRs en borrador:** PR #1 (`M0`, aprobado) | PR #2 (`M1`, aprobado) | PR #3 (`M2`, aprobado) | PR #4 (`feat/m3-gameplay-refinement` → `feat/m2-vehicle-puzzle`, en curso)
 
 ---
 
@@ -11,50 +11,38 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| **Hito actual** | **M2 — Vehicle Puzzle Engine & Playable Vertical Slice ("Cozy Sand Summer")** |
-| **Estado del hito** | **Completado (100%) — En espera de auditoría de ChatGPT (no iniciar M3 automáticamente)** |
-| **Porcentaje estimado de avance (M2)** | **100%** (motor 8-dir + SAT swept-OBB, 3 clases de vehículos 3D con carga de arena, estación 5 espacios, 5 niveles verificados, Camila 3 ilustraciones, escena jugable vertical, menú principal tropical, `247/247` pruebas, benchmarks activos, 15 capturas + 2 videos y APK debug `0.3.0-m2` lista) |
+| **Hito actual** | **M3 — Gameplay Refinement & Journey Foundations** |
+| **Estado del hito** | **En desarrollo activo (M3.1 completado y sincronizado)** |
+| **Porcentaje estimado de avance (M3)** | **20%** (M3.1 tránsito sin colisiones + estación *drive-through* + 4 estados de bahía + auditor continuo verificados con `0` colisiones en `6.049` ticks y `247/247` pruebas; siguen M3.2 color, M3.3 pulido visual/animación, M3.4 10 niveles, M3.5 diario de Camila/recompensas/Save v2 y M3.6 tests/benchmarks/APK) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
 
 ## 2. Funcionalidades implementadas
 
-### M0 & M1 (aprobados como base)
-- Documentación fundacional, motor granular 2D determinista con dirty chunks `16×16`, shader GPU `Dual-R8`, extracción selectiva por color sin túneles, `151/151` pruebas headless y prueba física M1 en Xiaomi `24115RA8EG`.
+### M0–M2 (aprobados como base)
+- Motor granular M1 (`16×16` dirty chunks, GPU Dual-R8), vertical slice *Cozy Sand Summer*, Camila (3 ilustraciones), 5 niveles verificados y validación física en Xiaomi `24115RA8EG`.
 
-### M2 (completado — en auditoría)
-- **Identidad visual "Cozy Sand Summer" (`scripts/core/app_config.gd`):** paleta tropical vibrante, botones 3D con bisel/sombra suave y adaptación a *safe areas*.
-- **Camila — 3 ilustraciones originales (`assets/textures/camila/`):** `camila_beach_hero.jpg`, `camila_victory.jpg` y `camila_defeat.jpg` (sin acceso local a recursos de Dantopia, documentado honestamente).
-- **Vehículos 3D estilizados (`scripts/vehicles/stylized_vehicle_3d.gd`, `scripts/vehicles/vehicle_spec.gd`):** Auto pequeño, Minibús y Bus largo con parachoques, ventanas, espejos, faros, ruedas con tapacubos, flecha superior, **8 orientaciones** y **montículo 3D de arena creciente** durante la recolección.
-- **Motor de estacionamiento y sesión (`scripts/vehicles/vehicle_blocker.gd`, `scripts/gameplay/puzzle_session.gd`):** colisión barrida 2D SAT sobre OBB completos, reserva atómica de 5 espacios, rutas perimetrales sin teletransporte, extracción selectiva únicamente al llegar a estación, victoria exacta (`0` granos) y derrota real por bloqueo sin falsos positivos.
-- **5 niveles originales verificados (`scripts/sand/sand_artwork_generator.gd`, `scripts/levels/level_catalog.gd`, `tools/verify_levels.gd`):** *Fresa de Verano* (10), *Helado Arcoíris* (14), *Gatito Playero* (18), *Castillo de Arena* (24) y *Cerezas de Camila* (30) — todos `5/5 PASS` en victoria (`0` granos) y trampa de derrota.
-- **Escena jugable vertical (`scenes/gameplay/game_level.tscn`) + Menú Principal tropical (`scenes/main/main.tscn`):** ambientación de playa 3D, chorros de arena cayendo al vehículo, overlays de Victoria/Derrota con Camila, recuerdo de la ilustración, Ajustes, SFX procedurales (`SoundFX`), guardado offline (`SaveManager`) y modal `Dev` discreto para laboratorios M0/M1.
-
----
-
-## 3. Pruebas, benchmarks y evidencias
-
-- **Suite automatizada headless (`tests/run_tests.gd`):** **247/247 aserciones aprobadas (`0` fallos)** (`151` regresión M0/M1 + `96` nuevas M2).
-- **Benchmark de partida activa (`tools/benchmark_m2_gameplay.tscn`, Windows 11 / Ryzen 7 3700U / Radeon RX Vega 10 OpenGL 3.3 Compatibility — NO Android):**
-  - Nivel 1 (10 vehículos): `avg=32,28 ms` (`31,0 FPS`), `sim=5,60 ms`, `gpu_sync=0,08 ms`, `66,5 MB`.
-  - Nivel 3 (18 vehículos): `avg=28,88 ms` (`34,6 FPS`), `sim=4,71 ms`, `gpu_sync=0,06 ms`, `69,0 MB`.
-  - Nivel 5 (30 vehículos): `avg=32,29 ms` (`31,0 FPS`), `sim=4,29 ms`, `gpu_sync=0,07 ms`, `72,9 MB`.
-  - Tiempos de renderizado sin cuantización VSync (Movie Maker): `CPU 2,20 ms/frame`, `GPU 3,29 ms/frame` (partida ganada).
-- **Evidencia real publicada (`docs/reports/evidence/m2/`):** **15 capturas 9:16 de escritorio** (`405×720`) + **3 capturas reales en Android físico** (`1220×2712` en Xiaomi `24115RA8EG`) + **2 videos reales** (`m2_playthrough_win.avi`, `17,0 s` y `m2_playthrough_defeat.avi`, `10,1 s`).
+### M3 (en progreso)
+- **M3.1 — Sistema de tránsito sin colisiones y estación *drive-through* (`puzzle_session.gd`, `vehicle_blocker.gd`, `vehicle_spec.gd`, `traffic_auditor.gd`, `tools/audit_traffic_collisions.gd`):**
+  - Geometría dimensionada estrictamente para `LONG_BUS` (`L=3,72`, `W=1,20`): `DEPART_ROAD_Z = -11,20`, `STATION_Z = -8,00`, `ROAD_Z = -4,60`, `STATION_SLOT_XS = [-5,2, -2,6, 0,0, 2,6, 5,2]` y anillo perimetral unidireccional desplazado `2,15` fuera del estacionamiento.
+  - Cuatro estados explícitos de bahía (`AVAILABLE`, `RESERVED`, `OCCUPIED`, `RELEASING`): una bahía **nunca** se reasigna hasta que el vehículo saliente abandona físicamente su huella OBB.
+  - Curvas redondeadas de 4 segmentos, aceleración/frenado suaves, reserva de caja de incorporación (*merge-box*), protección de radio de giro (*tail-swing keepout*) y verificación OBB barrida en cada micro-paso.
+  - **Auditoría continua (`tools/audit_traffic_collisions.gd`):** **`6.049` ticks auditados, `0` colisiones físicas, hasta `8` vehículos circulando simultáneamente y `5/5` niveles ganados a `0` granos.**
 
 ---
 
-## 4. Estado Android (M2)
+## 3. Pruebas actuales
 
-| Aspecto | Estado | Detalle |
-| :--- | :--- | :--- |
-| **APK Debug local** | **Compilada y firmada** | `build/android/cozy-sand-m2-debug.apk` (no versionada en Git), `0.3.0-m2` (`versionCode=3`), `29,38 MB`, SHA256 `4BFFC212BE5C210B33EFAE065928D7216A0875323F38A514557DFF31A8CF4AD3`, `com.hikarilucy.cozysand`, `arm64-v8a`, `permissions/internet=false`, orientación vertical |
-| **Prueba física por ADB** | **Ejecutada y aprobada** | **Xiaomi `24115RA8EG`** (Android 16, `1220×2712`, Adreno 810, `OpenGL ES 3.2 - Compatibility`, `GPU P50/P95: 2 ms / 3 ms`, `0` errores en `logcat`, Nivel 1 jugado y completado a `7861/7861` granos + Nivel 2 activo verificado offline). |
+- **Suite headless (`tests/run_tests.gd`):** **247/247 aserciones aprobadas (`0` fallos)**.
+- **Auditor continuo de tráfico (`tools/audit_traffic_collisions.gd`):** **PASS (`6.049` ticks, `0` colisiones)**.
 
 ---
 
-## 5. Próximos pasos
+## 4. Próximos pasos inmediatos
 
-1. **Detener desarrollo y esperar auditoría de ChatGPT sobre M2** (`docs/reports/M2.md` y PR #3).
-2. No avanzar a M3 sin aprobación explícita.
+1. **M3.2:** Fuente única de verdad cromática + calibración exacta arena/carrocería/carga/chorros + escena comparativa antes/después.
+2. **M3.3:** Pulido visual del cuadro, estación, estacionamiento, decoración tropical, animaciones de giro/aceleración y UX (iconos limpios, `Dev` oculto).
+3. **M3.4:** Catálogo modular de 10 destinos (100 niveles planificados) + 5 nuevos niveles originales cerrando *Playa de las Cerezas* (niveles 1–10 verificados).
+4. **M3.5:** Diario de Camila (2 postales ya listas), galería de recuerdos, recompensas idempotentes, `SaveManager` v2 con migración segura M2→M3 y documento de diseño *Garage Challenge*.
+5. **M3.6:** Suite ampliada M3, benchmarks comparativos M2 vs M3, capturas/videos, `cozy-sand-m3-debug.apk` (`0.4.0-m3`), `docs/reports/M3.md` y prueba física si hay teléfono conectado.

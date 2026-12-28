@@ -154,7 +154,7 @@ static func _level_1_data() -> Dictionary:
 	var B := VehicleSpec.VehicleType.LONG_BUS
 	var vehicles: Array[Dictionary] = [
 		# Band 0 (z = -2.2): horizontal buses/minibuses (z in [-2.8, -1.6])
-		_v("v1_lem_bus", B, AppConfig.COLOR_LEMON, -2.0, -2.2, "W"),
+		_v("v1_lem_bus", B, AppConfig.COLOR_LEMON, -2.18, -2.2, "W"),
 		_v("v2_pch_mini", M, AppConfig.COLOR_PEACH, 2.2, -2.2, "E"),
 		# Band 1 (z = 0.2): vertical & outer cars/minibuses (z in [-1.16, 1.56])
 		_v("v3_sky_car", C, AppConfig.COLOR_SKY, -4.2, 0.2, "W"),               # Free West (buried!)
@@ -357,14 +357,14 @@ static func _level_5_data() -> Dictionary:
 	return {
 		"vehicles": vehicles,
 		"solution": [
-			"l5_pch_bus1", "l5_lem_bus1", "l5_lav_car7", "l5_str_car2",
-			"l5_mnt_car2", "l5_pch_mini2", "l5_lem_bus2", "l5_str_bus3",
-			"l5_pch_car1", "l5_pch_car3", "l5_str_car1", "l5_lav_car3",
-			"l5_pch_car5", "l5_str_car4", "l5_lem_mini3", "l5_str_car6",
-			"l5_lav_car4", "l5_lem_car2", "l5_mnt_car1", "l5_str_mini5",
-			"l5_lem_car5", "l5_lav_mini4", "l5_mnt_car3", "l5_lav_mini6",
-			"l5_mnt_car4", "l5_lem_car4", "l5_lav_car1", "l5_lav_car8",
-			"l5_lav_car2", "l5_lav_car5"
+			"l5_pch_bus1", "l5_lem_bus1", "l5_mnt_car2", "l5_str_car2",
+			"l5_lav_car7", "l5_pch_mini2", "l5_str_bus3", "l5_lav_car3",
+			"l5_lem_bus2", "l5_pch_car1", "l5_str_car1", "l5_pch_car3",
+			"l5_lav_car4", "l5_pch_car5", "l5_str_car4", "l5_lem_car2",
+			"l5_lav_car1", "l5_lav_car8", "l5_mnt_car3", "l5_str_car6",
+			"l5_lem_mini3", "l5_str_mini5", "l5_lav_car2", "l5_mnt_car1",
+			"l5_lem_car5", "l5_lav_car5", "l5_lem_car4", "l5_lav_mini4",
+			"l5_mnt_car4", "l5_lav_mini6"
 		],
 		"defeat_trap": ["l5_lem_bus1", "l5_lem_car5", "l5_str_car1", "l5_str_car2", "l5_lem_bus2"],
 	}
