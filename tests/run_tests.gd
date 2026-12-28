@@ -12,6 +12,7 @@ func _init() -> void:
 	var suites: Array[Dictionary] = [
 		{"name": "TestProjectBoot", "instance": TestProjectBoot.new()},
 		{"name": "TestSandSimulation", "instance": TestSandSimulation.new()},
+		{"name": "TestSandM1Engine", "instance": TestSandM1Engine.new()},
 		{"name": "TestVehicleBlocker", "instance": TestVehicleBlocker.new()},
 	]
 

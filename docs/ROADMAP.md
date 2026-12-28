@@ -6,8 +6,8 @@ Este documento refleja la secuencia oficial de hitos del proyecto. **Ningún hit
 
 | Hito | Nombre | Estado | Resumen del alcance |
 | :--- | :--- | :--- | :--- |
-| **M0** | **Foundation & Technical Playground** | **Completado — En auditoría (`100%`)** | Diagnóstico del entorno, documentación completa, arquitectura Godot 4, Granular Physics Playground, Vehicle 3D Technical Playground, pruebas headless (`60/60`), benchmark de partículas, evidencia visual/video, preparación Android y política de sincronización continua. |
-| **M1** | **Granular Physics Engine** | Planificado | Motor granular de producción: extracción selectiva por color/boquilla, estabilización de avalanchas, caudal orgánico, rendimiento optimizado y perfilado en Android real. |
+| **M0** | **Foundation & Technical Playground** | **Aprobado (PR #1 pendiente de merge por propietario)** | Diagnóstico del entorno, documentación completa, arquitectura Godot 4, Granular Physics Playground, Vehicle 3D Technical Playground, pruebas headless (`60/60`), benchmark de partículas, evidencia visual/video, preparación Android y política de sincronización continua. |
+| **M1** | **Granular Physics Engine** | **En curso (actual — `feat/m1-granular-physics`)** | Motor granular de producción: dirty chunks 16×16, renderizado GPU shader Compatibility, física visual gradual + 3 ilustraciones, extracción selectiva por color, laboratorio de recolección, benchmarks M0 vs M1, primera APK debug Android y pruebas ampliadas. |
 | **M2** | **Vehicle Puzzle Engine** | Planificado | Tablero completo de estacionamiento con múltiples orientaciones, obstáculos, detección robusta de bloqueos, trayectorias de salida y feedback táctil de bloqueo. |
 | **M3** | **Core Gameplay & Collection Station** | Planificado | Integración total: estación de 5 espacios, flujo arena-vehículo por color y capacidad, condiciones de victoria y derrota (deadlock), bucle completo de partida. |
 | **M4** | **Level Intelligence & Solver** | Planificado | Formato definitivo de niveles, herramienta de creación/validación, solver automatizado para garantizar solucionabilidad y dificultad estratégica real (sin "tap al azar"). |

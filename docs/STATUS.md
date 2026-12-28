@@ -2,8 +2,8 @@
 
 **Última actualización:** 2026-12-28  
 **Repositorio oficial:** https://github.com/HikariLucy/Cozy-Sand  
-**Rama activa:** `feat/m0-foundation`  
-**PR en borrador:** https://github.com/HikariLucy/Cozy-Sand/pull/1  
+**Rama activa:** `feat/m1-granular-physics` (creada desde `feat/m0-foundation` en `379d956`)  
+**PR en borrador:** PR #1 (`feat/m0-foundation` -> `main`, sin merge automático) | PR M1 (`feat/m1-granular-physics` -> `feat/m0-foundation`)  
 
 ---
 
@@ -11,27 +11,32 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| **Hito actual** | **M0 — Foundation & Technical Playground** |
-| **Estado del hito** | **Completado — En espera de auditoría (no iniciar M1 todavía)** |
-| **Porcentaje estimado de avance (M0)** | **100%** (subhitos M0.1–M0.7 implementados y documentados; bloqueo puntual de SDK Android documentado con pasos exactos) |
+| **Hito actual** | **M1 — Granular Physics Engine** |
+| **Estado del hito** | **En desarrollo activo (M1.1 completado)** |
+| **Porcentaje estimado de avance (M1)** | **15%** (M1.1 optimización del motor granular completado y verificado) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
 
-## 2. Funcionalidades implementadas (M0)
+## 2. Funcionalidades implementadas
 
-- **Documentación fundacional (M0.1):** `README.md`, `AGENTS.md` (con política de sincronización continua), `LICENSE` (MIT), `.gitignore`, `.gitattributes`, `docs/GAME-DESIGN.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/ART-DIRECTION.md`, `docs/PHYSICS-DESIGN.md`, `docs/LEVEL-DESIGN.md`, `docs/ANDROID-BUILD.md`, `docs/TESTING.md`, `docs/STATUS.md` y `docs/reports/M0.md`.
-- **Proyecto Godot 4 vertical (M0.2):** `720 × 1280` lógico (`canvas_items` + `expand`), orientación `portrait`, emulación táctil, helper de *safe areas* y estructura modular preparada para M1–M9.
-- **Granular Physics Playground (M0.3 — Experimental):** autómata celular 2D sobre `PackedByteArray`, ilustración original pastel precargada, abertura inferior con flujo progresivo controlable, pausa/reinicio/velocidad/caudal, renderizado desacoplado `ImageTexture` y panel de diagnóstico en vivo.
-- **Vehicle 3D Technical Playground (M0.4 — Experimental):** auto pequeño, minibús y bus largo 3D originales con cámara ortográfica, flechas direccionales, iluminación cálida con sombras suaves, detección geométrica pura de bloqueos (`VehicleBlocker`) y movimiento rectilíneo únicamente con trayectoria libre.
-- **Vista Combinada 2D + 3D (Experimental):** composición vertical en una pantalla (arena 2D arriba + maqueta de 5 espacios en medio + vehículos 3D abajo).
-- **Evidencia visual real publicada:** 6 capturas PNG (`docs/reports/evidence/01..06_*.png`) y video corto (`docs/reports/evidence/m0_lab_demo.avi`).
+### M0 (aprobado como base)
+- Documentación fundacional (`AGENTS.md`, `README.md`, `docs/*`), proyecto Godot 4 `720×1280`, laboratorios experimentales M0.3/M0.4/Combinado, `60/60` pruebas headless, evidencia visual/video y preset Android debug.
+
+### M1 (en progreso)
+- **M1.1 — Motor granular optimizado (`scripts/sand/sand_simulation.gd`):**
+  - Particionado en *dirty chunks* configurables (`16×16` por defecto) con suspensión automática de bloques inactivos y reactivación de vecinos/cruces entre bloques.
+  - Modo de referencia de barrido completo (`use_dirty_chunks = false`) para auditoría de paridad bit a bit.
+  - PRNG determinista sin estado basado en `(x, y, tick, seed)` que garantiza resultados idénticos independientemente del orden de suspensión de chunks.
+  - Eliminación de copias Copy-on-Write (`PackedByteArray`) durante `step()`.
+  - Contador monotónico `state_revision` para desacoplar renderizado sin mutar la simulación.
+  - Conteo exacto incremental por color (`color_counts`, `extracted_by_color`) y estado `hold_until_extraction`.
 
 ---
 
 ## 3. Pruebas y benchmarks
 
-- **Suite automatizada headless (`tests/run_tests.gd`):** **60/60 aserciones aprobadas (`0` fallos)** en Godot `4.8-stable` (`TestProjectBoot`: 17, `TestSandSimulation`: 28, `TestVehicleBlocker`: 15).
+- **Suite automatizada headless (`tests/run_tests.gd`):** **96/96 aserciones aprobadas (`0` fallos)** en Godot `4.8-stable` (`TestProjectBoot`: 17, `TestSandSimulation`: 28, `TestSandM1Engine`: 36, `TestVehicleBlocker`: 15).
 - **Benchmark granular headless (`tools/benchmark_sand.gd`, escritorio Windows 11 / AMD Ryzen 7 3700U — NO Android):**
   - `10.000` partículas (`128×140`): `6,13 ms` tick prom. | `6,64 ms` render sync CPU.
   - `25.000` partículas (`200×210`): `12,05 ms` tick prom. | `12,52 ms` render sync CPU.
