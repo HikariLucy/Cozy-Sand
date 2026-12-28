@@ -44,7 +44,7 @@ func _build_ui() -> void:
 	hero_card.add_child(hero_vbox)
 
 	var badge: Label = Label.new()
-	badge.text = "HITO M0 — FOUNDATION & TECHNICAL PLAYGROUND"
+	badge.text = "HITO M1 — GRANULAR PHYSICS ENGINE"
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.add_theme_font_size_override("font_size", 14)
 	badge.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
@@ -88,8 +88,8 @@ func _build_ui() -> void:
 	# Playground launcher buttons
 	_add_launch_button(
 		vbox,
-		"M0.3 — Granular Physics Playground",
-		"Ilustración pastel, compuerta controlada, velocidad regulable y métricas.",
+		"M1 — Granular Physics & Collection Lab",
+		"3 ilustraciones, 5 recolectores selectivos, dirty chunks 16×16 y shader GPU.",
 		AppConfig.ACCENT_ROSE,
 		GRANULAR_SCENE
 	)

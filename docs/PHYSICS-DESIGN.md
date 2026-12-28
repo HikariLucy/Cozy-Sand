@@ -1,74 +1,54 @@
 # Cozy Sand — Diseño de Física Granular
 
-> **Estado:** Algoritmo base implementado en M0 (`scripts/sand/sand_simulation.gd` y `scripts/sand/sand_renderer.gd`); optimizaciones de producción, succión selectiva por color y física avanzada planificadas para **M1**.
+> **Estado:** Motor granular de producción **M1** implementado (`scripts/sand/sand_simulation.gd`, `scripts/sand/sand_renderer.gd`, `scripts/sand/sand_render.gdshader`, `scripts/sand/sand_collector.gd`). Integración con vehículos y estación de 5 espacios planificada para **M3**.
 
 ---
 
 ## 1. Principios de diseño de la arena
 
-Uno de los principales problemas del prototipo web anterior fue una arena **excesivamente rápida** que desaparecía de golpe y arruinaba la sensación táctil/ASMR. En Cozy Sand la física granular debe ser:
+Uno de los principales problemas del prototipo web anterior fue una arena **excesivamente rápida** que desaparecía de golpe y arruinaba la sensación táctil/ASMR. En Cozy Sand la física granular es:
 
-1. **Progresiva y placentera:** los granos caen y se deslizan a un ritmo legible, formando embudos y taludes naturales.
-2. **Estrictamente conservativa:** ninguna partícula desaparece ni se duplica durante la simulación (salvo cuando abandona explícitamente una abertura de drenaje controlada, contabilizándose en `drained_particles`).
-3. **Determinista:** para una misma configuración inicial y semilla (`rng_seed`), la evolución paso a paso es idéntica entre ejecuciones.
-4. **Desacoplada del framerate y del renderizado:** avanza mediante acumulador de tiempo fijo (`fixed_dt`) regulable por `speed_scale` y opera en memoria pura (`PackedByteArray`) sin dependencia de nodos visuales.
-5. **Eficiente para móvil:** cero nodos `RigidBody2D` por grano.
-
----
-
-## 2. Representación de datos (Implementado en M0)
-
-La simulación opera sobre una cuadrícula discreta de dimensiones `width × height`:
-
-- `cells: PackedByteArray` (`width * height` bytes):
-  - `0`: celda vacía.
-  - `1..254`: ID de color de una partícula móvil de arena.
-  - `255` (`CELL_SOLID`): límite sólido inmóvil (paredes, suelo, marcos, obstáculos internos).
-- `shades: PackedByteArray` (`width * height` bytes):
-  - Variación tonal determinista (`0..255`) que viaja junto con cada grano cuando se mueve, dando textura granular viva y coherente (el grano conserva su matiz al caer, en lugar de parpadear por coordenadas fijas).
+1. **Progresiva y placentera:** controles independientes de velocidad de simulación (`Lenta` / `Normal` / `Rápida`), cadencia de gravedad (`gravity_rate`) y caudal por recolector (`max_flow_per_tick`).
+2. **Intacta antes de la interacción:** las ilustraciones se conservan sin colapsar mientras la partida espera al jugador (`hold_until_extraction`) y reaccionan físicamente en cuanto se activa la extracción.
+3. **Estrictamente conservativa (total, por color y por matiz):**
+   $$N_{\text{inicial}}(c) = N_{\text{en\_cuadrícula}}(c) + N_{\text{extraídas}}(c) \quad \forall c \in \{1 \dots 254\}$$
+4. **Determinista y verificable por paridad:** mediante un PRNG sin estado basado en `(x, y, gravity_tick, rng_seed)`, el modo optimizado con *dirty chunks* produce exactamente los mismos bytes (`cells` y `shades`) que el modo de referencia de barrido completo.
+5. **Desacoplada del framerate y del renderizado:** timestep fijo (`1/60 s`) con tope `max_steps_per_frame` y contrato de solo lectura mediante contador monotónico `state_revision`.
+6. **Eficiente para móvil:** cero nodos `RigidBody2D` por grano; sin bucle RGBA en CPU.
 
 ---
 
-## 3. Reglas del autómata celular (Implementado en M0)
+## 2. Representación de datos y optimización M1.1
 
-En cada `step()`:
+La simulación opera sobre una cuadrícula compacta de `width × height` celdas:
 
-1. **Drenaje controlado por abertura inferior (opcional / regulable):**
-   - Si la compuerta inferior está abierta (`outlet_open == true`), se extraen hasta `drain_rate_per_tick` partículas de la fila sobre la abertura (`y = height - 2`, dentro del rango `[outlet_x_start, outlet_x_end]`), incrementando `drained_particles`.
-   - Este caudal controlado evita que toda la ilustración colapse o desaparezca instantáneamente.
-2. **Recorrido de abajo hacia arriba (`y = height - 2` hasta `0`):**
-   - Para evitar sesgo direccional hacia izquierda o derecha, el orden horizontal de barrido se alterna en cada fila/tick (o mediante paridad determinista del RNG con semilla).
-3. **Reglas de movimiento por grano móvil (`1..254`):**
-   - **Gravedad vertical:** si `(x, y + 1)` está vacía (`0`), el grano cae verticalmente a `(x, y + 1)`.
-   - **Desplazamiento diagonal (ángulo de reposo):** si `(x, y + 1)` está ocupada, se prueba `(x - 1, y + 1)` y `(x + 1, y + 1)` en orden pseudoaleatorio determinista (semilla del RNG). Si una diagonal está vacía, el grano se desliza hacia allí.
-   - **Límites sólidos:** las celdas `255` (`CELL_SOLID`) y los bordes de la cuadrícula bloquean cualquier movimiento.
-4. **Seguimiento de actividad:**
-   - Se contabilizan `active_particles` (granos que se movieron en el tick) y `total_particles` (granos presentes en la cuadrícula) para diagnóstico y para optimizar futuros barridos por regiones activas (*dirty chunks*) en M1.
+- `cells: PackedByteArray`: `0` = vacío, `1..254` = ID de color móvil, `255` (`CELL_SOLID`) = borde/obstáculo sólido.
+- `shades: PackedByteArray`: variación tonal determinista (`0..255`) que viaja con cada grano al moverse para mantener textura orgánica estable sin parpadeo.
+- `color_counts: PackedInt32Array` y `extracted_by_color: PackedInt32Array`: contabilidad incremental O(1) por color.
+- **Dirty Chunks (`16×16` celdas, configurable):**
+  - Dos buffers binarios (`_chunk_active` / `_chunk_next`) intercambiados sin asignaciones por tick.
+  - Los bloques sin movimiento pasan automáticamente a estado dormido (*sleeping*).
+  - Al producirse movimiento o extracción cerca de un borde de bloque, se despiertan los bloques vecinos (incluyendo propagación en el mismo tick hacia la fila superior `cy - 1` para preservar orden exacto de barrido fila por fila).
+- **Eliminación de copias Copy-on-Write (CoW):** durante el bucle caliente de simulación se mueve temporalmente la referencia de `cells`/`shades` a variables locales manteniendo `refcount = 1`, combinando velocidad de registro local de GDScript con cero copias de memoria.
 
 ---
 
-## 4. Conservación de partículas
+## 3. Renderizado GPU Shader M1.2 (`gl_compatibility`)
 
-La invariante matemática verificada por las pruebas automatizadas es:
+`SandRenderer` lee `sim.state_revision` (nunca muta `SandSimulation`) y soporta tres modos:
 
-$$N_{\text{inicial}} = N_{\text{en\_cuadrícula}} + N_{\text{drenadas}}$$
-
-Cuando la abertura inferior está cerrada (`outlet_open == false`), $N_{\text{drenadas}} = 0$, por lo que $N_{\text{en\_cuadrícula}} = N_{\text{inicial}}$ en todo instante tras cualquier número de ticks, pausas o cambios de velocidad.
-
----
-
-## 5. Estrategia de renderizado (Implementado en M0)
-
-`SandRenderer` mantiene:
-- Un `PackedByteArray` RGBA8 preasignado (`pixel_buffer`, tamaño `width * height * 4`) para evitar asignaciones por frame.
-- Una `Image` (`Image.FORMAT_RGBA8`) actualizada desde `pixel_buffer` únicamente cuando `sim.is_dirty` es verdadero.
-- Una `ImageTexture` actualizada vía `texture.update(image)` (subida directa a GPU sin recrear el recurso de textura).
+1. **`GPU_DUAL_R8` (producción M1):** sube directamente `sim.cells` (`Image.FORMAT_R8`) y `sim.shades` (`Image.FORMAT_R8`) a dos `ImageTexture`, evitando por completo cualquier bucle por píxel o intercalado en CPU. `scripts/sand/sand_render.gdshader` (`filter_nearest`, paleta `256×1` RGBA8) resuelve el color exacto y el matiz estable en GPU (compatible con OpenGL 3.3 Core y Android OpenGL ES 3.0).
+2. **`GPU_RG8` (evaluación comparativa):** intercala `cells` y `shades` en un buffer `FORMAT_RG8` en CPU antes de subir una textura única.
+3. **`CPU_RGBA8` (diagnóstico M0):** expansión LUT en CPU sin shader, conservada para comparación en vivo.
 
 ---
 
-## 6. Evolución planificada para M1
+## 4. Extracción selectiva por color M1.4 (`SandCollector`)
 
-- Particionado en bloques activos (*dirty chunks / sleeping chunks*) para saltarse regiones en reposo y escalar cómodamente en Android de gama media.
-- Comparación de rendimiento GDScript optimizado vs. evaluación de GDExtension/C++ solo si el perfilado real en Android lo justifica.
-- Boquillas de succión selectiva por color (conectadas a la estación de 5 vehículos en M3).
-- Mejoras visuales de borde, sombreado sutil de profundidad y partículas de polvo ligero al drenar.
+Cada recolector (`scripts/sand/sand_collector.gd`) define `collector_id`, `color_id`, `max_capacity`, `max_flow_per_tick` y la región física de boquilla (`region_x_start..region_x_end`, `region_y`, `preferred_x`).
+
+**Reglas físicas estrictas:**
+- Solo se extraen granos que coinciden exactamente con `color_id` y tocan físicamente la superficie de extracción `region_y`.
+- Nunca se atraviesan ni se aspiran capas de otros colores; si el color solicitado no está expuesto en `region_y`, el recolector entra en estado `WAITING_FOR_COLOR`.
+- La capacidad restante nunca se excede y el consumo lógico ocurre exactamente una vez por grano; las partículas visuales que vuelan hacia el recolector en el laboratorio son puramente decorativas.
+- La superficie inferior plana de ancho completo evita esquinas muertas donde queden granos atrapados permanentemente sin recurrir a teletransporte.

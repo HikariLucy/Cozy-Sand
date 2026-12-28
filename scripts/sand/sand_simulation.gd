@@ -1,40 +1,78 @@
 class_name SandSimulation
 extends RefCounted
 
-## Pure 2D cellular-automaton granular physics engine.
-## Completely decoupled from rendering/Node tree for headless determinism and performance.
+## Pure 2D cellular-automaton granular physics engine (M1 optimized).
+## Features:
+## - 16x16 (configurable) dirty chunks with automatic sleep & neighbor wake-up.
+## - Reference full-scan mode for exact parity validation.
+## - Stateless coordinate+tick deterministic PRNG (bit-for-bit identical across chunked & full-scan modes).
+## - Zero PackedByteArray Copy-on-Write aliasing during simulation steps.
+## - Immutable-to-renderer revision counter (state_revision) instead of shared mutable dirty flags.
+## - Per-color exact particle conservation and independent gravity/speed/flow controls.
 
 const CELL_EMPTY: int = 0
 const CELL_SOLID: int = 255
+const DEFAULT_CHUNK_SIZE: int = 16
 
 var width: int = 0
 var height: int = 0
 var cells: PackedByteArray = PackedByteArray()
 var shades: PackedByteArray = PackedByteArray()
+var color_counts: PackedInt32Array = PackedInt32Array()
+var extracted_by_color: PackedInt32Array = PackedInt32Array()
 
 var rng_seed: int = 12345
-var _rng_state: int = 12345
+var _shade_rng_state: int = 12345
 
+# Independent timing & physics controls
 var fixed_dt: float = 1.0 / 60.0
 var speed_scale: float = 1.0
+var gravity_rate: float = 1.0
+var _gravity_accum: float = 0.0
+var max_steps_per_frame: int = 4
 var paused: bool = false
+var hold_until_extraction: bool = false
 var accumulator: float = 0.0
 
+# Dirty chunk optimization state
+var use_dirty_chunks: bool = true
+var chunk_size: int = DEFAULT_CHUNK_SIZE
+var chunks_x: int = 0
+var chunks_y: int = 0
+var total_chunks: int = 0
+var active_chunks: int = 0
+var sleeping_chunks: int = 0
+var _chunk_active: PackedByteArray = PackedByteArray()
+var _chunk_next: PackedByteArray = PackedByteArray()
+var _empty_bytes: PackedByteArray = PackedByteArray()
+
+# Metrics & read-only revision tracking
 var tick_count: int = 0
+var gravity_tick_count: int = 0
 var total_particles: int = 0
 var active_particles: int = 0
 var drained_particles: int = 0
 var last_step_ms: float = 0.0
-var is_dirty: bool = true
+var state_revision: int = 1
+var is_dirty: bool = true  # Legacy compatibility flag; M1 renderers use state_revision
 
+# Legacy M0 bottom outlet (kept compatible for M0 tests & comparison)
 var outlet_open: bool = false
 var outlet_x_start: int = 0
 var outlet_x_end: int = 0
 var outlet_y: int = 0
 var drain_rate_per_tick: int = 14
 
+# M1.4 Selective color collectors contract
+var collectors: Array[SandCollector] = []
+var total_collected_particles: int = 0
+var collected_by_collector: Dictionary = {}
+var last_extraction_events: Array[Dictionary] = []
+
 
 func _init(p_width: int = 128, p_height: int = 128, p_seed: int = 2026001) -> void:
+	color_counts.resize(256)
+	extracted_by_color.resize(256)
 	resize(p_width, p_height, p_seed)
 
 
@@ -47,15 +85,24 @@ func resize(p_width: int, p_height: int, p_seed: int = 2026001) -> void:
 	shades = PackedByteArray()
 	shades.resize(width * height)
 	shades.fill(128)
+	color_counts.fill(0)
+	extracted_by_color.fill(0)
 
+	_rebuild_chunks()
 	reset_rng(p_seed)
+
 	tick_count = 0
+	gravity_tick_count = 0
 	total_particles = 0
 	active_particles = 0
 	drained_particles = 0
+	total_collected_particles = 0
+	collected_by_collector.clear()
+	last_extraction_events.clear()
 	accumulator = 0.0
+	_gravity_accum = 0.0
 	last_step_ms = 0.0
-	is_dirty = true
+	hold_until_extraction = false
 
 	var half_w: int = maxi(2, int(width * 0.07))
 	var mid_x: int = width >> 1
@@ -63,24 +110,96 @@ func resize(p_width: int, p_height: int, p_seed: int = 2026001) -> void:
 	outlet_x_end = clampi(mid_x + half_w, 1, width - 2)
 	outlet_y = maxi(0, height - 2)
 	outlet_open = false
+	_mark_state_changed()
+
+
+func set_chunk_size(p_size: int) -> void:
+	var clamped: int = clampi(p_size, 4, 64)
+	if chunk_size == clamped and total_chunks > 0:
+		return
+	chunk_size = clamped
+	_rebuild_chunks()
+	wake_all_chunks()
+
+
+func _rebuild_chunks() -> void:
+	chunks_x = ceili(float(width) / float(chunk_size))
+	chunks_y = ceili(float(height) / float(chunk_size))
+	total_chunks = chunks_x * chunks_y
+	_chunk_active = PackedByteArray()
+	_chunk_active.resize(total_chunks)
+	_chunk_active.fill(0)
+	_chunk_next = PackedByteArray()
+	_chunk_next.resize(total_chunks)
+	_chunk_next.fill(0)
+	active_chunks = 0
+	sleeping_chunks = total_chunks
+
+
+func wake_all_chunks() -> void:
+	_chunk_active.fill(1)
+	active_chunks = total_chunks
+	sleeping_chunks = 0
+
+
+func sleep_all_chunks() -> void:
+	_chunk_active.fill(0)
+	_chunk_next.fill(0)
+	active_chunks = 0
+	sleeping_chunks = total_chunks
+
+
+func wake_region(x0: int, y0: int, x1: int, y1: int) -> void:
+	var min_cx: int = clampi(mini(x0, x1) / chunk_size, 0, chunks_x - 1)
+	var max_cx: int = clampi(maxi(x0, x1) / chunk_size, 0, chunks_x - 1)
+	var min_cy: int = clampi(mini(y0, y1) / chunk_size, 0, chunks_y - 1)
+	var max_cy: int = clampi(maxi(y0, y1) / chunk_size, 0, chunks_y - 1)
+	for cy: int in range(min_cy, max_cy + 1):
+		var row_c: int = cy * chunks_x
+		for cx: int in range(min_cx, max_cx + 1):
+			_chunk_active[row_c + cx] = 1
+
+
+func _wake_cell_in_active(x: int, y: int) -> void:
+	var min_cx: int = maxi(0, (x - 1) / chunk_size)
+	var max_cx: int = mini(chunks_x - 1, (x + 1) / chunk_size)
+	var min_cy: int = maxi(0, (y - 1) / chunk_size)
+	var max_cy: int = mini(chunks_y - 1, (y + 1) / chunk_size)
+	for cy: int in range(min_cy, max_cy + 1):
+		var row_c: int = cy * chunks_x
+		for cx: int in range(min_cx, max_cx + 1):
+			_chunk_active[row_c + cx] = 1
+
+
+func _mark_state_changed() -> void:
+	state_revision += 1
+	is_dirty = true
 
 
 func reset_rng(p_seed: int) -> void:
 	rng_seed = p_seed
-	_rng_state = (p_seed & 0x7FFFFFFF)
-	if _rng_state == 0:
-		_rng_state = 1
+	_shade_rng_state = (p_seed & 0x7FFFFFFF)
+	if _shade_rng_state == 0:
+		_shade_rng_state = 1
 
 
 func clear() -> void:
 	cells.fill(CELL_EMPTY)
 	shades.fill(128)
+	color_counts.fill(0)
+	extracted_by_color.fill(0)
+	sleep_all_chunks()
 	tick_count = 0
+	gravity_tick_count = 0
 	total_particles = 0
 	active_particles = 0
 	drained_particles = 0
+	total_collected_particles = 0
+	collected_by_collector.clear()
+	last_extraction_events.clear()
 	accumulator = 0.0
-	is_dirty = true
+	_gravity_accum = 0.0
+	_mark_state_changed()
 
 
 func build_solid_border(thickness: int = 1) -> void:
@@ -90,7 +209,7 @@ func build_solid_border(thickness: int = 1) -> void:
 			if x < t or x >= width - t or y < t or y >= height - t:
 				set_solid(x, y)
 	outlet_y = maxi(0, height - t - 1)
-	is_dirty = true
+	_mark_state_changed()
 
 
 func configure_outlet(x_start: int, x_end: int, drain_rate: int = 14, y_row: int = -1) -> void:
@@ -99,13 +218,16 @@ func configure_outlet(x_start: int, x_end: int, drain_rate: int = 14, y_row: int
 	drain_rate_per_tick = maxi(1, drain_rate)
 	if y_row >= 0:
 		outlet_y = clampi(y_row, 0, height - 1)
-	is_dirty = true
+	_mark_state_changed()
 
 
 func set_outlet_open(is_open: bool) -> void:
 	if outlet_open != is_open:
 		outlet_open = is_open
-		is_dirty = true
+		if is_open:
+			hold_until_extraction = false
+			wake_region(outlet_x_start - 1, maxi(0, outlet_y - 1), outlet_x_end + 1, outlet_y)
+		_mark_state_changed()
 
 
 func set_paused(is_paused: bool) -> void:
@@ -114,6 +236,48 @@ func set_paused(is_paused: bool) -> void:
 
 func set_speed_scale(scale: float) -> void:
 	speed_scale = clampf(scale, 0.1, 4.0)
+
+
+func set_gravity_rate(rate: float) -> void:
+	gravity_rate = clampf(rate, 0.2, 2.0)
+
+
+func set_hold_until_extraction(hold: bool) -> void:
+	hold_until_extraction = hold
+	if not hold:
+		wake_all_chunks()
+
+
+func set_collectors(p_collectors: Array[SandCollector]) -> void:
+	collectors = p_collectors
+	collected_by_collector.clear()
+	for col: SandCollector in collectors:
+		if col != null:
+			collected_by_collector[col.collector_id] = col.collected_count
+
+
+func add_collector(col: SandCollector) -> void:
+	if col == null:
+		return
+	collectors.append(col)
+	collected_by_collector[col.collector_id] = col.collected_count
+
+
+func clear_collectors() -> void:
+	collectors.clear()
+	collected_by_collector.clear()
+	last_extraction_events.clear()
+
+
+func has_active_collector() -> bool:
+	for col: SandCollector in collectors:
+		if col != null and col.active and not col.is_full():
+			return true
+	return false
+
+
+func get_collected_for(collector_id: String) -> int:
+	return int(collected_by_collector.get(collector_id, 0))
 
 
 func in_bounds(x: int, y: int) -> bool:
@@ -126,6 +290,24 @@ func get_cell(x: int, y: int) -> int:
 	return cells[y * width + x]
 
 
+func get_shade(x: int, y: int) -> int:
+	if not in_bounds(x, y):
+		return 128
+	return shades[y * width + x]
+
+
+func get_color_count(color_id: int) -> int:
+	if color_id <= CELL_EMPTY or color_id >= CELL_SOLID:
+		return 0
+	return color_counts[color_id]
+
+
+func get_extracted_color_count(color_id: int) -> int:
+	if color_id <= CELL_EMPTY or color_id >= CELL_SOLID:
+		return 0
+	return extracted_by_color[color_id]
+
+
 func set_particle(x: int, y: int, color_id: int, shade: int = -1) -> bool:
 	if not in_bounds(x, y):
 		return false
@@ -135,13 +317,17 @@ func set_particle(x: int, y: int, color_id: int, shade: int = -1) -> bool:
 	var prev: int = cells[idx]
 	if prev == CELL_EMPTY or prev == CELL_SOLID:
 		total_particles += 1
+	else:
+		color_counts[prev] -= 1
 	cells[idx] = color_id
+	color_counts[color_id] += 1
 	if shade < 0:
-		_rng_state = (_rng_state * 1664525 + 1013904223) & 0x7FFFFFFF
-		shades[idx] = (_rng_state >> 16) & 255
+		_shade_rng_state = (_shade_rng_state * 1664525 + 1013904223) & 0x7FFFFFFF
+		shades[idx] = (_shade_rng_state >> 16) & 255
 	else:
 		shades[idx] = clampi(shade, 0, 255)
-	is_dirty = true
+	_wake_cell_in_active(x, y)
+	_mark_state_changed()
 	return true
 
 
@@ -152,9 +338,11 @@ func set_solid(x: int, y: int) -> bool:
 	var prev: int = cells[idx]
 	if prev != CELL_EMPTY and prev != CELL_SOLID:
 		total_particles -= 1
+		color_counts[prev] -= 1
 	cells[idx] = CELL_SOLID
 	shades[idx] = 128
-	is_dirty = true
+	_wake_cell_in_active(x, y)
+	_mark_state_changed()
 	return true
 
 
@@ -165,9 +353,11 @@ func clear_cell(x: int, y: int) -> void:
 	var prev: int = cells[idx]
 	if prev != CELL_EMPTY and prev != CELL_SOLID:
 		total_particles -= 1
+		color_counts[prev] -= 1
 	cells[idx] = CELL_EMPTY
 	shades[idx] = 128
-	is_dirty = true
+	_wake_cell_in_active(x, y)
+	_mark_state_changed()
 
 
 func count_particles_exact() -> int:
@@ -180,16 +370,37 @@ func count_particles_exact() -> int:
 	return count
 
 
-func advance(delta: float, max_steps: int = 6) -> int:
+func count_color_exact(color_id: int) -> int:
+	var count: int = 0
+	var size: int = cells.size()
+	for i: int in range(size):
+		if cells[i] == color_id:
+			count += 1
+	return count
+
+
+func get_shade_checksum() -> int:
+	## Order-independent sum of shade bytes across all active grains (verifies shade conservation).
+	var total: int = 0
+	var size: int = cells.size()
+	for i: int in range(size):
+		var v: int = cells[i]
+		if v != CELL_EMPTY and v != CELL_SOLID:
+			total += shades[i]
+	return total
+
+
+func advance(delta: float, p_max_steps: int = -1) -> int:
 	if paused or delta <= 0.0:
 		return 0
+	var limit: int = max_steps_per_frame if p_max_steps < 0 else maxi(1, p_max_steps)
 	accumulator += delta * speed_scale
-	var max_accum: float = fixed_dt * float(max_steps)
+	var max_accum: float = fixed_dt * float(limit)
 	if accumulator > max_accum:
 		accumulator = max_accum
 
 	var steps_done: int = 0
-	while accumulator >= fixed_dt and steps_done < max_steps:
+	while accumulator >= fixed_dt and steps_done < limit:
 		accumulator -= fixed_dt
 		step()
 		steps_done += 1
@@ -199,47 +410,185 @@ func advance(delta: float, max_steps: int = 6) -> int:
 func step() -> int:
 	var t_start: int = Time.get_ticks_usec()
 	var moved: int = 0
+	last_extraction_events.clear()
+
+	# Release pre-interaction hold automatically once any extraction or collector starts
+	var any_collector_running: bool = has_active_collector()
+	if hold_until_extraction:
+		if outlet_open or any_collector_running:
+			hold_until_extraction = false
+		else:
+			active_particles = 0
+			active_chunks = 0
+			sleeping_chunks = total_chunks
+			last_step_ms = float(Time.get_ticks_usec() - t_start) / 1000.0
+			return 0
+
+	# 1. Selective color collectors extraction (M1.4)
+	if not collectors.is_empty():
+		moved += _step_collectors()
+
+	# 2. Controlled progressive bottom outlet drainage (M0 legacy compatibility)
+	if outlet_open and outlet_y >= 0 and outlet_y < height:
+		moved += _step_legacy_outlet()
+
+	# 3. Independent gravity cadence (default 1.0 = every tick)
+	_gravity_accum += gravity_rate
+	if _gravity_accum >= 1.0:
+		var grav_passes: int = mini(2, int(floor(_gravity_accum)))
+		_gravity_accum -= float(grav_passes)
+		for _gp: int in range(grav_passes):
+			if use_dirty_chunks:
+				moved += _step_gravity_chunked()
+			else:
+				moved += _step_gravity_full_scan()
+			gravity_tick_count += 1
+
+	tick_count += 1
+	active_particles = moved
+	if moved > 0:
+		_mark_state_changed()
+	last_step_ms = float(Time.get_ticks_usec() - t_start) / 1000.0
+	return moved
+
+
+func _step_collectors() -> int:
+	## Extracts ONLY physically accessible grains of the requested color directly at region_y.
+	## Never tunnels through other colors, never exceeds capacity, consumes capacity exactly once.
+	var total_ext: int = 0
+	var count_cols: int = collectors.size()
+	if count_cols == 0:
+		return 0
+
+	var start_idx: int = tick_count % count_cols
+	for k: int in range(count_cols):
+		var col: SandCollector = collectors[(start_idx + k) % count_cols]
+		if col == null:
+			continue
+		col.last_extracted_positions.clear()
+		col.last_extracted_count = 0
+
+		if not col.active:
+			col.state = SandCollector.CollectorState.INACTIVE
+			continue
+		if col.is_full():
+			col.state = SandCollector.CollectorState.FULL
+			continue
+
+		var ry: int = col.region_y
+		if ry < 0 or ry >= height:
+			col.state = SandCollector.CollectorState.WAITING_FOR_COLOR
+			continue
+
+		var x_lo: int = clampi(col.region_x_start, 0, width - 1)
+		var x_hi: int = clampi(col.region_x_end, 0, width - 1)
+		var pref_x: int = clampi(col.preferred_x, x_lo, x_hi)
+		var max_dist: int = maxi(pref_x - x_lo, x_hi - pref_x)
+		var budget: int = mini(col.max_flow_per_tick, col.get_remaining_capacity())
+		var row_base: int = ry * width
+		var extracted_now: int = 0
+
+		for d: int in range(max_dist + 1):
+			if extracted_now >= budget:
+				break
+			var candidates_count: int = 1 if d == 0 else 2
+			for side_i: int in range(candidates_count):
+				if extracted_now >= budget:
+					break
+				var x: int = pref_x
+				if d > 0:
+					var right_first: bool = ((tick_count + d) & 1) == 0
+					if (side_i == 0 and right_first) or (side_i == 1 and not right_first):
+						x = pref_x + d
+					else:
+						x = pref_x - d
+				if x < x_lo or x > x_hi:
+					continue
+				var idx: int = row_base + x
+				if cells[idx] == col.color_id:
+					var sh: int = shades[idx]
+					cells[idx] = CELL_EMPTY
+					shades[idx] = 128
+					total_particles -= 1
+					color_counts[col.color_id] -= 1
+					extracted_by_color[col.color_id] += 1
+					drained_particles += 1
+					total_collected_particles += 1
+					col.collected_count += 1
+					col.last_extracted_count += 1
+					col.last_extracted_positions.append(Vector2i(x, ry))
+					collected_by_collector[col.collector_id] = col.collected_count
+					last_extraction_events.append({
+						"collector_id": col.collector_id,
+						"color_id": col.color_id,
+						"x": x,
+						"y": ry,
+						"shade": sh,
+					})
+					_wake_cell_in_active(x, ry)
+					extracted_now += 1
+					total_ext += 1
+
+		if col.is_full():
+			col.state = SandCollector.CollectorState.FULL
+		elif extracted_now > 0:
+			col.state = SandCollector.CollectorState.COLLECTING
+		else:
+			col.state = SandCollector.CollectorState.WAITING_FOR_COLOR
+
+	return total_ext
+
+
+func _step_legacy_outlet() -> int:
+	var drained_this_tick: int = 0
+	var center_x: int = (outlet_x_start + outlet_x_end) >> 1
+	var span: int = outlet_x_end - outlet_x_start + 1
+	var row_base: int = outlet_y * width
+	for offset_step: int in range(span):
+		if drained_this_tick >= drain_rate_per_tick:
+			break
+		var delta_x: int = (offset_step + 1) >> 1
+		var x: int = center_x + delta_x if (offset_step & 1) == 0 else center_x - delta_x
+		if x < outlet_x_start or x > outlet_x_end:
+			continue
+		var idx_out: int = row_base + x
+		var val_out: int = cells[idx_out]
+		if val_out != CELL_EMPTY and val_out != CELL_SOLID:
+			cells[idx_out] = CELL_EMPTY
+			shades[idx_out] = 128
+			total_particles -= 1
+			color_counts[val_out] -= 1
+			extracted_by_color[val_out] += 1
+			drained_particles += 1
+			drained_this_tick += 1
+			_wake_cell_in_active(x, outlet_y)
+	return drained_this_tick
+
+
+func _step_gravity_full_scan() -> int:
+	## Reference full-scan cellular automaton pass (no chunk skipping).
+	## Moves PackedByteArray ownership to local variables (refcount=1) for fast local indexing with zero CoW copy.
+	var moved: int = 0
 	var w: int = width
 	var h: int = height
+	var tick_parity: int = gravity_tick_count & 1
+	var tick_hash: int = (gravity_tick_count * 1442695041 + rng_seed * 1664525) & 0x7FFFFFFF
+
 	var c: PackedByteArray = cells
+	cells = _empty_bytes
 	var s: PackedByteArray = shades
-	var rng: int = _rng_state
+	shades = _empty_bytes
 
-	# 1. Controlled progressive bottom outlet drainage
-	if outlet_open and outlet_y >= 0 and outlet_y < h:
-		var drained_this_tick: int = 0
-		var center_x: int = (outlet_x_start + outlet_x_end) >> 1
-		var span: int = outlet_x_end - outlet_x_start + 1
-		var row_base: int = outlet_y * w
-		for offset_step: int in range(span):
-			if drained_this_tick >= drain_rate_per_tick:
-				break
-			var delta_x: int = (offset_step + 1) >> 1
-			var x: int = center_x + delta_x if (offset_step & 1) == 0 else center_x - delta_x
-			if x < outlet_x_start or x > outlet_x_end:
-				continue
-			var idx_out: int = row_base + x
-			var val_out: int = c[idx_out]
-			if val_out != CELL_EMPTY and val_out != CELL_SOLID:
-				c[idx_out] = CELL_EMPTY
-				s[idx_out] = 128
-				total_particles -= 1
-				drained_particles += 1
-				drained_this_tick += 1
-				moved += 1
-
-	# 2. Bottom-to-top cellular automaton pass with alternating horizontal scan
-	var tick_parity: int = tick_count & 1
 	for y: int in range(h - 2, -1, -1):
 		var row_offset: int = y * w
 		var below_offset: int = row_offset + w
 		var left_to_right: bool = ((y + tick_parity) & 1) == 0
+		var y_hash: int = (y * 668265263 + tick_hash) & 0x7FFFFFFF
 
-		var x_start: int = 0 if left_to_right else w - 1
+		var x: int = 0 if left_to_right else w - 1
 		var x_end: int = w if left_to_right else -1
 		var x_step: int = 1 if left_to_right else -1
 
-		var x: int = x_start
 		while x != x_end:
 			var idx: int = row_offset + x
 			var color_id: int = c[idx]
@@ -251,48 +600,201 @@ func step() -> int:
 					c[idx] = CELL_EMPTY
 					moved += 1
 				else:
-					rng = (rng * 1664525 + 1013904223) & 0x7FFFFFFF
-					var try_left_first: bool = (rng & 65536) != 0
 					var can_left: bool = x > 0 and c[below_idx - 1] == CELL_EMPTY
 					var can_right: bool = x < w - 1 and c[below_idx + 1] == CELL_EMPTY
-
-					if try_left_first:
-						if can_left:
+					if can_left and can_right:
+						var h_val: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
+						h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF
+						if (h_val & 65536) != 0:
 							c[below_idx - 1] = color_id
 							s[below_idx - 1] = s[idx]
 							c[idx] = CELL_EMPTY
-							moved += 1
-						elif can_right:
+						else:
 							c[below_idx + 1] = color_id
 							s[below_idx + 1] = s[idx]
 							c[idx] = CELL_EMPTY
-							moved += 1
-					else:
-						if can_right:
-							c[below_idx + 1] = color_id
-							s[below_idx + 1] = s[idx]
-							c[idx] = CELL_EMPTY
-							moved += 1
-						elif can_left:
-							c[below_idx - 1] = color_id
-							s[below_idx - 1] = s[idx]
-							c[idx] = CELL_EMPTY
-							moved += 1
+						moved += 1
+					elif can_left:
+						c[below_idx - 1] = color_id
+						s[below_idx - 1] = s[idx]
+						c[idx] = CELL_EMPTY
+						moved += 1
+					elif can_right:
+						c[below_idx + 1] = color_id
+						s[below_idx + 1] = s[idx]
+						c[idx] = CELL_EMPTY
+						moved += 1
 			x += x_step
 
-	_rng_state = rng
 	cells = c
 	shades = s
-	tick_count += 1
-	active_particles = moved
-	if moved > 0:
-		is_dirty = true
-	last_step_ms = float(Time.get_ticks_usec() - t_start) / 1000.0
+	active_chunks = total_chunks
+	sleeping_chunks = 0
+	return moved
+
+
+func _step_gravity_chunked() -> int:
+	## Dirty-chunk cellular automaton pass.
+	## Visits rows bottom-to-top and active chunks in exact row scan order so results are
+	## bit-for-bit identical to _step_gravity_full_scan() while skipping sleeping regions.
+	## Uses local move-semantics (refcount=1) to eliminate PackedByteArray CoW copies and member lookups.
+	var moved: int = 0
+	var w: int = width
+	var h: int = height
+	var cs: int = chunk_size
+	var cx_count: int = chunks_x
+	var cy_count: int = chunks_y
+	var tick_parity: int = gravity_tick_count & 1
+	var tick_hash: int = (gravity_tick_count * 1442695041 + rng_seed * 1664525) & 0x7FFFFFFF
+
+	var c: PackedByteArray = cells
+	cells = _empty_bytes
+	var s: PackedByteArray = shades
+	shades = _empty_bytes
+	var ca: PackedByteArray = _chunk_active
+	_chunk_active = _empty_bytes
+	var cn: PackedByteArray = _chunk_next
+	_chunk_next = _empty_bytes
+	cn.fill(0)
+
+	var processed_chunks: int = 0
+
+	for cy: int in range(cy_count - 1, -1, -1):
+		var c_row_base: int = cy * cx_count
+
+		var row_has_active: bool = false
+		for cx_check: int in range(cx_count):
+			if ca[c_row_base + cx_check] != 0:
+				row_has_active = true
+				processed_chunks += 1
+		if not row_has_active:
+			continue
+
+		var y_min: int = cy * cs
+		var y_max: int = mini(h - 2, y_min + cs - 1)
+		if y_max < y_min:
+			continue
+
+		for y: int in range(y_max, y_min - 1, -1):
+			var row_offset: int = y * w
+			var below_offset: int = row_offset + w
+			var left_to_right: bool = ((y + tick_parity) & 1) == 0
+			var y_hash: int = (y * 668265263 + tick_hash) & 0x7FFFFFFF
+
+			var cx_start: int = 0 if left_to_right else cx_count - 1
+			var cx_end: int = cx_count if left_to_right else -1
+			var cx_step: int = 1 if left_to_right else -1
+			var cx: int = cx_start
+
+			while cx != cx_end:
+				if ca[c_row_base + cx] != 0:
+					var chunk_x0: int = cx * cs
+					var chunk_x1: int = mini(w - 1, chunk_x0 + cs - 1)
+					var x: int = chunk_x0 if left_to_right else chunk_x1
+					var x_end: int = (chunk_x1 + 1) if left_to_right else (chunk_x0 - 1)
+					var x_step: int = 1 if left_to_right else -1
+					var chunk_moved: bool = false
+					var touched_left: bool = false
+					var touched_right: bool = false
+					var left_guard: int = chunk_x0 + 1
+					var right_guard: int = chunk_x1 - 1
+
+					while x != x_end:
+						var idx: int = row_offset + x
+						var color_id: int = c[idx]
+						if color_id != CELL_EMPTY and color_id != CELL_SOLID:
+							var below_idx: int = below_offset + x
+							if c[below_idx] == CELL_EMPTY:
+								c[below_idx] = color_id
+								s[below_idx] = s[idx]
+								c[idx] = CELL_EMPTY
+								moved += 1
+								chunk_moved = true
+								if x <= left_guard:
+									touched_left = true
+								elif x >= right_guard:
+									touched_right = true
+							else:
+								var can_left: bool = x > 0 and c[below_idx - 1] == CELL_EMPTY
+								var can_right: bool = x < w - 1 and c[below_idx + 1] == CELL_EMPTY
+								if can_left and can_right:
+									var h_val: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
+									h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF
+									if (h_val & 65536) != 0:
+										c[below_idx - 1] = color_id
+										s[below_idx - 1] = s[idx]
+										c[idx] = CELL_EMPTY
+										if x <= left_guard:
+											touched_left = true
+									else:
+										c[below_idx + 1] = color_id
+										s[below_idx + 1] = s[idx]
+										c[idx] = CELL_EMPTY
+										if x >= right_guard:
+											touched_right = true
+									moved += 1
+									chunk_moved = true
+								elif can_left:
+									c[below_idx - 1] = color_id
+									s[below_idx - 1] = s[idx]
+									c[idx] = CELL_EMPTY
+									moved += 1
+									chunk_moved = true
+									if x <= left_guard:
+										touched_left = true
+								elif can_right:
+									c[below_idx + 1] = color_id
+									s[below_idx + 1] = s[idx]
+									c[idx] = CELL_EMPTY
+									moved += 1
+									chunk_moved = true
+									if x >= right_guard:
+										touched_right = true
+						x += x_step
+
+					if chunk_moved:
+						cn[c_row_base + cx] = 1
+						if touched_left and cx > 0:
+							cn[c_row_base + cx - 1] = 1
+							ca[c_row_base + cx - 1] = 1
+							if cy > 0:
+								cn[c_row_base - cx_count + cx - 1] = 1
+								ca[c_row_base - cx_count + cx - 1] = 1
+							if cy + 1 < cy_count:
+								cn[c_row_base + cx_count + cx - 1] = 1
+						if touched_right and cx + 1 < cx_count:
+							cn[c_row_base + cx + 1] = 1
+							ca[c_row_base + cx + 1] = 1
+							if cy > 0:
+								cn[c_row_base - cx_count + cx + 1] = 1
+								ca[c_row_base - cx_count + cx + 1] = 1
+							if cy + 1 < cy_count:
+								cn[c_row_base + cx_count + cx + 1] = 1
+						if y == y_min and cy > 0:
+							cn[c_row_base - cx_count + cx] = 1
+							ca[c_row_base - cx_count + cx] = 1
+							if cx > 0:
+								cn[c_row_base - cx_count + cx - 1] = 1
+								ca[c_row_base - cx_count + cx - 1] = 1
+							if cx + 1 < cx_count:
+								cn[c_row_base - cx_count + cx + 1] = 1
+								ca[c_row_base - cx_count + cx + 1] = 1
+						if y == y_max and cy + 1 < cy_count:
+							cn[c_row_base + cx_count + cx] = 1
+				cx += cx_step
+
+	cells = c
+	shades = s
+	_chunk_active = cn
+	_chunk_next = ca
+
+	active_chunks = processed_chunks
+	sleeping_chunks = total_chunks - processed_chunks
 	return moved
 
 
 func get_state_hash() -> int:
-	# Fast FNV-1a 64-bit style deterministic hash over cells for reproducibility tests
+	# Deterministic FNV-1a style hash over cells + shades
 	var h: int = 2166136261
 	var size: int = cells.size()
 	for i: int in range(size):
