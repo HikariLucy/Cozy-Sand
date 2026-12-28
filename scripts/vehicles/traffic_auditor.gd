@@ -36,9 +36,17 @@ func audit_tick(session: PuzzleSession, tick_index: int) -> bool:
 		var a: VehicleSpec = session.vehicles[i]
 		if not a.is_active_in_world():
 			continue
+		var a_static: bool = (a.state == VehicleSpec.VehicleState.PARKED)
 		for j: int in range(i + 1, count):
 			var b: VehicleSpec = session.vehicles[j]
 			if not b.is_active_in_world():
+				continue
+			# Static PARKED-vs-PARKED pairs only need verification on tick 0 (they never move while PARKED)
+			if tick_index > 0 and a_static and b.state == VehicleSpec.VehicleState.PARKED:
+				continue
+			# Fast squared-distance bounding-circle reject before exact 4-axis SAT
+			var reach: float = a.get_turning_radius() + b.get_turning_radius() + 0.05
+			if a.position.distance_squared_to(b.position) > reach * reach:
 				continue
 			if VehicleBlocker.obbs_overlap_exact(a, b, 0.0):
 				clean = false

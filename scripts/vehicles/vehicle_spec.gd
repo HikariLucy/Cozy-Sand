@@ -42,6 +42,12 @@ var spawn_direction: Vector2 = Vector2.RIGHT
 var speed: float = 11.5
 var current_speed: float = 0.0
 var is_waiting_traffic: bool = false
+var wait_ticks: int = 0
+var max_wait_ticks: int = 0
+var stall_ticks: int = 0
+var last_progress_pos: Vector2 = Vector2.ZERO
+var tap_order: int = 0
+var merge_point: Vector2 = Vector2.ZERO
 var capacity: int = 0
 var collected_sand: int = 0
 var assigned_slot: int = -1
@@ -79,6 +85,12 @@ func reset_to_spawn() -> void:
 	direction = spawn_direction
 	current_speed = 0.0
 	is_waiting_traffic = false
+	wait_ticks = 0
+	max_wait_ticks = 0
+	stall_ticks = 0
+	last_progress_pos = spawn_position
+	tap_order = 0
+	merge_point = Vector2.ZERO
 	collected_sand = 0
 	assigned_slot = -1
 	state = VehicleState.PARKED
@@ -86,6 +98,10 @@ func reset_to_spawn() -> void:
 	waypoints.clear()
 	waypoint_index = 0
 	lot_exit_waypoint_index = 1
+
+
+func is_in_transit() -> bool:
+	return state == VehicleState.EXITING_LOT or state == VehicleState.TRAVELING_TO_SLOT or state == VehicleState.DEPARTING_STATION
 
 
 func get_dimensions() -> Vector3:

@@ -187,14 +187,18 @@ static func check_path(
 	vehicle: VehicleSpec,
 	all_vehicles: Array[VehicleSpec],
 	exit_distance: float = 16.0,
-	margin: float = 0.08
+	margin: float = 0.0
 ) -> Dictionary:
 	## Sweeps vehicle's full oriented body along vehicle.direction up to exit_distance.
 	## Uses exact 4-axis SAT so diagonal & cardinal vehicles never suffer false positives or tunneling.
+	## When margin <= 0.0, inflates swept width by +0.015 so dispatch clearance is strictly stricter than
+	## motion clearance (+0.005) and exact zero-shrink collision auditing (0.000).
 	var fwd: Vector2 = vehicle.direction.normalized()
 	var right: Vector2 = Vector2(-fwd.y, fwd.x)
 	var half_l: float = vehicle.get_length() * 0.5
-	var half_w: float = maxf(0.05, vehicle.get_width() * 0.5 - margin)
+	var body_pad: float = 0.015 if margin <= 0.0 else -margin
+	var half_w: float = maxf(0.05, vehicle.get_width() * 0.5 + body_pad)
+	var eff_margin: float = maxf(0.02, margin)
 	var axes_a: Array[Vector2] = [fwd, right]
 	var full_swept: Array[Vector2] = _build_swept_corners(
 		vehicle.position, fwd, right, half_l, half_w, exit_distance
@@ -217,7 +221,7 @@ static func check_path(
 
 		# Ignore vehicles strictly behind our current rear bumper
 		var proj_other_f: Vector2 = _project_corners(other_corners, fwd)
-		var rear_limit: float = vehicle.position.dot(fwd) - half_l + margin
+		var rear_limit: float = vehicle.position.dot(fwd) - half_l + eff_margin
 		if proj_other_f.y <= rear_limit:
 			continue
 
@@ -238,7 +242,7 @@ static func check_path(
 			else:
 				lo = mid
 
-		var allowed: float = maxf(0.0, lo - margin)
+		var allowed: float = maxf(0.0, lo - eff_margin)
 		if not blocked or allowed < max_travel:
 			blocked = true
 			blocker_id = other.id
@@ -255,7 +259,7 @@ static func can_exit(
 	vehicle: VehicleSpec,
 	all_vehicles: Array[VehicleSpec],
 	exit_distance: float = 16.0,
-	margin: float = 0.08
+	margin: float = 0.0
 ) -> bool:
 	var result: Dictionary = check_path(vehicle, all_vehicles, exit_distance, margin)
 	return not bool(result["blocked"])

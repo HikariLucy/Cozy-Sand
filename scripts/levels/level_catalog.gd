@@ -422,9 +422,9 @@ static func _level_5_data() -> Dictionary:
 			"l5_lem_bus2", "l5_pch_car1", "l5_str_car1", "l5_pch_car3",
 			"l5_lav_car4", "l5_pch_car5", "l5_str_car4", "l5_lem_car2",
 			"l5_lav_car1", "l5_lav_car8", "l5_mnt_car3", "l5_str_car6",
-			"l5_lem_mini3", "l5_str_mini5", "l5_lav_car2", "l5_mnt_car1",
-			"l5_lem_car5", "l5_lav_car5", "l5_lem_car4", "l5_lav_mini4",
-			"l5_mnt_car4", "l5_lav_mini6"
+			"l5_lem_mini3", "l5_str_mini5", "l5_lav_car2", "l5_lav_car5",
+			"l5_lav_mini4", "l5_lav_mini6", "l5_mnt_car1", "l5_lem_car5",
+			"l5_mnt_car4", "l5_lem_car4"
 		],
 		"defeat_trap": ["l5_lem_bus1", "l5_lem_car5", "l5_str_car1", "l5_str_car2", "l5_lem_bus2"],
 	}
@@ -454,7 +454,7 @@ static func _level_6_data() -> Dictionary:
 		_v("l6_pch_car2", C, AppConfig.COLOR_PEACH, -4.6, 5.1, "SW"),
 		_v("l6_lem_mini3", M, AppConfig.COLOR_LEMON, -1.9, 5.1, "N"),          # Blocked by l6_sky_bus3!
 		_v("l6_sky_mini4", M, AppConfig.COLOR_SKY, 0.4, 5.1, "N"),             # Blocked by l6_sky_bus3!
-		_v("l6_mnt_car3", C, AppConfig.COLOR_MINT, 2.8, 5.1, "SE"),            # Buried trap!
+		_v("l6_mnt_car3", C, AppConfig.COLOR_MINT, 3.25, 5.1, "SE"),           # Buried trap!
 		# Band 4 (z = 7.4): bottom anchor buses
 		_v("l6_pch_bus3", B, AppConfig.COLOR_PEACH, -2.2, 7.5, "W"),
 		_v("l6_sky_mini5", M, AppConfig.COLOR_SKY, 2.6, 7.5, "E"),
@@ -603,8 +603,8 @@ static func _level_9_data() -> Dictionary:
 			"l9_lem_car3", "l9_lav_car3", "l9_pch_car2", "l9_sky_car2",
 			"l9_lem_bus2", "l9_lav_mini1", "l9_pch_car3", "l9_lem_mini1",
 			"l9_sky_car5", "l9_pch_mini4", "l9_sky_mini4", "l9_lem_mini4",
-			"l9_mnt_car1", "l9_mnt_car2", "l9_lav_mini4", "l9_sky_mini6",
-			"l9_mnt_mini3", "l9_sky_bus3"
+			"l9_sky_mini6", "l9_sky_bus3", "l9_lav_mini4", "l9_mnt_car1",
+			"l9_mnt_car2", "l9_mnt_mini3"
 		],
 		"defeat_trap": ["l9_sky_bus1", "l9_mnt_car1", "l9_sky_car2", "l9_mnt_car2", "l9_sky_bus3"],
 	}

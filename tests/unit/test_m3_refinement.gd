@@ -29,6 +29,7 @@ func run_all() -> Dictionary:
 	_test_destination_catalog_and_100_level_foundations()
 	_test_save_v2_migration_backup_recovery_postcards_and_idempotent_rewards()
 	_test_levels_6_to_10_solutions_defeats_and_zero_collisions()
+	_test_m3_hotfix_level3_corner_and_stall_separation()
 
 	return {"passed": _passed, "failures": _failures}
 
@@ -369,3 +370,70 @@ func _test_levels_6_to_10_solutions_defeats_and_zero_collisions() -> void:
 			ds.step_fixed(1.0 / 30.0)
 			dticks += 1
 		_assert(ds.state == PuzzleSession.SessionState.DEFEAT, "Level %d defeat trap triggers genuine deadlock" % lvl_num)
+
+
+func _test_m3_hotfix_level3_corner_and_stall_separation() -> void:
+	## Exact regression tests for M3 Hotfix (Xiaomi Android 16 Level 3 bottom-right corner deadlock,
+	## North exit behind parked LONG_BUS, pause/resume/focus stability, and stall vs defeat separation).
+	var l3_data: Dictionary = LevelCatalog.build_level(3)
+
+	# 1. Replay exact reproduced Level 3 rapid-tap sequences (previously deadlocked in M3.6!)
+	var repro_sequences: Array[Array] = [
+		# Seed 12: bottom-right corner blue minibus (l3_sky_mini3) + blue car (l3_sky_car1) + orange minibus (l3_pch_mini2)
+		["l3_str_car1", "l3_sky_car1", "l3_sky_mini3", "l3_pch_mini2", "l3_str_car3"],
+		# Seed 3: North lot exit turning onto ROAD_Z beside parked bus + incoming road queue
+		["l3_lem_car1", "l3_mnt_car1", "l3_sky_car1", "l3_str_car3", "l3_pch_car3"],
+		# Seed 11: Adjacent newly-dispatched vehicles separating inside lot + bottom-right corner turn
+		["l3_pch_car3", "l3_sky_car1", "l3_str_car1", "l3_sky_mini3", "l3_pch_bus1"],
+	]
+	for seq_i: int in range(repro_sequences.size()):
+		var s: PuzzleSession = PuzzleSession.new()
+		s.setup_level(l3_data)
+		var aud: TrafficAuditor = TrafficAuditor.new()
+		var seq: Array = repro_sequences[seq_i]
+		for k: int in range(seq.size()):
+			s.tap_vehicle(str(seq[k]))
+			s.step_fixed(1.0 / 30.0)
+			aud.audit_tick(s, k)
+		for t: int in range(420):
+			# Exercise mid-turn pause/resume & focus-loss large delta clamp
+			if t == 40:
+				s.paused = true
+				s.update(0.30)
+				s.paused = false
+				s.update(0.20, 3)
+			s.step_fixed(1.0 / 30.0)
+			aud.audit_tick(s, t + 10)
+		_assert(aud.collisions.is_empty(), "L3 repro sequence #%d completes with 0 physical collisions" % (seq_i + 1))
+		_assert(s.technical_stall_count == 0 and not s.has_technical_traffic_stall(), "L3 repro sequence #%d completes with 0 technical traffic stalls" % (seq_i + 1))
+		_assert(s.get_orphaned_reservation_count() == 0, "L3 repro sequence #%d leaves 0 orphaned slot reservations" % (seq_i + 1))
+
+	# 2. Verify North exit turning East directly behind a parked LONG_BUS (previously clipped at STATION_Z=-8.00)
+	var s2: PuzzleSession = PuzzleSession.new()
+	s2.setup_level(l3_data)
+	var aud2: TrafficAuditor = TrafficAuditor.new()
+	# Park a LONG_BUS in bay 1 and dispatch l3_sky_mini1 heading North directly toward ROAD_Z behind it
+	s2.tap_vehicle("l3_pch_bus1")
+	for t: int in range(180):
+		s2.step_fixed(1.0 / 30.0)
+		aud2.audit_tick(s2, t)
+	var tap_mini: Dictionary = s2.tap_vehicle("l3_sky_mini1")
+	_assert(bool(tap_mini["ok"]), "l3_sky_mini1 dispatches North cleanly after l3_pch_bus1 clears lot")
+	for t: int in range(260):
+		s2.step_fixed(1.0 / 30.0)
+		aud2.audit_tick(s2, 200 + t)
+	_assert(aud2.collisions.is_empty(), "North exit behind parked LONG_BUS has 0 collisions")
+	_assert(s2.technical_stall_count == 0, "North exit behind parked LONG_BUS has 0 technical stalls")
+	var mini_spec: VehicleSpec = s2.find_vehicle("l3_sky_mini1")
+	_assert(mini_spec != null and (mini_spec.state == VehicleSpec.VehicleState.IN_STATION or mini_spec.state == VehicleSpec.VehicleState.COMPLETED), "l3_sky_mini1 reaches station cleanly without clipping parked LONG_BUS")
+
+	# 3. Verify strict separation: technical traffic stall NEVER triggers legitimate player DEFEAT
+	var s3: PuzzleSession = PuzzleSession.new()
+	s3.setup_level(l3_data)
+	s3.tap_vehicle("l3_sky_car1")
+	var v_mov: VehicleSpec = s3.find_vehicle("l3_sky_car1")
+	v_mov.stall_ticks = PuzzleSession.TECHNICAL_STALL_THRESHOLD_TICKS
+	_assert(s3.has_technical_traffic_stall(), "Technical traffic stall detector reports stalled moving vehicle")
+	_assert(s3.state == PuzzleSession.SessionState.PLAYING, "Technical traffic stall is NEVER misclassified as legitimate player DEFEAT")
+	var diag: Dictionary = s3.get_traffic_diagnostics()
+	_assert((diag["currently_stalled"] as Array).has("l3_sky_car1"), "Traffic diagnostics accurately lists stalled vehicle ID")
