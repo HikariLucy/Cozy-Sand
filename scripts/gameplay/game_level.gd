@@ -1,0 +1,1315 @@
+class_name GameLevel
+extends Control
+
+## Cozy Sand Summer — Playable Vertical Slice Gameplay Scene (M2).
+## Organizes the 720x1280 portrait screen without scroll:
+## - Top ~35%: Level header, progress bar, sculpted wood/sand frame with GPU Dual-R8 granular artwork.
+## - Middle ~15% + Bottom ~50%: Unified 3D tropical beachfront SubViewport featuring the boardwalk road,
+##   5-slot collection station, irregular 8-orientation parking lot, 3D toy vehicles with rising sand mounds,
+##   and smooth cascading sand streams arcing from the artwork directly into collecting vehicles.
+## - Includes Camila Victory & Defeat overlays, Settings modal, procedural SFX, and offline SaveManager.
+
+const MAIN_MENU_SCENE: String = "res://scenes/main/main.tscn"
+const CAMILA_VICTORY_PATH: String = "res://assets/textures/camila/camila_victory.jpg"
+const CAMILA_DEFEAT_PATH: String = "res://assets/textures/camila/camila_defeat.jpg"
+
+static var selected_level_number: int = 1
+
+var session: PuzzleSession = null
+var renderer: SandRenderer = null
+var save_manager: SaveManager = null
+var sfx: SoundFX = null
+
+var _current_level_num: int = 1
+var _current_level_data: Dictionary = {}
+var _initial_souvenir_texture: ImageTexture = null
+
+# Layout & HUD nodes
+var _margin: MarginContainer = null
+var _level_title_lbl: Label = null
+var _progress_bar: ProgressBar = null
+var _station_badge_lbl: Label = null
+var _sand_rect: TextureRect = null
+var _sand_frame_panel: PanelContainer = null
+
+# Unified 3D Tropical Scene nodes
+var _viewport_container: SubViewportContainer = null
+var _subviewport: SubViewport = null
+var _world_root: Node3D = null
+var _env_root: Node3D = null
+var _vehicles_root: Node3D = null
+var _camera: Camera3D = null
+var _vehicle_nodes: Dictionary = {} # vehicle_id -> StylizedVehicle3D
+var _bay_rim_meshes: Array[MeshInstance3D] = []
+var _bay_labels: Array[PanelContainer] = []
+var _bay_fill_bars: Array[ProgressBar] = []
+var _bay_title_lbls: Array[Label] = []
+var _bay_overlay_root: Control = null
+
+# Decorative cascading sand streams & sparkles
+var _stream_overlay: _SandStreamCanvas = null
+
+# Modals / Overlays
+var _victory_overlay: Control = null
+var _victory_souvenir_rect: TextureRect = null
+var _victory_subtitle_lbl: Label = null
+var _victory_next_btn: Button = null
+
+var _defeat_overlay: Control = null
+var _settings_overlay: Control = null
+var _music_slider: HSlider = null
+var _sfx_slider: HSlider = null
+var _vib_toggle: CheckButton = null
+
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _sim_time_ms: float = 0.0
+var _render_sync_ms: float = 0.0
+var _end_overlay_shown: bool = false
+
+
+func _ready() -> void:
+	theme = AppConfig.build_cozy_theme()
+	_rng.seed = 2026077
+
+	save_manager = SaveManager.new()
+	save_manager.load_data()
+
+	sfx = SoundFX.new()
+	sfx.attach_to(self)
+	sfx.apply_settings(save_manager)
+
+	renderer = SandRenderer.new(SandRenderer.RenderMode.GPU_DUAL_R8)
+	renderer.show_outlet_gate = false
+
+	_build_ui()
+	AppConfig.apply_safe_area_margins(_margin, 12)
+
+	load_level(selected_level_number)
+
+
+func load_level(level_number: int) -> void:
+	_current_level_num = clampi(level_number, 1, LevelCatalog.LEVEL_COUNT)
+	selected_level_number = _current_level_num
+	_current_level_data = LevelCatalog.build_level(_current_level_num)
+
+	session = PuzzleSession.new()
+	session.setup_level(_current_level_data)
+	_end_overlay_shown = false
+
+	# Capture crisp CPU souvenir snapshot of the initial intact artwork for the Victory memory card!
+	_initial_souvenir_texture = _render_souvenir_texture(session.sim)
+
+	if _level_title_lbl != null:
+		_level_title_lbl.text = "Nivel %d • %s" % [_current_level_num, session.level_name]
+
+	_hide_all_modals()
+	_rebuild_3d_environment()
+	_rebuild_3d_vehicles()
+	_frame_camera_to_level()
+	renderer.apply_to_texture_rect(_sand_rect, session.sim, true)
+	if _stream_overlay != null:
+		_stream_overlay.clear_particles()
+	_update_hud_and_bays()
+
+
+func get_session() -> PuzzleSession:
+	return session
+
+
+func get_camera() -> Camera3D:
+	return _camera
+
+
+func get_last_sim_ms() -> float:
+	return _sim_time_ms
+
+
+func get_last_render_sync_ms() -> float:
+	return _render_sync_ms
+
+
+func is_victory_visible() -> bool:
+	return _victory_overlay != null and _victory_overlay.visible
+
+
+func is_defeat_visible() -> bool:
+	return _defeat_overlay != null and _defeat_overlay.visible
+
+
+func open_settings() -> void:
+	if _settings_overlay == null:
+		return
+	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
+		session.paused = true
+	_sync_settings_controls()
+	_settings_overlay.visible = true
+
+
+func close_settings() -> void:
+	if _settings_overlay != null:
+		_settings_overlay.visible = false
+	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
+		session.paused = false
+
+
+func _process(delta: float) -> void:
+	if session == null:
+		return
+
+	var t0: int = Time.get_ticks_usec()
+	session.update(delta, 3)
+	_sim_time_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+
+	var tr0: int = Time.get_ticks_usec()
+	renderer.apply_to_texture_rect(_sand_rect, session.sim, false)
+	_render_sync_ms = float(Time.get_ticks_usec() - tr0) / 1000.0
+
+	_sync_3d_vehicles()
+	_spawn_sand_streams()
+	_process_session_events()
+	_update_hud_and_bays()
+
+	if _stream_overlay != null:
+		_stream_overlay.step_particles(delta)
+
+
+func _build_ui() -> void:
+	# Fullscreen warm tropical sky/ocean/beach backdrop
+	var backdrop: _TropicalBackdrop = _TropicalBackdrop.new()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+
+	_margin = MarginContainer.new()
+	_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_margin)
+
+	var main_vbox: VBoxContainer = VBoxContainer.new()
+	main_vbox.add_theme_constant_override("separation", 8)
+	_margin.add_child(main_vbox)
+
+	# --- TOP BAR (Compact, Clean, Mobile-Friendly) ---
+	var top_bar: HBoxContainer = HBoxContainer.new()
+	top_bar.add_theme_constant_override("separation", 8)
+	main_vbox.add_child(top_bar)
+
+	var home_btn: Button = Button.new()
+	home_btn.text = "Inicio"
+	home_btn.custom_minimum_size = Vector2(82, 48)
+	home_btn.add_theme_font_size_override("font_size", 16)
+	AppConfig.style_juicy_button(home_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 14, 4)
+	home_btn.pressed.connect(_on_go_home)
+	top_bar.add_child(home_btn)
+
+	# Center Level Pill + Sleek Progress Bar
+	var title_card: PanelContainer = PanelContainer.new()
+	title_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_card.add_theme_stylebox_override(
+		"panel",
+		AppConfig.make_panel_style(AppConfig.SURFACE_CARD, AppConfig.WOOD_FRAME, 16, 2, 6)
+	)
+	top_bar.add_child(title_card)
+
+	var title_vb: VBoxContainer = VBoxContainer.new()
+	title_vb.add_theme_constant_override("separation", 4)
+	title_card.add_child(title_vb)
+
+	var title_row: HBoxContainer = HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 6)
+	title_vb.add_child(title_row)
+
+	_level_title_lbl = Label.new()
+	_level_title_lbl.text = "Nivel 1 • Fresa de Verano"
+	_level_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_level_title_lbl.add_theme_font_size_override("font_size", 16)
+	_level_title_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	title_row.add_child(_level_title_lbl)
+
+	_station_badge_lbl = Label.new()
+	_station_badge_lbl.text = "0/5"
+	_station_badge_lbl.add_theme_font_size_override("font_size", 14)
+	_station_badge_lbl.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
+	title_row.add_child(_station_badge_lbl)
+
+	_progress_bar = ProgressBar.new()
+	_progress_bar.min_value = 0.0
+	_progress_bar.max_value = 100.0
+	_progress_bar.value = 0.0
+	_progress_bar.show_percentage = false
+	_progress_bar.custom_minimum_size = Vector2(0, 12)
+	var pbg: StyleBoxFlat = StyleBoxFlat.new()
+	pbg.bg_color = Color("#F3DEC0")
+	pbg.set_corner_radius_all(6)
+	var pfill: StyleBoxFlat = StyleBoxFlat.new()
+	pfill.bg_color = AppConfig.ACCENT_MINT
+	pfill.set_corner_radius_all(6)
+	_progress_bar.add_theme_stylebox_override("background", pbg)
+	_progress_bar.add_theme_stylebox_override("fill", pfill)
+	title_vb.add_child(_progress_bar)
+
+	var restart_btn: Button = Button.new()
+	restart_btn.text = "Rein."
+	restart_btn.custom_minimum_size = Vector2(68, 48)
+	restart_btn.add_theme_font_size_override("font_size", 15)
+	AppConfig.style_juicy_button(restart_btn, AppConfig.ACCENT_PEACH, Color("#FFFFFF"), 14, 4)
+	restart_btn.pressed.connect(_on_restart_pressed)
+	top_bar.add_child(restart_btn)
+
+	var settings_btn: Button = Button.new()
+	settings_btn.text = "Ajust."
+	settings_btn.custom_minimum_size = Vector2(72, 48)
+	settings_btn.add_theme_font_size_override("font_size", 15)
+	AppConfig.style_juicy_button(settings_btn, AppConfig.ACCENT_LEMON, AppConfig.TEXT_DARK, 14, 4)
+	settings_btn.pressed.connect(open_settings)
+	top_bar.add_child(settings_btn)
+
+	# --- TOP ~35% ZONE: SCULPTED WOODEN SAND ARTWORK FRAME ---
+	var sand_center: CenterContainer = CenterContainer.new()
+	sand_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_vbox.add_child(sand_center)
+
+	_sand_frame_panel = PanelContainer.new()
+	var frame_style: StyleBoxFlat = StyleBoxFlat.new()
+	frame_style.bg_color = AppConfig.WOOD_FRAME
+	frame_style.border_color = AppConfig.WOOD_DARK
+	frame_style.set_border_width_all(4)
+	frame_style.border_width_bottom = 9
+	frame_style.set_corner_radius_all(22)
+	frame_style.shadow_color = Color(0.18, 0.10, 0.03, 0.28)
+	frame_style.shadow_size = 8
+	frame_style.shadow_offset = Vector2(0.0, 4.0)
+	frame_style.content_margin_left = 10
+	frame_style.content_margin_right = 10
+	frame_style.content_margin_top = 10
+	frame_style.content_margin_bottom = 10
+	_sand_frame_panel.add_theme_stylebox_override("panel", frame_style)
+	sand_center.add_child(_sand_frame_panel)
+
+	var inner_tray: PanelContainer = PanelContainer.new()
+	var inner_style: StyleBoxFlat = StyleBoxFlat.new()
+	inner_style.bg_color = Color("#FFF9ED")
+	inner_style.border_color = Color("#9F6735")
+	inner_style.set_border_width_all(2)
+	inner_style.set_corner_radius_all(12)
+	inner_style.content_margin_left = 2
+	inner_style.content_margin_right = 2
+	inner_style.content_margin_top = 2
+	inner_style.content_margin_bottom = 2
+	inner_tray.add_theme_stylebox_override("panel", inner_style)
+	_sand_frame_panel.add_child(inner_tray)
+
+	_sand_rect = TextureRect.new()
+	_sand_rect.custom_minimum_size = Vector2(336, 336)
+	_sand_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sand_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_sand_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	inner_tray.add_child(_sand_rect)
+
+	# --- MIDDLE 15% + BOTTOM 50% ZONE: UNIFIED 3D BEACHFRONT STATION + PARKING LOT ---
+	var playfield_frame: PanelContainer = PanelContainer.new()
+	playfield_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	playfield_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var pf_style: StyleBoxFlat = StyleBoxFlat.new()
+	pf_style.bg_color = AppConfig.OCEAN_TURQUOISE
+	pf_style.border_color = Color("#FFFFFF")
+	pf_style.set_border_width_all(3)
+	pf_style.border_width_bottom = 6
+	pf_style.set_corner_radius_all(22)
+	pf_style.shadow_color = Color(0.08, 0.25, 0.30, 0.24)
+	pf_style.shadow_size = 7
+	pf_style.shadow_offset = Vector2(0.0, 4.0)
+	pf_style.content_margin_left = 4
+	pf_style.content_margin_right = 4
+	pf_style.content_margin_top = 4
+	pf_style.content_margin_bottom = 4
+	playfield_frame.add_theme_stylebox_override("panel", pf_style)
+	main_vbox.add_child(playfield_frame)
+
+	var playfield_stack: Control = Control.new()
+	playfield_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	playfield_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	playfield_stack.clip_contents = true
+	playfield_frame.add_child(playfield_stack)
+
+	_viewport_container = SubViewportContainer.new()
+	_viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_viewport_container.stretch = true
+	_viewport_container.gui_input.connect(_on_playfield_input)
+	_viewport_container.resized.connect(_on_viewport_resized)
+	playfield_stack.add_child(_viewport_container)
+
+	_subviewport = SubViewport.new()
+	_subviewport.own_world_3d = true
+	_subviewport.handle_input_locally = false
+	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_subviewport.msaa_3d = Viewport.MSAA_DISABLED
+	_viewport_container.add_child(_subviewport)
+
+	_setup_3d_world()
+
+	# Floating compact bay fill indicators over the 5 station slots (non-blocking mouse!)
+	_bay_overlay_root = Control.new()
+	_bay_overlay_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bay_overlay_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	playfield_stack.add_child(_bay_overlay_root)
+	_build_bay_hud_chips()
+
+	# Decorative cascading sand stream & celebration particle overlay across the whole screen
+	_stream_overlay = _SandStreamCanvas.new()
+	_stream_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stream_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stream_overlay)
+
+	# Build Overlays: Victory, Defeat, Settings
+	_build_victory_overlay()
+	_build_defeat_overlay()
+	_build_settings_overlay()
+
+
+func _build_bay_hud_chips() -> void:
+	_bay_labels.clear()
+	_bay_fill_bars.clear()
+	_bay_title_lbls.clear()
+	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
+		var chip: PanelContainer = PanelContainer.new()
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip.custom_minimum_size = Vector2(68, 30)
+		chip.add_theme_stylebox_override(
+			"panel",
+			AppConfig.make_panel_style(Color(1.0, 0.99, 0.96, 0.94), AppConfig.WOOD_FRAME, 9, 2, 3)
+		)
+		_bay_overlay_root.add_child(chip)
+
+		var vb: VBoxContainer = VBoxContainer.new()
+		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vb.add_theme_constant_override("separation", 2)
+		chip.add_child(vb)
+
+		var lbl: Label = Label.new()
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.text = "#%d" % (i + 1)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+		vb.add_child(lbl)
+
+		var bar: ProgressBar = ProgressBar.new()
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.min_value = 0.0
+		bar.max_value = 100.0
+		bar.value = 0.0
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(56, 7)
+		var bg_sb: StyleBoxFlat = StyleBoxFlat.new()
+		bg_sb.bg_color = Color("#EFE0C4")
+		bg_sb.set_corner_radius_all(4)
+		var fill_sb: StyleBoxFlat = StyleBoxFlat.new()
+		fill_sb.bg_color = AppConfig.OCEAN_TURQUOISE
+		fill_sb.set_corner_radius_all(4)
+		bar.add_theme_stylebox_override("background", bg_sb)
+		bar.add_theme_stylebox_override("fill", fill_sb)
+		vb.add_child(bar)
+
+		_bay_labels.append(chip)
+		_bay_title_lbls.append(lbl)
+		_bay_fill_bars.append(bar)
+
+
+func _setup_3d_world() -> void:
+	_world_root = Node3D.new()
+	_subviewport.add_child(_world_root)
+
+	# Balanced gl_compatibility lighting (never overexposed white!)
+	var env_node: WorldEnvironment = WorldEnvironment.new()
+	var env: Environment = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#24B9CB")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#FFF4E2")
+	env.ambient_light_energy = 0.28
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env_node.environment = env
+	_world_root.add_child(env_node)
+
+	var sun: DirectionalLight3D = DirectionalLight3D.new()
+	sun.light_color = Color("#FFF3D8")
+	sun.light_energy = 0.56
+	sun.shadow_enabled = true
+	sun.shadow_bias = 0.04
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 36.0
+	sun.rotation_degrees = Vector3(-56.0, 32.0, 0.0)
+	_world_root.add_child(sun)
+
+	var fill_light: DirectionalLight3D = DirectionalLight3D.new()
+	fill_light.light_color = Color("#9FE7F5")
+	fill_light.light_energy = 0.14
+	fill_light.shadow_enabled = false
+	fill_light.rotation_degrees = Vector3(-35.0, -145.0, 0.0)
+	_world_root.add_child(fill_light)
+
+	_camera = Camera3D.new()
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.size = 15.0
+	_camera.near = 0.5
+	_camera.far = 90.0
+	_world_root.add_child(_camera)
+
+	_env_root = Node3D.new()
+	_world_root.add_child(_env_root)
+
+	_vehicles_root = Node3D.new()
+	_world_root.add_child(_vehicles_root)
+
+
+func _rebuild_3d_environment() -> void:
+	for ch: Node in _env_root.get_children():
+		ch.queue_free()
+	_bay_rim_meshes.clear()
+
+	var bounds: Rect2 = session.lot_bounds
+	var lot_cx: float = bounds.position.x + bounds.size.x * 0.5
+	var lot_cz: float = bounds.position.y + bounds.size.y * 0.5
+	var lot_w: float = bounds.size.x
+	var lot_h: float = bounds.size.y
+
+	# 1. Rich Turquoise Ocean Plane (calibrated albedo for gl_compatibility directional + ambient light)
+	_add_3d_box(_env_root, Vector3(60.0, 0.1, 60.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#1597AA"), 0.40), false)
+
+	# 2. Soft Ocean Foam Shoreline Band
+	var island_w: float = maxf(lot_w + 5.6, 17.5)
+	var island_top: float = PuzzleSession.STATION_Z - 2.3
+	var island_bot: float = bounds.position.y + bounds.size.y + 3.4
+	var island_h: float = island_bot - island_top
+	var island_cz: float = (island_top + island_bot) * 0.5
+	_add_3d_box(_env_root, Vector3(island_w + 1.3, 0.12, island_h + 1.3), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#B2E8EE"), 0.62), false)
+
+	# 3. Warm Golden Tropical Beach Sand Island
+	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(Color("#D6AE66"), 0.92), false)
+
+	# 4. Perimeter Boardwalk / Beach Road connecting parking lot -> station -> exit
+	var road_mat: StandardMaterial3D = _mat(Color("#6F645B"), 0.90)
+	var dash_mat: StandardMaterial3D = _mat(Color("#E8DEC8"), 0.72)
+	var perim_l: float = bounds.position.x - 0.85
+	var perim_r: float = bounds.position.x + bounds.size.x + 0.85
+	var perim_b: float = bounds.position.y + bounds.size.y + 0.75
+	var road_w: float = 1.45
+
+	# Horizontal station transit lane (ROAD_Z) extending out to exit
+	var top_lane_len: float = (session.exit_road_x + 4.0) - (perim_l - 1.2)
+	var top_lane_cx: float = ((perim_l - 1.2) + (session.exit_road_x + 4.0)) * 0.5
+	_add_3d_box(_env_root, Vector3(top_lane_len, 0.08, road_w), Vector3(top_lane_cx, -0.05, PuzzleSession.ROAD_Z), road_mat, false)
+
+	# Dashed cream lane markers along ROAD_Z
+	var dash_x: float = perim_l
+	while dash_x < session.exit_road_x + 2.0:
+		_add_3d_box(_env_root, Vector3(0.75, 0.02, 0.12), Vector3(dash_x, 0.0, PuzzleSession.ROAD_Z), dash_mat, false)
+		dash_x += 1.65
+
+	# Left, right, and bottom perimeter road segments around parking lot
+	var side_len: float = (perim_b - PuzzleSession.ROAD_Z) + road_w
+	var side_cz: float = (PuzzleSession.ROAD_Z + perim_b) * 0.5
+	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_l, -0.05, side_cz), road_mat, false)
+	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_r, -0.05, side_cz), road_mat, false)
+	_add_3d_box(_env_root, Vector3((perim_r - perim_l) + road_w, 0.08, road_w), Vector3(lot_cx, -0.05, perim_b), road_mat, false)
+
+	# 5. Beachfront Parking Lot Pad (warm terracotta sand-stone surface + wooden curb frame for crisp vehicle contrast)
+	_add_3d_box(_env_root, Vector3(lot_w + 0.25, 0.09, lot_h + 0.25), Vector3(lot_cx, -0.055, lot_cz), _mat(Color("#9A693C"), 0.88), false)
+	_add_3d_box(_env_root, Vector3(lot_w - 0.08, 0.10, lot_h - 0.08), Vector3(lot_cx, -0.045, lot_cz), _mat(Color("#C2A27A"), 0.92), false)
+
+	# 6. Five-Slot Wooden Beach Collection Station (z = STATION_Z)
+	_add_3d_box(_env_root, Vector3(11.6, 0.14, 2.35), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(Color("#A9703A"), 0.85), false)
+	_add_3d_box(_env_root, Vector3(11.3, 0.04, 0.16), Vector3(0.0, 0.02, PuzzleSession.STATION_Z - 1.08), _mat(Color("#73441E"), 0.85), false)
+
+	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
+		var sx: float = PuzzleSession.STATION_SLOT_XS[i]
+		# Recessed warm cream-sand bay floor
+		_add_3d_box(_env_root, Vector3(1.80, 0.06, 1.92), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(Color("#DECAA5"), 0.84), false)
+		# Dynamic color-coded front status rim
+		var rim_mesh: MeshInstance3D = _add_3d_box(
+			_env_root,
+			Vector3(1.76, 0.09, 0.20),
+			Vector3(sx, 0.03, PuzzleSession.STATION_Z - 0.92),
+			_mat(Color("#E3C28D"), 0.55),
+			false
+		)
+		_bay_rim_meshes.append(rim_mesh)
+
+	# 7. Stylized Low-Poly 3D Palm Trees & Beach Props outside road perimeter!
+	var palm_spots: Array[Vector3] = [
+		Vector3(perim_l - 1.55, 0.0, PuzzleSession.STATION_Z - 0.5),
+		Vector3(perim_r + 1.55, 0.0, PuzzleSession.STATION_Z - 0.5),
+		Vector3(perim_l - 1.55, 0.0, perim_b + 1.15),
+		Vector3(perim_r + 1.55, 0.0, perim_b + 1.15),
+	]
+	for idx_p: int in range(palm_spots.size()):
+		_add_palm_tree(_env_root, palm_spots[idx_p], float(idx_p) * 1.15)
+
+	# Cute beach umbrellas on left/right beach sand edges
+	_add_beach_umbrella(_env_root, Vector3(perim_l - 1.65, 0.0, lot_cz), AppConfig.ACCENT_ROSE)
+	_add_beach_umbrella(_env_root, Vector3(perim_r + 1.65, 0.0, lot_cz), AppConfig.ACCENT_SKY)
+
+
+func _add_palm_tree(parent: Node3D, base_pos: Vector3, yaw: float) -> void:
+	var tree: Node3D = Node3D.new()
+	tree.position = base_pos
+	tree.rotation.y = yaw
+	parent.add_child(tree)
+
+	var trunk_mat: StandardMaterial3D = _mat(Color("#9D6538"), 0.88)
+	var leaf_mat: StandardMaterial3D = _mat(Color("#34B368"), 0.72)
+	var coco_mat: StandardMaterial3D = _mat(Color("#693D1E"), 0.85)
+
+	# Slightly curved segmented trunk
+	for seg: int in range(4):
+		var cy: CylinderMesh = CylinderMesh.new()
+		cy.top_radius = 0.16 - float(seg) * 0.02
+		cy.bottom_radius = 0.20 - float(seg) * 0.02
+		cy.height = 0.58
+		cy.radial_segments = 8
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = cy
+		mi.material_override = trunk_mat
+		mi.position = Vector3(float(seg) * 0.08, 0.28 + float(seg) * 0.50, 0.0)
+		mi.rotation_degrees = Vector3(0.0, 0.0, -7.0 * float(seg))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		tree.add_child(mi)
+
+	var crown_pos: Vector3 = Vector3(0.28, 2.08, 0.0)
+	# 6 Lush drooping palm fronds
+	for f: int in range(6):
+		var frond_pivot: Node3D = Node3D.new()
+		frond_pivot.position = crown_pos
+		frond_pivot.rotation.y = float(f) * (TAU / 6.0)
+		tree.add_child(frond_pivot)
+
+		var leaf: MeshInstance3D = _add_3d_box(frond_pivot, Vector3(0.42, 0.08, 1.35), Vector3(0.0, -0.08, 0.65), leaf_mat, true)
+		leaf.rotation_degrees = Vector3(24.0, 0.0, 0.0)
+
+	# 2 Little coconuts
+	for c: int in range(2):
+		var sp: SphereMesh = SphereMesh.new()
+		sp.radius = 0.12
+		sp.height = 0.24
+		var cm: MeshInstance3D = MeshInstance3D.new()
+		cm.mesh = sp
+		cm.material_override = coco_mat
+		cm.position = crown_pos + Vector3(0.14 if c == 0 else -0.10, -0.15, 0.10 if c == 0 else -0.12)
+		tree.add_child(cm)
+
+
+func _add_beach_umbrella(parent: Node3D, base_pos: Vector3, accent: Color) -> void:
+	var u: Node3D = Node3D.new()
+	u.position = base_pos
+	parent.add_child(u)
+	_add_3d_box(u, Vector3(0.08, 1.25, 0.08), Vector3(0.0, 0.62, 0.0), _mat(Color("#FFF2D6"), 0.60), true)
+
+	var cone: CylinderMesh = CylinderMesh.new()
+	cone.top_radius = 0.05
+	cone.bottom_radius = 0.82
+	cone.height = 0.36
+	cone.radial_segments = 8
+	var top: MeshInstance3D = MeshInstance3D.new()
+	top.mesh = cone
+	top.material_override = _mat(accent, 0.58)
+	top.position = Vector3(0.0, 1.28, 0.0)
+	top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	u.add_child(top)
+
+
+func _rebuild_3d_vehicles() -> void:
+	for ch: Node in _vehicles_root.get_children():
+		ch.queue_free()
+	_vehicle_nodes.clear()
+
+	for sp: VehicleSpec in session.vehicles:
+		var node: StylizedVehicle3D = StylizedVehicle3D.new()
+		_vehicles_root.add_child(node)
+		node.setup(sp)
+		_vehicle_nodes[sp.id] = node
+
+
+func _sync_3d_vehicles() -> void:
+	for sp: VehicleSpec in session.vehicles:
+		var node: StylizedVehicle3D = _vehicle_nodes.get(sp.id, null)
+		if node != null:
+			node.sync_transform()
+
+
+func _frame_camera_to_level() -> void:
+	if _camera == null or session == null:
+		return
+	var bounds: Rect2 = session.lot_bounds
+	var min_x: float = minf(-6.2, bounds.position.x - 1.3)
+	var max_x: float = maxf(6.2, bounds.position.x + bounds.size.x + 1.3)
+	var min_z: float = PuzzleSession.STATION_Z - 1.85
+	var max_z: float = bounds.position.y + bounds.size.y + 1.45
+
+	var cx: float = (min_x + max_x) * 0.5
+	var cz: float = (min_z + max_z) * 0.5
+	var world_w: float = max_x - min_x
+	var world_h: float = max_z - min_z
+
+	var vp_size: Vector2 = _viewport_container.size if _viewport_container != null else Vector2(688.0, 740.0)
+	if vp_size.x < 10.0 or vp_size.y < 10.0:
+		vp_size = Vector2(688.0, 740.0)
+	var aspect: float = vp_size.x / vp_size.y
+
+	# With camera pitch ~62 degrees, vertical projection foreshortens Z by ~sin(62 deg) ≈ 0.883
+	var needed_h: float = world_h * 0.90 + 1.6
+	var needed_h_from_w: float = (world_w + 1.4) / maxf(0.45, aspect)
+	_camera.size = maxf(needed_h, needed_h_from_w)
+	_camera.position = Vector3(cx, 20.0, cz + 10.6)
+	_camera.look_at(Vector3(cx, 0.0, cz), Vector3.UP)
+
+
+func _on_viewport_resized() -> void:
+	_frame_camera_to_level()
+
+
+func _on_playfield_input(event: InputEvent) -> void:
+	if session == null or session.state != PuzzleSession.SessionState.PLAYING or session.paused:
+		return
+
+	var tap_pos: Vector2 = Vector2(-1.0, -1.0)
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			tap_pos = mb.position
+	elif event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event
+		if st.pressed:
+			tap_pos = st.position
+
+	if tap_pos.x < 0.0:
+		return
+
+	var picked: VehicleSpec = _pick_parked_vehicle_at_screen_pos(tap_pos)
+	if picked == null:
+		return
+
+	var res: Dictionary = session.tap_vehicle(picked.id)
+	var v_node: StylizedVehicle3D = _vehicle_nodes.get(picked.id, null)
+	if bool(res["ok"]):
+		if v_node != null:
+			v_node.trigger_pop_feedback()
+		sfx.play("tap_ok")
+		sfx.vibrate(18)
+	else:
+		var reason: String = str(res.get("reason", ""))
+		if v_node != null:
+			v_node.trigger_blocked_feedback()
+		if reason == "blocked":
+			var b_id: String = str(res.get("blocker_id", ""))
+			var b_node: StylizedVehicle3D = _vehicle_nodes.get(b_id, null)
+			if b_node != null:
+				b_node.trigger_pop_feedback()
+		sfx.play("tap_blocked")
+		sfx.vibrate(34)
+
+
+func _pick_parked_vehicle_at_screen_pos(local_pos: Vector2) -> VehicleSpec:
+	if _camera == null or _subviewport == null:
+		return null
+	var cont_size: Vector2 = _viewport_container.size
+	var vp_size: Vector2 = Vector2(_subviewport.size)
+	if cont_size.x <= 1.0 or cont_size.y <= 1.0:
+		return null
+	var vp_pos: Vector2 = Vector2(
+		(local_pos.x / cont_size.x) * vp_size.x,
+		(local_pos.y / cont_size.y) * vp_size.y
+	)
+	var ray_origin: Vector3 = _camera.project_ray_origin(vp_pos)
+	var ray_dir: Vector3 = _camera.project_ray_normal(vp_pos)
+	if absf(ray_dir.y) < 0.0001:
+		return null
+
+	# Intersect ray with mid-body plane y = 0.45 for crisp visual hit alignment
+	var t: float = (0.45 - ray_origin.y) / ray_dir.y
+	if t < 0.0:
+		return null
+	var hit: Vector3 = ray_origin + ray_dir * t
+	var hit_2d: Vector2 = Vector2(hit.x, hit.z)
+
+	var best: VehicleSpec = null
+	var best_dist: float = INF
+	for v: VehicleSpec in session.vehicles:
+		if not v.is_parked():
+			continue
+		if _point_in_vehicle_obb(hit_2d, v, 0.22):
+			var d: float = hit_2d.distance_squared_to(v.position)
+			if d < best_dist:
+				best_dist = d
+				best = v
+	return best
+
+
+static func _point_in_vehicle_obb(pt: Vector2, v: VehicleSpec, touch_margin: float = 0.22) -> bool:
+	var rel: Vector2 = pt - v.position
+	var fwd: Vector2 = v.direction.normalized()
+	var right: Vector2 = Vector2(-fwd.y, fwd.x)
+	var dims: Vector3 = v.get_dimensions()
+	var local_x: float = absf(rel.dot(right))
+	var local_z: float = absf(rel.dot(fwd))
+	return local_x <= (dims.x * 0.5 + touch_margin) and local_z <= (dims.z * 0.5 + touch_margin)
+
+
+func _spawn_sand_streams() -> void:
+	if _stream_overlay == null or _sand_rect == null or _camera == null or _viewport_container == null:
+		return
+	var events: Array[Dictionary] = session.sim.last_extraction_events
+	if events.is_empty():
+		return
+
+	sfx.play_sand_shimmer()
+	var sand_rect_global: Rect2 = _sand_rect.get_global_rect()
+	var vp_rect_global: Rect2 = _viewport_container.get_global_rect()
+	var vp_size: Vector2 = Vector2(_subviewport.size)
+	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
+		return
+
+	var step_skip: int = maxi(1, events.size() / 12)
+	for i: int in range(0, events.size(), step_skip):
+		var ev: Dictionary = events[i]
+		var gx: float = float(int(ev["x"])) / float(maxi(1, session.sim.width))
+		var gy: float = float(int(ev["y"])) / float(maxi(1, session.sim.height))
+		var start_pt: Vector2 = sand_rect_global.position + Vector2(gx * sand_rect_global.size.x, gy * sand_rect_global.size.y)
+
+		var v: VehicleSpec = session.find_vehicle(str(ev["collector_id"]))
+		if v == null:
+			continue
+		var world_target: Vector3 = Vector3(v.position.x, 1.05, v.position.y)
+		var proj: Vector2 = _camera.unproject_position(world_target)
+		var end_pt: Vector2 = vp_rect_global.position + Vector2(
+			(proj.x / vp_size.x) * vp_rect_global.size.x,
+			(proj.y / vp_size.y) * vp_rect_global.size.y
+		)
+		var col: Color = AppConfig.get_color_by_id(int(ev["color_id"]))
+		_stream_overlay.spawn_grain(start_pt, end_pt, col, _rng)
+
+
+func _process_session_events() -> void:
+	var evs: Array[Dictionary] = session.consume_events()
+	for ev: Dictionary in evs:
+		var ev_type: String = str(ev.get("type", ""))
+		match ev_type:
+			"arrived_station":
+				sfx.play("arrived")
+				var vn: StylizedVehicle3D = _vehicle_nodes.get(str(ev.get("vehicle_id", "")), null)
+				if vn != null:
+					vn.trigger_pop_feedback()
+			"vehicle_full_departing":
+				sfx.play("vehicle_full")
+				sfx.vibrate(24)
+			"victory":
+				if not _end_overlay_shown:
+					_end_overlay_shown = true
+					_show_victory_overlay()
+			"defeat":
+				if not _end_overlay_shown:
+					_end_overlay_shown = true
+					_show_defeat_overlay()
+
+
+func _update_hud_and_bays() -> void:
+	if session == null:
+		return
+	var pct: float = session.get_progress_ratio() * 100.0
+	if _progress_bar != null:
+		_progress_bar.value = pct
+	var reserved: int = session.get_reserved_slot_count()
+	if _station_badge_lbl != null:
+		_station_badge_lbl.text = "%d/5" % reserved
+		_station_badge_lbl.add_theme_color_override(
+			"font_color",
+			AppConfig.CHERRY_RED if reserved >= PuzzleSession.STATION_SLOT_COUNT else AppConfig.OCEAN_DEEP
+		)
+
+	# Update 3D bay rim glow colors & floating compact HUD chips projected above each bay
+	var cont_size: Vector2 = _viewport_container.size if _viewport_container != null else Vector2.ZERO
+	var vp_size: Vector2 = Vector2(_subviewport.size) if _subviewport != null else Vector2.ONE
+	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
+		var sl: Dictionary = session.slots[i]
+		var res_id: String = str(sl["reserved_by"])
+		var occ_id: String = str(sl["occupant_id"])
+		var col: SandCollector = sl["collector"]
+
+		var v: VehicleSpec = session.find_vehicle(res_id) if res_id != "" else null
+		if i < _bay_rim_meshes.size():
+			var rim_mat: StandardMaterial3D = _bay_rim_meshes[i].material_override as StandardMaterial3D
+			if rim_mat != null:
+				rim_mat.albedo_color = AppConfig.get_color_by_id(v.color_id) if v != null else Color("#E3C28D")
+
+		if i < _bay_labels.size() and _camera != null and cont_size.x > 10.0 and vp_size.x > 1.0:
+			var chip: PanelContainer = _bay_labels[i]
+			var bar: ProgressBar = _bay_fill_bars[i]
+			var lbl: Label = _bay_title_lbls[i]
+
+			var world_anchor: Vector3 = Vector3(PuzzleSession.STATION_SLOT_XS[i], 0.25, PuzzleSession.STATION_Z - 1.50)
+			var proj: Vector2 = _camera.unproject_position(world_anchor)
+			var sx: float = (proj.x / vp_size.x) * cont_size.x
+			var sy: float = (proj.y / vp_size.y) * cont_size.y
+			chip.position = Vector2(clampf(sx - chip.custom_minimum_size.x * 0.5, 4.0, cont_size.x - chip.custom_minimum_size.x - 4.0), maxf(4.0, sy - 16.0))
+
+			if v == null:
+				lbl.text = "#%d" % (i + 1)
+				lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+				bar.value = 0.0
+				chip.modulate = Color(1.0, 1.0, 1.0, 0.72)
+			else:
+				chip.modulate = Color(1.0, 1.0, 1.0, 1.0)
+				var fill_pct: int = int(round(v.get_fill_ratio() * 100.0))
+				var fill_sb: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
+				if fill_sb != null:
+					fill_sb.bg_color = AppConfig.get_color_by_id(v.color_id)
+				bar.value = float(fill_pct)
+				if occ_id == "":
+					lbl.text = "Ruta..."
+					lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+				elif col != null and col.state == SandCollector.CollectorState.WAITING_FOR_COLOR:
+					lbl.text = "Espera"
+					lbl.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
+				else:
+					lbl.text = "%d%%" % fill_pct
+					lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+
+
+func _build_victory_overlay() -> void:
+	_victory_overlay = _make_modal_backdrop(Color(0.06, 0.22, 0.28, 0.72))
+	var card: PanelContainer = _make_modal_card(_victory_overlay, AppConfig.ACCENT_LEMON)
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 12)
+	card.add_child(vb)
+
+	var heading: Label = Label.new()
+	heading.text = "¡Nivel Completado!"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 32)
+	heading.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
+	vb.add_child(heading)
+
+	_victory_subtitle_lbl = Label.new()
+	_victory_subtitle_lbl.text = "Fresa de Verano • 100% arena recolectada"
+	_victory_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_victory_subtitle_lbl.add_theme_font_size_override("font_size", 16)
+	_victory_subtitle_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	vb.add_child(_victory_subtitle_lbl)
+
+	# Side-by-side Camila Joyful Portrait + Completed Artwork Souvenir!
+	var art_row: HBoxContainer = HBoxContainer.new()
+	art_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	art_row.add_theme_constant_override("separation", 14)
+	vb.add_child(art_row)
+
+	var cam_frame: PanelContainer = _wrap_image_card(CAMILA_VICTORY_PATH, Vector2(210, 210), AppConfig.ACCENT_ROSE)
+	art_row.add_child(cam_frame)
+
+	var souv_frame: PanelContainer = PanelContainer.new()
+	souv_frame.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF9ED"), AppConfig.WOOD_FRAME, 16, 3, 6))
+	var souv_vb: VBoxContainer = VBoxContainer.new()
+	souv_vb.add_theme_constant_override("separation", 4)
+	souv_frame.add_child(souv_vb)
+
+	_victory_souvenir_rect = TextureRect.new()
+	_victory_souvenir_rect.custom_minimum_size = Vector2(168, 168)
+	_victory_souvenir_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_victory_souvenir_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_victory_souvenir_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	souv_vb.add_child(_victory_souvenir_rect)
+
+	var souv_cap: Label = Label.new()
+	souv_cap.text = "Tu recuerdo"
+	souv_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	souv_cap.add_theme_font_size_override("font_size", 13)
+	souv_cap.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	souv_vb.add_child(souv_cap)
+	art_row.add_child(souv_frame)
+
+	_victory_next_btn = Button.new()
+	_victory_next_btn.text = "Siguiente Nivel"
+	_victory_next_btn.custom_minimum_size = Vector2(0, 62)
+	_victory_next_btn.add_theme_font_size_override("font_size", 22)
+	AppConfig.style_juicy_button(_victory_next_btn, AppConfig.ACCENT_MINT, Color("#FFFFFF"), 18, 6)
+	_victory_next_btn.pressed.connect(_on_next_level_pressed)
+	vb.add_child(_victory_next_btn)
+
+	var menu_btn: Button = Button.new()
+	menu_btn.text = "Volver al Inicio"
+	menu_btn.custom_minimum_size = Vector2(0, 50)
+	menu_btn.add_theme_font_size_override("font_size", 17)
+	AppConfig.style_juicy_button(menu_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 16, 4)
+	menu_btn.pressed.connect(_on_go_home)
+	vb.add_child(menu_btn)
+
+
+func _build_defeat_overlay() -> void:
+	_defeat_overlay = _make_modal_backdrop(Color(0.18, 0.10, 0.08, 0.74))
+	var card: PanelContainer = _make_modal_card(_defeat_overlay, AppConfig.ACCENT_PEACH)
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 12)
+	card.add_child(vb)
+
+	var heading: Label = Label.new()
+	heading.text = "¡Estación Saturada!"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	heading.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
+	vb.add_child(heading)
+
+	var cam_center: CenterContainer = CenterContainer.new()
+	cam_center.add_child(_wrap_image_card(CAMILA_DEFEAT_PATH, Vector2(236, 236), AppConfig.ACCENT_PEACH))
+	vb.add_child(cam_center)
+
+	var msg: Label = Label.new()
+	msg.text = "Los 5 espacios están ocupados y no queda arena visible para estos colores.\n¡Intenta liberar primero los colores del fondo!"
+	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	msg.add_theme_font_size_override("font_size", 16)
+	msg.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(msg)
+
+	var retry_btn: Button = Button.new()
+	retry_btn.text = "Reintentar Nivel"
+	retry_btn.custom_minimum_size = Vector2(0, 62)
+	retry_btn.add_theme_font_size_override("font_size", 22)
+	AppConfig.style_juicy_button(retry_btn, AppConfig.ACCENT_ROSE, Color("#FFFFFF"), 18, 6)
+	retry_btn.pressed.connect(_on_restart_pressed)
+	vb.add_child(retry_btn)
+
+	var home_btn: Button = Button.new()
+	home_btn.text = "Volver al Inicio"
+	home_btn.custom_minimum_size = Vector2(0, 50)
+	home_btn.add_theme_font_size_override("font_size", 17)
+	AppConfig.style_juicy_button(home_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 16, 4)
+	home_btn.pressed.connect(_on_go_home)
+	vb.add_child(home_btn)
+
+
+func _build_settings_overlay() -> void:
+	_settings_overlay = _make_modal_backdrop(Color(0.08, 0.16, 0.22, 0.72))
+	var card: PanelContainer = _make_modal_card(_settings_overlay, AppConfig.OCEAN_TURQUOISE)
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	card.add_child(vb)
+
+	var heading: Label = Label.new()
+	heading.text = "Ajustes"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 30)
+	heading.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(heading)
+
+	var mus_lbl: Label = Label.new()
+	mus_lbl.text = "Volumen de Música (pistas originales planificadas para M6)"
+	mus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mus_lbl.add_theme_font_size_override("font_size", 15)
+	vb.add_child(mus_lbl)
+
+	_music_slider = HSlider.new()
+	_music_slider.min_value = 0.0
+	_music_slider.max_value = 1.0
+	_music_slider.step = 0.05
+	_music_slider.value_changed.connect(_on_music_changed)
+	vb.add_child(_music_slider)
+
+	var sfx_lbl: Label = Label.new()
+	sfx_lbl.text = "Volumen de Efectos (SFX)"
+	sfx_lbl.add_theme_font_size_override("font_size", 16)
+	vb.add_child(sfx_lbl)
+
+	_sfx_slider = HSlider.new()
+	_sfx_slider.min_value = 0.0
+	_sfx_slider.max_value = 1.0
+	_sfx_slider.step = 0.05
+	_sfx_slider.value_changed.connect(_on_sfx_changed)
+	vb.add_child(_sfx_slider)
+
+	_vib_toggle = CheckButton.new()
+	_vib_toggle.text = "Vibración táctil"
+	_vib_toggle.add_theme_font_size_override("font_size", 17)
+	_vib_toggle.toggled.connect(_on_vibration_toggled)
+	vb.add_child(_vib_toggle)
+
+	var resume_btn: Button = Button.new()
+	resume_btn.text = "Continuar Partida"
+	resume_btn.custom_minimum_size = Vector2(0, 56)
+	resume_btn.add_theme_font_size_override("font_size", 20)
+	AppConfig.style_juicy_button(resume_btn, AppConfig.ACCENT_MINT, Color("#FFFFFF"), 16, 5)
+	resume_btn.pressed.connect(close_settings)
+	vb.add_child(resume_btn)
+
+	var row_btns: HBoxContainer = HBoxContainer.new()
+	row_btns.add_theme_constant_override("separation", 10)
+	vb.add_child(row_btns)
+
+	var rest_btn: Button = Button.new()
+	rest_btn.text = "Reiniciar"
+	rest_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rest_btn.custom_minimum_size = Vector2(0, 50)
+	AppConfig.style_juicy_button(rest_btn, AppConfig.ACCENT_PEACH, Color("#FFFFFF"), 14, 4)
+	rest_btn.pressed.connect(_on_restart_pressed)
+	row_btns.add_child(rest_btn)
+
+	var home_btn: Button = Button.new()
+	home_btn.text = "Ir al Inicio"
+	home_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	home_btn.custom_minimum_size = Vector2(0, 50)
+	AppConfig.style_juicy_button(home_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 14, 4)
+	home_btn.pressed.connect(_on_go_home)
+	row_btns.add_child(home_btn)
+
+
+func _show_victory_overlay() -> void:
+	save_manager.mark_level_completed(_current_level_num, LevelCatalog.LEVEL_COUNT)
+	sfx.play("victory")
+	sfx.vibrate(45)
+
+	if _victory_souvenir_rect != null and _initial_souvenir_texture != null:
+		_victory_souvenir_rect.texture = _initial_souvenir_texture
+	if _victory_subtitle_lbl != null:
+		_victory_subtitle_lbl.text = "%s • %d granos recolectados" % [session.level_name, session.initial_total_particles]
+	if _victory_next_btn != null:
+		if _current_level_num < LevelCatalog.LEVEL_COUNT:
+			_victory_next_btn.text = "Siguiente: Nivel %d" % (_current_level_num + 1)
+		else:
+			_victory_next_btn.text = "¡Jugar de nuevo Nivel 1!"
+	if _stream_overlay != null:
+		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng)
+	_victory_overlay.visible = true
+
+
+func _show_defeat_overlay() -> void:
+	sfx.play("defeat")
+	sfx.vibrate(65)
+	_defeat_overlay.visible = true
+
+
+func _hide_all_modals() -> void:
+	if _victory_overlay != null:
+		_victory_overlay.visible = false
+	if _defeat_overlay != null:
+		_defeat_overlay.visible = false
+	if _settings_overlay != null:
+		_settings_overlay.visible = false
+
+
+func _sync_settings_controls() -> void:
+	if _music_slider != null:
+		_music_slider.set_value_no_signal(save_manager.music_volume)
+	if _sfx_slider != null:
+		_sfx_slider.set_value_no_signal(save_manager.sfx_volume)
+	if _vib_toggle != null:
+		_vib_toggle.set_pressed_no_signal(save_manager.vibration_enabled)
+
+
+func _on_music_changed(val: float) -> void:
+	save_manager.music_volume = val
+	save_manager.save_data()
+
+
+func _on_sfx_changed(val: float) -> void:
+	save_manager.sfx_volume = val
+	sfx.apply_settings(save_manager)
+	save_manager.save_data()
+	sfx.play("tap_ok")
+
+
+func _on_vibration_toggled(on: bool) -> void:
+	save_manager.vibration_enabled = on
+	sfx.apply_settings(save_manager)
+	save_manager.save_data()
+	if on:
+		sfx.vibrate(25)
+
+
+func _on_restart_pressed() -> void:
+	sfx.play("tap_ok")
+	load_level(_current_level_num)
+
+
+func _on_next_level_pressed() -> void:
+	sfx.play("tap_ok")
+	var next_lvl: int = _current_level_num + 1 if _current_level_num < LevelCatalog.LEVEL_COUNT else 1
+	load_level(next_lvl)
+
+
+func _on_go_home() -> void:
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+
+func _make_modal_backdrop(tint: Color) -> ColorRect:
+	var bg: ColorRect = ColorRect.new()
+	bg.color = tint
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.visible = false
+	add_child(bg)
+	return bg
+
+
+func _make_modal_card(parent: Control, border_col: Color) -> PanelContainer:
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(center)
+
+	var card: PanelContainer = PanelContainer.new()
+	card.custom_minimum_size = Vector2(600, 0)
+	card.add_theme_stylebox_override(
+		"panel",
+		AppConfig.make_panel_style(AppConfig.SURFACE_CARD, border_col, 26, 4, 22)
+	)
+	center.add_child(card)
+	return card
+
+
+func _wrap_image_card(res_path: String, img_size: Vector2, rim: Color) -> PanelContainer:
+	var frame: PanelContainer = PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF7E6"), rim, 20, 3, 6))
+	var tr: TextureRect = TextureRect.new()
+	tr.custom_minimum_size = img_size
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var tex: Texture2D = load(res_path) as Texture2D
+	if tex != null:
+		tr.texture = tex
+	frame.add_child(tr)
+	return frame
+
+
+func _render_souvenir_texture(sim: SandSimulation) -> ImageTexture:
+	var cpu_r: SandRenderer = SandRenderer.new(SandRenderer.RenderMode.CPU_RGBA8)
+	cpu_r.show_outlet_gate = false
+	cpu_r.sync_from_simulation(sim, true)
+	var img_copy: Image = cpu_r.image.duplicate() as Image
+	return ImageTexture.create_from_image(img_copy)
+
+
+func _mat(col: Color, rough: float) -> StandardMaterial3D:
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	return m
+
+
+func _add_3d_box(parent: Node3D, box_size: Vector3, pos: Vector3, mat: StandardMaterial3D, shadow: bool) -> MeshInstance3D:
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	var bm: BoxMesh = BoxMesh.new()
+	bm.size = box_size
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+class _TropicalBackdrop:
+	extends Control
+
+	func _draw() -> void:
+		var r: Rect2 = Rect2(Vector2.ZERO, size)
+		# Sky-to-ocean-to-warm-sand sunny vertical backdrop
+		var strips: int = 24
+		var c_sky: Color = Color("#5CD5F7")
+		var c_horizon: Color = Color("#8CE8EE")
+		var c_sand: Color = Color("#F9DDA0")
+		var c_warm: Color = Color("#F0C574")
+		for i: int in range(strips):
+			var t0: float = float(i) / float(strips)
+			var y0: float = t0 * r.size.y
+			var h: float = (r.size.y / float(strips)) + 1.5
+			var col: Color
+			if t0 < 0.28:
+				col = c_sky.lerp(c_horizon, t0 / 0.28)
+			elif t0 < 0.44:
+				col = c_horizon.lerp(c_sand, (t0 - 0.28) / 0.16)
+			else:
+				col = c_sand.lerp(c_warm, (t0 - 0.44) / 0.56)
+			draw_rect(Rect2(0.0, y0, r.size.x, h), col)
+
+		# Soft stylized sunny clouds in top sky zone
+		var cloud: Color = Color(1.0, 1.0, 1.0, 0.32)
+		draw_circle(Vector2(r.size.x * 0.14, 62.0), 42.0, cloud)
+		draw_circle(Vector2(r.size.x * 0.22, 54.0), 50.0, cloud)
+		draw_circle(Vector2(r.size.x * 0.84, 78.0), 46.0, cloud)
+		draw_circle(Vector2(r.size.x * 0.92, 70.0), 38.0, cloud)
+
+
+class _SandStreamCanvas:
+	extends Control
+
+	const MAX_PARTICLES: int = 220
+	var _particles: Array[Dictionary] = []
+
+	func clear_particles() -> void:
+		_particles.clear()
+		queue_redraw()
+
+	func spawn_grain(start_pt: Vector2, end_pt: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
+		if _particles.size() >= MAX_PARTICLES:
+			return
+		var mid: Vector2 = (start_pt + end_pt) * 0.5 + Vector2(rng.randf_range(-24.0, 24.0), -26.0)
+		_particles.append({
+			"kind": 0,
+			"p0": start_pt + Vector2(rng.randf_range(-4.0, 4.0), 0.0),
+			"p1": mid,
+			"p2": end_pt + Vector2(rng.randf_range(-10.0, 10.0), rng.randf_range(-6.0, 6.0)),
+			"t": 0.0,
+			"dur": rng.randf_range(0.24, 0.38),
+			"r": rng.randf_range(3.2, 5.4),
+			"col": col,
+		})
+
+	func spawn_celebration_burst(center: Vector2, rng: RandomNumberGenerator) -> void:
+		var cols: Array[Color] = [
+			AppConfig.ACCENT_ROSE, AppConfig.ACCENT_LEMON, AppConfig.ACCENT_SKY,
+			AppConfig.ACCENT_MINT, AppConfig.ACCENT_PEACH, AppConfig.ACCENT_LAVENDER,
+		]
+		for _i: int in range(60):
+			var ang: float = rng.randf_range(0.0, TAU)
+			var spd: float = rng.randf_range(120.0, 420.0)
+			_particles.append({
+				"kind": 1,
+				"pos": center,
+				"vel": Vector2(cos(ang), sin(ang)) * spd + Vector2(0.0, -140.0),
+				"t": 0.0,
+				"dur": rng.randf_range(0.75, 1.45),
+				"r": rng.randf_range(4.0, 7.5),
+				"col": cols[rng.randi_range(0, cols.size() - 1)],
+			})
+
+	func step_particles(delta: float) -> void:
+		if _particles.is_empty():
+			return
+		var kept: Array[Dictionary] = []
+		for p: Dictionary in _particles:
+			var t: float = float(p["t"]) + delta
+			var dur: float = float(p["dur"])
+			if t < dur:
+				p["t"] = t
+				if int(p["kind"]) == 1:
+					var vel: Vector2 = p["vel"]
+					vel.y += 420.0 * delta
+					p["vel"] = vel
+					p["pos"] = (p["pos"] as Vector2) + vel * delta
+				kept.append(p)
+		_particles = kept
+		queue_redraw()
+
+	func _draw() -> void:
+		for p: Dictionary in _particles:
+			var u: float = clampf(float(p["t"]) / maxf(0.01, float(p["dur"])), 0.0, 1.0)
+			var col: Color = p["col"]
+			if int(p["kind"]) == 0:
+				var inv: float = 1.0 - u
+				var p0: Vector2 = p["p0"]
+				var p1: Vector2 = p["p1"]
+				var p2: Vector2 = p["p2"]
+				var pos: Vector2 = (inv * inv) * p0 + (2.0 * inv * u) * p1 + (u * u) * p2
+				var r: float = float(p["r"]) * (1.0 - 0.25 * u)
+				draw_circle(pos + Vector2(0.0, 1.5), r, Color(0.2, 0.1, 0.04, 0.22))
+				draw_circle(pos, r, col)
+				draw_circle(pos - Vector2(1.0, 1.0), r * 0.42, col.lightened(0.45))
+			else:
+				col.a = 1.0 - u
+				draw_circle(p["pos"], float(p["r"]), col)
