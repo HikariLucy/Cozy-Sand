@@ -1,0 +1,24 @@
+# Cozy Sand — Roadmap Oficial
+
+Este documento refleja la secuencia oficial de hitos del proyecto. **Ningún hito se inicia antes de auditar y cerrar el anterior.**
+
+---
+
+| Hito | Nombre | Estado | Resumen del alcance |
+| :--- | :--- | :--- | :--- |
+| **M0** | **Foundation & Technical Playground** | **Completado — En auditoría (`100%`)** | Diagnóstico del entorno, documentación completa, arquitectura Godot 4, Granular Physics Playground, Vehicle 3D Technical Playground, pruebas headless (`60/60`), benchmark de partículas, evidencia visual/video, preparación Android y política de sincronización continua. |
+| **M1** | **Granular Physics Engine** | Planificado | Motor granular de producción: extracción selectiva por color/boquilla, estabilización de avalanchas, caudal orgánico, rendimiento optimizado y perfilado en Android real. |
+| **M2** | **Vehicle Puzzle Engine** | Planificado | Tablero completo de estacionamiento con múltiples orientaciones, obstáculos, detección robusta de bloqueos, trayectorias de salida y feedback táctil de bloqueo. |
+| **M3** | **Core Gameplay & Collection Station** | Planificado | Integración total: estación de 5 espacios, flujo arena-vehículo por color y capacidad, condiciones de victoria y derrota (deadlock), bucle completo de partida. |
+| **M4** | **Level Intelligence & Solver** | Planificado | Formato definitivo de niveles, herramienta de creación/validación, solver automatizado para garantizar solucionabilidad y dificultad estratégica real (sin "tap al azar"). |
+| **M5** | **Cozy Visual Experience** | Planificado | Dirección artística final: modelos 3D estilizados pulidos, shaders suaves, marcos cozy, partículas secundarias, animaciones y UI pastel pulida. |
+| **M6** | **ASMR & Audio Experience** | Planificado | Diseño sonoro táctil: caída y succión de arena, clics suaves de vehículos, feedback de bloqueo no punitivo, música ambiental opcional y controles de volumen. |
+| **M7** | **Level Campaign** | Planificado | Campaña curada de niveles progresivos, curva de aprendizaje sin fricción, ilustraciones temáticas variadas y pruebas de equilibrio. |
+| **M8** | **Player Progression** | Planificado | Guardado local 100% offline, galería de ilustraciones completadas, estadísticas discretas, configuración de accesibilidad y respaldo seguro de datos locales. |
+| **M9** | **Android Release** | Planificado | Optimización final en dispositivos Android reales de gama media, empaquetado firmado (APK/AAB local), QA exhaustivo y checklist de publicación sin monetización intrusiva. |
+
+---
+
+## Criterio de transición M0 → M1
+
+Al concluir M0, el trabajo se detiene en la rama `feat/m0-foundation` con informe de auditoría completo (`docs/reports/M0.md`), tablero vivo de estado (`docs/STATUS.md`) y PR en borrador (`#1`), a la espera de revisión antes de iniciar M1.
