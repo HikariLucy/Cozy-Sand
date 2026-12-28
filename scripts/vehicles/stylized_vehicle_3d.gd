@@ -22,22 +22,49 @@ var _bump_time: float = 0.0
 var _bump_duration: float = 0.26
 var _pop_time: float = 0.0
 var _is_moving: bool = false
+var _visual_yaw: float = 0.0
+var _yaw_initialized: bool = false
+var _prev_speed: float = 0.0
+var _body_pitch: float = 0.0
+var _body_roll: float = 0.0
 
 
 func setup(p_spec: VehicleSpec) -> void:
 	spec = p_spec
 	name = "Vehicle_%s" % spec.id
 	_last_fill_ratio = -1.0
+	_yaw_initialized = false
+	_prev_speed = 0.0
+	_body_pitch = 0.0
+	_body_roll = 0.0
 	_rebuild_mesh()
 	sync_transform()
 	update_fill_visual(spec.get_fill_ratio())
 
 
-func sync_transform() -> void:
+func sync_transform(delta: float = 0.0) -> void:
 	if spec == null:
 		return
 	position = Vector3(spec.position.x, 0.0, spec.position.y)
-	rotation.y = atan2(spec.direction.x, spec.direction.y)
+	var target_yaw: float = atan2(spec.direction.x, spec.direction.y)
+	if not _yaw_initialized or delta <= 0.0 or spec.state == VehicleSpec.VehicleState.PARKED:
+		_visual_yaw = target_yaw
+		_yaw_initialized = true
+	else:
+		var yaw_diff: float = wrapf(target_yaw - _visual_yaw, -PI, PI)
+		_visual_yaw = lerp_angle(_visual_yaw, target_yaw, clampf(delta * 16.0, 0.0, 1.0))
+		# Subtle body lean during cornering (purely visual, never alters physics!)
+		var target_roll: float = clampf(yaw_diff * 0.28, -0.10, 0.10)
+		_body_roll = lerpf(_body_roll, target_roll, clampf(delta * 10.0, 0.0, 1.0))
+		# Gentle suspension pitch during acceleration / traffic braking
+		var accel: float = (spec.current_speed - _prev_speed) / maxf(0.008, delta)
+		_prev_speed = spec.current_speed
+		var target_pitch: float = clampf(-accel * 0.0022, -0.06, 0.07)
+		_body_pitch = lerpf(_body_pitch, target_pitch, clampf(delta * 12.0, 0.0, 1.0))
+		if _visual_root != null:
+			_visual_root.rotation = Vector3(_body_pitch, 0.0, _body_roll)
+
+	rotation.y = _visual_yaw
 	visible = not spec.exited
 	if _arrow_root != null:
 		_arrow_root.visible = (spec.state == VehicleSpec.VehicleState.PARKED or spec.state == VehicleSpec.VehicleState.EXITING_LOT)
@@ -122,6 +149,10 @@ func _rebuild_mesh() -> void:
 	var wheel_r: float = 0.19
 	var chassis_h: float = h * 0.48
 	var chassis_y: float = wheel_r + chassis_h * 0.5
+
+	# Soft mobile-friendly contact shadow grounding vehicle cleanly on lot & road (no extra shadow draw pass)
+	var shadow_mat: StandardMaterial3D = _get_contact_shadow_mat()
+	_add_box_to(_visual_root, Vector3(w * 1.12, 0.012, l * 1.06), Vector3(0.0, 0.014, 0.0), shadow_mat, false)
 
 	# Rounded toy lower body (main core casts shadow; decorative bevels & trims skip redundant shadow pass)
 	_add_box(Vector3(w, chassis_h, l * 0.94), Vector3(0.0, chassis_y, 0.0), body_mat)
@@ -246,6 +277,18 @@ func _rebuild_mesh() -> void:
 	_sand_mound.scale = Vector3(_sand_mound_scale_xz.x, 0.08, _sand_mound_scale_xz.y)
 	_sand_mound.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_sand_cargo_root.add_child(_sand_mound)
+
+
+static var _contact_shadow_mat: StandardMaterial3D = null
+
+
+static func _get_contact_shadow_mat() -> StandardMaterial3D:
+	if _contact_shadow_mat == null:
+		_contact_shadow_mat = StandardMaterial3D.new()
+		_contact_shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_contact_shadow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_contact_shadow_mat.albedo_color = Color(0.14, 0.09, 0.04, 0.28)
+	return _contact_shadow_mat
 
 
 func _make_mat(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
