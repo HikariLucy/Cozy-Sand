@@ -62,6 +62,12 @@ var outlet_x_end: int = 0
 var outlet_y: int = 0
 var drain_rate_per_tick: int = 14
 
+# M1.4 Selective color collectors contract
+var collectors: Array[SandCollector] = []
+var total_collected_particles: int = 0
+var collected_by_collector: Dictionary = {}
+var last_extraction_events: Array[Dictionary] = []
+
 
 func _init(p_width: int = 128, p_height: int = 128, p_seed: int = 2026001) -> void:
 	color_counts.resize(256)
@@ -89,6 +95,9 @@ func resize(p_width: int, p_height: int, p_seed: int = 2026001) -> void:
 	total_particles = 0
 	active_particles = 0
 	drained_particles = 0
+	total_collected_particles = 0
+	collected_by_collector.clear()
+	last_extraction_events.clear()
 	accumulator = 0.0
 	_gravity_accum = 0.0
 	last_step_ms = 0.0
@@ -184,6 +193,9 @@ func clear() -> void:
 	total_particles = 0
 	active_particles = 0
 	drained_particles = 0
+	total_collected_particles = 0
+	collected_by_collector.clear()
+	last_extraction_events.clear()
 	accumulator = 0.0
 	_gravity_accum = 0.0
 	_mark_state_changed()
@@ -233,6 +245,38 @@ func set_hold_until_extraction(hold: bool) -> void:
 	hold_until_extraction = hold
 	if not hold:
 		wake_all_chunks()
+
+
+func set_collectors(p_collectors: Array[SandCollector]) -> void:
+	collectors = p_collectors
+	collected_by_collector.clear()
+	for col: SandCollector in collectors:
+		if col != null:
+			collected_by_collector[col.collector_id] = col.collected_count
+
+
+func add_collector(col: SandCollector) -> void:
+	if col == null:
+		return
+	collectors.append(col)
+	collected_by_collector[col.collector_id] = col.collected_count
+
+
+func clear_collectors() -> void:
+	collectors.clear()
+	collected_by_collector.clear()
+	last_extraction_events.clear()
+
+
+func has_active_collector() -> bool:
+	for col: SandCollector in collectors:
+		if col != null and col.active and not col.is_full():
+			return true
+	return false
+
+
+func get_collected_for(collector_id: String) -> int:
+	return int(collected_by_collector.get(collector_id, 0))
 
 
 func in_bounds(x: int, y: int) -> bool:
@@ -365,20 +409,29 @@ func advance(delta: float, p_max_steps: int = -1) -> int:
 func step() -> int:
 	var t_start: int = Time.get_ticks_usec()
 	var moved: int = 0
+	last_extraction_events.clear()
 
-	# If waiting for first player extraction, keep illustration completely intact
-	if hold_until_extraction and not outlet_open:
-		active_particles = 0
-		active_chunks = 0
-		sleeping_chunks = total_chunks
-		last_step_ms = float(Time.get_ticks_usec() - t_start) / 1000.0
-		return 0
+	# Release pre-interaction hold automatically once any extraction or collector starts
+	var any_collector_running: bool = has_active_collector()
+	if hold_until_extraction:
+		if outlet_open or any_collector_running:
+			hold_until_extraction = false
+		else:
+			active_particles = 0
+			active_chunks = 0
+			sleeping_chunks = total_chunks
+			last_step_ms = float(Time.get_ticks_usec() - t_start) / 1000.0
+			return 0
 
-	# 1. Controlled progressive bottom outlet drainage (M0 legacy compatibility)
+	# 1. Selective color collectors extraction (M1.4)
+	if not collectors.is_empty():
+		moved += _step_collectors()
+
+	# 2. Controlled progressive bottom outlet drainage (M0 legacy compatibility)
 	if outlet_open and outlet_y >= 0 and outlet_y < height:
 		moved += _step_legacy_outlet()
 
-	# 2. Independent gravity cadence (default 1.0 = every tick)
+	# 3. Independent gravity cadence (default 1.0 = every tick)
 	_gravity_accum += gravity_rate
 	if _gravity_accum >= 1.0:
 		var grav_passes: int = mini(2, int(floor(_gravity_accum)))
@@ -396,6 +449,93 @@ func step() -> int:
 		_mark_state_changed()
 	last_step_ms = float(Time.get_ticks_usec() - t_start) / 1000.0
 	return moved
+
+
+func _step_collectors() -> int:
+	## Extracts ONLY physically accessible grains of the requested color directly at region_y.
+	## Never tunnels through other colors, never exceeds capacity, consumes capacity exactly once.
+	var total_ext: int = 0
+	var count_cols: int = collectors.size()
+	if count_cols == 0:
+		return 0
+
+	var start_idx: int = tick_count % count_cols
+	for k: int in range(count_cols):
+		var col: SandCollector = collectors[(start_idx + k) % count_cols]
+		if col == null:
+			continue
+		col.last_extracted_positions.clear()
+		col.last_extracted_count = 0
+
+		if not col.active:
+			col.state = SandCollector.CollectorState.INACTIVE
+			continue
+		if col.is_full():
+			col.state = SandCollector.CollectorState.FULL
+			continue
+
+		var ry: int = col.region_y
+		if ry < 0 or ry >= height:
+			col.state = SandCollector.CollectorState.WAITING_FOR_COLOR
+			continue
+
+		var x_lo: int = clampi(col.region_x_start, 0, width - 1)
+		var x_hi: int = clampi(col.region_x_end, 0, width - 1)
+		var pref_x: int = clampi(col.preferred_x, x_lo, x_hi)
+		var max_dist: int = maxi(pref_x - x_lo, x_hi - pref_x)
+		var budget: int = mini(col.max_flow_per_tick, col.get_remaining_capacity())
+		var row_base: int = ry * width
+		var extracted_now: int = 0
+
+		for d: int in range(max_dist + 1):
+			if extracted_now >= budget:
+				break
+			var candidates_count: int = 1 if d == 0 else 2
+			for side_i: int in range(candidates_count):
+				if extracted_now >= budget:
+					break
+				var x: int = pref_x
+				if d > 0:
+					var right_first: bool = ((tick_count + d) & 1) == 0
+					if (side_i == 0 and right_first) or (side_i == 1 and not right_first):
+						x = pref_x + d
+					else:
+						x = pref_x - d
+				if x < x_lo or x > x_hi:
+					continue
+				var idx: int = row_base + x
+				if cells[idx] == col.color_id:
+					var sh: int = shades[idx]
+					cells[idx] = CELL_EMPTY
+					shades[idx] = 128
+					total_particles -= 1
+					color_counts[col.color_id] -= 1
+					extracted_by_color[col.color_id] += 1
+					drained_particles += 1
+					total_collected_particles += 1
+					col.collected_count += 1
+					col.last_extracted_count += 1
+					col.last_extracted_positions.append(Vector2i(x, ry))
+					collected_by_collector[col.collector_id] = col.collected_count
+					last_extraction_events.append({
+						"collector_id": col.collector_id,
+						"color_id": col.color_id,
+						"x": x,
+						"y": ry,
+						"shade": sh,
+					})
+					_wake_cell_in_active(x, ry)
+					extracted_now += 1
+					total_ext += 1
+
+		if col.is_full():
+			col.state = SandCollector.CollectorState.FULL
+		elif extracted_now > 0:
+			col.state = SandCollector.CollectorState.COLLECTING
+		else:
+			col.state = SandCollector.CollectorState.WAITING_FOR_COLOR
+
+	return total_ext
 
 
 func _step_legacy_outlet() -> int:

@@ -12,8 +12,8 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Hito actual** | **M1 — Granular Physics Engine** |
-| **Estado del hito** | **En desarrollo activo (M1.1–M1.2 completados)** |
-| **Porcentaje estimado de avance (M1)** | **30%** (M1.1 motor con dirty chunks y M1.2 renderizador GPU shader completados) |
+| **Estado del hito** | **En desarrollo activo (M1.1–M1.4 completados)** |
+| **Porcentaje estimado de avance (M1)** | **55%** (M1.1 dirty chunks, M1.2 GPU shader, M1.3 física gradual + 3 ilustraciones y M1.4 extracción selectiva completados) |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`) |
 
 ---
@@ -35,12 +35,19 @@
   - Shader `CanvasItem` compatible con `gl_compatibility` / Android OpenGL ES 3.0 con filtrado `nearest` y paleta `256×1` RGBA8.
   - Modo principal `GPU_DUAL_R8` (subida directa de `cells` R8 y `shades` R8 sin bucle por píxel en CPU), modo `GPU_RG8` (para comparativa objetiva) y alternativa diagnóstica `CPU_RGBA8`.
   - Contrato de solo lectura sobre `SandSimulation` basado en `state_revision` (cero mutación de la simulación y salto automático de subida si no hubo cambios).
+- **M1.3 — Física visual gradual y 3 ilustraciones originales (`scripts/sand/sand_artwork_generator.gd`):**
+  - Tres ilustraciones 100% construidas con partículas simuladas individuales: **Cupcake Pastel**, **Flor con Hojas** y **Gatito Dormido**.
+  - Superficie de extracción inferior amplia sin esquinas muertas (drenaje completo 100% verificado sin teletransporte) e ilustración intacta antes de iniciar la extracción (`hold_until_extraction`).
+  - Control independiente de velocidad de simulación, cadencia de gravedad (`gravity_rate`) y caudal por recolector.
+- **M1.4 — Extracción selectiva por color (`scripts/sand/sand_collector.gd`, `scripts/sand/sand_simulation.gd`):**
+  - Contrato desacoplado `SandCollector` preparado para múltiples recolectores simultáneos (base para la estación de 5 vehículos en M3).
+  - Extracción estricta únicamente del color solicitado y únicamente de granos físicamente accesibles en `region_y` (cero túneles a través de capas, cero superación de capacidad, consumo lógico único y estado `WAITING_FOR_COLOR` cuando el color es inaccesible).
 
 ---
 
 ## 3. Pruebas y benchmarks
 
-- **Suite automatizada headless (`tests/run_tests.gd`):** **110/110 aserciones aprobadas (`0` fallos)** en Godot `4.8-stable` (`TestProjectBoot`: 17, `TestSandSimulation`: 28, `TestSandM1Engine`: 50, `TestVehicleBlocker`: 15).
+- **Suite automatizada headless (`tests/run_tests.gd`):** **151/151 aserciones aprobadas (`0` fallos)** en Godot `4.8-stable` (`TestProjectBoot`: 17, `TestSandSimulation`: 28, `TestSandM1Engine`: 50, `TestSandCollectors`: 41, `TestVehicleBlocker`: 15).
 - **Benchmark granular headless (`tools/benchmark_sand.gd`, escritorio Windows 11 / AMD Ryzen 7 3700U — NO Android):**
   - `10.000` partículas (`128×140`): `6,13 ms` tick prom. | `6,64 ms` render sync CPU.
   - `25.000` partículas (`200×210`): `12,05 ms` tick prom. | `12,52 ms` render sync CPU.

@@ -13,6 +13,7 @@ func _init() -> void:
 		{"name": "TestProjectBoot", "instance": TestProjectBoot.new()},
 		{"name": "TestSandSimulation", "instance": TestSandSimulation.new()},
 		{"name": "TestSandM1Engine", "instance": TestSandM1Engine.new()},
+		{"name": "TestSandCollectors", "instance": TestSandCollectors.new()},
 		{"name": "TestVehicleBlocker", "instance": TestVehicleBlocker.new()},
 	]
 
