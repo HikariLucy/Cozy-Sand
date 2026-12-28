@@ -9,7 +9,7 @@ extends SceneTree
 
 
 func _init() -> void:
-	print("=== Cozy Sand — M2 Level Verifier (5 Levels) ===")
+	print("=== Cozy Sand — M3 Level Verifier (%d Levels) ===" % LevelCatalog.LEVEL_COUNT)
 	var all_ok: bool = true
 
 	for lvl_num: int in range(1, LevelCatalog.LEVEL_COUNT + 1):

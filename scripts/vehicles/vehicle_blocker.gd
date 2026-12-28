@@ -90,11 +90,31 @@ static func swept_step_collides(
 		return false
 
 	# Fast bounding-circle rejection before exact SAT
-	var max_reach: float = spec_a.get_turning_radius() + other.get_turning_radius() + safety_padding + from_pos.distance_to(to_pos) + 0.25
-	if from_pos.distance_squared_to(other.position) > max_reach * max_reach and to_pos.distance_squared_to(other.position) > max_reach * max_reach:
+	var delta_v: Vector2 = to_pos - from_pos
+	var step_dist: float = delta_v.length()
+	var max_reach: float = spec_a.get_turning_radius() + other.get_turning_radius() + safety_padding + step_dist + 0.25
+	var max_reach_sq: float = max_reach * max_reach
+	if from_pos.distance_squared_to(other.position) > max_reach_sq and to_pos.distance_squared_to(other.position) > max_reach_sq:
 		return false
 
-	# Test end pose and intermediate turning pose (captures full rotation envelope)
+	# Straight-line fast path (~95% of traffic substeps): one swept OBB strictly contains start, mid, and end!
+	if step_dist > 0.01 and from_dir.dot(to_dir) > 0.999:
+		var fwd_s: Vector2 = to_dir.normalized()
+		var right_s: Vector2 = Vector2(-fwd_s.y, fwd_s.x)
+		var half_pad_s: float = safety_padding * 0.5
+		var swept_s: Array[Vector2] = _build_swept_corners(
+			from_pos,
+			fwd_s,
+			right_s,
+			spec_a.get_length() * 0.5 + half_pad_s,
+			spec_a.get_width() * 0.5 + half_pad_s,
+			step_dist
+		)
+		var fb_s: Vector2 = other.direction.normalized()
+		var rb_s: Vector2 = Vector2(-fb_s.y, fb_s.x)
+		return _obbs_intersect(swept_s, [fwd_s, right_s], other.get_corners_2d(half_pad_s), [fb_s, rb_s], 0.0005)
+
+	# Curved / turning micro-step: test end pose, mid rotation pose, and swept corridor
 	if obbs_overlap_poses(to_pos, to_dir, spec_a, other.position, other.direction, other, safety_padding):
 		return true
 	var mid_pos: Vector2 = (from_pos + to_pos) * 0.5
@@ -106,9 +126,6 @@ static func swept_step_collides(
 	if obbs_overlap_poses(mid_pos, mid_dir, spec_a, other.position, other.direction, other, safety_padding):
 		return true
 
-	# Also test swept forward OBB along step direction if translating noticeably
-	var delta_v: Vector2 = to_pos - from_pos
-	var step_dist: float = delta_v.length()
 	if step_dist > 0.04:
 		var fwd: Vector2 = to_dir.normalized()
 		var right: Vector2 = Vector2(-fwd.y, fwd.x)

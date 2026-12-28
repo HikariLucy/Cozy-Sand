@@ -102,20 +102,51 @@ func get_dimensions() -> Vector3:
 
 
 func get_width() -> float:
-	return get_dimensions().x
+	match vehicle_type:
+		VehicleType.SMALL_CAR:
+			return 1.06
+		VehicleType.MINIBUS:
+			return 1.14
+		VehicleType.LONG_BUS:
+			return 1.20
+		_:
+			return 1.06
 
 
 func get_height() -> float:
-	return get_dimensions().y
+	match vehicle_type:
+		VehicleType.SMALL_CAR:
+			return 0.80
+		VehicleType.MINIBUS:
+			return 0.96
+		VehicleType.LONG_BUS:
+			return 1.10
+		_:
+			return 0.80
 
 
 func get_length() -> float:
-	return get_dimensions().z
+	match vehicle_type:
+		VehicleType.SMALL_CAR:
+			return 1.82
+		VehicleType.MINIBUS:
+			return 2.72
+		VehicleType.LONG_BUS:
+			return 3.72
+		_:
+			return 1.82
 
 
 func get_turning_radius() -> float:
-	var d: Vector3 = get_dimensions()
-	return sqrt((d.x * 0.5) * (d.x * 0.5) + (d.z * 0.5) * (d.z * 0.5))
+	match vehicle_type:
+		VehicleType.SMALL_CAR:
+			return 1.0531
+		VehicleType.MINIBUS:
+			return 1.4746
+		VehicleType.LONG_BUS:
+			return 1.9541
+		_:
+			return 1.0531
 
 
 func get_capacity() -> int:

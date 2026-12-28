@@ -5,10 +5,10 @@ extends RefCounted
 ## Integrates:
 ## - Irregular 8-orientation parking lot with exact SAT swept-OBB blocking.
 ## - Drive-through 5-slot collection station sized strictly for LONG_BUS (L=3.72, W=1.20):
-##   - DEPART_ROAD_Z (-10.20): one-way Eastbound departure boulevard (0.54 air gap ahead of parked LONG_BUS).
-##   - STATION_Z (-7.20): 5 bays spaced 2.60 apart (1.40 lateral clearance between adjacent LONG_BUSes).
-##   - ROAD_Z (-4.20): one-way Eastbound arrival boardwalk (0.54 air gap behind parked LONG_BUS, 0.80 ahead of lot).
-##   - Perimeter arrival ring offset 2.05 outside lot_bounds (> LONG_BUS turning circumradius 1.954).
+##   - DEPART_ROAD_Z (-11.20): one-way Eastbound departure boulevard (0.74 air gap ahead of parked LONG_BUS).
+##   - STATION_Z (-8.00): 5 bays spaced 2.60 apart (1.40 lateral clearance between adjacent LONG_BUSes).
+##   - ROAD_Z (-4.60): one-way Eastbound arrival boardwalk (0.94 straight / 0.20 turning gap behind parked LONG_BUS).
+##   - Perimeter arrival ring offset 2.15 outside lot_bounds (> LONG_BUS turning circumradius 1.954).
 ## - 4 distinct slot states: AVAILABLE, RESERVED, OCCUPIED, RELEASING (slot released ONLY after physical exit!).
 ## - Continuous OBB-verified transit with smooth acceleration, braking, rounded turns, and priority yielding
 ##   eliminating vehicle overlaps, clipping, and traffic deadlocks.
@@ -611,17 +611,31 @@ func _is_merge_box_blocked(v: VehicleSpec, merge_pt: Vector2, is_departure_merge
 	return false
 
 
-func _would_collide_in_traffic(v: VehicleSpec, cand_pos: Vector2, cand_dir: Vector2, safety_pad: float) -> bool:
-	var my_prio: float = _priority_key(v)
-	for other: VehicleSpec in vehicles:
-		if other == v or not other.is_active_in_world():
+var _frame_active_vehicles: Array[VehicleSpec] = []
+var _frame_prio_map: Dictionary = {}
+
+
+func _would_collide_in_traffic(v: VehicleSpec, cand_pos: Vector2, cand_dir: Vector2, safety_pad: float, my_prio: float) -> bool:
+	var v_turn_r: float = v.get_turning_radius()
+	var v_half_l: float = v.get_length() * 0.5
+	var cand_dist_step: float = v.position.distance_to(cand_pos)
+	for other: VehicleSpec in _frame_active_vehicles:
+		if other == v:
 			continue
+		var other_turn_r: float = other.get_turning_radius()
+		# Fast inline bounding-circle rejection avoids GDScript function-call overhead for distant vehicles
+		var max_r: float = v_turn_r + other_turn_r + safety_pad + cand_dist_step + 0.90
+		var dx: float = cand_pos.x - other.position.x
+		var dz: float = cand_pos.y - other.position.y
+		if dx * dx + dz * dz > max_r * max_r:
+			continue
+
 		# Parked vehicles inside the lot use margin matching VehicleBlocker.check_path (-0.06)
 		# so any vehicle cleared by check_path exits cleanly without grazing false positives.
 		var eff_pad: float = -0.06 if other.state == VehicleSpec.VehicleState.PARKED else safety_pad
-		if other.state != VehicleSpec.VehicleState.PARKED and _priority_key(v) < my_prio + 0.0001:
+		if other.state != VehicleSpec.VehicleState.PARKED:
 			var rel_other: Vector2 = other.position - v.position
-			if rel_other.dot(cand_dir) < -0.25 and cand_pos.distance_squared_to(other.position) > v.position.distance_squared_to(other.position):
+			if rel_other.dot(cand_dir) < -0.25 and (dx * dx + dz * dz) > v.position.distance_squared_to(other.position):
 				eff_pad = 0.02
 		if VehicleBlocker.swept_step_collides(v, v.position, cand_pos, v.direction, cand_dir, other, eff_pad):
 			return true
@@ -630,32 +644,43 @@ func _would_collide_in_traffic(v: VehicleSpec, cand_pos: Vector2, cand_dir: Vect
 		# A trailing vehicle stays cleanly outside a higher-priority vehicle's turning envelope
 		# so the front vehicle NEVER gets its rear bumper pinned while rotating 90 degrees!
 		if v.state == other.state and (v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT or v.state == VehicleSpec.VehicleState.DEPARTING_STATION):
-			if _priority_key(other) < my_prio:
+			var other_prio: float = float(_frame_prio_map.get(other.id, 999.0))
+			if other_prio < my_prio:
 				var to_other: Vector2 = other.position - v.position
 				var dist_now: float = to_other.length()
 				if dist_now > 0.01 and (to_other / dist_now).dot(cand_dir) > 0.40:
-					var keepout: float = (other.get_turning_radius() + v.get_length() * 0.5 + 0.65) if _is_vehicle_turning(other) else (other.get_length() * 0.5 + v.get_length() * 0.5 + 0.55)
-					if cand_pos.distance_to(other.position) < keepout and cand_pos.distance_to(other.position) < dist_now:
+					var keepout: float = (other_turn_r + v_half_l + 0.65) if _is_vehicle_turning(other) else (other.get_length() * 0.5 + v_half_l + 0.55)
+					var cand_d: float = sqrt(dx * dx + dz * dz)
+					if cand_d < keepout and cand_d < dist_now:
 						return true
 	return false
 
 
 func _update_vehicle_transits(delta: float) -> void:
+	_frame_active_vehicles.clear()
+	_frame_prio_map.clear()
 	var movers: Array[VehicleSpec] = []
 	for v: VehicleSpec in vehicles:
+		if not v.is_active_in_world():
+			continue
+		_frame_active_vehicles.append(v)
 		if v.state == VehicleSpec.VehicleState.EXITING_LOT or v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT or v.state == VehicleSpec.VehicleState.DEPARTING_STATION:
 			movers.append(v)
+			_frame_prio_map[v.id] = _priority_key(v)
 
-	# Sort movers by downstream priority
+	if movers.is_empty():
+		return
+
+	# Sort movers by precomputed downstream priority
 	movers.sort_custom(func(a: VehicleSpec, b: VehicleSpec) -> bool:
-		return _priority_key(a) < _priority_key(b)
+		return float(_frame_prio_map[a.id]) < float(_frame_prio_map[b.id])
 	)
 
 	for v: VehicleSpec in movers:
-		_advance_single_vehicle_safely(v, delta)
+		_advance_single_vehicle_safely(v, delta, float(_frame_prio_map[v.id]))
 
 
-func _advance_single_vehicle_safely(v: VehicleSpec, delta: float) -> void:
+func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float) -> void:
 	# Smooth acceleration toward target speed; gentle deceleration near final bay stop
 	var target_spd: float = v.speed
 	var dist_to_end: float = _remaining_path_distance(v)
@@ -700,6 +725,8 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float) -> void:
 					break
 				# Merge box is clear! Commit into road lane with full road priority
 				v.state = VehicleSpec.VehicleState.TRAVELING_TO_SLOT
+				my_prio = _priority_key(v)
+				_frame_prio_map[v.id] = my_prio
 
 		# Merge-box reservation BEFORE pulling out of station bay onto DEPART_ROAD_Z
 		if v.state == VehicleSpec.VehicleState.DEPARTING_STATION:
@@ -710,7 +737,7 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float) -> void:
 					v.current_speed = 0.0
 					break
 
-		if _would_collide_in_traffic(v, cand_pos, cand_dir, TRAFFIC_SAFETY_PAD):
+		if _would_collide_in_traffic(v, cand_pos, cand_dir, TRAFFIC_SAFETY_PAD, my_prio):
 			blocked_now = true
 			v.current_speed = 0.0
 			break
