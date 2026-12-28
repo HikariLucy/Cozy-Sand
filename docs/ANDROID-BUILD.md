@@ -63,31 +63,40 @@ godot --headless --path . --export-debug "Android Debug" build/android/cozy-sand
 
 ---
 
-## 5. Diagnóstico real del entorno M0
+## 5. Diagnóstico y compilación Android en M1
 
 | Componente | Estado detectado | Detalle |
 | :--- | :--- | :--- |
 | **JDK 17** | Disponible | Eclipse Adoptium Temurin `17.0.21.1+2` (`JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot\`) |
-| **Android SDK** | Parcial (bloqueo puntual) | `ANDROID_HOME=C:\Users\FGS\AppData\Local\Android\Sdk` (`build-tools` 34.0.0 y 36.0.0; `platforms` android-35 y android-37.0). **Falta `build-tools/36.1.0`** requerido por Godot `4.8-stable` |
-| **ADB** | Disponible en SDK | `C:\Users\FGS\AppData\Local\Android\Sdk\platform-tools\adb.exe` (`37.0.3`, no agregado al `PATH` global) |
+| **Android SDK** | Completo (M1) | `ANDROID_HOME=C:\Users\FGS\AppData\Local\Android\Sdk` (`build-tools`: `34.0.0`, `36.0.0`, **`36.1.0`**; `platforms`: `android-35`, **`android-36`**, `android-37.0`; **`cmdline-tools/latest`**) |
+| **ADB** | Disponible en SDK | `C:\Users\FGS\AppData\Local\Android\Sdk\platform-tools\adb.exe` (`37.0.3`, sin modificar `PATH` global) |
 | **Debug Keystore** | Disponible local | `C:\Users\FGS\.android\debug.keystore` (fuera de Git) |
-| **cmdline-tools** | No instalado | Necesario si se desea instalar `build-tools;36.1.0` por CLI (`sdkmanager`); alternativa directa: Android Studio SDK Manager |
-| **Godot 4.8-stable + Templates** | Obtenido con autorización en M0 | Descarga portátil en `%USERPROFILE%\Tools\godot-4.8-stable` y plantillas en `%APPDATA%\Godot\export_templates\4.8.stable` |
+| **Godot 4.8-stable + Templates** | Disponible | `%USERPROFILE%\Tools\godot-4.8-stable` y `%APPDATA%\Godot\export_templates\4.8.stable` |
 
-### Bloqueo detectado y pasos exactos para resolverlo
+> **Nota M1.7:** Con autorización expresa del propietario se instalaron los paquetes oficiales faltantes de Google (`build-tools/36.1.0`, `platforms/android-36` y `cmdline-tools/latest`) dentro del SDK local sin modificar variables globales ni credenciales.
+> **APK debug M1 generada y verificada localmente (no versionada en Git):**
+> - Archivo: `build/android/cozy-sand-m1-debug.apk`
+> - Versión: `0.2.0-m1` (`versionCode=2`, `com.hikarilucy.cozysand`, `arm64-v8a`, `permissions/internet=false`)
+> - Tamaño: `26,44 MB` (`27.726.154 bytes`)
+> - SHA256: `97BCA14734FF77395CFF3BC878CD58E1147898D82D1C67E490501A495C816F0A`
 
-Al ejecutar `--export-debug "Android Debug" build/android/cozy-sand-m0-debug.apk`, Godot `4.8-stable` validó correctamente JDK 17, `ANDROID_HOME`, `debug.keystore` y plantillas `4.8.stable`, pero detuvo la exportación con el error exacto:
+---
 
-```text
-No se encuentra el paquete del SDK de Android «build-tools/36.1.0».
-```
+## 6. Instrucciones para instalar `cozy-sand-m1-debug.apk` en un teléfono Android
 
-**Pasos exactos para solucionarlo (requiere modificación del Android SDK del equipo):**
+### Opción A — Instalación por USB con ADB (recomendada para pruebas)
+1. En el teléfono Android, habilitar **Opciones de desarrollador** (*Ajustes → Acerca del teléfono → pulsar 7 veces en Número de compilación*) y activar **Depuración por USB**.
+2. Conectar el teléfono al PC mediante cable USB y aceptar el aviso *"¿Permitir depuración por USB?"* en la pantalla del dispositivo.
+3. Verificar conexión e instalar desde PowerShell:
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m1-debug.apk
+   ```
 
-1. Abrir **Android Studio → Settings → Languages & Frameworks → Android SDK → SDK Tools**.
-2. Marcar **Show Package Details** (esquina inferior derecha).
-3. Expandir **Android SDK Build-Tools** y marcar **36.1.0**, luego pulsar **Apply**.
-   - *(Alternativa CLI si se instala `cmdline-tools`: ejecutar `sdkmanager "build-tools;36.1.0"`).*
-4. Re-ejecutar el comando de exportación debug de la sección 4 para generar `build/android/cozy-sand-m0-debug.apk`.
+### Opción B — Instalación directa desde el teléfono (sin ADB)
+1. Copiar `build/android/cozy-sand-m1-debug.apk` al almacenamiento interno del teléfono (por USB MTP o transferencia local).
+2. Abrir la app **Archivos** (*Files*) en el teléfono y tocar `cozy-sand-m1-debug.apk`.
+3. Si Android lo solicita, conceder permiso temporal de *"Instalar apps desconocidas"* para el gestor de archivos y pulsar **Instalar**.
+4. Abrir **Cozy Sand** (no requiere conexión a Internet).
 
-El resultado completo de la verificación se encuentra en `docs/reports/M0.md`.
+Los resultados exactos de compilación (tamaño, versión, SHA256 y estado de pruebas en dispositivo) se documentan en `docs/reports/M1.md`.

@@ -25,11 +25,11 @@ func test_project_settings() -> void:
 	var vw: int = int(ProjectSettings.get_setting("display/window/size/viewport_width", 0))
 	var vh: int = int(ProjectSettings.get_setting("display/window/size/viewport_height", 0))
 	var renderer: String = str(ProjectSettings.get_setting("rendering/renderer/rendering_method", ""))
-	var orientation: String = str(ProjectSettings.get_setting("display/window/handheld/orientation", ""))
+	var orientation: int = int(ProjectSettings.get_setting("display/window/handheld/orientation", -1))
 
 	_assert(vw == 720 and vh == 1280, "Project boot: logical resolution must be 720x1280 (got %dx%d)" % [vw, vh])
 	_assert(renderer == "gl_compatibility", "Project boot: renderer must be gl_compatibility (got %s)" % renderer)
-	_assert(orientation == "portrait", "Project boot: handheld orientation must be portrait (got %s)" % orientation)
+	_assert(orientation == 1, "Project boot: handheld orientation must be portrait (1) (got %d)" % orientation)
 
 
 func test_scenes_load_and_instantiate() -> void:
