@@ -247,8 +247,10 @@ static func apply_safe_area_margins(margin_container: MarginContainer, base_padd
 		var safe: Rect2i = DisplayServer.get_display_safe_area()
 		var win_size: Vector2i = DisplayServer.window_get_size()
 		if win_size.x > 0 and win_size.y > 0 and safe.size.x > 0 and safe.size.y > 0:
-			var scale_y: float = float(LOGICAL_HEIGHT) / float(win_size.y)
-			var scale_x: float = float(LOGICAL_WIDTH) / float(win_size.x)
+			# With stretch/mode="canvas_items" + stretch/aspect="expand", canvas scale is uniform!
+			var vp_sz: Vector2 = margin_container.get_viewport_rect().size if margin_container.is_inside_tree() else Vector2(LOGICAL_WIDTH, LOGICAL_HEIGHT)
+			var scale_x: float = (vp_sz.x if vp_sz.x > 10.0 else float(LOGICAL_WIDTH)) / float(win_size.x)
+			var scale_y: float = (vp_sz.y if vp_sz.y > 10.0 else float(LOGICAL_HEIGHT)) / float(win_size.y)
 			top_extra = int(round(float(safe.position.y) * scale_y))
 			left_extra = int(round(float(safe.position.x) * scale_x))
 			right_extra = int(round(float(win_size.x - (safe.position.x + safe.size.x)) * scale_x))

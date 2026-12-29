@@ -56,6 +56,10 @@ var _bay_labels: Array[PanelContainer] = []
 var _bay_fill_bars: Array[ProgressBar] = []
 var _bay_title_lbls: Array[Label] = []
 var _bay_overlay_root: Control = null
+var _bay_strip_cards: Array[PanelContainer] = []
+var _bay_strip_dots: Array[Panel] = []
+var _bay_strip_bars: Array[ProgressBar] = []
+var _bay_strip_lbls: Array[Label] = []
 
 # Decorative cascading sand streams & sparkles
 var _stream_overlay: _SandStreamCanvas = null
@@ -374,12 +378,12 @@ func _build_ui() -> void:
 	main_vbox.add_theme_constant_override("separation", 5)
 	_margin.add_child(main_vbox)
 
-	# --- TOP BAR (One-hand comfortable >= 58px medallions, bold readable level HUD) ---
+	# --- TOP BAR (One-hand comfortable 62px medallions, bold readable level HUD & progress bar) ---
 	var top_bar: HBoxContainer = HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 8)
 	main_vbox.add_child(top_bar)
 
-	var pause_btn: Button = CozyCraftWidgets.create_round_icon_button("pause", Color("#1EA8D8"), 58, sfx)
+	var pause_btn: Button = CozyCraftWidgets.create_round_icon_button("pause", Color("#1EA8D8"), 62, sfx)
 	pause_btn.tooltip_text = "Pausa"
 	pause_btn.pressed.connect(func() -> void:
 		sfx.play("tap_ok")
@@ -387,7 +391,7 @@ func _build_ui() -> void:
 	)
 	top_bar.add_child(pause_btn)
 
-	# Center Carved Wood-and-Cream Level Plaque + Expressive Sand Progress Bar + 5 Bay Lanterns
+	# Center Carved Wood-and-Cream Level Plaque + Bold Expressive Sand Progress Bar
 	var title_card: PanelContainer = PanelContainer.new()
 	title_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var hud_sb: StyleBoxFlat = StyleBoxFlat.new()
@@ -404,7 +408,7 @@ func _build_ui() -> void:
 	hud_sb.content_margin_left = 12
 	hud_sb.content_margin_right = 12
 	hud_sb.content_margin_top = 6
-	hud_sb.content_margin_bottom = 8
+	hud_sb.content_margin_bottom = 7
 	title_card.add_theme_stylebox_override("panel", hud_sb)
 	top_bar.add_child(title_card)
 
@@ -413,63 +417,53 @@ func _build_ui() -> void:
 	title_card.add_child(title_vb)
 
 	var title_row: HBoxContainer = HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 8)
+	title_row.add_theme_constant_override("separation", 6)
 	title_vb.add_child(title_row)
 
 	_level_title_lbl = Label.new()
 	_level_title_lbl.text = "Nivel 1 • Fresa de Verano"
 	_level_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_level_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_level_title_lbl.add_theme_font_size_override("font_size", 20)
+	_level_title_lbl.add_theme_font_size_override("font_size", 22)
 	var df_hud: Font = AppConfig.get_display_font()
 	if df_hud != null:
 		_level_title_lbl.add_theme_font_override("font", df_hud)
 	_level_title_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 	title_row.add_child(_level_title_lbl)
 
-	var pips_row: HBoxContainer = HBoxContainer.new()
-	pips_row.add_theme_constant_override("separation", 5)
-	pips_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title_row.add_child(pips_row)
-	_station_pips.clear()
-	for _pi: int in range(PuzzleSession.STATION_SLOT_COUNT):
-		var pip: Panel = Panel.new()
-		pip.custom_minimum_size = Vector2(18, 18)
-		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pip.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E9D7B7"), Color("#A66830"), 9, 2, 0))
-		pips_row.add_child(pip)
-		_station_pips.append(pip)
-
 	_station_badge_lbl = Label.new()
 	_station_badge_lbl.text = "0/5"
-	_station_badge_lbl.visible = false
+	_station_badge_lbl.add_theme_font_size_override("font_size", 17)
+	if df_hud != null:
+		_station_badge_lbl.add_theme_font_override("font", df_hud)
+	_station_badge_lbl.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
 	title_row.add_child(_station_badge_lbl)
 
 	var prog_row: HBoxContainer = HBoxContainer.new()
 	prog_row.add_theme_constant_override("separation", 8)
 	title_vb.add_child(prog_row)
 
-	_progress_bar = CozyCraftWidgets.create_sand_progress_bar(SandColorPalette.get_ui_accent_color(AppConfig.COLOR_MINT), 18.0)
+	_progress_bar = CozyCraftWidgets.create_sand_progress_bar(SandColorPalette.get_ui_accent_color(AppConfig.COLOR_MINT), 20.0)
 	_progress_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_progress_bar.value = 0.0
 	prog_row.add_child(_progress_bar)
 
 	_progress_pct_lbl = Label.new()
 	_progress_pct_lbl.text = "0%"
-	_progress_pct_lbl.custom_minimum_size = Vector2(46, 0)
+	_progress_pct_lbl.custom_minimum_size = Vector2(52, 0)
 	_progress_pct_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_progress_pct_lbl.add_theme_font_size_override("font_size", 15)
+	_progress_pct_lbl.add_theme_font_size_override("font_size", 17)
 	if df_hud != null:
 		_progress_pct_lbl.add_theme_font_override("font", df_hud)
 	_progress_pct_lbl.add_theme_color_override("font_color", Color("#14784B"))
 	prog_row.add_child(_progress_pct_lbl)
 
-	var restart_btn: Button = CozyCraftWidgets.create_round_icon_button("restart", Color("#FF844B"), 58, sfx)
+	var restart_btn: Button = CozyCraftWidgets.create_round_icon_button("restart", Color("#FF844B"), 62, sfx)
 	restart_btn.tooltip_text = "Reiniciar Nivel"
 	restart_btn.pressed.connect(_on_restart_pressed)
 	top_bar.add_child(restart_btn)
 
-	var settings_btn: Button = CozyCraftWidgets.create_round_icon_button("settings", Color("#FFAE2B"), 58, sfx)
+	var settings_btn: Button = CozyCraftWidgets.create_round_icon_button("settings", Color("#FFAE2B"), 62, sfx)
 	settings_btn.tooltip_text = "Ajustes"
 	settings_btn.pressed.connect(func() -> void:
 		sfx.play("tap_ok")
@@ -477,7 +471,7 @@ func _build_ui() -> void:
 	)
 	top_bar.add_child(settings_btn)
 
-	# --- TOP ~36% ZONE: GENEROUS SCULPTED WOODEN SAND ARTWORK FRAME WITH GOLDEN STUDS ---
+	# --- TOP ~34% ZONE: GENEROUS SCULPTED WOODEN SAND ARTWORK FRAME WITH GOLDEN STUDS ---
 	var sand_center: CenterContainer = CenterContainer.new()
 	sand_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_vbox.add_child(sand_center)
@@ -500,11 +494,75 @@ func _build_ui() -> void:
 	_sand_frame_panel.add_child(inner_tray)
 
 	_sand_rect = TextureRect.new()
-	_sand_rect.custom_minimum_size = Vector2(416, 416)
+	_sand_rect.custom_minimum_size = Vector2(396, 396)
 	_sand_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sand_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_sand_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	inner_tray.add_child(_sand_rect)
+
+	# --- ALWAYS-VISIBLE 5-BAY LIVE STATION STATUS STRIP (Colors, Fill Bars & Percentages!) ---
+	var bay_strip: HBoxContainer = HBoxContainer.new()
+	bay_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bay_strip.add_theme_constant_override("separation", 6)
+	main_vbox.add_child(bay_strip)
+	_station_pips.clear()
+	_bay_strip_cards.clear()
+	_bay_strip_dots.clear()
+	_bay_strip_bars.clear()
+	_bay_strip_lbls.clear()
+	for bi: int in range(PuzzleSession.STATION_SLOT_COUNT):
+		var bcard: PanelContainer = PanelContainer.new()
+		bcard.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bcard.custom_minimum_size = Vector2(0, 48)
+		bcard.add_theme_stylebox_override(
+			"panel",
+			AppConfig.make_panel_style(Color(1.0, 0.98, 0.93, 0.95), Color("#C49458"), 14, 2, 5)
+		)
+		bay_strip.add_child(bcard)
+		_bay_strip_cards.append(bcard)
+
+		var bvb: VBoxContainer = VBoxContainer.new()
+		bvb.add_theme_constant_override("separation", 3)
+		bcard.add_child(bvb)
+
+		var bhb: HBoxContainer = HBoxContainer.new()
+		bhb.alignment = BoxContainer.ALIGNMENT_CENTER
+		bhb.add_theme_constant_override("separation", 5)
+		bvb.add_child(bhb)
+
+		var bdot: Panel = Panel.new()
+		bdot.custom_minimum_size = Vector2(18, 18)
+		bdot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bdot.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E6D4B5"), Color("#A66830"), 9, 2, 0))
+		bhb.add_child(bdot)
+		_bay_strip_dots.append(bdot)
+		_station_pips.append(bdot)
+
+		var blbl: Label = Label.new()
+		blbl.text = "B%d" % (bi + 1)
+		blbl.add_theme_font_size_override("font_size", 15)
+		if df_hud != null:
+			blbl.add_theme_font_override("font", df_hud)
+		blbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+		bhb.add_child(blbl)
+		_bay_strip_lbls.append(blbl)
+
+		var bbar: ProgressBar = ProgressBar.new()
+		bbar.min_value = 0.0
+		bbar.max_value = 100.0
+		bbar.value = 0.0
+		bbar.show_percentage = false
+		bbar.custom_minimum_size = Vector2(0, 9)
+		var bb_bg: StyleBoxFlat = StyleBoxFlat.new()
+		bb_bg.bg_color = Color("#E7D6B8")
+		bb_bg.set_corner_radius_all(5)
+		var bb_fill: StyleBoxFlat = StyleBoxFlat.new()
+		bb_fill.bg_color = Color("#1EC47C")
+		bb_fill.set_corner_radius_all(5)
+		bbar.add_theme_stylebox_override("background", bb_bg)
+		bbar.add_theme_stylebox_override("fill", bb_fill)
+		bvb.add_child(bbar)
+		_bay_strip_bars.append(bbar)
 
 	# --- MIDDLE 15% + BOTTOM 50% ZONE: UNIFIED 3D DESTINATION STATION + PARKING LOT ---
 	_playfield_frame = PanelContainer.new()
@@ -1332,20 +1390,59 @@ func _update_hud_and_bays() -> void:
 			AppConfig.CHERRY_RED if reserved >= PuzzleSession.STATION_SLOT_COUNT else AppConfig.OCEAN_DEEP
 		)
 
-	# Update 5 color-coded station status pips in top header
-	for pi: int in range(mini(_station_pips.size(), session.slots.size())):
+	# Update always-visible 5-Bay Live Station Strip (colors, fill bars, and bold percentages!)
+	for pi: int in range(mini(_bay_strip_cards.size(), session.slots.size())):
 		var psl: Dictionary = session.slots[pi]
 		var p_state: int = int(psl["state"])
-		var p_vid: String = str(psl["occupant_id"]) if str(psl["occupant_id"]) != "" else str(psl["reserved_by"])
+		var p_occ: String = str(psl["occupant_id"])
+		var p_res: String = str(psl["reserved_by"])
+		var p_col_ctrl: SandCollector = psl["collector"]
+		var p_vid: String = p_occ if p_occ != "" else p_res
 		var pv: VehicleSpec = session.find_vehicle(p_vid) if p_vid != "" else null
-		var p_col: Color = Color("#E9D7B7")
+
+		var card_sb: StyleBoxFlat = _bay_strip_cards[pi].get_theme_stylebox("panel") as StyleBoxFlat
+		var dot_sb: StyleBoxFlat = _bay_strip_dots[pi].get_theme_stylebox("panel") as StyleBoxFlat
+		var bar_fill_sb: StyleBoxFlat = _bay_strip_bars[pi].get_theme_stylebox("fill") as StyleBoxFlat
+		var blbl: Label = _bay_strip_lbls[pi]
+		var bbar: ProgressBar = _bay_strip_bars[pi]
+
 		if p_state == PuzzleSession.SlotState.RELEASING:
-			p_col = Color("#B5E6C8")
+			if dot_sb != null:
+				dot_sb.bg_color = Color("#1EC47C")
+			if card_sb != null:
+				card_sb.border_color = Color("#1EC47C")
+			if bar_fill_sb != null:
+				bar_fill_sb.bg_color = Color("#1EC47C")
+			bbar.value = 100.0
+			blbl.text = "100%"
+			blbl.add_theme_color_override("font_color", Color("#14784B"))
 		elif pv != null:
-			p_col = SandColorPalette.get_ui_accent_color(pv.color_id)
-		var p_sb: StyleBoxFlat = _station_pips[pi].get_theme_stylebox("panel") as StyleBoxFlat
-		if p_sb != null:
-			p_sb.bg_color = p_col
+			var acc_c: Color = SandColorPalette.get_ui_accent_color(pv.color_id)
+			var f_pct: int = int(round(pv.get_fill_ratio() * 100.0))
+			if dot_sb != null:
+				dot_sb.bg_color = acc_c
+			if card_sb != null:
+				card_sb.border_color = acc_c
+			if bar_fill_sb != null:
+				bar_fill_sb.bg_color = acc_c
+			bbar.value = float(f_pct)
+			if p_occ == "":
+				blbl.text = "→ %d" % (pi + 1)
+				blbl.add_theme_color_override("font_color", acc_c.darkened(0.20))
+			elif p_col_ctrl != null and p_col_ctrl.state == SandCollector.CollectorState.WAITING_FOR_COLOR:
+				blbl.text = "%d%%" % f_pct if f_pct > 0 else "Espera"
+				blbl.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
+			else:
+				blbl.text = "%d%%" % f_pct
+				blbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+		else:
+			if dot_sb != null:
+				dot_sb.bg_color = Color("#E6D4B5")
+			if card_sb != null:
+				card_sb.border_color = Color("#C49458")
+			bbar.value = 0.0
+			blbl.text = "Libre"
+			blbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 
 	# Update 3D bay rim glow colors & clean non-technical floating HUD chips (visible ONLY when occupied!)
 	var cont_size: Vector2 = _viewport_container.size if _viewport_container != null else Vector2.ZERO
@@ -1377,41 +1474,10 @@ func _update_hud_and_bays() -> void:
 					rim_mat.albedo_color = idle_rim
 					rim_mat.emission_enabled = false
 
-		if i < _bay_labels.size() and _camera != null and cont_size.x > 10.0 and vp_size.x > 1.0:
-			var chip: PanelContainer = _bay_labels[i]
-			var bar: ProgressBar = _bay_fill_bars[i]
-			var lbl: Label = _bay_title_lbls[i]
-
-			if v == null or occ_id == "":
-				chip.visible = false
-				continue
-
-			chip.visible = true
-			var sx: float = 0.0
-			var sy: float = 0.0
-			if _is_pixel_mode() and _pixel_view != null:
-				var p_loc: Vector2 = _pixel_view.world_to_local(Vector2(PuzzleSession.STATION_SLOT_XS[i], PuzzleSession.STATION_Z - 2.15))
-				sx = p_loc.x
-				sy = p_loc.y
-			else:
-				var world_anchor: Vector3 = Vector3(PuzzleSession.STATION_SLOT_XS[i], 0.35, PuzzleSession.STATION_Z - 2.15)
-				var proj: Vector2 = _camera.unproject_position(world_anchor)
-				sx = (proj.x / vp_size.x) * cont_size.x
-				sy = (proj.y / vp_size.y) * cont_size.y
-			var parent_w: float = _pixel_view.size.x if (_is_pixel_mode() and _pixel_view != null) else cont_size.x
-			chip.position = Vector2(clampf(sx - chip.custom_minimum_size.x * 0.5, 4.0, maxf(8.0, parent_w - chip.custom_minimum_size.x - 4.0)), maxf(4.0, sy - 14.0))
-
-			var fill_pct: int = int(round(v.get_fill_ratio() * 100.0))
-			var fill_sb: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
-			if fill_sb != null:
-				fill_sb.bg_color = SandColorPalette.get_ui_accent_color(v.color_id)
-			bar.value = float(fill_pct)
-			if col != null and col.state == SandCollector.CollectorState.WAITING_FOR_COLOR:
-				lbl.text = "• %d%%" % fill_pct if fill_pct > 0 else "Espera"
-				lbl.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
-			else:
-				lbl.text = "%d%%" % fill_pct
-				lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+		if i < _bay_labels.size():
+			# Dedicated 5-Bay Live Station Strip above the playfield displays all 5 bays, colors & % cleanly
+			# without ever obstructing the vehicles or wooden loading dock below!
+			_bay_labels[i].visible = false
 
 
 func _build_pause_overlay() -> void:
@@ -1700,10 +1766,61 @@ func _build_settings_overlay() -> void:
 	set_scroll.add_child(vb)
 	CozyTouchScroll.attach(set_scroll)
 
+	var style_lbl: Label = Label.new()
+	style_lbl.text = "Estilo Visual del Escenario"
+	style_lbl.add_theme_font_size_override("font_size", 17)
+	style_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(style_lbl)
+
+	var style_row: HBoxContainer = HBoxContainer.new()
+	style_row.add_theme_constant_override("separation", 8)
+	vb.add_child(style_row)
+	_style_buttons.clear()
+	for st_entry: Array in [["pixel_art_prototype", "Pixel Art Premium"], ["3d_miniature", "Miniatura 3D"]]:
+		var sid: String = str(st_entry[0])
+		var sb_btn: Button = Button.new()
+		sb_btn.text = str(st_entry[1])
+		sb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb_btn.custom_minimum_size = Vector2(0, 56)
+		sb_btn.add_theme_font_size_override("font_size", 17)
+		sb_btn.pressed.connect(func() -> void:
+			sfx.play("tap_ok")
+			set_visual_style(sid)
+		)
+		style_row.add_child(sb_btn)
+		_style_buttons[sid] = sb_btn
+
+	var dens_lbl: Label = Label.new()
+	dens_lbl.text = "Densidad de Arena (reinicia el nivel actual al cambiar)"
+	dens_lbl.add_theme_font_size_override("font_size", 15)
+	dens_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(dens_lbl)
+
+	var dens_row: HBoxContainer = HBoxContainer.new()
+	dens_row.add_theme_constant_override("separation", 8)
+	vb.add_child(dens_row)
+	_density_buttons.clear()
+	for prof: Dictionary in GameFeelConfig.get_density_profiles():
+		var pid: String = str(prof["id"])
+		var db: Button = Button.new()
+		db.text = str(prof["short_label"])
+		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		db.custom_minimum_size = Vector2(0, 50)
+		db.add_theme_font_size_override("font_size", 16)
+		db.pressed.connect(_on_density_selected.bind(pid))
+		dens_row.add_child(db)
+		_density_buttons[pid] = db
+
+	_density_info_lbl = Label.new()
+	_density_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_density_info_lbl.add_theme_font_size_override("font_size", 14)
+	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	vb.add_child(_density_info_lbl)
+
 	var mus_lbl: Label = Label.new()
 	mus_lbl.text = "Música relajante (pistas originales en M6)"
 	mus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mus_lbl.add_theme_font_size_override("font_size", 15)
+	mus_lbl.add_theme_font_size_override("font_size", 16)
 	vb.add_child(mus_lbl)
 
 	_music_slider = HSlider.new()
@@ -1728,61 +1845,10 @@ func _build_settings_overlay() -> void:
 	_vib_toggle = CheckButton.new()
 	_vib_toggle.text = "Vibración táctil"
 	_vib_toggle.icon = CozyIcons.get_icon("haptic", Color("#F25C7D"), Color("#5C1828"))
-	_vib_toggle.add_theme_constant_override("icon_max_width", 24)
-	_vib_toggle.add_theme_font_size_override("font_size", 17)
+	_vib_toggle.add_theme_constant_override("icon_max_width", 26)
+	_vib_toggle.add_theme_font_size_override("font_size", 18)
 	_vib_toggle.toggled.connect(_on_vibration_toggled)
 	vb.add_child(_vib_toggle)
-
-	var dens_lbl: Label = Label.new()
-	dens_lbl.text = "Densidad de Arena (reinicia el nivel actual al cambiar)"
-	dens_lbl.add_theme_font_size_override("font_size", 15)
-	dens_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
-	vb.add_child(dens_lbl)
-
-	var dens_row: HBoxContainer = HBoxContainer.new()
-	dens_row.add_theme_constant_override("separation", 8)
-	vb.add_child(dens_row)
-	_density_buttons.clear()
-	for prof: Dictionary in GameFeelConfig.get_density_profiles():
-		var pid: String = str(prof["id"])
-		var db: Button = Button.new()
-		db.text = str(prof["short_label"])
-		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		db.custom_minimum_size = Vector2(0, 46)
-		db.add_theme_font_size_override("font_size", 15)
-		db.pressed.connect(_on_density_selected.bind(pid))
-		dens_row.add_child(db)
-		_density_buttons[pid] = db
-
-	_density_info_lbl = Label.new()
-	_density_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_density_info_lbl.add_theme_font_size_override("font_size", 13)
-	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
-	vb.add_child(_density_info_lbl)
-
-	var style_lbl: Label = Label.new()
-	style_lbl.text = "Estilo Visual del Escenario"
-	style_lbl.add_theme_font_size_override("font_size", 15)
-	style_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
-	vb.add_child(style_lbl)
-
-	var style_row: HBoxContainer = HBoxContainer.new()
-	style_row.add_theme_constant_override("separation", 8)
-	vb.add_child(style_row)
-	_style_buttons.clear()
-	for st_entry: Array in [["3d_miniature", "Miniatura 3D"], ["pixel_art_prototype", "Pixel Art Premium"]]:
-		var sid: String = str(st_entry[0])
-		var sb_btn: Button = Button.new()
-		sb_btn.text = str(st_entry[1])
-		sb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sb_btn.custom_minimum_size = Vector2(0, 52)
-		sb_btn.add_theme_font_size_override("font_size", 16)
-		sb_btn.pressed.connect(func() -> void:
-			sfx.play("tap_ok")
-			set_visual_style(sid)
-		)
-		style_row.add_child(sb_btn)
-		_style_buttons[sid] = sb_btn
 
 	var resume_btn: Button = Button.new()
 	resume_btn.text = "Continuar Partida"

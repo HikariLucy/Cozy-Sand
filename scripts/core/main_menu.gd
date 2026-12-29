@@ -964,6 +964,55 @@ func _build_settings_modal() -> void:
 	set_scroll.add_child(vb)
 	CozyTouchScroll.attach(set_scroll)
 
+	vb.add_child(_make_setting_heading("map", "Estilo Visual del Escenario"))
+	var st_row: HBoxContainer = HBoxContainer.new()
+	st_row.add_theme_constant_override("separation", 8)
+	vb.add_child(st_row)
+	_style_buttons.clear()
+	for st_e: Array in [["pixel_art_prototype", "Pixel Art Premium"], ["3d_miniature", "Miniatura 3D"]]:
+		var sid: String = str(st_e[0])
+		var sbtn: Button = Button.new()
+		sbtn.text = str(st_e[1])
+		sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sbtn.custom_minimum_size = Vector2(0, 56)
+		sbtn.add_theme_font_size_override("font_size", 17)
+		sbtn.pressed.connect(func() -> void:
+			save_manager.visual_style = sid
+			save_manager.save_data()
+			_refresh_style_buttons()
+			sfx.play("tap_ok")
+		)
+		st_row.add_child(sbtn)
+		_style_buttons[sid] = sbtn
+
+	vb.add_child(_make_setting_heading("sand", "Densidad de Arena"))
+	var dens_row: HBoxContainer = HBoxContainer.new()
+	dens_row.add_theme_constant_override("separation", 8)
+	vb.add_child(dens_row)
+	_density_buttons.clear()
+	for prof: Dictionary in GameFeelConfig.get_density_profiles():
+		var pid: String = str(prof["id"])
+		var db: Button = Button.new()
+		db.text = str(prof["short_label"])
+		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		db.custom_minimum_size = Vector2(0, 50)
+		db.add_theme_font_size_override("font_size", 16)
+		db.pressed.connect(func() -> void:
+			save_manager.sand_density_profile = pid
+			save_manager.save_data()
+			_refresh_density_buttons()
+			sfx.play("tap_ok")
+		)
+		dens_row.add_child(db)
+		_density_buttons[pid] = db
+
+	_density_info_lbl = Label.new()
+	_density_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_density_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_density_info_lbl.add_theme_font_size_override("font_size", 14)
+	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	vb.add_child(_density_info_lbl)
+
 	vb.add_child(_make_setting_heading("music", "Música relajante (próximamente en M6)"))
 	_music_slider = HSlider.new()
 	_music_slider.min_value = 0.0
@@ -992,7 +1041,7 @@ func _build_settings_modal() -> void:
 	_vib_toggle.text = "Vibración táctil"
 	_vib_toggle.icon = CozyIcons.get_icon("haptic", Color("#F25C7D"), Color("#5C1828"))
 	_vib_toggle.add_theme_constant_override("icon_max_width", 26)
-	_vib_toggle.add_theme_font_size_override("font_size", 17)
+	_vib_toggle.add_theme_font_size_override("font_size", 18)
 	_vib_toggle.toggled.connect(func(on: bool) -> void:
 		save_manager.vibration_enabled = on
 		sfx.apply_settings(save_manager)
@@ -1001,55 +1050,6 @@ func _build_settings_modal() -> void:
 			sfx.vibrate(22)
 	)
 	vb.add_child(_vib_toggle)
-
-	vb.add_child(_make_setting_heading("sand", "Densidad de Arena"))
-	var dens_row: HBoxContainer = HBoxContainer.new()
-	dens_row.add_theme_constant_override("separation", 8)
-	vb.add_child(dens_row)
-	_density_buttons.clear()
-	for prof: Dictionary in GameFeelConfig.get_density_profiles():
-		var pid: String = str(prof["id"])
-		var db: Button = Button.new()
-		db.text = str(prof["short_label"])
-		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		db.custom_minimum_size = Vector2(0, 48)
-		db.add_theme_font_size_override("font_size", 15)
-		db.pressed.connect(func() -> void:
-			save_manager.sand_density_profile = pid
-			save_manager.save_data()
-			_refresh_density_buttons()
-			sfx.play("tap_ok")
-		)
-		dens_row.add_child(db)
-		_density_buttons[pid] = db
-
-	_density_info_lbl = Label.new()
-	_density_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_density_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_density_info_lbl.add_theme_font_size_override("font_size", 13)
-	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
-	vb.add_child(_density_info_lbl)
-
-	vb.add_child(_make_setting_heading("map", "Estilo Visual del Escenario"))
-	var st_row: HBoxContainer = HBoxContainer.new()
-	st_row.add_theme_constant_override("separation", 8)
-	vb.add_child(st_row)
-	_style_buttons.clear()
-	for st_e: Array in [["3d_miniature", "Miniatura 3D"], ["pixel_art_prototype", "Pixel Art Premium"]]:
-		var sid: String = str(st_e[0])
-		var sbtn: Button = Button.new()
-		sbtn.text = str(st_e[1])
-		sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sbtn.custom_minimum_size = Vector2(0, 52)
-		sbtn.add_theme_font_size_override("font_size", 16)
-		sbtn.pressed.connect(func() -> void:
-			save_manager.visual_style = sid
-			save_manager.save_data()
-			_refresh_style_buttons()
-			sfx.play("tap_ok")
-		)
-		st_row.add_child(sbtn)
-		_style_buttons[sid] = sbtn
 
 	var reset_btn: Button = Button.new()
 	reset_btn.text = "Reiniciar progreso de niveles"

@@ -196,13 +196,40 @@ func _is_point_in_scroll(global_pt: Vector2) -> bool:
 	var rect: Rect2 = target_scroll.get_global_rect()
 	if not rect.has_point(global_pt):
 		return false
-	# Ensure another visible sibling overlay above our root ancestor isn't covering this scroll
-	var hovered: Control = target_scroll.get_viewport().gui_get_hovered_control()
-	if hovered != null and hovered != target_scroll and not target_scroll.is_ancestor_of(hovered):
-		# Only block if hovered control is actually opaque/interactive (not a passive overlay)
-		if hovered.mouse_filter == Control.MOUSE_FILTER_STOP:
-			return false
+	# Walk ancestors up to the scene root and check if any later-drawn visible sibling overlay
+	# (such as a modal backdrop or full-size postcard zoom viewer) covers this touch point.
+	# IMPORTANT: Never rely on gui_get_hovered_control() here because Android touch screens
+	# do not maintain mouse hover state and can leave stale controls hovered outside the scroll!
+	var cur: Node = target_scroll
+	while cur != null:
+		var parent: Node = cur.get_parent()
+		if parent == null or parent is Window:
+			break
+		var my_idx: int = cur.get_index()
+		var my_z: int = (cur as CanvasItem).z_index if cur is CanvasItem else 0
+		for sib: Node in parent.get_children():
+			if sib == cur or not (sib is Control):
+				continue
+			var sc: Control = sib as Control
+			if not sc.visible:
+				continue
+			var is_above: bool = (sc.z_index > my_z) or (sc.z_index == my_z and sc.get_index() > my_idx)
+			if is_above and sc.get_global_rect().has_point(global_pt):
+				if _subtree_blocks_point(sc, global_pt):
+					return false
+		cur = parent
 	return true
+
+
+func _subtree_blocks_point(node: Control, global_pt: Vector2) -> bool:
+	if not node.visible or not node.get_global_rect().has_point(global_pt):
+		return false
+	if node.mouse_filter == Control.MOUSE_FILTER_STOP:
+		return true
+	for ch: Node in node.get_children():
+		if ch is Control and _subtree_blocks_point(ch as Control, global_pt):
+			return true
+	return false
 
 
 func _begin_pointer(pos: Vector2, ptr_id: int, is_touch: bool) -> void:
