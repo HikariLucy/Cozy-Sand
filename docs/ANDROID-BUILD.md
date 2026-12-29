@@ -185,3 +185,29 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m4-debug.apk
 ```
+
+---
+
+## 11. Compilación Android en M5 (`0.6.0-m5`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m5-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand` (conservado; firma debug idéntica para actualización directa sobre `0.3.0-m2` / `0.4.1-m3` / `0.5.0-m4` preservando `SaveManager` v2)
+- **Versión:** `0.6.0-m5` (`versionCode=7`)
+- **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100% offline) • Orientación vertical (`handheld/orientation=1`) • `gl_compatibility`
+- **Exclusión de herramientas internas (`exclude_filter`):** `tests/*,tools/*,docs/*,*.md,scenes/tools/*,scripts/tools/*,scenes/playground/*,scripts/solver/*` (la APK final de Camila excluye editor visual interno, solver y laboratorios de desarrollo)
+- **Tamaño:** `33,86 MB` (`35.509.702 bytes`)
+- **SHA256:** `7E4552BC0C4F8464EFC2C4A53B9DE7B54FC1E99F8F5D96187F42B63EF780187B`
+- **GitHub Pre-release:** https://github.com/HikariLucy/Cozy-Sand/releases/tag/v0.6.0-m5
+- **Validación física:** **Pendiente** (`adb devices -l` no detectó ningún teléfono conectado durante el cierre de M5).
+
+### Comando de exportación M5 (PowerShell)
+```powershell
+New-Item -ItemType Directory -Force -Path build\android | Out-Null
+& "C:\Users\FGS\Tools\godot-4.8-stable\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m5-debug.apk"
+```
+
+### Actualización por ADB conservando progreso y postales
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices -l
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m5-debug.apk
+```

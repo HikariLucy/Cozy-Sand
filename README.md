@@ -4,27 +4,32 @@
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado actual:** `main` consolidado en **M0–M3 + Hotfix Tráfico (`v0.4.1-m3`)**; **M4 — Level Intelligence, Editor & Solver** completo en PR #5 (`feat/m4-level-intelligence`, Pre-release **`v0.5.0-m4`**) con **20 niveles originales verificados** (*Playa de las Cerezas* `1–10` + *Bosque de las Luciérnagas* `11–20`), **4 postales originales de Camila**, formato Schema v2, solucionador real (`PuzzleSolver`), analizador de dificultad, editor visual interno, generador asistido y **`484/484` aserciones headless PASS (`0` colisiones en `64.656` ticks auditados)**.
+> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M5 — Visual Experience & Themed Destinations** completo en PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.6.0-m5`**) con dirección artística kawaii artesanal, tipografía redondeada **Fredoka** (SIL OFL 1.1), vehículos miniatura 3D renovados, shader granular táctil GPU, arquitectura reutilizable de 10 destinos (*Playa de las Cerezas* `1–10` y *Bosque de las Luciérnagas* `11–20` jugables + 8 perfiles visuales preparados), Diario de Viaje de Camila, **app 100% limpia sin opciones Dev/Editor**, **`559/559` aserciones headless PASS** y **`0` colisiones en `24.618` ticks auditados**.
 
 ---
 
-## Capturas Reales (`main` — `v0.4.1-m3`)
+## Capturas Reales (M5 — `v0.6.0-m5`)
 
-| Menú Principal con Camila | Partida Pulida y Tránsito sin Colisiones | Calibración Cromática Antes/Después | Diario de Recuerdos de Camila |
+| Diario de Viaje (Playa) | Diario de Viaje (Bosque) | Playa de las Cerezas (L01) | Bosque de las Luciérnagas (L11) |
 | :---: | :---: | :---: | :---: |
-| ![Menú Principal](docs/reports/evidence/m3/03_menu_updated_m3.png) | ![Tránsito sin Colisiones](docs/reports/evidence/m3/15_traffic_long_bus_clear.png) | ![Calibración Cromática](docs/reports/evidence/m3/01_color_calibration_before_after.png) | ![Diario de Camila](docs/reports/evidence/m3/06_memories_gallery_unlocked.png) |
+| ![Menú Playa](docs/reports/evidence/m5/after_01_menu_beach.png) | ![Menú Bosque](docs/reports/evidence/m5/after_02_menu_forest.png) | ![Playa L01](docs/reports/evidence/m5/after_05_beach_l01.png) | ![Bosque L11](docs/reports/evidence/m5/after_06_forest_l11.png) |
+
+| Recolección Granular Activa (L15) | Miniaturas 3D (L05 — 30 veh.) | Mapa de 10 Destinos | Victoria con Camila y Recuerdo |
+| :---: | :---: | :---: | :---: |
+| ![Recolección L15](docs/reports/evidence/m5/after_07_gameplay_collecting.png) | ![Vehículos L05](docs/reports/evidence/m5/after_08_vehicles_showcase.png) | ![Mapa 10 Destinos](docs/reports/evidence/m5/after_03_destinations_10.png) | ![Victoria](docs/reports/evidence/m5/after_09_victory.png) |
 
 ---
 
 ## Qué es Cozy Sand (y qué NO es)
 
 - **Es** un videojuego de rompecabezas estratégico que combina:
-  - Estacionamientos irregulares con vehículos 3D estilizados (autos pequeños, minibuses y buses largos) en 8 orientaciones con flechas direccionales y bloqueos físicos reales.
+  - Estacionamientos irregulares con miniaturas 3D coleccionables (autos compactos, minibuses retro y buses turísticos de 6 ruedas) en 8 orientaciones con flechas direccionales y bloqueos físicos reales.
   - Una estación *drive-through* con **5 espacios de espera** y control de tráfico determinista sin colisiones ni interbloqueos.
-  - Ilustraciones formadas por miles de partículas individuales de arena que caen por gravedad y revelan nuevos colores al ser recolectadas desde la base accesible.
+  - Ilustraciones formadas por miles de partículas individuales de arena que caen por gravedad con textura granular en GPU y revelan nuevos colores al ser recolectadas desde la base accesible.
   - Condición auténtica de derrota al saturar los 5 espacios con vehículos cuyos colores no son accesibles (estrictamente separada de fallos técnicos de tráfico).
+  - Un viaje visual protagonizado por **Camila** a través de 10 destinos temáticos con postales coleccionables desbloqueables exclusivamente jugando.
   - Un futuro modo secundario independiente **Garage Challenge** (documentado en `docs/GARAGE-CHALLENGE.md`, planificado para M9).
-- **NO es** un sandbox libre de dibujo ni un simulador genérico de partículas.
+- **NO es** un sandbox libre de dibujo, un simulador genérico de partículas ni un modo creativo de usuario.
 
 ---
 
@@ -32,9 +37,9 @@
 
 - Sin publicidad, sin micropagos, sin monetización agresiva ni vidas o temporizadores artificiales.
 - Funcionamiento **100% offline** (`permissions/internet=false`) con guardado local seguro (`SaveManager` v2 con migración automática y respaldo `.bak`).
-- Orientación vertical (`720 × 1280` lógico con adaptación responsive y *safe areas*) y controles táctiles.
-- Rompecabezas estratégicos verificados con soluciones y trampas de derrota reales (nunca resolubles pulsando al azar).
-- Código, arte, efectos de sonido y niveles originales o con licencias compatibles documentadas.
+- Orientación vertical (`720 × 1280` lógico con adaptación responsive hasta `20:9` / Xiaomi `1220×2712` y *safe areas*) y controles táctiles.
+- Rompecabezas estratégicos verificados como archivos fijos y versionados con soluciones reales comprobadas en `PuzzleSession` (sin generación procedural en partida ni botones de desarrollo visibles para el jugador).
+- Código, arte, tipografía, efectos de sonido y niveles originales o con licencias compatibles documentadas.
 
 ---
 
@@ -42,25 +47,26 @@
 
 - **Motor:** Godot `4.8-stable` (GDScript con tipado estático estricto).
 - **Renderizador:** `gl_compatibility` (OpenGL ES 3.0 en Android / OpenGL 3.3 en escritorio).
-- **Simulación granular:** Autómata celular 2D sobre `PackedByteArray` con *dirty chunks* `16×16`, shader GPU Dual-R8 y extracción selectiva desacoplada de la capa visual (nunca un `RigidBody2D` por grano).
+- **Tipografía:** `Fredoka-Variable.ttf` (SIL Open Font License 1.1, ver `assets/fonts/OFL-Fredoka.txt`).
+- **Simulación granular:** Autómata celular 2D sobre `PackedByteArray` con *dirty chunks* `16×16`, shader GPU Dual-R8 con micro-bisel por grano y brillos de cuarzo deterministas, y extracción selectiva desacoplada de la capa visual.
 - **Motor de puzzles y tráfico 3D:** Vehículos estilizados consolidados en `ArrayMesh` multi-superficie en caché, cámara ortográfica (`SubViewport`), detección SAT OBB barrida, prioridad monótona 1D en anillo perimetral y exclusión mutua en bulevar de salida.
 - **Pruebas automatizadas:** Runner headless propio (`godot --headless`) sin dependencias externas.
 
-### Abrir y probar desde `main`
+### Abrir y probar localmente
 
 **Windows (PowerShell):**
 ```powershell
 # Abrir juego / editor
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --path .
 
-# Suite completa de pruebas headless (378/378 aserciones)
+# Suite completa de pruebas headless (559/559 aserciones en 9 suites)
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
 
-# Verificador de soluciones y trampas de derrota de los 10 niveles
-& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/verify_levels.gd
-
-# Auditoría continua de colisiones (10 niveles) y auditoría de estrés (1.120 simulaciones)
+# Auditoría continua de colisiones sobre los 20 niveles (0 colisiones)
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/audit_traffic_collisions.gd
+
+# Verificador de soluciones y auditoría de estrés de tráfico
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/verify_levels.gd
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/stress_test_traffic.gd
 ```
 
@@ -68,18 +74,18 @@
 ```bash
 godot --path .
 godot --headless --path . --script res://tests/run_tests.gd
-godot --headless --path . --script res://tools/verify_levels.gd
+godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 ```
 
 ---
 
 ## Instalación en Android
 
-### Opción 1 — Descargar la GitHub Release (`v0.4.1-m3`)
-1. Descarga `cozy-sand-m3-hotfix-0.4.1-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `arm64-v8a`, `100% offline`).
-2. Instala actualizando sin borrar datos (conserva el progreso anterior migrando automáticamente `v1 → v2`):
+### Opción 1 — Descargar la GitHub Pre-release (`v0.6.0-m5`)
+1. Descarga `cozy-sand-m5-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
+2. Instala actualizando sin borrar datos (conserva todo el progreso y las postales existentes):
    ```powershell
-   adb install -r cozy-sand-m3-hotfix-0.4.1-debug.apk
+   adb install -r cozy-sand-m5-debug.apk
    ```
    *(O ábrelo directamente desde la app **Archivos** del teléfono.)*
 
@@ -87,7 +93,7 @@ godot --headless --path . --script res://tools/verify_levels.gd
 Consulta [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md):
 ```powershell
 New-Item -ItemType Directory -Force -Path build\android | Out-Null
-& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m3-hotfix-0.4.1-debug.apk"
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m5-debug.apk"
 ```
 
 ---
@@ -100,8 +106,8 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M1** | Granular Physics | **Integrado en `main`** (PR #2) |
 | **M2** | Vehicle Puzzle & Vertical Slice | **Integrado en `main`** (PR #3 • Release `v0.3.0-m2`) |
 | **M3** | Gameplay Refinement & Journey Foundations + Hotfix Tráfico | **Integrado en `main`** (PR #4 • Release `v0.4.1-m3`) |
-| **M4** | Level Intelligence, Editor & Solver | **Completado en PR #5** (Pre-release `v0.5.0-m4`) |
-| **M5** | Visual Experience & Themed Destinations | Planificado |
+| **M4** | Level Intelligence, Editor & Solver | **Integrado en `main`** (PR #5 • `eb87509` • Release `v0.5.0-m4`) |
+| **M5** | Visual Experience & Themed Destinations | **Completado en PR #6** (Pre-release `v0.6.0-m5` — En auditoría) |
 | **M6** | ASMR & Audio | Planificado |
 | **M7** | Arcade Campaign — 100 niveles | Planificado |
 | **M8** | Rewards, Memories & Progression | Planificado |
@@ -112,18 +118,13 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 
 ## Documentación Técnica
 
-- [AGENTS.md](AGENTS.md) — Reglas permanentes de ingeniería, flujo de ramas, integración en `main` y releases.
+- [AGENTS.md](AGENTS.md) — Reglas permanentes de ingeniería, autoría interna de niveles, flujo de ramas y releases.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — Roadmap oficial detallado M0–M10.
 - [docs/STATUS.md](docs/STATUS.md) — Estado vivo del repositorio, PRs, pruebas y bloqueos.
 - [docs/GAME-DESIGN.md](docs/GAME-DESIGN.md) — Diseño de juego, bucle principal y reglas estratégicas.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arquitectura modular y separación de capas.
 - [docs/PHYSICS-DESIGN.md](docs/PHYSICS-DESIGN.md) — Simulación granular 2D, *dirty chunks* y render GPU.
-- [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md) — Dirección artística *Cozy Sand Summer*.
-- [docs/LEVEL-DESIGN.md](docs/LEVEL-DESIGN.md) — Principios de diseño y verificación de niveles.
-- [docs/SOLVER.md](docs/SOLVER.md) — Documentación técnica del solucionador automatizado real (`PuzzleSolver`).
-- [docs/EDITOR-MANUAL.md](docs/EDITOR-MANUAL.md) — Manual del editor visual interno de niveles (importador PNG, dependencias, solver y reproducción).
-- [docs/DIFFICULTY-REPORT.md](docs/DIFFICULTY-REPORT.md) — Informe de dificultad estratégica de los 20 niveles (`JSON`/`CSV`).
-- [docs/GARAGE-CHALLENGE.md](docs/GARAGE-CHALLENGE.md) — Especificación arquitectónica del futuro modo *Garage Challenge* (M9).
-- [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Exportación, instalación y registro de compilaciones Android.
-- [docs/TESTING.md](docs/TESTING.md) — Estrategia de pruebas automatizadas headless y benchmarks.
-- Informes de auditoría: [M0.md](docs/reports/M0.md) | [M1.md](docs/reports/M1.md) | [M2.md](docs/reports/M2.md) | [M3.md](docs/reports/M3.md) | [M3-HOTFIX.md](docs/reports/M3-HOTFIX.md) | [M4.md](docs/reports/M4.md).
+- [docs/SOLVER.md](docs/SOLVER.md) — Solucionador automatizado real (`PuzzleSolver`) y solidez matemática.
+- [docs/LEVEL-EDITOR.md](docs/LEVEL-EDITOR.md) — Manual del editor interno de desarrollo (M4).
+- [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Guía de compilación, exclusiones y registro de APKs Android.
+- [docs/reports/M5.md](docs/reports/M5.md) — Informe técnico y visual de auditoría M5.

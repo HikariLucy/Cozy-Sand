@@ -16,6 +16,10 @@ Este documento define las normas obligatorias para cualquier agente o colaborado
 - Funcionamiento 100% offline con guardado local.
 - Orientación vertical (resolución lógica base `720 × 1280`), controles táctiles, adaptación a múltiples relaciones de aspecto y *safe areas*.
 - Puzzles estratégicos reales: nunca permitir niveles que se resuelvan tocando vehículos al azar.
+- **Autoría interna de niveles y pureza de la app para Camila (vigente desde M5):**
+  - El editor visual (`scenes/tools/`), solucionador (`scripts/solver/`), validador, generador asistido y laboratorios técnicos (`scenes/playground/`) son **herramientas internas de desarrollo** utilizadas por Antigravity; permanecen en el repositorio, pero **nunca** deben exponerse mediante botones `Dev` ni accesos desde Ajustes o Menú en la experiencia de juego.
+  - Excluir dichas herramientas internas de las exportaciones Android de distribución mediante `exclude_filter` en `export_presets.cfg`.
+  - No incluir modo creativo ni generación procedural en tiempo de ejecución: todos los niveles publicados son archivos fijos, versionados y verificados contra `PuzzleSession` real.
 - Todo contenido (código, arte, audio, niveles) debe ser original o tener licencias compatibles y documentadas.
 
 ## 3. Reglas tecnológicas
