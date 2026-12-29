@@ -1,0 +1,236 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sunny_palm",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l6_str_car1",
+			"l6_str_car2",
+			"l6_sky_car2",
+			"l6_mnt_car2",
+			"l6_mnt_car3"
+		]
+	],
+	"destination_id": "dest_01_cherry_beach",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Palmera al Sol",
+	"level_id": "level_06_sunny_palm",
+	"level_index": 6,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026406,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_06"
+	},
+	"schema_version": 2,
+	"subtitle": "Cruces tácticos • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 880,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l6_lem_bus1",
+			"pos": [
+				-2.5,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 627,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l6_sky_mini1",
+			"pos": [
+				2.2,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 164,
+			"color": 1,
+			"dir_key": "NW",
+			"id": "l6_str_car1",
+			"pos": [
+				-5.0,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 393,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l6_pch_mini1",
+			"pos": [
+				-2.3,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 309,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l6_lem_car2",
+			"pos": [
+				0.0,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 666,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l6_mnt_mini1",
+			"pos": [
+				2.2,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 163,
+			"color": 1,
+			"dir_key": "NE",
+			"id": "l6_str_car2",
+			"pos": [
+				4.9,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 339,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l6_sky_car2",
+			"pos": [
+				-4.6,
+				2.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 966,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l6_sky_bus3",
+			"pos": [
+				-0.3,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 360,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l6_mnt_car2",
+			"pos": [
+				4.4,
+				2.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 213,
+			"color": 6,
+			"dir_key": "SW",
+			"id": "l6_pch_car2",
+			"pos": [
+				-4.6,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 571,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l6_lem_mini3",
+			"pos": [
+				-1.9,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 627,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l6_sky_mini4",
+			"pos": [
+				0.4,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 361,
+			"color": 4,
+			"dir_key": "SE",
+			"id": "l6_mnt_car3",
+			"pos": [
+				3.25,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 606,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l6_pch_bus3",
+			"pos": [
+				-2.2,
+				7.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 628,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l6_sky_mini5",
+			"pos": [
+				2.6,
+				7.5
+			],
+			"type": 1
+		}
+	],
+	"verified_solutions": [
+		[
+			"l6_lem_bus1",
+			"l6_sky_mini1",
+			"l6_mnt_car2",
+			"l6_pch_bus3",
+			"l6_str_car1",
+			"l6_lem_car2",
+			"l6_pch_mini1",
+			"l6_sky_bus3",
+			"l6_lem_mini3",
+			"l6_mnt_mini1",
+			"l6_sky_mini5",
+			"l6_str_car2",
+			"l6_pch_car2",
+			"l6_sky_mini4",
+			"l6_mnt_car3",
+			"l6_sky_car2"
+		]
+	]
+}

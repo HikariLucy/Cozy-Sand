@@ -1,0 +1,281 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "forest_fireflies",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l17_c6_06",
+			"l17_c5_15",
+			"l17_c5_10",
+			"l17_c2_07",
+			"l17_c5_17"
+		]
+	],
+	"destination_id": "dest_02_firefly_forest",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.61,
+			"avg_station_pressure": 3.11,
+			"color_anticipation_ratio": 0.111,
+			"dependency_edges": 9,
+			"diagonal_ratio": 0.222,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 9,
+			"initially_blocked_ratio": 0.5,
+			"max_dependency_depth": 2,
+			"orientation_count": 7,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 10,
+			"random_trials": 10,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 62.1,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 18
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Luciérnagas",
+	"level_id": "level_17_fireflies",
+	"level_index": 17,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026417,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_17"
+	},
+	"schema_version": 2,
+	"subtitle": "Bosque • 19 vehículos",
+	"vehicles": [
+		{
+			"capacity": 557,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l17_c4_01",
+			"pos": [
+				-4.85,
+				-1.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 557,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l17_c4_02",
+			"pos": [
+				1.25,
+				3.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 397,
+			"color": 6,
+			"dir_key": "NE",
+			"id": "l17_c6_03",
+			"pos": [
+				5.0,
+				-1.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 618,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l17_c2_04",
+			"pos": [
+				4.55,
+				4.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 900,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l17_c5_05",
+			"pos": [
+				-4.85,
+				4.75
+			],
+			"type": 2
+		},
+		{
+			"capacity": 257,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l17_c6_06",
+			"pos": [
+				-4.85,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 401,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l17_c2_07",
+			"pos": [
+				3.25,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 584,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l17_c5_08",
+			"pos": [
+				0.15,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 584,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l17_c5_09",
+			"pos": [
+				-2.25,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 584,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l17_c5_10",
+			"pos": [
+				4.9,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 461,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l17_c3_11",
+			"pos": [
+				-0.1,
+				4.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 196,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l17_c4_12",
+			"pos": [
+				2.35,
+				0.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 196,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l17_c4_13",
+			"pos": [
+				-5.0,
+				2.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 316,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l17_c5_14",
+			"pos": [
+				-2.25,
+				4.75
+			],
+			"type": 0
+		},
+		{
+			"capacity": 316,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l17_c5_15",
+			"pos": [
+				0.05,
+				0.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 316,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l17_c5_16",
+			"pos": [
+				2.35,
+				-2.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 316,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l17_c5_17",
+			"pos": [
+				-2.35,
+				0.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 317,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l17_c5_18",
+			"pos": [
+				-3.15,
+				7.0
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l17_c4_01",
+			"l17_c5_18",
+			"l17_c6_03",
+			"l17_c4_12",
+			"l17_c5_08",
+			"l17_c4_02",
+			"l17_c2_04",
+			"l17_c3_11",
+			"l17_c5_05",
+			"l17_c2_07",
+			"l17_c4_13",
+			"l17_c5_09",
+			"l17_c5_10",
+			"l17_c6_06",
+			"l17_c5_14",
+			"l17_c5_15",
+			"l17_c5_16",
+			"l17_c5_17"
+		]
+	]
+}

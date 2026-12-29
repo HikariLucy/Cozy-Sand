@@ -149,3 +149,39 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m3-debug.apk
 ```
 *(El modificador `-r` actualiza la app conservando `user://cozy_sand_save.json` para que `SaveManager` migre automáticamente el progreso M2 a formato v2 con respaldo `.bak`.)*
+
+---
+
+## 9. Compilación Android en M3 Hotfix (`0.4.1-m3`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m3-hotfix-0.4.1-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand`
+- **Versión:** `0.4.1-m3` (`versionCode=5`)
+- **Tamaño:** `31,54 MB` (`33.070.141 bytes`)
+- **SHA256:** `148C903948AC020DC98EB170C261A16F93F6A8FEB94907015FE7FACE15095D56`
+- **GitHub Pre-release:** https://github.com/HikariLucy/Cozy-Sand/releases/tag/v0.4.1-m3 (URL pública verificada `HTTP 200 OK`)
+- **Validación física:** Pendiente (sin dispositivo conectado por ADB).
+
+---
+
+## 10. Compilación Android en M4 (`0.5.0-m4`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m4-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand` (conservado; actualización sin pérdida de datos sobre `0.3.0-m2` / `0.4.1-m3`)
+- **Versión:** `0.5.0-m4` (`versionCode=6`)
+- **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100% offline) • Orientación vertical (`handheld/orientation=1`) • `gl_compatibility`
+- **Tamaño:** `33,81 MB` (`35.453.616 bytes`)
+- **SHA256:** `3B42B23F5A403F7618C569944EC87F74BFDD920D2078031F3BAEAE8F6F04B8F9`
+- **GitHub Pre-release:** https://github.com/HikariLucy/Cozy-Sand/releases/tag/v0.5.0-m4
+- **Validación física:** Pendiente (`adb devices -l` no detectó ningún teléfono conectado durante el cierre de M4).
+
+### Comando de exportación M4 (PowerShell)
+```powershell
+New-Item -ItemType Directory -Force -Path build\android | Out-Null
+& "C:\Users\FGS\Tools\godot-4.8-stable\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m4-debug.apk"
+```
+
+### Actualización por ADB conservando datos
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m4-debug.apk
+```

@@ -1,0 +1,260 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "starfish_cove",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l7_str_car1",
+			"l7_pch_car2",
+			"l7_str_mini2",
+			"l7_sky_car4",
+			"l7_pch_car3"
+		]
+	],
+	"destination_id": "dest_01_cherry_beach",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Estrella de Mar",
+	"level_id": "level_07_starfish_cove",
+	"level_index": 7,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026407,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_07"
+	},
+	"schema_version": 2,
+	"subtitle": "Bloqueos diagonales • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 949,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l7_lem_bus1",
+			"pos": [
+				-2.6,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 679,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l7_mnt_bus1",
+			"pos": [
+				2.6,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 138,
+			"color": 1,
+			"dir_key": "NW",
+			"id": "l7_str_car1",
+			"pos": [
+				-5.2,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 730,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l7_sky_mini1",
+			"pos": [
+				-2.5,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 333,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l7_lem_car2",
+			"pos": [
+				0.0,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 219,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l7_pch_mini1",
+			"pos": [
+				2.5,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 118,
+			"color": 6,
+			"dir_key": "NE",
+			"id": "l7_pch_car2",
+			"pos": [
+				5.2,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 1125,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l7_sky_bus2",
+			"pos": [
+				-2.4,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 255,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l7_str_mini2",
+			"pos": [
+				2.4,
+				2.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 238,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l7_mnt_car2",
+			"pos": [
+				-5.2,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 616,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l7_lem_mini3",
+			"pos": [
+				-2.5,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 395,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l7_sky_car3",
+			"pos": [
+				0.0,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 255,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l7_str_mini3",
+			"pos": [
+				2.5,
+				5.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 395,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l7_sky_car4",
+			"pos": [
+				5.2,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 118,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l7_pch_car3",
+			"pos": [
+				-4.0,
+				8.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 440,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l7_mnt_mini3",
+			"pos": [
+				-1.4,
+				8.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 731,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l7_sky_mini5",
+			"pos": [
+				1.4,
+				8.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 139,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l7_str_car4",
+			"pos": [
+				4.0,
+				8.05
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l7_lem_bus1",
+			"l7_mnt_bus1",
+			"l7_sky_bus2",
+			"l7_str_mini2",
+			"l7_pch_car2",
+			"l7_lem_car2",
+			"l7_sky_mini1",
+			"l7_lem_mini3",
+			"l7_pch_mini1",
+			"l7_str_car4",
+			"l7_mnt_mini3",
+			"l7_str_mini3",
+			"l7_sky_mini5",
+			"l7_mnt_car2",
+			"l7_pch_car3",
+			"l7_str_car1",
+			"l7_sky_car3",
+			"l7_sky_car4"
+		]
+	]
+}

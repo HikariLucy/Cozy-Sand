@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "forest_owl",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l13_c5_06",
+			"l13_c3_12",
+			"l13_c2_03",
+			"l13_c2_13",
+			"l13_c5_07"
+		]
+	],
+	"destination_id": "dest_02_firefly_forest",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.8,
+			"avg_station_pressure": 3.13,
+			"color_anticipation_ratio": 0.2,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.067,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.467,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 3,
+			"random_defeats": 9,
+			"random_trials": 10,
+			"random_win_rate": 0.1,
+			"random_wins": 1,
+			"score": 59.4,
+			"tier": "Difícil",
+			"trap_gap": 0.9,
+			"vehicle_count": 15
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Búho",
+	"level_id": "level_13_owl",
+	"level_index": 13,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026413,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_13"
+	},
+	"schema_version": 2,
+	"subtitle": "Bosque • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 782,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l13_c4_01",
+			"pos": [
+				0.45,
+				2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 574,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l13_c6_02",
+			"pos": [
+				-3.65,
+				3.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 960,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l13_c2_03",
+			"pos": [
+				4.75,
+				0.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 508,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l13_c4_04",
+			"pos": [
+				3.15,
+				6.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 373,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l13_c6_05",
+			"pos": [
+				-0.05,
+				4.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 463,
+			"color": 5,
+			"dir_key": "NW",
+			"id": "l13_c5_06",
+			"pos": [
+				-4.95,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 463,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l13_c5_07",
+			"pos": [
+				0.0,
+				6.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 623,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l13_c2_08",
+			"pos": [
+				3.5,
+				3.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 623,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l13_c2_09",
+			"pos": [
+				2.6,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 623,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l13_c2_10",
+			"pos": [
+				-2.35,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 274,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l13_c4_11",
+			"pos": [
+				0.15,
+				0.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 596,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l13_c3_12",
+			"pos": [
+				-3.25,
+				7.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 337,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l13_c2_13",
+			"pos": [
+				4.8,
+				4.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 337,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l13_c2_14",
+			"pos": [
+				3.5,
+				1.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 337,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l13_c2_15",
+			"pos": [
+				-2.4,
+				-2.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l13_c4_04",
+			"l13_c2_03",
+			"l13_c4_11",
+			"l13_c2_14",
+			"l13_c2_08",
+			"l13_c4_01",
+			"l13_c6_02",
+			"l13_c5_06",
+			"l13_c6_05",
+			"l13_c3_12",
+			"l13_c2_13",
+			"l13_c2_15",
+			"l13_c5_07",
+			"l13_c2_09",
+			"l13_c2_10"
+		]
+	]
+}

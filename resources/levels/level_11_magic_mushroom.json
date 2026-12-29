@@ -1,0 +1,233 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "forest_magic_mushroom",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l11_c6_04",
+			"l11_c6_05",
+			"l11_c1_09",
+			"l11_c5_06",
+			"l11_c1_08"
+		]
+	],
+	"destination_id": "dest_02_firefly_forest",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.38,
+			"avg_station_pressure": 3.08,
+			"color_anticipation_ratio": 0.231,
+			"dependency_edges": 3,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 3,
+			"initially_blocked_ratio": 0.214,
+			"max_dependency_depth": 2,
+			"orientation_count": 4,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 10,
+			"random_trials": 10,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 58.4,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 14
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Hongo Mágico",
+	"level_id": "level_11_magic_mushroom",
+	"level_index": 11,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026411,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_11"
+	},
+	"schema_version": 2,
+	"subtitle": "Bosque • 14 vehículos",
+	"vehicles": [
+		{
+			"capacity": 781,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l11_c4_01",
+			"pos": [
+				-4.85,
+				-1.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1058,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l11_c5_02",
+			"pos": [
+				4.65,
+				4.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 507,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l11_c4_03",
+			"pos": [
+				-2.4,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 459,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l11_c6_04",
+			"pos": [
+				3.3,
+				6.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 459,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l11_c6_05",
+			"pos": [
+				-0.15,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 687,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l11_c5_06",
+			"pos": [
+				-4.65,
+				4.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 687,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l11_c5_07",
+			"pos": [
+				2.45,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 536,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l11_c1_08",
+			"pos": [
+				2.5,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 535,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l11_c1_09",
+			"pos": [
+				-3.7,
+				1.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 273,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l11_c4_10",
+			"pos": [
+				0.4,
+				2.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 779,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l11_c3_11",
+			"pos": [
+				2.3,
+				-2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 371,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l11_c5_12",
+			"pos": [
+				-3.0,
+				6.95
+			],
+			"type": 0
+		},
+		{
+			"capacity": 371,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l11_c5_13",
+			"pos": [
+				-2.35,
+				0.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 370,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l11_c5_14",
+			"pos": [
+				4.8,
+				2.4
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l11_c4_01",
+			"l11_c5_12",
+			"l11_c4_03",
+			"l11_c6_04",
+			"l11_c3_11",
+			"l11_c5_02",
+			"l11_c1_08",
+			"l11_c5_06",
+			"l11_c1_09",
+			"l11_c5_07",
+			"l11_c5_13",
+			"l11_c6_05",
+			"l11_c5_14",
+			"l11_c4_10"
+		]
+	]
+}

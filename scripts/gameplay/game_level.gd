@@ -85,7 +85,7 @@ func _ready() -> void:
 	renderer.show_outlet_gate = false
 
 	_build_ui()
-	AppConfig.apply_safe_area_margins(_margin, 12)
+	AppConfig.apply_safe_area_margins(_margin, 8)
 
 	load_level(selected_level_number)
 
@@ -187,7 +187,7 @@ func _build_ui() -> void:
 	add_child(_margin)
 
 	var main_vbox: VBoxContainer = VBoxContainer.new()
-	main_vbox.add_theme_constant_override("separation", 8)
+	main_vbox.add_theme_constant_override("separation", 5)
 	_margin.add_child(main_vbox)
 
 	# --- TOP BAR (Clean Mobile Icons, Zero Awkward Abbreviations, Safe-Area Aware) ---
@@ -293,10 +293,10 @@ func _build_ui() -> void:
 	frame_style.shadow_color = Color(0.14, 0.08, 0.02, 0.34)
 	frame_style.shadow_size = 10
 	frame_style.shadow_offset = Vector2(0.0, 5.0)
-	frame_style.content_margin_left = 10
-	frame_style.content_margin_right = 10
-	frame_style.content_margin_top = 10
-	frame_style.content_margin_bottom = 10
+	frame_style.content_margin_left = 7
+	frame_style.content_margin_right = 7
+	frame_style.content_margin_top = 7
+	frame_style.content_margin_bottom = 7
 	_sand_frame_panel.add_theme_stylebox_override("panel", frame_style)
 	sand_center.add_child(_sand_frame_panel)
 
@@ -314,7 +314,7 @@ func _build_ui() -> void:
 	_sand_frame_panel.add_child(inner_tray)
 
 	_sand_rect = TextureRect.new()
-	_sand_rect.custom_minimum_size = Vector2(376, 376)
+	_sand_rect.custom_minimum_size = Vector2(416, 416)
 	_sand_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sand_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_sand_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -493,19 +493,21 @@ func _rebuild_3d_environment() -> void:
 	var lot_h: float = bounds.size.y
 	var road_w: float = 1.65
 
-	# 1. Rich Turquoise Ocean Plane (calibrated albedo for gl_compatibility directional + ambient light)
-	_add_3d_box(_env_root, Vector3(72.0, 0.1, 72.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#1597AA"), 0.40), false)
+	var is_forest: bool = _current_level_num >= 11
 
-	# 2. Soft Ocean Foam Shoreline Band
+	# 1. Rich Turquoise Ocean (Beach) or Twilight Moss Glade (Bosque de las Luciérnagas)
+	_add_3d_box(_env_root, Vector3(72.0, 0.1, 72.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#2D6B59") if is_forest else Color("#1597AA"), 0.55 if is_forest else 0.40), false)
+
+	# 2. Soft Ocean Foam Shoreline (Beach) or Mossy Meadow Rim (Forest)
 	var island_w: float = maxf((perim_r - perim_l) + 5.2, 22.0)
 	var island_top: float = PuzzleSession.DEPART_ROAD_Z - 1.45
 	var island_bot: float = perim_b + 2.4
 	var island_h: float = island_bot - island_top
 	var island_cz: float = (island_top + island_bot) * 0.5
-	_add_3d_box(_env_root, Vector3(island_w + 1.5, 0.12, island_h + 1.5), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#B2E8EE"), 0.62), false)
+	_add_3d_box(_env_root, Vector3(island_w + 1.5, 0.12, island_h + 1.5), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#549C75") if is_forest else Color("#B2E8EE"), 0.78 if is_forest else 0.62), false)
 
-	# 3. Warm Golden Tropical Beach Sand Island
-	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(Color("#D6AE66"), 0.92), false)
+	# 3. Warm Golden Tropical Beach Sand Island (Beach) or Sunlit Forest Clearing (Forest)
+	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(Color("#88B872") if is_forest else Color("#D6AE66"), 0.92), false)
 
 	# 4. One-Way Clockwise Perimeter Boardwalk + Dedicated Drive-Through Departure Boulevard
 	var road_mat: StandardMaterial3D = _mat(Color("#6F645B"), 0.90)
@@ -713,24 +715,24 @@ func _frame_camera_to_level() -> void:
 	if _camera == null or session == null:
 		return
 	var perim: Rect2 = session.get_perimeter_rect()
-	var min_x: float = perim.position.x - 1.2
-	var max_x: float = perim.position.x + perim.size.x + 1.2
-	var min_z: float = PuzzleSession.DEPART_ROAD_Z - 1.4
-	var max_z: float = perim.position.y + perim.size.y + 1.2
+	var min_x: float = perim.position.x - 0.85
+	var max_x: float = perim.position.x + perim.size.x + 0.85
+	var min_z: float = PuzzleSession.DEPART_ROAD_Z - 1.15
+	var max_z: float = perim.position.y + perim.size.y + 0.95
 
 	var cx: float = (min_x + max_x) * 0.5
 	var cz: float = (min_z + max_z) * 0.5
 	var world_w: float = max_x - min_x
 	var world_h: float = max_z - min_z
 
-	var vp_size: Vector2 = _viewport_container.size if _viewport_container != null else Vector2(688.0, 740.0)
+	var vp_size: Vector2 = _viewport_container.size if _viewport_container != null else Vector2(696.0, 720.0)
 	if vp_size.x < 10.0 or vp_size.y < 10.0:
-		vp_size = Vector2(688.0, 740.0)
+		vp_size = Vector2(696.0, 720.0)
 	var aspect: float = vp_size.x / vp_size.y
 
-	# With camera pitch ~62 degrees, vertical projection foreshortens Z by ~sin(62 deg) ≈ 0.883
-	var needed_h: float = world_h * 0.90 + 1.6
-	var needed_h_from_w: float = (world_w + 1.4) / maxf(0.45, aspect)
+	# Tight vertical framing maximizing vehicle tap targets on mobile portrait screens
+	var needed_h: float = world_h * 0.88 + 1.05
+	var needed_h_from_w: float = (world_w + 0.95) / maxf(0.45, aspect)
 	_camera.size = maxf(needed_h, needed_h_from_w)
 	_camera.position = Vector3(cx, 20.0, cz + 10.6)
 	_camera.look_at(Vector3(cx, 0.0, cz), Vector3.UP)

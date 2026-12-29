@@ -21,6 +21,18 @@ const ARTWORK_TROPICAL_SAILBOAT: String = "tropical_sailboat"
 const ARTWORK_PINEAPPLE_JUICE: String = "pineapple_juice"
 const ARTWORK_SUNSET_FAREWELL: String = "sunset_farewell"
 
+# M4 Playable Campaign Artworks — Destination 2: Bosque de las Luciérnagas (Levels 11-20)
+const ARTWORK_MAGIC_MUSHROOM: String = "forest_magic_mushroom"
+const ARTWORK_BUTTERFLY: String = "forest_butterfly"
+const ARTWORK_OWL: String = "forest_owl"
+const ARTWORK_WILDFLOWERS: String = "forest_wildflowers"
+const ARTWORK_AUTUMN_LEAVES: String = "forest_autumn_leaves"
+const ARTWORK_FOREST_CABIN: String = "forest_cabin"
+const ARTWORK_FIREFLIES: String = "forest_fireflies"
+const ARTWORK_FOX: String = "forest_fox"
+const ARTWORK_FOREST_TEAPOT: String = "forest_teapot"
+const ARTWORK_MOON_TREES: String = "forest_moon_trees"
+
 
 static func get_m1_artwork_catalog() -> Array[Dictionary]:
 	return [
@@ -58,6 +70,26 @@ static func populate_by_key(sim: SandSimulation, key: String, p_seed: int = 2026
 			populate_pineapple_juice(sim, p_seed)
 		ARTWORK_SUNSET_FAREWELL:
 			populate_sunset_farewell(sim, p_seed)
+		ARTWORK_MAGIC_MUSHROOM:
+			populate_magic_mushroom(sim, p_seed)
+		ARTWORK_BUTTERFLY:
+			populate_butterfly(sim, p_seed)
+		ARTWORK_OWL:
+			populate_owl(sim, p_seed)
+		ARTWORK_WILDFLOWERS:
+			populate_wildflowers(sim, p_seed)
+		ARTWORK_AUTUMN_LEAVES:
+			populate_autumn_leaves(sim, p_seed)
+		ARTWORK_FOREST_CABIN:
+			populate_forest_cabin(sim, p_seed)
+		ARTWORK_FIREFLIES:
+			populate_fireflies(sim, p_seed)
+		ARTWORK_FOX:
+			populate_fox(sim, p_seed)
+		ARTWORK_FOREST_TEAPOT:
+			populate_forest_teapot(sim, p_seed)
+		ARTWORK_MOON_TREES:
+			populate_moon_trees(sim, p_seed)
 		_:
 			populate_pastel_sundae(sim, p_seed)
 
@@ -539,6 +571,446 @@ static func populate_sunset_farewell(sim: SandSimulation, p_seed: int = 2026410)
 					cid = AppConfig.COLOR_MINT
 			if ny >= 0.42 and ny <= 0.84 and (absf(nx - 0.10) < 0.032 or absf(nx - 0.90) < 0.032):
 				cid = AppConfig.COLOR_MINT
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_magic_mushroom(sim: SandSimulation, p_seed: int = 2026411) -> void:
+	## Level 11 — Hongo Mágico (5 colors: Mint, Peach, Strawberry, Lemon, Lavender).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_LAVENDER
+			if ny >= 0.78 + 0.02 * sin(nx * PI * 4.0):
+				cid = AppConfig.COLOR_MINT
+			elif ny >= 0.68:
+				cid = AppConfig.COLOR_PEACH
+			# Glowing fireflies in dusk sky
+			for ff: Vector2 in [Vector2(0.18, 0.24), Vector2(0.82, 0.22), Vector2(0.16, 0.50), Vector2(0.84, 0.48)]:
+				if Vector2(nx - ff.x, ny - ff.y).length() < 0.028:
+					cid = AppConfig.COLOR_LEMON
+			# Plump mushroom stem (Peach/Lemon)
+			if ny >= 0.48 and ny <= 0.84:
+				var st_w: float = lerpf(0.10, 0.145, (ny - 0.48) / 0.36)
+				if absf(nx - 0.50) <= st_w:
+					cid = AppConfig.COLOR_LEMON if absf(nx - 0.50) <= st_w * 0.60 else AppConfig.COLOR_PEACH
+			# Classic rounded red mushroom cap with golden spots
+			var cap_dx: float = (nx - 0.50) / 0.34
+			var cap_dy: float = (ny - 0.50) / 0.25
+			if ny <= 0.52 and (cap_dx * cap_dx + cap_dy * cap_dy <= 1.0):
+				cid = AppConfig.COLOR_STRAWBERRY
+				for sp: Vector2 in [Vector2(0.36, 0.40), Vector2(0.50, 0.32), Vector2(0.64, 0.41), Vector2(0.45, 0.46), Vector2(0.57, 0.46)]:
+					if Vector2(nx - sp.x, ny - sp.y).length() < 0.042:
+						cid = AppConfig.COLOR_LEMON
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_butterfly(sim: SandSimulation, p_seed: int = 2026412) -> void:
+	## Level 12 — Mariposa (5 colors: Mint, Sky, Lavender, Strawberry, Lemon).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_SKY
+			if ny >= 0.78:
+				cid = AppConfig.COLOR_MINT
+			var mx: float = absf(nx - 0.50)
+			# Upper & lower symmetrical wings
+			var uw: float = ((mx - 0.20) * (mx - 0.20)) / (0.20 * 0.20) + ((ny - 0.38) * (ny - 0.38)) / (0.17 * 0.17)
+			var lw: float = ((mx - 0.16) * (mx - 0.16)) / (0.15 * 0.15) + ((ny - 0.60) * (ny - 0.60)) / (0.14 * 0.14)
+			if uw <= 1.0:
+				cid = AppConfig.COLOR_STRAWBERRY
+				if Vector2(mx - 0.23, ny - 0.37).length() < 0.075:
+					cid = AppConfig.COLOR_LEMON
+			elif lw <= 1.0:
+				cid = AppConfig.COLOR_LAVENDER
+				if Vector2(mx - 0.17, ny - 0.61).length() < 0.055:
+					cid = AppConfig.COLOR_LEMON
+			# Body & antennae
+			if mx < 0.036 and ny >= 0.30 and ny <= 0.68:
+				cid = AppConfig.COLOR_LAVENDER
+			if ny >= 0.20 and ny <= 0.31 and absf(mx - (0.03 + (0.31 - ny) * 0.55)) < 0.016:
+				cid = AppConfig.COLOR_LEMON
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_owl(sim: SandSimulation, p_seed: int = 2026413) -> void:
+	## Level 13 — Búho (5 colors: Mint, Peach, Lavender, Lemon, Sky).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_SKY
+			if ny >= 0.80:
+				cid = AppConfig.COLOR_MINT
+			elif ny >= 0.72 and ny <= 0.80:
+				cid = AppConfig.COLOR_PEACH  # Woodland branch
+			# Crescent moon top left
+			if Vector2(nx - 0.18, ny - 0.22).length() < 0.08 and Vector2(nx - 0.22, ny - 0.20).length() >= 0.068:
+				cid = AppConfig.COLOR_LEMON
+			var dx: float = nx - 0.50
+			# Plump owl body (Lavender) + Peach belly + ear tufts
+			var body: float = (dx * dx) / (0.24 * 0.24) + ((ny - 0.50) * (ny - 0.50)) / (0.25 * 0.25)
+			if body <= 1.0:
+				cid = AppConfig.COLOR_LAVENDER
+				if (dx * dx) / (0.14 * 0.14) + ((ny - 0.58) * (ny - 0.58)) / (0.14 * 0.14) <= 1.0:
+					cid = AppConfig.COLOR_PEACH
+					if (int(y / 4) + int(x / 6)) % 2 == 0 and ny > 0.52:
+						cid = AppConfig.COLOR_LEMON
+			# Ear tufts
+			if ny >= 0.22 and ny <= 0.34 and (absf(nx - 0.34) < (ny - 0.22) * 0.55 or absf(nx - 0.66) < (ny - 0.22) * 0.55):
+				cid = AppConfig.COLOR_LAVENDER
+			# Big expressive golden owl eyes & beak
+			var el: float = Vector2(nx - 0.41, ny - 0.40).length()
+			var er: float = Vector2(nx - 0.59, ny - 0.40).length()
+			if el < 0.078 or er < 0.078:
+				cid = AppConfig.COLOR_LEMON
+				if el < 0.032 or er < 0.032:
+					cid = AppConfig.COLOR_SKY
+			if ny >= 0.44 and ny <= 0.51 and absf(dx) <= (0.51 - ny) * 0.65:
+				cid = AppConfig.COLOR_PEACH
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_wildflowers(sim: SandSimulation, p_seed: int = 2026414) -> void:
+	## Level 14 — Flores Silvestres (5 colors: Peach, Mint, Sky, Lavender, Lemon).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_SKY
+			if ny >= 0.80:
+				cid = AppConfig.COLOR_PEACH
+			elif ny >= 0.68 + 0.025 * sin(nx * PI * 5.0):
+				cid = AppConfig.COLOR_MINT
+			# Three slender stems + leaves
+			if ny >= 0.36 and ny <= 0.80 and absf(nx - 0.50) < 0.024:
+				cid = AppConfig.COLOR_MINT
+			if ny >= 0.48 and ny <= 0.80 and (absf(nx - 0.28) < 0.022 or absf(nx - 0.72) < 0.022):
+				cid = AppConfig.COLOR_MINT
+			# Three colorful blossoms (Center Lavender, Left Peach, Right Lavender with sunny Lemon centers)
+			var flowers: Array[Dictionary] = [
+				{"cx": 0.50, "cy": 0.34, "col": AppConfig.COLOR_LAVENDER, "r": 0.14},
+				{"cx": 0.28, "cy": 0.48, "col": AppConfig.COLOR_PEACH, "r": 0.115},
+				{"cx": 0.72, "cy": 0.46, "col": AppConfig.COLOR_LAVENDER, "r": 0.115},
+			]
+			for fl: Dictionary in flowers:
+				var fcx: float = float(fl["cx"])
+				var fcy: float = float(fl["cy"])
+				var fr: float = float(fl["r"])
+				var fd: float = Vector2(nx - fcx, ny - fcy).length()
+				if fd < fr * 0.44:
+					cid = AppConfig.COLOR_LEMON
+				elif fd < fr:
+					var ang: float = atan2(ny - fcy, nx - fcx)
+					if fd < fr * (0.72 + 0.28 * cos(ang * 5.0)):
+						cid = int(fl["col"])
+			# Sunny upper corner glow
+			if Vector2(nx - 0.84, ny - 0.20).length() < 0.085:
+				cid = AppConfig.COLOR_LEMON
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_autumn_leaves(sim: SandSimulation, p_seed: int = 2026415) -> void:
+	## Level 15 — Hojas Otoñales (Postcard #3 milestone — 5 colors: Peach, Lemon, Strawberry, Mint, Lavender).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_LAVENDER
+			if ny >= 0.80:
+				cid = AppConfig.COLOR_PEACH
+			elif ny >= 0.68:
+				cid = AppConfig.COLOR_MINT
+			# Large golden-red maple leaf center
+			var dx: float = nx - 0.50
+			var dy: float = ny - 0.48
+			var r: float = Vector2(dx, dy).length()
+			var ang: float = atan2(dy, dx) + PI * 0.5
+			var leaf_r: float = 0.21 + 0.095 * cos(ang * 5.0)
+			if r <= leaf_r and ny <= 0.72:
+				cid = AppConfig.COLOR_STRAWBERRY if r > leaf_r * 0.58 else AppConfig.COLOR_PEACH
+				if absf(dx) < 0.015 or absf(absf(dx) - (0.56 - ny) * 0.85) < 0.012:
+					cid = AppConfig.COLOR_LEMON
+			if ny >= 0.66 and ny <= 0.82 and absf(dx) < 0.020:
+				cid = AppConfig.COLOR_LEMON
+			# Side drifting golden leaves
+			if Vector2((nx - 0.20) * 1.1, (ny - 0.30) * 1.5).length() < 0.11:
+				cid = AppConfig.COLOR_LEMON
+			if Vector2((nx - 0.82) * 1.1, (ny - 0.34) * 1.5).length() < 0.11:
+				cid = AppConfig.COLOR_PEACH
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_forest_cabin(sim: SandSimulation, p_seed: int = 2026416) -> void:
+	## Level 16 — Cabaña del Bosque (5 colors: Mint, Peach, Strawberry, Lemon, Lavender).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_LAVENDER
+			if ny >= 0.78:
+				cid = AppConfig.COLOR_MINT
+			# Flanking pine trees
+			if ny >= 0.34 and ny <= 0.78:
+				var pine_w: float = lerpf(0.01, 0.14, (ny - 0.34) / 0.44)
+				if absf(nx - 0.16) <= pine_w or absf(nx - 0.84) <= pine_w:
+					cid = AppConfig.COLOR_MINT
+			# Cabin body (Peach timber) + warm glowing Lemon windows + door
+			if nx >= 0.28 and nx <= 0.72 and ny >= 0.50 and ny <= 0.80:
+				cid = AppConfig.COLOR_PEACH
+				if ny >= 0.62 and absf(nx - 0.50) <= 0.065:
+					cid = AppConfig.COLOR_STRAWBERRY
+				if ny >= 0.56 and ny <= 0.68 and (absf(nx - 0.36) < 0.045 or absf(nx - 0.64) < 0.045):
+					cid = AppConfig.COLOR_LEMON
+			# Steep triangular Strawberry roof + chimney
+			if ny >= 0.28 and ny <= 0.52:
+				var roof_w: float = lerpf(0.02, 0.28, (ny - 0.28) / 0.24)
+				if absf(nx - 0.50) <= roof_w:
+					cid = AppConfig.COLOR_STRAWBERRY
+			if nx >= 0.62 and nx <= 0.68 and ny >= 0.25 and ny <= 0.39:
+				cid = AppConfig.COLOR_PEACH
+			# Stars / fireflies
+			if Vector2(nx - 0.22, ny - 0.20).length() < 0.045:
+				cid = AppConfig.COLOR_LEMON
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_fireflies(sim: SandSimulation, p_seed: int = 2026417) -> void:
+	## Level 17 — Luciérnagas (5 colors: Mint, Sky, Lavender, Lemon, Peach).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_LAVENDER
+			if ny >= 0.80:
+				cid = AppConfig.COLOR_MINT
+			# Glass lantern jar body (Sky) + Peach lid & base
+			if nx >= 0.30 and nx <= 0.70 and ny >= 0.34 and ny <= 0.78:
+				var corner_d: float = Vector2(maxf(0.0, absf(nx - 0.50) - 0.14), maxf(0.0, absf(ny - 0.56) - 0.16)).length()
+				if corner_d <= 0.06:
+					cid = AppConfig.COLOR_SKY
+			if nx >= 0.35 and nx <= 0.65 and ((ny >= 0.27 and ny <= 0.35) or (ny >= 0.76 and ny <= 0.82)):
+				cid = AppConfig.COLOR_PEACH
+			# Glowing golden fireflies inside jar and floating outside!
+			var bugs: Array[Vector2] = [
+				Vector2(0.44, 0.48), Vector2(0.57, 0.52), Vector2(0.49, 0.64),
+				Vector2(0.39, 0.61), Vector2(0.58, 0.66), Vector2(0.18, 0.32),
+				Vector2(0.83, 0.36), Vector2(0.22, 0.62), Vector2(0.80, 0.64),
+			]
+			for b: Vector2 in bugs:
+				var bd: float = Vector2(nx - b.x, ny - b.y).length()
+				if bd < 0.042:
+					cid = AppConfig.COLOR_LEMON
+				elif bd < 0.060 and ny >= 0.36 and ny <= 0.74 and nx >= 0.32 and nx <= 0.68:
+					cid = AppConfig.COLOR_PEACH
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_fox(sim: SandSimulation, p_seed: int = 2026418) -> void:
+	## Level 18 — Zorro (5 colors: Mint, Peach, Lemon, Strawberry, Sky).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_SKY
+			if ny >= 0.78:
+				cid = AppConfig.COLOR_MINT
+			var dx: float = nx - 0.50
+			# Curled woodland fox body + fluffy tail (Peach + Lemon tip)
+			if ((nx - 0.56) * (nx - 0.56)) / (0.25 * 0.25) + ((ny - 0.64) * (ny - 0.64)) / (0.16 * 0.16) <= 1.0:
+				cid = AppConfig.COLOR_PEACH
+				if nx >= 0.68 and ny >= 0.64:
+					cid = AppConfig.COLOR_LEMON
+			# Pointed fox ears
+			if ny >= 0.21 and ny <= 0.37:
+				var ew: float = lerpf(0.01, 0.08, (ny - 0.21) / 0.16)
+				if absf(nx - 0.34) <= ew or absf(nx - 0.60) <= ew:
+					cid = AppConfig.COLOR_PEACH
+					if ny >= 0.26 and (absf(nx - 0.34) < ew * 0.45 or absf(nx - 0.60) < ew * 0.45):
+						cid = AppConfig.COLOR_STRAWBERRY
+			# Fox face triangle-ellipse (centered at 0.47, 0.46)
+			var fdx: float = nx - 0.47
+			var fdy: float = ny - 0.46
+			if (fdx * fdx) / (0.18 * 0.18) + (fdy * fdy) / (0.13 * 0.13) <= 1.0:
+				cid = AppConfig.COLOR_PEACH
+				if ny >= 0.49:
+					cid = AppConfig.COLOR_LEMON
+				if Vector2(nx - 0.47, ny - 0.54).length() < 0.025:
+					cid = AppConfig.COLOR_STRAWBERRY
+				if Vector2(nx - 0.39, ny - 0.45).length() < 0.022 or Vector2(nx - 0.55, ny - 0.45).length() < 0.022:
+					cid = AppConfig.COLOR_SKY
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_forest_teapot(sim: SandSimulation, p_seed: int = 2026419) -> void:
+	## Level 19 — Tetera del Bosque (5 colors: Peach, Mint, Strawberry, Lemon, Lavender).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_LAVENDER
+			if ny >= 0.80:
+				cid = AppConfig.COLOR_PEACH
+			elif ny >= 0.72:
+				cid = AppConfig.COLOR_MINT
+			# Cozy teapot body (Strawberry) + spout left + handle right + lid
+			var dx: float = nx - 0.50
+			var body_d: float = (dx * dx) / (0.24 * 0.24) + ((ny - 0.59) * (ny - 0.59)) / (0.19 * 0.19)
+			if body_d <= 1.0:
+				cid = AppConfig.COLOR_STRAWBERRY
+				if absf(ny - 0.59) < 0.045:
+					cid = AppConfig.COLOR_LEMON
+				elif Vector2(dx, ny - 0.59).length() < 0.065:
+					cid = AppConfig.COLOR_MINT
+			# Handle ring on right
+			var hd: float = Vector2(nx - 0.74, ny - 0.58).length()
+			if hd < 0.11 and hd > 0.055 and nx >= 0.68:
+				cid = AppConfig.COLOR_PEACH
+			# Spout on left
+			if nx >= 0.18 and nx <= 0.30 and absf(ny - (0.64 - (0.30 - nx) * 1.15)) < 0.042:
+				cid = AppConfig.COLOR_PEACH
+			# Lid & knob
+			if ny >= 0.36 and ny <= 0.42 and absf(dx) <= 0.14:
+				cid = AppConfig.COLOR_MINT
+			if Vector2(dx, ny - 0.33).length() < 0.042:
+				cid = AppConfig.COLOR_LEMON
+			# Cozy curling steam puffs above spout
+			if Vector2(nx - 0.20, ny - 0.34).length() < 0.055 or Vector2(nx - 0.26, ny - 0.24).length() < 0.055:
+				cid = AppConfig.COLOR_LEMON
+			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
+	_finalize_m1_artwork(sim)
+
+
+static func populate_moon_trees(sim: SandSimulation, p_seed: int = 2026420) -> void:
+	## Level 20 — Luna entre Árboles (Destination 2 Finale & Postcard #4 — 5 colors: Mint, Sky, Lavender, Lemon, Peach).
+	sim.clear()
+	sim.reset_rng(p_seed)
+	sim.build_solid_border(2)
+	var w: int = sim.width
+	var h: int = sim.height
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = p_seed
+	for y: int in range(2, h - 2):
+		var ny: float = float(y) / float(h)
+		for x: int in range(2, w - 2):
+			var nx: float = float(x) / float(w)
+			if ny < 0.08 + 0.014 * sin(nx * PI * 3.0):
+				continue
+			var cid: int = AppConfig.COLOR_LAVENDER
+			if ny >= 0.78:
+				cid = AppConfig.COLOR_PEACH
+			elif ny >= 0.64 + 0.025 * sin(nx * PI * 4.0):
+				cid = AppConfig.COLOR_SKY
+			# Luminous golden moon centered high between trees
+			var md: float = Vector2(nx - 0.50, ny - 0.34).length()
+			if md < 0.17:
+				cid = AppConfig.COLOR_LEMON
+				if Vector2(nx - 0.55, ny - 0.30).length() < 0.045:
+					cid = AppConfig.COLOR_PEACH
+			# Twin layered pine tree silhouettes framing left and right
+			for tx: float in [0.18, 0.82]:
+				if ny >= 0.26 and ny <= 0.80:
+					var tier: float = fmod((ny - 0.26) * 5.0, 1.0)
+					var pw: float = lerpf(0.04, 0.17, (ny - 0.26) / 0.54) * (0.65 + 0.35 * tier)
+					if absf(nx - tx) <= pw:
+						cid = AppConfig.COLOR_MINT
+				if ny >= 0.76 and ny <= 0.86 and absf(nx - tx) <= 0.032:
+					cid = AppConfig.COLOR_PEACH
+			# Floating fireflies around moonlit clearing
+			for ff: Vector2 in [Vector2(0.36, 0.60), Vector2(0.64, 0.58), Vector2(0.50, 0.68), Vector2(0.42, 0.72), Vector2(0.58, 0.71)]:
+				if Vector2(nx - ff.x, ny - ff.y).length() < 0.025:
+					cid = AppConfig.COLOR_LEMON
 			sim.set_particle(x, y, cid, rng.randi_range(68, 214))
 	_finalize_m1_artwork(sim)
 

@@ -800,3 +800,89 @@ func get_state_hash() -> int:
 	for i: int in range(size):
 		h = ((h ^ cells[i]) * 16777619) & 0x7FFFFFFF
 	return h
+
+
+func clone_state() -> SandSimulation:
+	## Deep-copies simulation state (cells, shades, counts, chunks, counters) without collectors.
+	## Used by PuzzleSolver & DifficultyAnalyzer to branch deterministically over real sand physics.
+	var copy: SandSimulation = SandSimulation.new(width, height, rng_seed)
+	copy.cells = cells.duplicate()
+	copy.shades = shades.duplicate()
+	copy.color_counts = color_counts.duplicate()
+	copy.extracted_by_color = extracted_by_color.duplicate()
+	copy._shade_rng_state = _shade_rng_state
+	copy.fixed_dt = fixed_dt
+	copy.speed_scale = speed_scale
+	copy.gravity_rate = gravity_rate
+	copy._gravity_accum = _gravity_accum
+	copy.max_steps_per_frame = max_steps_per_frame
+	copy.paused = paused
+	copy.hold_until_extraction = hold_until_extraction
+	copy.accumulator = accumulator
+	copy.use_dirty_chunks = use_dirty_chunks
+	copy.chunk_size = chunk_size
+	copy.chunks_x = chunks_x
+	copy.chunks_y = chunks_y
+	copy.total_chunks = total_chunks
+	copy.active_chunks = active_chunks
+	copy.sleeping_chunks = sleeping_chunks
+	copy._chunk_active = _chunk_active.duplicate()
+	copy._chunk_next = _chunk_next.duplicate()
+	copy.tick_count = tick_count
+	copy.gravity_tick_count = gravity_tick_count
+	copy.total_particles = total_particles
+	copy.active_particles = active_particles
+	copy.drained_particles = drained_particles
+	copy.total_collected_particles = total_collected_particles
+	copy.outlet_open = outlet_open
+	copy.outlet_x_start = outlet_x_start
+	copy.outlet_x_end = outlet_x_end
+	copy.outlet_y = outlet_y
+	copy.drain_rate_per_tick = drain_rate_per_tick
+	copy.state_revision = state_revision
+	copy.is_dirty = true
+	return copy
+
+
+func get_bottom_accessible_colors(row_y: int = -1, x_start: int = 2, x_end: int = -1) -> PackedInt32Array:
+	## Counts physically accessible sand grains per color (1..6) on the extraction surface row.
+	var counts: PackedInt32Array = PackedInt32Array()
+	counts.resize(8)
+	counts.fill(0)
+	var ry: int = (height - 3) if row_y < 0 else clampi(row_y, 0, height - 1)
+	var x0: int = clampi(x_start, 0, width - 1)
+	var x1: int = clampi((width - 3) if x_end < 0 else x_end, x0, width - 1)
+	var row_base: int = ry * width
+	for x: int in range(x0, x1 + 1):
+		var v: int = cells[row_base + x]
+		if v >= 1 and v <= 6:
+			counts[v] += 1
+	return counts
+
+
+func load_from_cells(p_cells: PackedByteArray, p_seed: int = -1) -> bool:
+	## Loads an externally provided cell array (e.g. RLE-decoded or PNG-quantized artwork)
+	## preserving exact counts, deterministic shades, and pre-interaction hold.
+	if p_cells.size() != width * height:
+		return false
+	clear()
+	if p_seed >= 0:
+		reset_rng(p_seed)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	for y: int in range(height):
+		var row_base: int = y * width
+		for x: int in range(width):
+			var v: int = p_cells[row_base + x]
+			if v == CELL_SOLID:
+				set_solid(x, y)
+			elif v > CELL_EMPTY and v < CELL_SOLID:
+				set_particle(x, y, v, rng.randi_range(68, 214))
+	var gate_half: int = maxi(4, int(float(width) * 0.09))
+	var mid_x: int = width >> 1
+	var recommended_drain: int = maxi(8, int(round(float(width) * 0.09)))
+	configure_outlet(mid_x - gate_half, mid_x + gate_half, recommended_drain, height - 3)
+	set_outlet_open(false)
+	set_hold_until_extraction(true)
+	sleep_all_chunks()
+	return true

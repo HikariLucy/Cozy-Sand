@@ -1,0 +1,257 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "forest_wildflowers",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l14_c2_12",
+			"l14_c4_06",
+			"l14_c4_05",
+			"l14_c2_02",
+			"l14_c2_14"
+		]
+	],
+	"destination_id": "dest_02_firefly_forest",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 7.1,
+			"avg_station_pressure": 2.2,
+			"color_anticipation_ratio": 0.3,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.25,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.438,
+			"max_dependency_depth": 3,
+			"orientation_count": 7,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 10,
+			"random_trials": 10,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 65.1,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 16
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Flores Silvestres",
+	"level_id": "level_14_wildflowers",
+	"level_index": 14,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026525,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_14"
+	},
+	"schema_version": 2,
+	"subtitle": "Bosque • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 727,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l14_c6_01",
+			"pos": [
+				0.1,
+				6.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 881,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l14_c2_02",
+			"pos": [
+				2.3,
+				-2.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 881,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l14_c2_03",
+			"pos": [
+				-2.3,
+				4.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 472,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l14_c6_04",
+			"pos": [
+				2.4,
+				4.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 609,
+			"color": 4,
+			"dir_key": "NW",
+			"id": "l14_c4_05",
+			"pos": [
+				-5.0,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 608,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l14_c4_06",
+			"pos": [
+				-4.9,
+				2.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 572,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l14_c2_07",
+			"pos": [
+				4.9,
+				2.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 572,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l14_c2_08",
+			"pos": [
+				2.55,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 456,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l14_c3_09",
+			"pos": [
+				-0.05,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 255,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l14_c6_10",
+			"pos": [
+				0.5,
+				2.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 254,
+			"color": 6,
+			"dir_key": "SE",
+			"id": "l14_c6_11",
+			"pos": [
+				3.3,
+				6.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 309,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l14_c2_12",
+			"pos": [
+				4.85,
+				4.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 309,
+			"color": 2,
+			"dir_key": "SW",
+			"id": "l14_c2_13",
+			"pos": [
+				-4.65,
+				4.75
+			],
+			"type": 0
+		},
+		{
+			"capacity": 309,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l14_c2_14",
+			"pos": [
+				4.75,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 311,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l14_c2_15",
+			"pos": [
+				-2.5,
+				0.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 348,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l14_c5_16",
+			"pos": [
+				-2.45,
+				-2.1
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l14_c6_01",
+			"l14_c6_11",
+			"l14_c2_12",
+			"l14_c6_04",
+			"l14_c4_05",
+			"l14_c4_06",
+			"l14_c2_02",
+			"l14_c2_03",
+			"l14_c5_16",
+			"l14_c2_07",
+			"l14_c6_10",
+			"l14_c2_15",
+			"l14_c3_09",
+			"l14_c2_08",
+			"l14_c2_13",
+			"l14_c2_14"
+		]
+	]
+}
