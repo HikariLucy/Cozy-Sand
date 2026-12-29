@@ -193,9 +193,12 @@ func open_map(walk_from_lvl: int = -1, walk_to_lvl: int = -1) -> void:
 	visible = true
 	if _arrival_banner != null:
 		_arrival_banner.visible = false
-	modulate.a = 0.0
-	var tw: Tween = create_tween()
-	tw.tween_property(self, "modulate:a", 1.0, 0.18)
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		modulate.a = 1.0
+	else:
+		modulate.a = 0.0
+		var tw: Tween = create_tween()
+		tw.tween_property(self, "modulate:a", 1.0, 0.18)
 
 	var active_lvl: int = clampi(save_manager.highest_unlocked_level if save_manager != null else 1, 1, LevelCatalog.LEVEL_COUNT)
 	if walk_from_lvl >= 1 and walk_to_lvl >= 1 and _node_positions.has(walk_from_lvl) and _node_positions.has(walk_to_lvl):

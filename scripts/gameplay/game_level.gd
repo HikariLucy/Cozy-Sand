@@ -386,6 +386,9 @@ func _process(delta: float) -> void:
 			_pending_victory_overlay = false
 			_end_overlay_shown = true
 			_show_victory_overlay()
+	elif session.state == PuzzleSession.SessionState.DEFEAT and not _end_overlay_shown:
+		_end_overlay_shown = true
+		_show_defeat_overlay()
 	if _backdrop != null:
 		_backdrop.step_ambient(delta)
 
@@ -733,6 +736,10 @@ func _build_ui() -> void:
 			session.paused = false
 			if sfx != null and not session.is_finishing_victory:
 				sfx.set_audio_state(SoundFX.AudioState.PLAYING)
+		elif session != null and session.state == PuzzleSession.SessionState.VICTORY:
+			_on_go_home()
+		elif session != null and session.state == PuzzleSession.SessionState.DEFEAT:
+			_show_defeat_overlay()
 	)
 	_nav_root.add_child(_travel_map_overlay)
 
@@ -2044,17 +2051,28 @@ func _show_victory_overlay() -> void:
 	if _stream_overlay != null:
 		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng)
 
-	# Phase D: If this clear newly unlocked a milestone postcard (idempotent!), present the
-	# grand full-size Postcard Reveal Ceremony first (zero timer, manual confirm) before Victory!
+	# Always transition to the Travel Map upon beating a level:
+	# - If a milestone postcard was newly unlocked, present the Postcard Reveal Ceremony first
+	#   and transition directly to the Travel Map when the player confirms saving it.
+	# - Otherwise, pause briefly for the confetti celebration burst and open the Travel Map
+	#   so Camila immediately walks to the next level!
 	if not unlocked_pc_meta.is_empty() and _postcard_reveal_modal != null:
-		var show_vic: Callable = func() -> void:
-			_present_victory_card()
-		if _postcard_reveal_modal.confirmed_saved.is_connected(show_vic):
-			_postcard_reveal_modal.confirmed_saved.disconnect(show_vic)
-		_postcard_reveal_modal.confirmed_saved.connect(show_vic, CONNECT_ONE_SHOT)
+		var go_map_after_pc: Callable = func() -> void:
+			open_travel_map()
+		if _postcard_reveal_modal.confirmed_saved.is_connected(go_map_after_pc):
+			_postcard_reveal_modal.confirmed_saved.disconnect(go_map_after_pc)
+		_postcard_reveal_modal.confirmed_saved.connect(go_map_after_pc, CONNECT_ONE_SHOT)
 		_postcard_reveal_modal.show_postcard_reveal(unlocked_pc_meta)
+	elif DisplayServer.get_name() == "headless" or not is_inside_tree():
+		open_travel_map()
 	else:
-		_present_victory_card()
+		var won_level_snapshot: int = _current_level_num
+		var tw: Tween = create_tween()
+		tw.tween_interval(0.45)
+		tw.tween_callback(func() -> void:
+			if session != null and session.state == PuzzleSession.SessionState.VICTORY and _current_level_num == won_level_snapshot:
+				open_travel_map()
+		)
 
 
 func _present_victory_card() -> void:

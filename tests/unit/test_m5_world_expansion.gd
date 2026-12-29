@@ -31,6 +31,7 @@ func run_all() -> Dictionary:
 	_test_returning_save_auto_unlock_and_idempotency()
 	_test_expansion_levels_21_to_50_verified()
 	_test_asmr_granular_and_ambient_audio_lifecycle()
+	_test_defeat_sealed_floor_and_victory_to_map()
 
 	return {"passed": _passed, "failures": _failures}
 
@@ -219,3 +220,62 @@ func _test_asmr_granular_and_ambient_audio_lifecycle() -> void:
 	sfx.set_audio_state(SoundFX.AudioState.TRANSITION)
 	_assert(not sfx.is_ambient_playing() and not sfx.is_sand_audio_playing(), "All audio stops cleanly on TRANSITION")
 	host.free()
+
+
+func _test_defeat_sealed_floor_and_victory_to_map() -> void:
+	# 1. Mid-game High-density (2x2) Defeat MUST trigger promptly even while upper micro-avalanches settle!
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 987654
+	var data2: Dictionary = LevelCatalog.build_level(2)
+	var s2: PuzzleSession = PuzzleSession.new()
+	s2.setup_level(data2, GameFeelConfig.DENSITY_HIGH)
+	var last_col: int = 0
+	var defeat_tick: int = -1
+	for t: int in range(900):
+		if t % 15 == 0 and s2.get_reserved_slot_count() < 5:
+			var free_vs: Array[VehicleSpec] = []
+			for v: VehicleSpec in s2.vehicles:
+				if v.is_parked() and VehicleBlocker.can_exit(v, s2.vehicles, 18.0, 0.0):
+					free_vs.append(v)
+			if not free_vs.is_empty():
+				s2.tap_vehicle(free_vs[rng.randi() % free_vs.size()].id)
+		s2.step_fixed(1.0 / 60.0)
+		for sl: Dictionary in s2.slots:
+			var c: SandCollector = sl["collector"]
+			if c != null and c.state == SandCollector.CollectorState.COLLECTING:
+				last_col = t
+		if s2.state == PuzzleSession.SessionState.DEFEAT:
+			defeat_tick = t
+			break
+	_assert(defeat_tick > 0 and (defeat_tick - last_col) <= 200, "Mid-game High (2x2) Defeat triggers promptly (%d ticks after last collection, never stalls)" % (defeat_tick - last_col))
+
+	# 2. GameLevel opens Travel Map automatically upon Victory (and Defeat modal shows cleanly on Defeat)!
+	var gl_scene: PackedScene = load("res://scenes/gameplay/game_level.tscn") as PackedScene
+	var gl: GameLevel = gl_scene.instantiate() as GameLevel
+	gl.selected_level_number = 21
+	gl._ready()
+	var tmp_save: String = "user://test_m5_v072_tmp.json"
+	gl.save_manager = SaveManager.new(tmp_save)
+	gl.load_level(21)
+
+	# Trigger Defeat and verify Defeat overlay becomes visible immediately
+	var trap21: Array = gl._current_level_data.get("defeat_sequence", [])
+	for tv: Variant in trap21:
+		gl.session.tap_vehicle(str(tv))
+	for _i: int in range(360):
+		gl.session.step_fixed(1.0 / 60.0)
+		gl._process_session_events()
+		if gl.is_defeat_visible():
+			break
+	_assert(gl.session.state == PuzzleSession.SessionState.DEFEAT and gl.is_defeat_visible(), "GameLevel displays Defeat modal reliably on Level 21 deadlock")
+
+	# Trigger Victory on non-postcard Level 21 and verify automatic transition straight to Travel Map
+	gl.load_level(21)
+	gl.session.state = PuzzleSession.SessionState.VICTORY
+	gl._show_victory_overlay()
+	_assert(gl.get_travel_map_overlay().visible and not gl.is_victory_visible(), "Beating a level transitions directly to Travel Map overlay")
+	_assert(gl.get_travel_map_overlay().is_walking_animation_active(), "Camila automatically starts walking to next level on Travel Map after Victory")
+	gl.free()
+	for fp: String in [tmp_save, tmp_save + ".bak"]:
+		if FileAccess.file_exists(fp):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(fp))

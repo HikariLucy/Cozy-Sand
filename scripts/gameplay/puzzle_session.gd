@@ -39,6 +39,8 @@ const MAX_SUBSTEP_DIST: float = 0.16
 const ACCEL_RATE: float = 34.0
 const DECEL_RATE: float = 52.0
 const DEADLOCK_QUIET_TICKS: int = 12
+const SEALED_FLOOR_DEADLOCK_TICKS: int = 36
+const IDLE_COLLECTION_DEADLOCK_TICKS: int = 160
 const DEFAULT_COLLECTOR_FLOW: int = 10
 
 var lot_bounds: Rect2 = Rect2(Vector2(-6.0, -2.9), Vector2(12.0, 9.0))
@@ -69,6 +71,9 @@ var slots: Array[Dictionary] = []
 
 var moves_made: int = 0
 var _quiet_deadlock_ticks: int = 0
+var _sealed_deadlock_ticks: int = 0
+var _idle_deadlock_ticks: int = 0
+var _last_floor_hash: int = -1
 var _last_events: Array[Dictionary] = []
 var _sim_fixed_dt: float = 1.0 / 60.0
 var _sim_accum: float = 0.0
@@ -151,6 +156,9 @@ func setup_level(level_data: Dictionary, density_profile_override: String = "") 
 	_victory_departures_triggered = false
 	moves_made = 0
 	_quiet_deadlock_ticks = 0
+	_sealed_deadlock_ticks = 0
+	_idle_deadlock_ticks = 0
+	_last_floor_hash = -1
 	_sim_accum = 0.0
 	_elapsed_session_sec = 0.0
 	_trip_start_sec.clear()
@@ -287,6 +295,8 @@ func tap_vehicle(vehicle_id: String) -> Dictionary:
 	_build_route_to_slot(v, slot_idx, exit_pt)
 	v.waypoint_index = 0
 	_quiet_deadlock_ticks = 0
+	_sealed_deadlock_ticks = 0
+	_idle_deadlock_ticks = 0
 
 	_last_events.append({
 		"type": "dispatched",
@@ -533,6 +543,8 @@ func _start_vehicle_departure(v: VehicleSpec) -> void:
 	v.dash_cruise_speed = GameFeelConfig.compute_dash_speed_for_distance(_compute_polyline_length(v.position, v.waypoints))
 	v.waypoint_index = 0
 	_quiet_deadlock_ticks = 0
+	_sealed_deadlock_ticks = 0
+	_idle_deadlock_ticks = 0
 	_last_events.append({
 		"type": "vehicle_full_departing",
 		"vehicle_id": v.id,
@@ -1113,21 +1125,48 @@ func step_logic_tick() -> void:
 		_last_events.append({"type": "sand_depleted"})
 		return
 
-	# Check genuine Defeat (NEVER premature while vehicles are moving, departing/releasing, collecting, or sand is falling!)
-	if _has_vehicle_in_transit() or get_releasing_slot_count() > 0 or any_collecting or sim.active_particles > 0 or sim.active_chunks > 0:
+	# Check genuine Defeat (NEVER premature while vehicles are moving, departing/releasing, or collecting!)
+	if _has_vehicle_in_transit() or get_releasing_slot_count() > 0 or any_collecting:
 		_quiet_deadlock_ticks = 0
+		_sealed_deadlock_ticks = 0
+		_idle_deadlock_ticks = 0
 		return
 
 	var station_full: bool = get_reserved_slot_count() >= STATION_SLOT_COUNT
 	var has_legal_lot_move: bool = (not station_full) and _has_any_unblocked_parked_vehicle()
+	if has_legal_lot_move:
+		_quiet_deadlock_ticks = 0
+		_sealed_deadlock_ticks = 0
+		_idle_deadlock_ticks = 0
+		return
 
-	if not has_legal_lot_move:
+	# All 5 bays are stationary & waiting with zero legal moves left:
+	# 1) Completely still sand -> immediate defeat after DEADLOCK_QUIET_TICKS (~0.25s).
+	# 2) Sealed 2-row non-matching bottom floor -> upper-surface 2x2/3x3 micro-avalanches can NEVER
+	#    penetrate a packed non-matching floor, so defeat triggers cleanly in ~0.8s instead of stalling 30s+!
+	# 3) Residual trickle fallback -> if zero grains collected for IDLE_COLLECTION_DEADLOCK_TICKS (~3.2s)
+	#    and no matching grain is anywhere near the extraction floor, trigger defeat cleanly.
+	if sim.active_particles == 0 and sim.active_chunks == 0:
 		_quiet_deadlock_ticks += 1
 		if _quiet_deadlock_ticks >= DEADLOCK_QUIET_TICKS:
 			state = SessionState.DEFEAT
 			_last_events.append({"type": "defeat", "reason": "deadlock"})
+		return
+
+	_quiet_deadlock_ticks = 0
+	if sim.is_extraction_floor_sealed(_border_thickness):
+		_sealed_deadlock_ticks += 1
+		if _sealed_deadlock_ticks >= SEALED_FLOOR_DEADLOCK_TICKS:
+			state = SessionState.DEFEAT
+			_last_events.append({"type": "defeat", "reason": "deadlock_sealed_floor"})
+		return
 	else:
-		_quiet_deadlock_ticks = 0
+		_sealed_deadlock_ticks = 0
+
+	_idle_deadlock_ticks += 1
+	if _idle_deadlock_ticks >= IDLE_COLLECTION_DEADLOCK_TICKS:
+		state = SessionState.DEFEAT
+		_last_events.append({"type": "defeat", "reason": "deadlock_no_collection"})
 
 
 func _has_vehicle_in_transit() -> bool:

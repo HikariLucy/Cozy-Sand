@@ -287,6 +287,41 @@ func has_active_collector() -> bool:
 	return false
 
 
+func is_extraction_floor_sealed(border_thickness: int) -> bool:
+	## Mathematical immutability check: below y_bot is the solid frame wall, so NO grain in y_bot
+	## can ever move via gravity. If every inner cell of y_bot is non-empty and none match any
+	## active waiting collector, y_bot is permanently frozen regardless of upper micro-avalanches!
+	var wanted_mask: int = 0
+	for col: SandCollector in collectors:
+		if col != null and col.active and not col.is_full() and col.color_id >= 1 and col.color_id <= 30:
+			wanted_mask |= (1 << col.color_id)
+	if wanted_mask == 0:
+		return false
+	var x0: int = clampi(border_thickness, 0, width - 1)
+	var x1: int = clampi(width - border_thickness - 1, x0, width - 1)
+	var y_bot: int = clampi(height - border_thickness - 1, 0, height - 1)
+	var rb: int = y_bot * width
+	for x: int in range(x0, x1 + 1):
+		var cid: int = cells[rb + x]
+		if cid == CELL_EMPTY:
+			return false
+		if cid >= 1 and cid <= 30 and (wanted_mask & (1 << cid)) != 0:
+			return false
+	return true
+
+
+func get_extraction_floor_hash(border_thickness: int) -> int:
+	## Fast O(width) hash of the bottom extraction row y_bot to detect completely stagnant floors.
+	var x0: int = clampi(border_thickness, 0, width - 1)
+	var x1: int = clampi(width - border_thickness - 1, x0, width - 1)
+	var y_bot: int = clampi(height - border_thickness - 1, 0, height - 1)
+	var rb: int = y_bot * width
+	var h: int = 2166136261
+	for x: int in range(x0, x1 + 1):
+		h = ((h ^ cells[rb + x]) * 16777619) & 0x7FFFFFFF
+	return h
+
+
 func get_collected_for(collector_id: String) -> int:
 	return int(collected_by_collector.get(collector_id, 0))
 
