@@ -30,6 +30,7 @@ var speed_scale: float = 1.0
 var gravity_rate: float = 1.0
 var _gravity_accum: float = 0.0
 var max_steps_per_frame: int = 4
+var enable_micro_avalanches: bool = false
 var paused: bool = false
 var hold_until_extraction: bool = false
 var accumulator: float = 0.0
@@ -432,10 +433,10 @@ func step() -> int:
 	if outlet_open and outlet_y >= 0 and outlet_y < height:
 		moved += _step_legacy_outlet()
 
-	# 3. Independent gravity cadence (default 1.0 = every tick)
+	# 3. Independent gravity cadence (default 1.0 = every tick; scales with 2x2 / 3x3 density)
 	_gravity_accum += gravity_rate
 	if _gravity_accum >= 1.0:
-		var grav_passes: int = mini(2, int(floor(_gravity_accum)))
+		var grav_passes: int = mini(4, int(floor(_gravity_accum)))
 		_gravity_accum -= float(grav_passes)
 		for _gp: int in range(grav_passes):
 			if use_dirty_chunks:
@@ -624,6 +625,29 @@ func _step_gravity_full_scan() -> int:
 						s[below_idx + 1] = s[idx]
 						c[idx] = CELL_EMPTY
 						moved += 1
+					elif enable_micro_avalanches:
+						# Gentle organic 2-cell slope avalanche (~35 deg angle of repose)
+						var can_av_l: bool = x > 1 and c[idx - 1] == CELL_EMPTY and c[below_idx - 2] == CELL_EMPTY
+						var can_av_r: bool = x < w - 2 and c[idx + 1] == CELL_EMPTY and c[below_idx + 2] == CELL_EMPTY
+						if can_av_l or can_av_r:
+							var av_h: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
+							av_h = ((av_h ^ (av_h >> 13)) * 1274126177) & 0x7FFFFFFF
+							if (av_h & GameFeelConfig.MICRO_AVALANCHE_PROB_MASK) == 0:
+								if can_av_l and can_av_r:
+									if (av_h & 65536) != 0:
+										c[below_idx - 2] = color_id
+										s[below_idx - 2] = s[idx]
+									else:
+										c[below_idx + 2] = color_id
+										s[below_idx + 2] = s[idx]
+								elif can_av_l:
+									c[below_idx - 2] = color_id
+									s[below_idx - 2] = s[idx]
+								else:
+									c[below_idx + 2] = color_id
+									s[below_idx + 2] = s[idx]
+								c[idx] = CELL_EMPTY
+								moved += 1
 			x += x_step
 
 	cells = c
@@ -696,8 +720,8 @@ func _step_gravity_chunked() -> int:
 					var chunk_moved: bool = false
 					var touched_left: bool = false
 					var touched_right: bool = false
-					var left_guard: int = chunk_x0 + 1
-					var right_guard: int = chunk_x1 - 1
+					var left_guard: int = chunk_x0 + (2 if enable_micro_avalanches else 1)
+					var right_guard: int = chunk_x1 - (2 if enable_micro_avalanches else 1)
 
 					while x != x_end:
 						var idx: int = row_offset + x
@@ -724,16 +748,16 @@ func _step_gravity_chunked() -> int:
 										c[below_idx - 1] = color_id
 										s[below_idx - 1] = s[idx]
 										c[idx] = CELL_EMPTY
-										if x <= left_guard:
-											touched_left = true
 									else:
 										c[below_idx + 1] = color_id
 										s[below_idx + 1] = s[idx]
 										c[idx] = CELL_EMPTY
-										if x >= right_guard:
-											touched_right = true
 									moved += 1
 									chunk_moved = true
+									if x <= left_guard:
+										touched_left = true
+									if x >= right_guard:
+										touched_right = true
 								elif can_left:
 									c[below_idx - 1] = color_id
 									s[below_idx - 1] = s[idx]
@@ -742,14 +766,48 @@ func _step_gravity_chunked() -> int:
 									chunk_moved = true
 									if x <= left_guard:
 										touched_left = true
+									if x >= right_guard:
+										touched_right = true
 								elif can_right:
 									c[below_idx + 1] = color_id
 									s[below_idx + 1] = s[idx]
 									c[idx] = CELL_EMPTY
 									moved += 1
 									chunk_moved = true
+									if x <= left_guard:
+										touched_left = true
 									if x >= right_guard:
 										touched_right = true
+								elif enable_micro_avalanches:
+									var can_av_l: bool = x > 1 and c[idx - 1] == CELL_EMPTY and c[below_idx - 2] == CELL_EMPTY
+									var can_av_r: bool = x < w - 2 and c[idx + 1] == CELL_EMPTY and c[below_idx + 2] == CELL_EMPTY
+									if can_av_l or can_av_r:
+										var av_h: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
+										av_h = ((av_h ^ (av_h >> 13)) * 1274126177) & 0x7FFFFFFF
+										if (av_h & GameFeelConfig.MICRO_AVALANCHE_PROB_MASK) == 0:
+											if can_av_l and can_av_r:
+												if (av_h & 65536) != 0:
+													c[below_idx - 2] = color_id
+													s[below_idx - 2] = s[idx]
+												else:
+													c[below_idx + 2] = color_id
+													s[below_idx + 2] = s[idx]
+											elif can_av_l:
+												c[below_idx - 2] = color_id
+												s[below_idx - 2] = s[idx]
+											else:
+												c[below_idx + 2] = color_id
+												s[below_idx + 2] = s[idx]
+											c[idx] = CELL_EMPTY
+											moved += 1
+											chunk_moved = true
+											if x <= left_guard:
+												touched_left = true
+											if x >= right_guard:
+												touched_right = true
+										else:
+											# Potential avalanche deferred by deterministic hash: keep chunk awake for next tick!
+											cn[c_row_base + cx] = 1
 						x += x_step
 
 					if chunk_moved:
@@ -800,6 +858,53 @@ func get_state_hash() -> int:
 	for i: int in range(size):
 		h = ((h ^ cells[i]) * 16777619) & 0x7FFFFFFF
 	return h
+
+
+func load_subdivided_from(src: SandSimulation, scale_factor: int, p_seed: int = 2026001) -> void:
+	## Subdivides every cell of a canonical logical artwork into an exact SxS grid of independent
+	## fine sand grains (scale_factor = 1, 2, or 3), preserving exact silhouette, border geometry,
+	## and exact per-color proportions (color_counts[c] == src.color_counts[c] * S * S).
+	var s: int = clampi(scale_factor, 1, 3)
+	resize(src.width * s, src.height * s, p_seed)
+	var src_w: int = src.width
+	var src_h: int = src.height
+	var dst_w: int = width
+	var src_c: PackedByteArray = src.cells
+	var src_s: PackedByteArray = src.shades
+	var rng_state: int = (p_seed * 1664525 + 1013904223) & 0x7FFFFFFF
+
+	for ly: int in range(src_h):
+		var src_row: int = ly * src_w
+		var base_y: int = ly * s
+		for lx: int in range(src_w):
+			var cid: int = src_c[src_row + lx]
+			if cid == CELL_EMPTY:
+				continue
+			var base_x: int = lx * s
+			if cid == CELL_SOLID:
+				for sy: int in range(s):
+					var dst_row_s: int = (base_y + sy) * dst_w
+					for sx: int in range(s):
+						cells[dst_row_s + base_x + sx] = CELL_SOLID
+						shades[dst_row_s + base_x + sx] = 128
+			else:
+				var parent_sh: int = src_s[src_row + lx]
+				for sy: int in range(s):
+					var dst_row: int = (base_y + sy) * dst_w
+					for sx: int in range(s):
+						# Individual deterministic quartz micro-variation per sub-grain (no chunky NxN blocks!)
+						rng_state = (rng_state * 1664525 + 1013904223) & 0x7FFFFFFF
+						var jitter: int = ((rng_state >> 16) & 127) - 64
+						var grain_sh: int = clampi((parent_sh + jitter * 2 + (rng_state & 63) - 32), 0, 255)
+						var di: int = dst_row + base_x + sx
+						cells[di] = cid
+						shades[di] = grain_sh
+						total_particles += 1
+						color_counts[cid] += 1
+
+	hold_until_extraction = src.hold_until_extraction
+	sleep_all_chunks()
+	_mark_state_changed()
 
 
 func clone_state() -> SandSimulation:

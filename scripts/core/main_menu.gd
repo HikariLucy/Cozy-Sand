@@ -44,6 +44,8 @@ var _settings_modal: Control = null
 var _music_slider: HSlider = null
 var _sfx_slider: HSlider = null
 var _vib_toggle: CheckButton = null
+var _density_buttons: Dictionary = {}
+var _density_info_lbl: Label = null
 
 
 func _ready() -> void:
@@ -802,6 +804,39 @@ func _build_settings_modal() -> void:
 	)
 	vb.add_child(_vib_toggle)
 
+	var dens_lbl: Label = Label.new()
+	dens_lbl.text = "Densidad de Arena"
+	dens_lbl.add_theme_font_size_override("font_size", 16)
+	dens_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(dens_lbl)
+
+	var dens_row: HBoxContainer = HBoxContainer.new()
+	dens_row.add_theme_constant_override("separation", 8)
+	vb.add_child(dens_row)
+	_density_buttons.clear()
+	for prof: Dictionary in GameFeelConfig.get_density_profiles():
+		var pid: String = str(prof["id"])
+		var db: Button = Button.new()
+		db.text = str(prof["short_label"])
+		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		db.custom_minimum_size = Vector2(0, 44)
+		db.add_theme_font_size_override("font_size", 15)
+		db.pressed.connect(func() -> void:
+			save_manager.sand_density_profile = pid
+			save_manager.save_data()
+			_refresh_density_buttons()
+			sfx.play("tap_ok")
+		)
+		dens_row.add_child(db)
+		_density_buttons[pid] = db
+
+	_density_info_lbl = Label.new()
+	_density_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_density_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_density_info_lbl.add_theme_font_size_override("font_size", 13)
+	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	vb.add_child(_density_info_lbl)
+
 	var reset_btn: Button = Button.new()
 	reset_btn.text = "Reiniciar progreso de niveles"
 	reset_btn.custom_minimum_size = Vector2(0, 48)
@@ -839,6 +874,22 @@ func _sync_settings_controls() -> void:
 		_sfx_slider.set_value_no_signal(save_manager.sfx_volume)
 	if _vib_toggle != null:
 		_vib_toggle.set_pressed_no_signal(save_manager.vibration_enabled)
+	_refresh_density_buttons()
+
+
+func _refresh_density_buttons() -> void:
+	var active_id: String = save_manager.sand_density_profile if save_manager != null else GameFeelConfig.DEFAULT_DENSITY_PROFILE
+	for prof: Dictionary in GameFeelConfig.get_density_profiles():
+		var pid: String = str(prof["id"])
+		var b: Button = _density_buttons.get(pid, null)
+		if b != null:
+			var is_sel: bool = (pid == active_id)
+			var bg: Color = AppConfig.OCEAN_TURQUOISE if is_sel else Color("#EADCC8")
+			var fg: Color = Color("#FFFFFF") if is_sel else AppConfig.TEXT_DARK
+			AppConfig.style_juicy_button(b, bg, fg, 12, 4 if is_sel else 2)
+	if _density_info_lbl != null:
+		var ap: Dictionary = GameFeelConfig.get_density_profile(active_id)
+		_density_info_lbl.text = "%s • %s" % [str(ap["grid_label"]), str(ap["description"])]
 
 
 func _make_backdrop(col: Color) -> ColorRect:

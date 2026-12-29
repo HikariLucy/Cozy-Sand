@@ -35,6 +35,7 @@ var total_defeats: int = 0
 var music_volume: float = 0.70
 var sfx_volume: float = 0.85
 var vibration_enabled: bool = true
+var sand_density_profile: String = GameFeelConfig.DEFAULT_DENSITY_PROFILE
 
 # Isolated future Garage Challenge state (independent from Arcade)
 var garage_challenge_data: Dictionary = {
@@ -67,6 +68,7 @@ func _reset_to_defaults_in_memory() -> void:
 	music_volume = 0.70
 	sfx_volume = 0.85
 	vibration_enabled = true
+	sand_density_profile = GameFeelConfig.DEFAULT_DENSITY_PROFILE
 	garage_challenge_data = {
 		"completed_puzzles": [],
 		"best_moves": {},
@@ -183,6 +185,7 @@ func _apply_v2_data(data: Dictionary) -> void:
 	music_volume = clampf(float(settings.get("music_volume", 0.70)), 0.0, 1.0)
 	sfx_volume = clampf(float(settings.get("sfx_volume", 0.85)), 0.0, 1.0)
 	vibration_enabled = bool(settings.get("vibration_enabled", true))
+	sand_density_profile = GameFeelConfig.normalize_density_profile(str(settings.get("sand_density_profile", GameFeelConfig.DEFAULT_DENSITY_PROFILE)))
 
 	if data.get("garage_challenge") is Dictionary:
 		garage_challenge_data = (data["garage_challenge"] as Dictionary).duplicate(true)
@@ -223,6 +226,7 @@ func save_data() -> bool:
 			"music_volume": music_volume,
 			"sfx_volume": sfx_volume,
 			"vibration_enabled": vibration_enabled,
+			"sand_density_profile": sand_density_profile,
 		},
 		"garage_challenge": garage_challenge_data,
 	}

@@ -409,10 +409,10 @@ static func _level_3_data() -> Dictionary:
 	return {
 		"vehicles": vehicles,
 		"solution": [
-			"l3_pch_bus1", "l3_sky_mini3", "l3_str_car1", "l3_lem_mini2",
-			"l3_mnt_car1", "l3_pch_mini2", "l3_mnt_mini2", "l3_sky_bus2",
-			"l3_str_mini2", "l3_pch_car3", "l3_mnt_car3", "l3_lem_car1",
-			"l3_sky_mini1", "l3_pch_car4", "l3_sky_car1", "l3_sky_car3",
+			"l3_pch_bus1", "l3_lem_mini2", "l3_pch_mini2", "l3_mnt_mini2",
+			"l3_sky_mini1", "l3_pch_car3", "l3_sky_mini3", "l3_mnt_car1",
+			"l3_sky_car1", "l3_str_mini2", "l3_sky_car3", "l3_lem_car1",
+			"l3_str_car1", "l3_sky_bus2", "l3_pch_car4", "l3_mnt_car3",
 			"l3_sky_car4", "l3_str_car3"
 		],
 		"defeat_trap": ["l3_mnt_car1", "l3_lem_car1", "l3_str_car1", "l3_sky_car1", "l3_lem_mini2"],
@@ -459,12 +459,12 @@ static func _level_4_data() -> Dictionary:
 	return {
 		"vehicles": vehicles,
 		"solution": [
-			"l4_sky_bus1", "l4_pch_bus1", "l4_lem_mini1", "l4_str_car1",
-			"l4_mnt_car1", "l4_pch_mini3", "l4_str_mini1", "l4_sky_mini2",
-			"l4_lem_bus3", "l4_pch_car4", "l4_mnt_mini2", "l4_sky_car5",
-			"l4_str_car3", "l4_pch_car2", "l4_lem_mini5", "l4_sky_mini4",
-			"l4_mnt_car2", "l4_pch_car3", "l4_lem_car2", "l4_str_car2",
-			"l4_sky_car1", "l4_lem_car4", "l4_mnt_car3", "l4_sky_car3"
+			"l4_sky_bus1", "l4_pch_bus1", "l4_lem_mini1", "l4_pch_mini3",
+			"l4_lem_bus3", "l4_mnt_car1", "l4_sky_mini2", "l4_pch_car4",
+			"l4_sky_car5", "l4_mnt_mini2", "l4_pch_car2", "l4_sky_car1",
+			"l4_lem_mini5", "l4_str_car1", "l4_mnt_car2", "l4_sky_car3",
+			"l4_str_mini1", "l4_pch_car3", "l4_str_car3", "l4_sky_mini4",
+			"l4_lem_car2", "l4_mnt_car3", "l4_lem_car4", "l4_str_car2"
 		],
 		"defeat_trap": ["l4_pch_bus1", "l4_mnt_car1", "l4_pch_mini3", "l4_pch_car2", "l4_str_car1"],
 	}
@@ -517,14 +517,14 @@ static func _level_5_data() -> Dictionary:
 	return {
 		"vehicles": vehicles,
 		"solution": [
-			"l5_pch_bus1", "l5_lem_bus1", "l5_mnt_car2", "l5_str_car2",
-			"l5_lav_car7", "l5_pch_mini2", "l5_str_bus3", "l5_lav_car3",
-			"l5_lem_bus2", "l5_pch_car1", "l5_str_car1", "l5_pch_car3",
-			"l5_lav_car4", "l5_pch_car5", "l5_str_car4", "l5_lem_car2",
-			"l5_lav_car1", "l5_lav_car8", "l5_mnt_car3", "l5_str_car6",
-			"l5_lem_mini3", "l5_str_mini5", "l5_lav_car2", "l5_lav_car5",
-			"l5_lav_mini4", "l5_lav_mini6", "l5_mnt_car1", "l5_lem_car5",
-			"l5_mnt_car4", "l5_lem_car4"
+			"l5_pch_bus1", "l5_pch_car5", "l5_lav_car7", "l5_pch_mini2",
+			"l5_pch_car1", "l5_lem_bus1", "l5_lem_car2", "l5_lem_car5",
+			"l5_lem_bus2", "l5_str_car2", "l5_str_car1", "l5_str_car6",
+			"l5_str_bus3", "l5_str_car4", "l5_pch_car3", "l5_lav_car3",
+			"l5_lav_car2", "l5_lav_car4", "l5_lav_mini6", "l5_str_mini5",
+			"l5_lem_car4", "l5_lav_car1", "l5_lav_car8", "l5_mnt_car2",
+			"l5_mnt_car4", "l5_mnt_car3", "l5_lav_car5", "l5_lav_mini4",
+			"l5_lem_mini3", "l5_mnt_car1"
 		],
 		"defeat_trap": ["l5_lem_bus1", "l5_lem_car5", "l5_str_car1", "l5_str_car2", "l5_lem_bus2"],
 	}
@@ -651,11 +651,11 @@ static func _level_8_data() -> Dictionary:
 	return {
 		"vehicles": vehicles,
 		"solution": [
-			"l8_sky_bus1", "l8_lav_bus1", "l8_lem_car4", "l8_str_car2",
-			"l8_mnt_car3", "l8_sky_mini2", "l8_mnt_mini1", "l8_lav_mini5",
-			"l8_sky_bus4", "l8_str_mini1", "l8_lem_mini2", "l8_lem_car1",
-			"l8_sky_car3", "l8_lav_car2", "l8_mnt_bus2", "l8_str_car3",
-			"l8_lav_mini3", "l8_str_car4", "l8_lem_car3", "l8_lav_car4"
+			"l8_sky_car3", "l8_sky_mini2", "l8_sky_bus1", "l8_str_car2",
+			"l8_str_car4", "l8_mnt_car3", "l8_mnt_mini1", "l8_lem_mini2",
+			"l8_lav_bus1", "l8_lav_mini5", "l8_lav_car2", "l8_sky_bus4",
+			"l8_str_mini1", "l8_lem_car1", "l8_mnt_bus2", "l8_lav_mini3",
+			"l8_lem_car4", "l8_str_car3", "l8_lem_car3", "l8_lav_car4"
 		],
 		"defeat_trap": ["l8_lav_bus1", "l8_lem_car1", "l8_str_car2", "l8_lav_car2", "l8_lem_mini2"],
 	}
@@ -699,12 +699,12 @@ static func _level_9_data() -> Dictionary:
 	return {
 		"vehicles": vehicles,
 		"solution": [
-			"l9_pch_bus1", "l9_mnt_car4", "l9_lav_car2", "l9_sky_bus1",
-			"l9_lem_car3", "l9_lav_car3", "l9_pch_car2", "l9_sky_car2",
-			"l9_lem_bus2", "l9_lav_mini1", "l9_pch_car3", "l9_lem_mini1",
-			"l9_sky_car5", "l9_pch_mini4", "l9_sky_mini4", "l9_lem_mini4",
-			"l9_sky_mini6", "l9_sky_bus3", "l9_lav_mini4", "l9_mnt_car1",
-			"l9_mnt_car2", "l9_mnt_mini3"
+			"l9_pch_bus1", "l9_pch_car2", "l9_pch_car3", "l9_lem_mini4",
+			"l9_lem_car3", "l9_lav_mini1", "l9_lav_car2", "l9_lav_mini4",
+			"l9_sky_bus1", "l9_lem_mini1", "l9_lem_bus2", "l9_pch_mini4",
+			"l9_sky_car5", "l9_sky_bus3", "l9_sky_car2", "l9_sky_mini4",
+			"l9_mnt_car2", "l9_mnt_car1", "l9_mnt_mini3", "l9_sky_mini6",
+			"l9_mnt_car4", "l9_lav_car3"
 		],
 		"defeat_trap": ["l9_sky_bus1", "l9_mnt_car1", "l9_sky_car2", "l9_mnt_car2", "l9_sky_bus3"],
 	}

@@ -24,6 +24,8 @@ var _fill_pulse: float = 0.0
 var _bump_time: float = 0.0
 var _bump_duration: float = 0.26
 var _pop_time: float = 0.0
+var _launch_kick_time: float = 0.0
+var _dock_settle_time: float = 0.0
 var _is_moving: bool = false
 var _visual_yaw: float = 0.0
 var _yaw_initialized: bool = false
@@ -42,6 +44,8 @@ func setup(p_spec: VehicleSpec) -> void:
 	_prev_speed = 0.0
 	_body_pitch = 0.0
 	_body_roll = 0.0
+	_launch_kick_time = 0.0
+	_dock_settle_time = 0.0
 	_rebuild_mesh()
 	sync_transform()
 	update_fill_visual(spec.get_fill_ratio())
@@ -57,13 +61,13 @@ func sync_transform(delta: float = 0.0) -> void:
 		_yaw_initialized = true
 	else:
 		var yaw_diff: float = wrapf(target_yaw - _visual_yaw, -PI, PI)
-		_visual_yaw = lerp_angle(_visual_yaw, target_yaw, clampf(delta * 16.0, 0.0, 1.0))
-		var target_roll: float = clampf(yaw_diff * 0.28, -0.10, 0.10)
-		_body_roll = lerpf(_body_roll, target_roll, clampf(delta * 10.0, 0.0, 1.0))
+		_visual_yaw = lerp_angle(_visual_yaw, target_yaw, clampf(delta * 34.0, 0.0, 1.0))
+		var target_roll: float = clampf(yaw_diff * 0.22, -0.11, 0.11)
+		_body_roll = lerpf(_body_roll, target_roll, clampf(delta * 16.0, 0.0, 1.0))
 		var accel: float = (spec.current_speed - _prev_speed) / maxf(0.008, delta)
 		_prev_speed = spec.current_speed
-		var target_pitch: float = clampf(-accel * 0.0022, -0.06, 0.07)
-		_body_pitch = lerpf(_body_pitch, target_pitch, clampf(delta * 12.0, 0.0, 1.0))
+		var target_pitch: float = clampf(-accel * 0.0009, -0.075, 0.085)
+		_body_pitch = lerpf(_body_pitch, target_pitch, clampf(delta * 16.0, 0.0, 1.0))
 		if _visual_root != null:
 			_visual_root.rotation = Vector3(_body_pitch, 0.0, _body_roll)
 
@@ -109,6 +113,14 @@ func trigger_pop_feedback() -> void:
 	_pop_time = 0.24
 
 
+func trigger_launch_kick() -> void:
+	_launch_kick_time = 0.18
+
+
+func trigger_dock_settle() -> void:
+	_dock_settle_time = 0.22
+
+
 func start_moving() -> void:
 	_is_moving = true
 
@@ -133,6 +145,20 @@ func _process(delta: float) -> void:
 		var bounce: float = 1.0 + sin(p * PI) * 0.11
 		_visual_root.scale = Vector3(bounce, 1.0 / sqrt(bounce), bounce)
 		if _pop_time <= 0.0:
+			_visual_root.scale = Vector3.ONE
+	elif _launch_kick_time > 0.0 and _visual_root != null:
+		_launch_kick_time = maxf(0.0, _launch_kick_time - delta)
+		var k: float = 1.0 - (_launch_kick_time / 0.18)
+		var stretch: float = sin(k * PI) * 0.13
+		_visual_root.scale = Vector3(1.0 - stretch * 0.45, 1.0 - stretch * 0.35, 1.0 + stretch)
+		if _launch_kick_time <= 0.0:
+			_visual_root.scale = Vector3.ONE
+	elif _dock_settle_time > 0.0 and _visual_root != null:
+		_dock_settle_time = maxf(0.0, _dock_settle_time - delta)
+		var d: float = 1.0 - (_dock_settle_time / 0.22)
+		var squash: float = sin(d * PI * 2.0) * (1.0 - d) * 0.09
+		_visual_root.scale = Vector3(1.0 + squash, 1.0 - squash * 1.15, 1.0 + squash * 0.5)
+		if _dock_settle_time <= 0.0:
 			_visual_root.scale = Vector3.ONE
 
 

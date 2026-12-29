@@ -13,6 +13,7 @@ var _next_player: int = 0
 var sfx_volume: float = 0.85
 var vibration_enabled: bool = true
 var _last_sand_ms: int = 0
+var _last_sand_haptic_ms: int = 0
 
 
 func attach_to(parent: Node) -> void:
@@ -45,12 +46,23 @@ func play(sfx_name: String, pitch_jitter: float = 0.04) -> void:
 	p.play()
 
 
-func play_sand_shimmer() -> void:
+func play_sand_shimmer(intensity: float = 1.0) -> void:
 	var now: int = Time.get_ticks_msec()
-	if now - _last_sand_ms < 95:
+	var cadence_ms: int = int(lerpf(95.0, 62.0, clampf((intensity - 1.0) * 0.35, 0.0, 1.0)))
+	if now - _last_sand_ms < cadence_ms:
 		return
 	_last_sand_ms = now
-	play("sand_grain", 0.14)
+	play("sand_grain", 0.16)
+
+
+func vibrate_sand_flow() -> void:
+	if not vibration_enabled:
+		return
+	var now: int = Time.get_ticks_msec()
+	if now - _last_sand_haptic_ms < GameFeelConfig.SAND_HAPTIC_INTERVAL_MS:
+		return
+	_last_sand_haptic_ms = now
+	vibrate(GameFeelConfig.SAND_HAPTIC_DURATION_MS)
 
 
 func vibrate(ms: int = 28) -> void:
@@ -61,7 +73,8 @@ func vibrate(ms: int = 28) -> void:
 
 
 func _build_streams() -> void:
-	_streams["tap_ok"] = _synth_tone_chord([523.25, 659.25], 0.11, 0.45, true)
+	_streams["tap_ok"] = _synth_tone_chord([523.25, 659.25], 0.10, 0.44, true)
+	_streams["dash_whoosh"] = _synth_dash_whoosh(0.16, 0.24)
 	_streams["tap_blocked"] = _synth_tone_chord([185.0, 148.0], 0.14, 0.50, false)
 	_streams["arrived"] = _synth_tone_chord([440.0, 554.37], 0.10, 0.32, true)
 	_streams["vehicle_full"] = _synth_arpeggio([523.25, 659.25, 783.99, 1046.5], 0.075, 0.45)
@@ -121,6 +134,29 @@ func _synth_sand_shimmer(dur: float, amp: float) -> AudioStreamWAV:
 		prev = white
 		var env: float = sin((float(i) / float(n)) * PI)
 		var val: float = clampf(hp * amp * env, -1.0, 1.0)
+		var s16: int = int(round(val * 32767.0))
+		data[i * 2] = s16 & 255
+		data[i * 2 + 1] = (s16 >> 8) & 255
+	return _wrap_wav(data)
+
+
+func _synth_dash_whoosh(dur: float, amp: float) -> AudioStreamWAV:
+	## Soft cozy wind-zip + gentle warm harmonic sweep for snappy dash vehicle launches.
+	var n: int = int(float(SAMPLE_RATE) * dur)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(n * 2)
+	var rng: int = 445566
+	var lp: float = 0.0
+	for i: int in range(n):
+		var u: float = float(i) / float(maxi(1, n))
+		var t: float = float(i) / float(SAMPLE_RATE)
+		rng = (rng * 1664525 + 1013904223) & 0x7FFFFFFF
+		var white: float = (float(rng & 65535) / 32768.0) - 1.0
+		var cutoff: float = lerpf(0.08, 0.36, sin(u * PI))
+		lp = lp + (white - lp) * cutoff
+		var tone: float = sin(TAU * lerpf(240.0, 560.0, u * u) * t) * 0.22
+		var env: float = sin(minf(1.0, u / 0.18) * PI * 0.5) * pow(1.0 - u, 1.45)
+		var val: float = clampf((lp * 0.9 + tone) * amp * env, -1.0, 1.0)
 		var s16: int = int(round(val * 32767.0))
 		data[i * 2] = s16 & 255
 		data[i * 2 + 1] = (s16 >> 8) & 255

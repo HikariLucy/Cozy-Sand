@@ -31,17 +31,23 @@ void fragment() {
 	vec3 base_rgb = texture(palette_tex, vec2((cid_f + 0.5) / 256.0, 0.5)).rgb;
 
 	if (cid_f > 0.5 && cid_f < 254.5) {
-		// 1. Grain-locked tonal variation (-7.5% to +7.5%, zero flicker as grain falls)
+		// Density-adaptive grain relief: keeps 96x96 crisp and 192x192 / 288x288 ultra-fine without moire
+		float density_t = clamp((grid_size.x - 96.0) / 192.0, 0.0, 1.0);
+		float tone_amp = mix(0.080, 0.115, density_t);
+		float bevel_amp = mix(1.0, 0.42, density_t);
+
+		// 1. Grain-locked tonal variation (zero flicker as grain falls)
 		float lvl = floor(shade_raw * 15.999) / 15.0;
-		float grain_tone = 1.0 + (lvl * 2.0 - 1.0) * 0.075;
+		float grain_tone = 1.0 + (lvl * 2.0 - 1.0) * tone_amp;
 
 		// 2. Subtle individual-grain rounded micro-bevel (top-left sunlit, bottom-right soft shade)
 		vec2 centered = sub_uv - vec2(0.5);
 		float radial = dot(centered, centered); // 0 at grain center, ~0.5 at corners
-		float bevel = (-centered.x - centered.y) * 0.075 - radial * 0.085;
+		float bevel = ((-centered.x - centered.y) * 0.075 - radial * 0.085) * bevel_amp;
 
 		// 3. Soft sunlit quartz glints on top-percentile grains (locked to grain shade, never flickers)
-		float glint = step(0.91, shade_raw) * smoothstep(0.18, 0.0, radial) * 0.095;
+		float glint_thresh = mix(0.91, 0.88, density_t);
+		float glint = step(glint_thresh, shade_raw) * smoothstep(0.24, 0.0, radial) * mix(0.095, 0.135, density_t);
 
 		base_rgb = clamp(base_rgb * (grain_tone + bevel) + vec3(glint), vec3(0.0), vec3(1.0));
 	} else if (cid_f < 0.5) {

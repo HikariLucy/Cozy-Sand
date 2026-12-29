@@ -71,6 +71,9 @@ var _settings_overlay: Control = null
 var _music_slider: HSlider = null
 var _sfx_slider: HSlider = null
 var _vib_toggle: CheckButton = null
+var _density_buttons: Dictionary = {}
+var _density_info_lbl: Label = null
+var _dash_trail_accum: float = 0.0
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _sim_time_ms: float = 0.0
@@ -105,7 +108,8 @@ func load_level(level_number: int) -> void:
 	_current_theme = DestinationTheme.get_theme_for_level(_current_level_num)
 
 	session = PuzzleSession.new()
-	session.setup_level(_current_level_data)
+	var active_density: String = save_manager.sand_density_profile if save_manager != null else GameFeelConfig.DEFAULT_DENSITY_PROFILE
+	session.setup_level(_current_level_data, active_density)
 	_end_overlay_shown = false
 
 	# Capture crisp CPU souvenir snapshot of the initial intact artwork for the Victory memory card!
@@ -178,6 +182,7 @@ func _process(delta: float) -> void:
 	_render_sync_ms = float(Time.get_ticks_usec() - tr0) / 1000.0
 
 	_sync_3d_vehicles(delta)
+	_emit_vehicle_dash_trails(delta)
 	_animate_ambient_scene(delta)
 	_spawn_sand_streams()
 	_process_session_events()
@@ -944,9 +949,11 @@ func _on_playfield_input(event: InputEvent) -> void:
 	var v_node: StylizedVehicle3D = _vehicle_nodes.get(picked.id, null)
 	if bool(res["ok"]):
 		if v_node != null:
-			v_node.trigger_pop_feedback()
+			v_node.trigger_launch_kick()
+		_emit_vehicle_dust_burst(picked, 6)
 		sfx.play("tap_ok")
-		sfx.vibrate(18)
+		sfx.play("dash_whoosh", 0.08)
+		sfx.vibrate(16)
 	else:
 		var reason: String = str(res.get("reason", ""))
 		if v_node != null:
@@ -1006,6 +1013,58 @@ static func _point_in_vehicle_obb(pt: Vector2, v: VehicleSpec, touch_margin: flo
 	return local_x <= (dims.x * 0.5 + touch_margin) and local_z <= (dims.z * 0.5 + touch_margin)
 
 
+func _project_world_to_overlay(world_pt: Vector3) -> Vector2:
+	if _camera == null or _viewport_container == null or _subviewport == null:
+		return Vector2(-999.0, -999.0)
+	var vp_size: Vector2 = Vector2(_subviewport.size)
+	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
+		return Vector2(-999.0, -999.0)
+	var vp_rect_global: Rect2 = _viewport_container.get_global_rect()
+	var proj: Vector2 = _camera.unproject_position(world_pt)
+	return vp_rect_global.position + Vector2(
+		(proj.x / vp_size.x) * vp_rect_global.size.x,
+		(proj.y / vp_size.y) * vp_rect_global.size.y
+	)
+
+
+func _emit_vehicle_dust_burst(v: VehicleSpec, count: int) -> void:
+	if _stream_overlay == null or v == null:
+		return
+	var rear_off: Vector2 = -v.direction * (v.get_length() * 0.45)
+	var screen_pt: Vector2 = _project_world_to_overlay(Vector3(v.position.x + rear_off.x, 0.22, v.position.y + rear_off.y))
+	if screen_pt.x < -100.0:
+		return
+	var dust_col: Color = _current_theme.get("lot_surface", Color("#E9D7B0")).lightened(0.32)
+	for _i: int in range(count):
+		_stream_overlay.spawn_dust_puff(screen_pt, dust_col, _rng)
+
+
+func _emit_vehicle_dash_trails(delta: float) -> void:
+	if _stream_overlay == null or session == null or session.paused or session.state != PuzzleSession.SessionState.PLAYING:
+		return
+	_dash_trail_accum += delta
+	if _dash_trail_accum < 0.028:
+		return
+	_dash_trail_accum = 0.0
+	var dust_col: Color = _current_theme.get("lot_surface", Color("#EAD8B4")).lightened(0.35)
+	for v: VehicleSpec in session.vehicles:
+		if not v.is_in_transit() or v.is_waiting_traffic:
+			continue
+		if v.current_speed < GameFeelConfig.DASH_TRAIL_MIN_SPEED:
+			continue
+		var fwd: Vector2 = v.direction.normalized()
+		var rear_world: Vector2 = v.position - fwd * (v.get_length() * 0.48)
+		var back_world: Vector2 = rear_world - fwd * 1.15
+		var p_start: Vector2 = _project_world_to_overlay(Vector3(rear_world.x, 0.30, rear_world.y))
+		var p_end: Vector2 = _project_world_to_overlay(Vector3(back_world.x, 0.30, back_world.y))
+		if p_start.x < -100.0 or p_end.x < -100.0:
+			continue
+		var tint: Color = SandColorPalette.get_stream_color(v.color_id).lightened(0.45)
+		_stream_overlay.spawn_dash_streak(p_start, p_end, tint, _rng)
+		if _rng.randf() < 0.65:
+			_stream_overlay.spawn_dust_puff(p_start, dust_col, _rng)
+
+
 func _spawn_sand_streams() -> void:
 	if _stream_overlay == null or _sand_rect == null or _camera == null or _viewport_container == null:
 		return
@@ -1013,14 +1072,21 @@ func _spawn_sand_streams() -> void:
 	if events.is_empty():
 		return
 
-	sfx.play_sand_shimmer()
+	var d_prof: Dictionary = GameFeelConfig.get_density_profile(session.sand_density_profile)
+	var stream_cap: int = int(d_prof.get("stream_cap_per_tick", 16))
+	var density_scale: int = maxi(1, session.sand_density_scale)
+
+	sfx.play_sand_shimmer(float(density_scale))
+	sfx.vibrate_sand_flow()
+
 	var sand_rect_global: Rect2 = _sand_rect.get_global_rect()
 	var vp_rect_global: Rect2 = _viewport_container.get_global_rect()
 	var vp_size: Vector2 = Vector2(_subviewport.size)
 	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
 		return
 
-	var step_skip: int = maxi(1, events.size() / 12)
+	var step_skip: int = maxi(1, events.size() / maxi(1, stream_cap))
+	var grain_size_scale: float = 1.0 if density_scale == 1 else (0.78 if density_scale == 2 else 0.66)
 	for i: int in range(0, events.size(), step_skip):
 		var ev: Dictionary = events[i]
 		var gx: float = float(int(ev["x"])) / float(maxi(1, session.sim.width))
@@ -1037,7 +1103,7 @@ func _spawn_sand_streams() -> void:
 			(proj.y / vp_size.y) * vp_rect_global.size.y
 		)
 		var col: Color = SandColorPalette.get_stream_color(int(ev["color_id"]))
-		_stream_overlay.spawn_grain(start_pt, end_pt, col, _rng)
+		_stream_overlay.spawn_grain(start_pt, end_pt, col, _rng, grain_size_scale)
 
 
 func _process_session_events() -> void:
@@ -1047,15 +1113,22 @@ func _process_session_events() -> void:
 		match ev_type:
 			"arrived_station":
 				sfx.play("arrived")
+				var av: VehicleSpec = session.find_vehicle(str(ev.get("vehicle_id", "")))
 				var vn: StylizedVehicle3D = _vehicle_nodes.get(str(ev.get("vehicle_id", "")), null)
 				if vn != null:
-					vn.trigger_pop_feedback()
+					vn.trigger_dock_settle()
+				if av != null:
+					_emit_vehicle_dust_burst(av, 4)
 			"vehicle_full_departing":
 				sfx.play("vehicle_full")
+				sfx.play("dash_whoosh", 0.10)
 				sfx.vibrate(24)
+				var dv: VehicleSpec = session.find_vehicle(str(ev.get("vehicle_id", "")))
 				var fvn: StylizedVehicle3D = _vehicle_nodes.get(str(ev.get("vehicle_id", "")), null)
 				if fvn != null:
-					fvn.trigger_pop_feedback()
+					fvn.trigger_launch_kick()
+				if dv != null:
+					_emit_vehicle_dust_burst(dv, 5)
 			"victory":
 				if not _end_overlay_shown:
 					_end_overlay_shown = true
@@ -1326,6 +1399,33 @@ func _build_settings_overlay() -> void:
 	_vib_toggle.toggled.connect(_on_vibration_toggled)
 	vb.add_child(_vib_toggle)
 
+	var dens_lbl: Label = Label.new()
+	dens_lbl.text = "Densidad de Arena (reinicia el nivel actual al cambiar)"
+	dens_lbl.add_theme_font_size_override("font_size", 15)
+	dens_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(dens_lbl)
+
+	var dens_row: HBoxContainer = HBoxContainer.new()
+	dens_row.add_theme_constant_override("separation", 8)
+	vb.add_child(dens_row)
+	_density_buttons.clear()
+	for prof: Dictionary in GameFeelConfig.get_density_profiles():
+		var pid: String = str(prof["id"])
+		var db: Button = Button.new()
+		db.text = str(prof["short_label"])
+		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		db.custom_minimum_size = Vector2(0, 44)
+		db.add_theme_font_size_override("font_size", 15)
+		db.pressed.connect(_on_density_selected.bind(pid))
+		dens_row.add_child(db)
+		_density_buttons[pid] = db
+
+	_density_info_lbl = Label.new()
+	_density_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_density_info_lbl.add_theme_font_size_override("font_size", 13)
+	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	vb.add_child(_density_info_lbl)
+
 	var resume_btn: Button = Button.new()
 	resume_btn.text = "Continuar Partida"
 	resume_btn.custom_minimum_size = Vector2(0, 56)
@@ -1416,6 +1516,32 @@ func _sync_settings_controls() -> void:
 		_sfx_slider.set_value_no_signal(save_manager.sfx_volume)
 	if _vib_toggle != null:
 		_vib_toggle.set_pressed_no_signal(save_manager.vibration_enabled)
+	_refresh_density_buttons()
+
+
+func _refresh_density_buttons() -> void:
+	var active_id: String = save_manager.sand_density_profile if save_manager != null else GameFeelConfig.DEFAULT_DENSITY_PROFILE
+	for prof: Dictionary in GameFeelConfig.get_density_profiles():
+		var pid: String = str(prof["id"])
+		var b: Button = _density_buttons.get(pid, null)
+		if b != null:
+			var is_sel: bool = (pid == active_id)
+			var bg: Color = AppConfig.OCEAN_TURQUOISE if is_sel else Color("#EADCC8")
+			var fg: Color = Color("#FFFFFF") if is_sel else AppConfig.TEXT_DARK
+			AppConfig.style_juicy_button(b, bg, fg, 12, 4 if is_sel else 2)
+	if _density_info_lbl != null:
+		var ap: Dictionary = GameFeelConfig.get_density_profile(active_id)
+		_density_info_lbl.text = "%s • %s" % [str(ap["grid_label"]), str(ap["description"])]
+
+
+func _on_density_selected(profile_id: String) -> void:
+	var norm: String = GameFeelConfig.normalize_density_profile(profile_id)
+	if save_manager != null and save_manager.sand_density_profile != norm:
+		save_manager.sand_density_profile = norm
+		save_manager.save_data()
+		_refresh_density_buttons()
+		sfx.play("tap_ok")
+		load_level(_current_level_num)
 
 
 func _on_music_changed(val: float) -> void:
@@ -1589,25 +1715,54 @@ class _DestinationBackdrop:
 class _SandStreamCanvas:
 	extends Control
 
-	const MAX_PARTICLES: int = 240
+	const MAX_PARTICLES: int = GameFeelConfig.STREAM_MAX_PARTICLES
 	var _particles: Array[Dictionary] = []
 
 	func clear_particles() -> void:
 		_particles.clear()
 		queue_redraw()
 
-	func spawn_grain(start_pt: Vector2, end_pt: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
+	func spawn_grain(start_pt: Vector2, end_pt: Vector2, col: Color, rng: RandomNumberGenerator, size_scale: float = 1.0) -> void:
 		if _particles.size() >= MAX_PARTICLES:
 			return
-		var mid: Vector2 = (start_pt + end_pt) * 0.5 + Vector2(rng.randf_range(-20.0, 20.0), -22.0)
+		var mid: Vector2 = (start_pt + end_pt) * 0.5 + Vector2(rng.randf_range(-24.0, 24.0), -26.0)
 		_particles.append({
 			"kind": 0,
 			"p0": start_pt + Vector2(rng.randf_range(-4.0, 4.0), 0.0),
 			"p1": mid,
-			"p2": end_pt + Vector2(rng.randf_range(-9.0, 9.0), rng.randf_range(-5.0, 5.0)),
+			"p2": end_pt + Vector2(rng.randf_range(-10.0, 10.0), rng.randf_range(-5.0, 5.0)),
 			"t": 0.0,
-			"dur": rng.randf_range(0.24, 0.36),
-			"r": rng.randf_range(3.4, 5.6),
+			"dur": rng.randf_range(0.22, 0.34),
+			"r": rng.randf_range(3.0, 5.0) * size_scale,
+			"col": col,
+		})
+
+	func spawn_dust_puff(pt: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
+		if _particles.size() >= MAX_PARTICLES:
+			return
+		var ang: float = rng.randf_range(0.0, TAU)
+		var spd: float = rng.randf_range(18.0, 58.0)
+		_particles.append({
+			"kind": 2,
+			"pos": pt + Vector2(rng.randf_range(-4.0, 4.0), rng.randf_range(-3.0, 3.0)),
+			"vel": Vector2(cos(ang), sin(ang)) * spd,
+			"t": 0.0,
+			"dur": rng.randf_range(0.18, 0.30),
+			"r": rng.randf_range(3.5, 7.0),
+			"col": col,
+		})
+
+	func spawn_dash_streak(p_start: Vector2, p_end: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
+		if _particles.size() >= MAX_PARTICLES:
+			return
+		var jitter: Vector2 = Vector2(rng.randf_range(-6.0, 6.0), rng.randf_range(-4.0, 4.0))
+		_particles.append({
+			"kind": 3,
+			"p0": p_start + jitter,
+			"p2": p_end + jitter,
+			"t": 0.0,
+			"dur": 0.14,
+			"r": rng.randf_range(2.2, 3.8),
 			"col": col,
 		})
 
@@ -1643,6 +1798,10 @@ class _SandStreamCanvas:
 					vel.y += 420.0 * delta
 					p["vel"] = vel
 					p["pos"] = (p["pos"] as Vector2) + vel * delta
+				elif int(p["kind"]) == 2:
+					var dvel: Vector2 = (p["vel"] as Vector2) * (1.0 - minf(0.85, delta * 6.5))
+					p["vel"] = dvel
+					p["pos"] = (p["pos"] as Vector2) + dvel * delta
 				kept.append(p)
 		_particles = kept
 		queue_redraw()
@@ -1651,14 +1810,14 @@ class _SandStreamCanvas:
 		for p: Dictionary in _particles:
 			var u: float = clampf(float(p["t"]) / maxf(0.01, float(p["dur"])), 0.0, 1.0)
 			var col: Color = p["col"]
-			if int(p["kind"]) == 0:
+			var kind: int = int(p["kind"])
+			if kind == 0:
 				var inv: float = 1.0 - u
 				var p0: Vector2 = p["p0"]
 				var p1: Vector2 = p["p1"]
 				var p2: Vector2 = p["p2"]
 				var pos: Vector2 = (inv * inv) * p0 + (2.0 * inv * u) * p1 + (u * u) * p2
 				var r: float = float(p["r"]) * (1.0 - 0.22 * u)
-				# Soft ribbon wake behind falling grain
 				var u_prev: float = maxf(0.0, u - 0.08)
 				var inv_p: float = 1.0 - u_prev
 				var prev_pos: Vector2 = (inv_p * inv_p) * p0 + (2.0 * inv_p * u_prev) * p1 + (u_prev * u_prev) * p2
@@ -1666,10 +1825,16 @@ class _SandStreamCanvas:
 				draw_circle(pos + Vector2(0.0, 1.5), r, Color(0.2, 0.1, 0.04, 0.20))
 				draw_circle(pos, r, col)
 				draw_circle(pos - Vector2(1.0, 1.0), r * 0.44, col.lightened(0.45))
-				# Subtle landing sparkle puff right as grain reaches the vehicle cargo mound
 				if u > 0.88:
 					var sp_a: float = (1.0 - u) / 0.12
 					draw_circle(p2, r * 1.5 * sp_a, Color(1.0, 0.98, 0.88, 0.45 * sp_a))
+			elif kind == 2:
+				var fade: float = (1.0 - u) * (1.0 - u)
+				var pr: float = float(p["r"]) * (0.65 + 0.85 * u)
+				draw_circle(p["pos"], pr, Color(col.r, col.g, col.b, 0.55 * fade))
+			elif kind == 3:
+				var fade_s: float = 1.0 - u
+				draw_line(p["p0"], p["p2"], Color(col.r, col.g, col.b, 0.42 * fade_s), float(p["r"]) * fade_s)
 			else:
 				col.a = 1.0 - u
 				draw_circle(p["pos"], float(p["r"]), col)
