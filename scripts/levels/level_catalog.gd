@@ -9,7 +9,7 @@ extends RefCounted
 ## - Recorded verified winning sequence + genuine strategic defeat sequence for auditability.
 
 const SIM_GRID_SIZE: int = 96
-const LEVEL_COUNT: int = 20
+const LEVEL_COUNT: int = 50
 
 
 static func get_level_summaries() -> Array[Dictionary]:
@@ -195,6 +195,39 @@ static func get_level_summaries() -> Array[Dictionary]:
 			"artwork_key": SandArtworkGenerator.ARTWORK_MOON_TREES,
 			"seed": 2026420,
 		},
+		# Destination 3: Jardín de Sakura (Levels 21-30)
+		{"index": 21, "destination_id": "dest_03_sakura_garden", "id": "level_21_sakura_blossom", "name": "Flor de Cerezo", "subtitle": "Sakura • 15 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_BLOSSOM, "seed": 2026421},
+		{"index": 22, "destination_id": "dest_03_sakura_garden", "id": "level_22_sakura_koi", "name": "Pez Koi", "subtitle": "Sakura • 17 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_KOI, "seed": 2026422},
+		{"index": 23, "destination_id": "dest_03_sakura_garden", "id": "level_23_sakura_fan", "name": "Abanico de Seda", "subtitle": "Sakura • 18 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_FAN, "seed": 2026423},
+		{"index": 24, "destination_id": "dest_03_sakura_garden", "id": "level_24_sakura_lantern", "name": "Farol de Piedra", "subtitle": "Sakura • 16 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_LANTERN, "seed": 2026424},
+		{"index": 25, "destination_id": "dest_03_sakura_garden", "id": "level_25_sakura_bridge", "name": "Puente Japonés", "subtitle": "Postal Nivel 25 • 20 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_BRIDGE, "seed": 2026425},
+		{"index": 26, "destination_id": "dest_03_sakura_garden", "id": "level_26_sakura_parasol", "name": "Sombrilla Wagasa", "subtitle": "Sakura • 18 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_PARASOL, "seed": 2026426},
+		{"index": 27, "destination_id": "dest_03_sakura_garden", "id": "level_27_sakura_teacup", "name": "Taza de Té Matcha", "subtitle": "Sakura • 16 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_TEACUP, "seed": 2026427},
+		{"index": 28, "destination_id": "dest_03_sakura_garden", "id": "level_28_sakura_bird", "name": "Pájaro de Primavera", "subtitle": "Sakura • 20 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_BIRD, "seed": 2026428},
+		{"index": 29, "destination_id": "dest_03_sakura_garden", "id": "level_29_sakura_tree", "name": "Árbol de Sakura", "subtitle": "Sakura • 21 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_TREE, "seed": 2026429},
+		{"index": 30, "destination_id": "dest_03_sakura_garden", "id": "level_30_sakura_sunset", "name": "Jardín al Atardecer", "subtitle": "Final Sakura • 22 vehículos", "artwork_key": SandArtworkExpansion.ART_SAKURA_SUNSET, "seed": 2026430},
+		# Destination 4: Pueblo de los Dulces (Levels 31-40)
+		{"index": 31, "destination_id": "dest_04_candy_village", "id": "level_31_candy_cupcake", "name": "Cupcake de Cereza", "subtitle": "Dulces • 17 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_CUPCAKE, "seed": 2026431},
+		{"index": 32, "destination_id": "dest_04_candy_village", "id": "level_32_candy_cookie", "name": "Galleta de Chispas", "subtitle": "Dulces • 19 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_COOKIE, "seed": 2026432},
+		{"index": 33, "destination_id": "dest_04_candy_village", "id": "level_33_candy_gelato", "name": "Copa de Helado", "subtitle": "Dulces • 20 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_GELATO, "seed": 2026433},
+		{"index": 34, "destination_id": "dest_04_candy_village", "id": "level_34_candy_donut", "name": "Dona Glaseada", "subtitle": "Dulces • 16 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_DONUT, "seed": 2026434},
+		{"index": 35, "destination_id": "dest_04_candy_village", "id": "level_35_candy_lollipop", "name": "Caramelo Espiral", "subtitle": "Postal Nivel 35 • 21 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_LOLLIPOP, "seed": 2026435},
+		{"index": 36, "destination_id": "dest_04_candy_village", "id": "level_36_candy_cocoa", "name": "Taza de Chocolate", "subtitle": "Dulces • 20 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_COCOA, "seed": 2026436},
+		{"index": 37, "destination_id": "dest_04_candy_village", "id": "level_37_candy_cake_slice", "name": "Porción de Pastel", "subtitle": "Dulces • 22 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_CAKE_SLICE, "seed": 2026437},
+		{"index": 38, "destination_id": "dest_04_candy_village", "id": "level_38_candy_macarons", "name": "Torre de Macarons", "subtitle": "Dulces • 17 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_MACARONS, "seed": 2026438},
+		{"index": 39, "destination_id": "dest_04_candy_village", "id": "level_39_candy_house", "name": "Casita de Dulces", "subtitle": "Dulces • 22 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_HOUSE, "seed": 2026439},
+		{"index": 40, "destination_id": "dest_04_candy_village", "id": "level_40_candy_grand_cake", "name": "Gran Pastel Festivo", "subtitle": "Final Dulces • 24 vehículos", "artwork_key": SandArtworkExpansion.ART_CANDY_GRAND_CAKE, "seed": 2026440},
+		# Destination 5: Alpes Nevados (Levels 41-50)
+		{"index": 41, "destination_id": "dest_05_snowy_alps", "id": "level_41_alps_snowflake", "name": "Copo de Nieve", "subtitle": "Alpes • 18 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_SNOWFLAKE, "seed": 2026441},
+		{"index": 42, "destination_id": "dest_05_snowy_alps", "id": "level_42_alps_snowman", "name": "Muñeco de Nieve", "subtitle": "Alpes • 20 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_SNOWMAN, "seed": 2026442},
+		{"index": 43, "destination_id": "dest_05_snowy_alps", "id": "level_43_alps_scarf", "name": "Bufanda Tejida", "subtitle": "Alpes • 22 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_SCARF, "seed": 2026443},
+		{"index": 44, "destination_id": "dest_05_snowy_alps", "id": "level_44_alps_penguin", "name": "Pingüino Invernal", "subtitle": "Alpes • 18 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_PENGUIN, "seed": 2026444},
+		{"index": 45, "destination_id": "dest_05_snowy_alps", "id": "level_45_alps_hot_choco", "name": "Chocolate Caliente", "subtitle": "Postal Nivel 45 • 22 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_HOT_CHOCO, "seed": 2026445},
+		{"index": 46, "destination_id": "dest_05_snowy_alps", "id": "level_46_alps_snow_pine", "name": "Pino Nevado", "subtitle": "Alpes • 21 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_SNOW_PINE, "seed": 2026446},
+		{"index": 47, "destination_id": "dest_05_snowy_alps", "id": "level_47_alps_chalet", "name": "Cabaña Alpina", "subtitle": "Alpes • 23 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_CHALET, "seed": 2026447},
+		{"index": 48, "destination_id": "dest_05_snowy_alps", "id": "level_48_alps_arctic_fox", "name": "Zorro Ártico", "subtitle": "Alpes • 19 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_ARCTIC_FOX, "seed": 2026448},
+		{"index": 49, "destination_id": "dest_05_snowy_alps", "id": "level_49_alps_mountain", "name": "Cumbre Nevada", "subtitle": "Alpes • 24 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_MOUNTAIN, "seed": 2026449},
+		{"index": 50, "destination_id": "dest_05_snowy_alps", "id": "level_50_alps_aurora", "name": "Aurora sobre los Alpes", "subtitle": "Gran Final • 26 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_AURORA, "seed": 2026450},
 	]
 
 

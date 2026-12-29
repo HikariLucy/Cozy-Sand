@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "candy_house",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l39_c2_14",
+			"l39_c2_10",
+			"l39_c6_02",
+			"l39_c5_11",
+			"l39_c6_03"
+		]
+	],
+	"destination_id": "dest_04_candy_village",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.33,
+			"avg_station_pressure": 1.93,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.467,
+			"max_dependency_depth": 2,
+			"orientation_count": 4,
+			"peak_station_pressure": 4,
+			"planning_depth": 1,
+			"random_defeats": 0,
+			"random_trials": 8,
+			"random_win_rate": 1.0,
+			"random_wins": 8,
+			"score": 26.5,
+			"tier": "Relajante",
+			"trap_gap": 0.0,
+			"vehicle_count": 15
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Casita de Dulces",
+	"level_id": "level_39_candy_house",
+	"level_index": 39,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026439,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_39"
+	},
+	"schema_version": 2,
+	"subtitle": "Dulces • 22 vehículos",
+	"vehicles": [
+		{
+			"capacity": 702,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l39_c4_01",
+			"pos": [
+				2.4,
+				-2.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 443,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l39_c6_02",
+			"pos": [
+				2.6,
+				2.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 442,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l39_c6_03",
+			"pos": [
+				-0.05,
+				0.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1306,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l39_c2_04",
+			"pos": [
+				-0.15,
+				4.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 456,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l39_c4_05",
+			"pos": [
+				4.85,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 350,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l39_c1_06",
+			"pos": [
+				-3.45,
+				3.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 350,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l39_c1_07",
+			"pos": [
+				2.4,
+				4.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 240,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l39_c3_08",
+			"pos": [
+				-2.35,
+				-2.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 848,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l39_c2_09",
+			"pos": [
+				-2.1,
+				4.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 848,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l39_c2_10",
+			"pos": [
+				4.85,
+				4.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 480,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l39_c5_11",
+			"pos": [
+				-4.8,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 246,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l39_c4_12",
+			"pos": [
+				3.05,
+				6.85
+			],
+			"type": 0
+		},
+		{
+			"capacity": 246,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l39_c4_13",
+			"pos": [
+				-3.2,
+				6.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 458,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l39_c2_14",
+			"pos": [
+				-5.05,
+				-1.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 458,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l39_c2_15",
+			"pos": [
+				-4.9,
+				2.45
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l39_c4_01",
+			"l39_c4_05",
+			"l39_c4_12",
+			"l39_c4_13",
+			"l39_c2_10",
+			"l39_c2_14",
+			"l39_c6_02",
+			"l39_c1_06",
+			"l39_c5_11",
+			"l39_c2_15",
+			"l39_c6_03",
+			"l39_c2_04",
+			"l39_c3_08",
+			"l39_c2_09",
+			"l39_c1_07"
+		]
+	]
+}

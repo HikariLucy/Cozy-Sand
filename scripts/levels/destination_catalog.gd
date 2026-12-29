@@ -9,7 +9,7 @@ extends RefCounted
 ## Destinations 3-10 (levels 21-100) are honestly marked "Próximamente".
 
 const TOTAL_PLANNED_LEVELS: int = 100
-const PLAYABLE_LEVELS_COUNT: int = 20
+const PLAYABLE_LEVELS_COUNT: int = 50
 const TOTAL_PLANNED_POSTCARDS: int = 20
 
 
@@ -54,11 +54,11 @@ static func get_destinations() -> Array[Dictionary]:
 			"subtitle": "Cerezos en flor, puentes de madera y pétalos al viento",
 			"level_start": 21,
 			"level_end": 30,
-			"available": false,
+			"available": true,
 			"theme_key": "sakura_garden",
 			"accent_color": Color("#F07EA8"),
-			"cover_path": "",
-			"ambient_audio_hint": "Brisa suave y campanillas de jardín (M6)",
+			"cover_path": "res://assets/textures/camila/postcard_05_sakura_walk.jpg",
+			"ambient_audio_hint": "Brisa primaveral y campanillas suaves de jardín",
 			"postcards": ["pc_05_sakura_bridge", "pc_06_sakura_picnic"],
 			"chapter_badge_id": "badge_dest_03",
 			"chapter_badge_name": "Pétalo del Jardín de Sakura",
@@ -70,11 +70,11 @@ static func get_destinations() -> Array[Dictionary]:
 			"subtitle": "Pastelerías pastel, toldos rayados y plazas aromáticas",
 			"level_start": 31,
 			"level_end": 40,
-			"available": false,
+			"available": true,
 			"theme_key": "candy_village",
 			"accent_color": Color("#EB5E85"),
-			"cover_path": "",
-			"ambient_audio_hint": "Campanillas dulces de cafetería (M6)",
+			"cover_path": "res://assets/textures/camila/postcard_07_candy_cafe.jpg",
+			"ambient_audio_hint": "Ambiente acogedor de pastelería y brisa dulce",
 			"postcards": ["pc_07_bakery", "pc_08_sweet_plaza"],
 			"chapter_badge_id": "badge_dest_04",
 			"chapter_badge_name": "Sello del Pueblo Dulce",
@@ -86,11 +86,11 @@ static func get_destinations() -> Array[Dictionary]:
 			"subtitle": "Cabañas acogedoras, pinos blancos y nieve crujiente",
 			"level_start": 41,
 			"level_end": 50,
-			"available": false,
+			"available": true,
 			"theme_key": "snowy_alps",
 			"accent_color": Color("#4AA6E5"),
-			"cover_path": "",
-			"ambient_audio_hint": "Chimenea cálida y nieve suave (M6)",
+			"cover_path": "res://assets/textures/camila/postcard_09_alps_cocoa.jpg",
+			"ambient_audio_hint": "Viento sereno de montaña y chimenea cálida",
 			"postcards": ["pc_09_chalet", "pc_10_summit_view"],
 			"chapter_badge_id": "badge_dest_05",
 			"chapter_badge_name": "Estrella de los Alpes",
@@ -228,9 +228,69 @@ static func get_postcards() -> Array[Dictionary]:
 			"image_path": "res://assets/textures/camila/postcard_04_forest_moon.jpg",
 			"implemented": true,
 		},
+		{
+			"id": "pc_05_sakura_bridge",
+			"index": 5,
+			"unlock_level": 25,
+			"destination_id": "dest_03_sakura_garden",
+			"title": "Primer paseo entre cerezos",
+			"caption": "Sobre el puente de madera del estanque koi, Camila respira la brisa rosada mientras caen los primeros pétalos de sakura.",
+			"image_path": "res://assets/textures/camila/postcard_05_sakura_walk.jpg",
+			"implemented": true,
+		},
+		{
+			"id": "pc_06_sakura_picnic",
+			"index": 6,
+			"unlock_level": 30,
+			"destination_id": "dest_03_sakura_garden",
+			"title": "Recuerdo del Jardín de Sakura",
+			"caption": "Con té tibio al atardecer y faroles encendidos frente a la pagoda, Camila guarda el aroma de la primavera en su diario.",
+			"image_path": "res://assets/textures/camila/postcard_06_sakura_sunset.jpg",
+			"implemented": true,
+		},
+		{
+			"id": "pc_07_bakery",
+			"index": 7,
+			"unlock_level": 35,
+			"destination_id": "dest_04_candy_village",
+			"title": "Una tarde de café y dulces",
+			"caption": "Bajo un toldo rayado frente a la pastelería artesanal, Camila disfruta macarons, cupcakes y café recién hecho.",
+			"image_path": "res://assets/textures/camila/postcard_07_candy_cafe.jpg",
+			"implemented": true,
+		},
+		{
+			"id": "pc_08_sweet_plaza",
+			"index": 8,
+			"unlock_level": 40,
+			"destination_id": "dest_04_candy_village",
+			"title": "Despedida del Pueblo de los Dulces",
+			"caption": "Con una caja de pastelitos en mano y luces cálidas sobre la plaza, Camila se despide del pueblo rumbo a las montañas.",
+			"image_path": "res://assets/textures/camila/postcard_08_candy_farewell.jpg",
+			"implemented": true,
+		},
+		{
+			"id": "pc_09_chalet",
+			"index": 9,
+			"unlock_level": 45,
+			"destination_id": "dest_05_snowy_alps",
+			"title": "Chocolate caliente entre la nieve",
+			"caption": "Abrigada con su bufanda roja en el porche de la cabaña, Camila disfruta chocolate con malvaviscos bajo copos suaves.",
+			"image_path": "res://assets/textures/camila/postcard_09_alps_cocoa.jpg",
+			"implemented": true,
+		},
+		{
+			"id": "pc_10_summit_view",
+			"index": 10,
+			"unlock_level": 50,
+			"destination_id": "dest_05_snowy_alps",
+			"title": "Aurora sobre los Alpes",
+			"caption": "Al completar los cincuenta rompecabezas, el cielo alpino regala a Camila una aurora verde y celeste inolvidable.",
+			"image_path": "res://assets/textures/camila/postcard_10_alps_aurora.jpg",
+			"implemented": true,
+		},
 	]
 	var dests: Array[Dictionary] = get_destinations()
-	for d_idx: int in range(2, dests.size()):
+	for d_idx: int in range(5, dests.size()):
 		var d: Dictionary = dests[d_idx]
 		var pcs: Array = d["postcards"]
 		var lvl_a: int = int(d["level_start"]) + 4

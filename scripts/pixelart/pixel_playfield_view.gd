@@ -247,7 +247,6 @@ func pick_parked_vehicle_at_local(local_pos: Vector2) -> VehicleSpec:
 func _bake_static_world_terrain() -> void:
 	if session == null or _terrain_sprite == null:
 		return
-	var is_f: bool = _is_forest()
 	var perim: Rect2 = session.get_perimeter_rect()
 	var pad_x: float = 4.0
 	var pad_top: float = 2.6

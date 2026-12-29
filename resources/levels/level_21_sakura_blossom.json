@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sakura_blossom",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l21_c2_11",
+			"l21_c5_07",
+			"l21_c6_12",
+			"l21_c2_02",
+			"l21_c2_13"
+		]
+	],
+	"destination_id": "dest_03_sakura_garden",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.53,
+			"avg_station_pressure": 1.47,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.467,
+			"max_dependency_depth": 2,
+			"orientation_count": 4,
+			"peak_station_pressure": 3,
+			"planning_depth": 1,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 46.1,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 15
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Flor de Cerezo",
+	"level_id": "level_21_sakura_blossom",
+	"level_index": 21,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026421,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_21"
+	},
+	"schema_version": 2,
+	"subtitle": "Sakura • 15 vehículos",
+	"vehicles": [
+		{
+			"capacity": 761,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l21_c4_01",
+			"pos": [
+				3.6,
+				3.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1021,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l21_c2_02",
+			"pos": [
+				-3.1,
+				6.85
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1021,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l21_c2_03",
+			"pos": [
+				0.15,
+				0.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 494,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l21_c4_04",
+			"pos": [
+				5.0,
+				-1.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 494,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l21_c4_05",
+			"pos": [
+				-0.05,
+				7.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 493,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l21_c4_06",
+			"pos": [
+				5.0,
+				2.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 95,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l21_c5_07",
+			"pos": [
+				-4.6,
+				4.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 588,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l21_c1_08",
+			"pos": [
+				-0.05,
+				4.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 588,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l21_c1_09",
+			"pos": [
+				-2.05,
+				2.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 663,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l21_c2_10",
+			"pos": [
+				3.05,
+				6.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 663,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l21_c2_11",
+			"pos": [
+				-4.95,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 92,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l21_c6_12",
+			"pos": [
+				4.85,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 358,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l21_c2_13",
+			"pos": [
+				-5.05,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 359,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l21_c2_14",
+			"pos": [
+				2.35,
+				-2.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 183,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l21_c3_15",
+			"pos": [
+				2.25,
+				4.75
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l21_c4_04",
+			"l21_c4_06",
+			"l21_c2_10",
+			"l21_c4_01",
+			"l21_c4_05",
+			"l21_c2_02",
+			"l21_c1_09",
+			"l21_c2_11",
+			"l21_c2_14",
+			"l21_c2_13",
+			"l21_c6_12",
+			"l21_c2_03",
+			"l21_c1_08",
+			"l21_c5_07",
+			"l21_c3_15"
+		]
+	]
+}

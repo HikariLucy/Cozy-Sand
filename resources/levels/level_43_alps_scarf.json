@@ -1,0 +1,233 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "alps_scarf",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l43_c3_02",
+			"l43_c1_04",
+			"l43_c3_08",
+			"l43_c2_09",
+			"l43_c2_10"
+		]
+	],
+	"destination_id": "dest_05_snowy_alps",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.79,
+			"avg_station_pressure": 2.71,
+			"color_anticipation_ratio": 0.143,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.071,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.571,
+			"max_dependency_depth": 4,
+			"orientation_count": 5,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 63.9,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 14
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Bufanda Tejida",
+	"level_id": "level_43_alps_scarf",
+	"level_index": 43,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026443,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_43"
+	},
+	"schema_version": 2,
+	"subtitle": "Alpes • 22 vehículos",
+	"vehicles": [
+		{
+			"capacity": 681,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l43_c5_01",
+			"pos": [
+				0.35,
+				2.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 382,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l43_c3_02",
+			"pos": [
+				5.0,
+				0.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 921,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l43_c2_03",
+			"pos": [
+				2.25,
+				4.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 770,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l43_c1_04",
+			"pos": [
+				4.9,
+				4.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 538,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l43_c6_05",
+			"pos": [
+				2.3,
+				-2.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 442,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l43_c5_06",
+			"pos": [
+				-5.0,
+				-1.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 441,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l43_c5_07",
+			"pos": [
+				-3.45,
+				1.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 248,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l43_c3_08",
+			"pos": [
+				-4.85,
+				4.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 598,
+			"color": 2,
+			"dir_key": "SW",
+			"id": "l43_c2_09",
+			"pos": [
+				-3.05,
+				6.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 598,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l43_c2_10",
+			"pos": [
+				-0.15,
+				6.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 598,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l43_c2_11",
+			"pos": [
+				2.25,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 598,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l43_c2_12",
+			"pos": [
+				-1.1,
+				3.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 596,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l43_c2_13",
+			"pos": [
+				-4.9,
+				2.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 462,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l43_c4_14",
+			"pos": [
+				-2.4,
+				-2.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l43_c5_06",
+			"l43_c4_14",
+			"l43_c5_07",
+			"l43_c6_05",
+			"l43_c5_01",
+			"l43_c2_09",
+			"l43_c2_10",
+			"l43_c2_11",
+			"l43_c2_03",
+			"l43_c2_12",
+			"l43_c2_13",
+			"l43_c1_04",
+			"l43_c3_02",
+			"l43_c3_08"
+		]
+	]
+}

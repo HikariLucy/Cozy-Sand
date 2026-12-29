@@ -1,0 +1,257 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "alps_snow_pine",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l46_c5_05",
+			"l46_c4_10",
+			"l46_c1_03",
+			"l46_c6_15",
+			"l46_c5_16"
+		]
+	],
+	"destination_id": "dest_05_snowy_alps",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.69,
+			"avg_station_pressure": 2.44,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 5,
+			"diagonal_ratio": 0.125,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 5,
+			"initially_blocked_ratio": 0.313,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 1,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 51.1,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 16
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Pino Nevado",
+	"level_id": "level_46_alps_snow_pine",
+	"level_index": 46,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026446,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_46"
+	},
+	"schema_version": 2,
+	"subtitle": "Alpes • 21 vehículos",
+	"vehicles": [
+		{
+			"capacity": 578,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l46_c2_01",
+			"pos": [
+				-3.15,
+				6.95
+			],
+			"type": 2
+		},
+		{
+			"capacity": 578,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l46_c2_02",
+			"pos": [
+				-2.2,
+				0.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 407,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l46_c1_03",
+			"pos": [
+				-2.25,
+				-2.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1093,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l46_c5_04",
+			"pos": [
+				2.5,
+				0.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1093,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l46_c5_05",
+			"pos": [
+				5.15,
+				-1.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 375,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l46_c2_06",
+			"pos": [
+				-3.65,
+				3.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 265,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l46_c1_07",
+			"pos": [
+				2.15,
+				4.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 709,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l46_c5_08",
+			"pos": [
+				4.9,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 709,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l46_c5_09",
+			"pos": [
+				-1.35,
+				3.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 369,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l46_c4_10",
+			"pos": [
+				0.1,
+				7.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 471,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l46_c3_11",
+			"pos": [
+				3.2,
+				6.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 203,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l46_c2_12",
+			"pos": [
+				4.9,
+				2.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 203,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l46_c2_13",
+			"pos": [
+				-4.9,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 202,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l46_c2_14",
+			"pos": [
+				0.5,
+				2.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 235,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l46_c6_15",
+			"pos": [
+				-4.7,
+				2.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 383,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l46_c5_16",
+			"pos": [
+				4.85,
+				0.1
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l46_c2_01",
+			"l46_c2_06",
+			"l46_c2_12",
+			"l46_c2_13",
+			"l46_c2_02",
+			"l46_c5_04",
+			"l46_c5_05",
+			"l46_c5_08",
+			"l46_c3_11",
+			"l46_c5_09",
+			"l46_c6_15",
+			"l46_c4_10",
+			"l46_c1_03",
+			"l46_c5_16",
+			"l46_c2_14",
+			"l46_c1_07"
+		]
+	]
+}
