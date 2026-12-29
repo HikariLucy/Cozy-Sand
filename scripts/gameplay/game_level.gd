@@ -25,6 +25,7 @@ var _current_level_data: Dictionary = {}
 var _initial_souvenir_texture: ImageTexture = null
 
 # Layout & HUD nodes
+var _backdrop: _DestinationBackdrop = null
 var _margin: MarginContainer = null
 var _level_title_lbl: Label = null
 var _progress_bar: ProgressBar = null
@@ -32,16 +33,23 @@ var _station_badge_lbl: Label = null
 var _station_pips: Array[Panel] = []
 var _sand_rect: TextureRect = null
 var _sand_frame_panel: PanelContainer = null
+var _playfield_frame: PanelContainer = null
+var _current_theme: Dictionary = {}
 
-# Unified 3D Tropical Scene nodes
+# Unified 3D Tropical/Forest Scene nodes
 var _viewport_container: SubViewportContainer = null
 var _subviewport: SubViewport = null
 var _world_root: Node3D = null
+var _env_node: WorldEnvironment = null
+var _sun_light: DirectionalLight3D = null
+var _fill_light: DirectionalLight3D = null
 var _env_root: Node3D = null
 var _vehicles_root: Node3D = null
 var _camera: Camera3D = null
 var _vehicle_nodes: Dictionary = {} # vehicle_id -> StylizedVehicle3D
 var _bay_rim_meshes: Array[MeshInstance3D] = []
+var _ambient_orbs: Array[Dictionary] = []
+var _ambient_time: float = 0.0
 var _bay_labels: Array[PanelContainer] = []
 var _bay_fill_bars: Array[ProgressBar] = []
 var _bay_title_lbls: Array[Label] = []
@@ -94,6 +102,7 @@ func load_level(level_number: int) -> void:
 	_current_level_num = clampi(level_number, 1, LevelCatalog.LEVEL_COUNT)
 	selected_level_number = _current_level_num
 	_current_level_data = LevelCatalog.build_level(_current_level_num)
+	_current_theme = DestinationTheme.get_theme_for_level(_current_level_num)
 
 	session = PuzzleSession.new()
 	session.setup_level(_current_level_data)
@@ -105,6 +114,7 @@ func load_level(level_number: int) -> void:
 	if _level_title_lbl != null:
 		_level_title_lbl.text = "Nivel %d • %s" % [_current_level_num, session.level_name]
 
+	_apply_destination_theme_to_ui()
 	_hide_all_modals()
 	_rebuild_3d_environment()
 	_rebuild_3d_vehicles()
@@ -168,19 +178,64 @@ func _process(delta: float) -> void:
 	_render_sync_ms = float(Time.get_ticks_usec() - tr0) / 1000.0
 
 	_sync_3d_vehicles(delta)
+	_animate_ambient_scene(delta)
 	_spawn_sand_streams()
 	_process_session_events()
 	_update_hud_and_bays()
 
 	if _stream_overlay != null:
 		_stream_overlay.step_particles(delta)
+	if _backdrop != null:
+		_backdrop.step_ambient(delta)
+
+
+func _animate_ambient_scene(delta: float) -> void:
+	_ambient_time += delta
+	for orb_d: Dictionary in _ambient_orbs:
+		var n: Node3D = orb_d["node"] as Node3D
+		if n == null or not is_instance_valid(n):
+			continue
+		var base_p: Vector3 = orb_d["base"]
+		var phase: float = float(orb_d["phase"])
+		n.position = base_p + Vector3(
+			sin(_ambient_time * 1.1 + phase) * 0.28,
+			sin(_ambient_time * 1.9 + phase * 1.4) * 0.16,
+			cos(_ambient_time * 0.9 + phase) * 0.22
+		)
+
+
+func _apply_destination_theme_to_ui() -> void:
+	if _current_theme.is_empty():
+		return
+	if _backdrop != null:
+		_backdrop.apply_theme(_current_theme)
+	if _sand_frame_panel != null:
+		var fs: StyleBoxFlat = _sand_frame_panel.get_theme_stylebox("panel") as StyleBoxFlat
+		if fs != null:
+			fs.bg_color = _current_theme["frame_outer"]
+			fs.border_color = _current_theme["frame_border"]
+	if _playfield_frame != null:
+		var ps: StyleBoxFlat = _playfield_frame.get_theme_stylebox("panel") as StyleBoxFlat
+		if ps != null:
+			ps.bg_color = _current_theme["world_bg_color"]
+			ps.border_color = _current_theme["playfield_border"]
+	if _env_node != null and _env_node.environment != null:
+		_env_node.environment.background_color = _current_theme["world_bg_color"]
+		_env_node.environment.ambient_light_color = _current_theme["ambient_light_color"]
+		_env_node.environment.ambient_light_energy = float(_current_theme["ambient_light_energy"])
+	if _sun_light != null:
+		_sun_light.light_color = _current_theme["sun_color"]
+		_sun_light.light_energy = float(_current_theme["sun_energy"])
+	if _fill_light != null:
+		_fill_light.light_color = _current_theme["fill_color"]
+		_fill_light.light_energy = float(_current_theme["fill_energy"])
 
 
 func _build_ui() -> void:
-	# Fullscreen warm tropical sky/ocean/beach backdrop
-	var backdrop: _TropicalBackdrop = _TropicalBackdrop.new()
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(backdrop)
+	# Fullscreen destination-themed animated sky/horizon backdrop
+	_backdrop = _DestinationBackdrop.new()
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
 
 	_margin = MarginContainer.new()
 	_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -320,10 +375,10 @@ func _build_ui() -> void:
 	_sand_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	inner_tray.add_child(_sand_rect)
 
-	# --- MIDDLE 15% + BOTTOM 50% ZONE: UNIFIED 3D BEACHFRONT STATION + PARKING LOT ---
-	var playfield_frame: PanelContainer = PanelContainer.new()
-	playfield_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	playfield_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# --- MIDDLE 15% + BOTTOM 50% ZONE: UNIFIED 3D DESTINATION STATION + PARKING LOT ---
+	_playfield_frame = PanelContainer.new()
+	_playfield_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_playfield_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var pf_style: StyleBoxFlat = StyleBoxFlat.new()
 	pf_style.bg_color = AppConfig.OCEAN_TURQUOISE
 	pf_style.border_color = Color("#FFFFFF")
@@ -337,14 +392,14 @@ func _build_ui() -> void:
 	pf_style.content_margin_right = 4
 	pf_style.content_margin_top = 4
 	pf_style.content_margin_bottom = 4
-	playfield_frame.add_theme_stylebox_override("panel", pf_style)
-	main_vbox.add_child(playfield_frame)
+	_playfield_frame.add_theme_stylebox_override("panel", pf_style)
+	main_vbox.add_child(_playfield_frame)
 
 	var playfield_stack: Control = Control.new()
 	playfield_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	playfield_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	playfield_stack.clip_contents = true
-	playfield_frame.add_child(playfield_stack)
+	_playfield_frame.add_child(playfield_stack)
 
 	_viewport_container = SubViewportContainer.new()
 	_viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -434,34 +489,34 @@ func _setup_3d_world() -> void:
 	_world_root = Node3D.new()
 	_subviewport.add_child(_world_root)
 
-	# Balanced gl_compatibility lighting (never overexposed white!)
-	var env_node: WorldEnvironment = WorldEnvironment.new()
+	# Balanced gl_compatibility lighting calibrated per destination (preserves SandColorPalette fidelity!)
+	_env_node = WorldEnvironment.new()
 	var env: Environment = Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#24B9CB")
+	env.background_color = Color("#1BA8BE")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#F5F8FC")
 	env.ambient_light_energy = 0.28
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env_node.environment = env
-	_world_root.add_child(env_node)
+	_env_node.environment = env
+	_world_root.add_child(_env_node)
 
-	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.light_color = Color("#FFF9F0")
-	sun.light_energy = 0.54
-	sun.shadow_enabled = true
-	sun.shadow_bias = 0.04
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 36.0
-	sun.rotation_degrees = Vector3(-56.0, 32.0, 0.0)
-	_world_root.add_child(sun)
+	_sun_light = DirectionalLight3D.new()
+	_sun_light.light_color = Color("#FFF9F0")
+	_sun_light.light_energy = 0.54
+	_sun_light.shadow_enabled = true
+	_sun_light.shadow_bias = 0.04
+	_sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_sun_light.directional_shadow_max_distance = 36.0
+	_sun_light.rotation_degrees = Vector3(-56.0, 32.0, 0.0)
+	_world_root.add_child(_sun_light)
 
-	var fill_light: DirectionalLight3D = DirectionalLight3D.new()
-	fill_light.light_color = Color("#9FE7F5")
-	fill_light.light_energy = 0.14
-	fill_light.shadow_enabled = false
-	fill_light.rotation_degrees = Vector3(-35.0, -145.0, 0.0)
-	_world_root.add_child(fill_light)
+	_fill_light = DirectionalLight3D.new()
+	_fill_light.light_color = Color("#9FE7F5")
+	_fill_light.light_energy = 0.14
+	_fill_light.shadow_enabled = false
+	_fill_light.rotation_degrees = Vector3(-35.0, -145.0, 0.0)
+	_world_root.add_child(_fill_light)
 
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -481,6 +536,10 @@ func _rebuild_3d_environment() -> void:
 	for ch: Node in _env_root.get_children():
 		ch.queue_free()
 	_bay_rim_meshes.clear()
+	_ambient_orbs.clear()
+
+	var th: Dictionary = _current_theme if not _current_theme.is_empty() else DestinationTheme.get_theme_for_level(_current_level_num)
+	var prop_style: String = str(th.get("prop_style", "beach"))
 
 	var bounds: Rect2 = session.lot_bounds
 	var perim: Rect2 = session.get_perimeter_rect()
@@ -493,37 +552,32 @@ func _rebuild_3d_environment() -> void:
 	var lot_h: float = bounds.size.y
 	var road_w: float = 1.65
 
-	var is_forest: bool = _current_level_num >= 11
+	# 1. Outer Destination Surround (Turquoise Ocean vs Deep Emerald Moss Glade)
+	_add_3d_box(_env_root, Vector3(72.0, 0.1, 72.0), Vector3(lot_cx, -0.30, lot_cz), _mat(th["outer_ground"], 0.48), false)
 
-	# 1. Rich Turquoise Ocean (Beach) or Twilight Moss Glade (Bosque de las Luciérnagas)
-	_add_3d_box(_env_root, Vector3(72.0, 0.1, 72.0), Vector3(lot_cx, -0.30, lot_cz), _mat(Color("#2D6B59") if is_forest else Color("#1597AA"), 0.55 if is_forest else 0.40), false)
-
-	# 2. Soft Ocean Foam Shoreline (Beach) or Mossy Meadow Rim (Forest)
-	var island_w: float = maxf((perim_r - perim_l) + 5.2, 22.0)
-	var island_top: float = PuzzleSession.DEPART_ROAD_Z - 1.45
-	var island_bot: float = perim_b + 2.4
+	# 2. Shoreline Foam / Mossy Clearing Rim Band
+	var island_w: float = maxf((perim_r - perim_l) + 5.4, 22.4)
+	var island_top: float = PuzzleSession.DEPART_ROAD_Z - 1.50
+	var island_bot: float = perim_b + 2.5
 	var island_h: float = island_bot - island_top
 	var island_cz: float = (island_top + island_bot) * 0.5
-	_add_3d_box(_env_root, Vector3(island_w + 1.5, 0.12, island_h + 1.5), Vector3(lot_cx, -0.22, island_cz), _mat(Color("#549C75") if is_forest else Color("#B2E8EE"), 0.78 if is_forest else 0.62), false)
+	_add_3d_box(_env_root, Vector3(island_w + 1.6, 0.12, island_h + 1.6), Vector3(lot_cx, -0.22, island_cz), _mat(th["rim_band"], 0.68), false)
 
-	# 3. Warm Golden Tropical Beach Sand Island (Beach) or Sunlit Forest Clearing (Forest)
-	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(Color("#88B872") if is_forest else Color("#D6AE66"), 0.92), false)
+	# 3. Main Destination Island Ground (Golden Beach Sand vs Sunlit Woodland Meadow)
+	_add_3d_box(_env_root, Vector3(island_w, 0.16, island_h), Vector3(lot_cx, -0.14, island_cz), _mat(th["island_ground"], 0.92), false)
 
-	# 4. One-Way Clockwise Perimeter Boardwalk + Dedicated Drive-Through Departure Boulevard
-	var road_mat: StandardMaterial3D = _mat(Color("#6F645B"), 0.90)
-	var dash_mat: StandardMaterial3D = _mat(Color("#E8DEC8"), 0.72)
+	# 4. One-Way Clockwise Perimeter Road + Dedicated Drive-Through Departure Boulevard
+	var road_mat: StandardMaterial3D = _mat(th["road_surface"], 0.90)
+	var dash_mat: StandardMaterial3D = _mat(th["road_dash"], 0.72)
 
-	# Arrival horizontal station road (ROAD_Z = -4.60, one-way Eastbound)
 	var top_lane_len: float = (perim_r - perim_l) + road_w
 	var top_lane_cx: float = (perim_l + perim_r) * 0.5
 	_add_3d_box(_env_root, Vector3(top_lane_len, 0.08, road_w), Vector3(top_lane_cx, -0.05, PuzzleSession.ROAD_Z), road_mat, false)
 
-	# Dedicated coastal departure boulevard (DEPART_ROAD_Z = -11.20, one-way Eastbound off-screen!)
 	var dep_x0: float = PuzzleSession.STATION_SLOT_XS[0] - 1.6
 	var dep_x1: float = session.exit_road_x + 4.0
 	_add_3d_box(_env_root, Vector3(dep_x1 - dep_x0, 0.08, road_w), Vector3((dep_x0 + dep_x1) * 0.5, -0.05, PuzzleSession.DEPART_ROAD_Z), road_mat, false)
 
-	# Dashed cream lane markers along ROAD_Z & DEPART_ROAD_Z
 	var dash_x: float = perim_l + 0.6
 	while dash_x < perim_r - 0.5:
 		_add_3d_box(_env_root, Vector3(0.75, 0.02, 0.12), Vector3(dash_x, 0.0, PuzzleSession.ROAD_Z), dash_mat, false)
@@ -533,60 +587,183 @@ func _rebuild_3d_environment() -> void:
 		_add_3d_box(_env_root, Vector3(0.75, 0.02, 0.12), Vector3(dep_dx, 0.0, PuzzleSession.DEPART_ROAD_Z), dash_mat, false)
 		dep_dx += 1.65
 
-	# Left, right, and bottom perimeter road segments around parking lot
 	var side_len: float = (perim_b - PuzzleSession.ROAD_Z) + road_w
 	var side_cz: float = (PuzzleSession.ROAD_Z + perim_b) * 0.5
 	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_l, -0.05, side_cz), road_mat, false)
 	_add_3d_box(_env_root, Vector3(road_w, 0.08, side_len), Vector3(perim_r, -0.05, side_cz), road_mat, false)
 	_add_3d_box(_env_root, Vector3((perim_r - perim_l) + road_w, 0.08, road_w), Vector3(top_lane_cx, -0.05, perim_b), road_mat, false)
 
-	# 5. Beachfront Parking Lot Pad (warm sand-stone surface + sculpted stone curb + inner lane border)
-	_add_3d_box(_env_root, Vector3(lot_w + 0.50, 0.10, lot_h + 0.50), Vector3(lot_cx, -0.055, lot_cz), _mat(Color("#8E623A"), 0.88), false)
-	_add_3d_box(_env_root, Vector3(lot_w - 0.06, 0.11, lot_h - 0.06), Vector3(lot_cx, -0.044, lot_cz), _mat(Color("#B29470"), 0.94), false)
-	# Subtle warm stone inner trim border
+	# 5. Destination-Themed Parking Lot Pad & Sculpted Stone Curb
+	_add_3d_box(_env_root, Vector3(lot_w + 0.52, 0.10, lot_h + 0.52), Vector3(lot_cx, -0.055, lot_cz), _mat(th["lot_curb"], 0.88), false)
+	_add_3d_box(_env_root, Vector3(lot_w - 0.06, 0.11, lot_h - 0.06), Vector3(lot_cx, -0.044, lot_cz), _mat(th["lot_surface"], 0.94), false)
 	_add_3d_box(_env_root, Vector3(lot_w - 0.36, 0.015, 0.08), Vector3(lot_cx, 0.016, bounds.position.y + 0.16), dash_mat, false)
 	_add_3d_box(_env_root, Vector3(lot_w - 0.36, 0.015, 0.08), Vector3(lot_cx, 0.016, bounds.position.y + bounds.size.y - 0.16), dash_mat, false)
 
-	# 6. Five-Slot Drive-Through Wooden Beach Collection Terminal (sized for LONG_BUS: L=3.72, spacing=2.60!)
-	var term_w: float = (PuzzleSession.STATION_SLOT_XS[PuzzleSession.STATION_SLOT_COUNT - 1] - PuzzleSession.STATION_SLOT_XS[0]) + 2.8
-	_add_3d_box(_env_root, Vector3(term_w, 0.14, 4.16), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(Color("#9D6532"), 0.86), false)
-	var post_mat: StandardMaterial3D = _mat(Color("#76461D"), 0.85)
+	# 6. Five-Slot Drive-Through Artisanal Collection Terminal (sized strictly for LONG_BUS!)
+	var term_w: float = (PuzzleSession.STATION_SLOT_XS[PuzzleSession.STATION_SLOT_COUNT - 1] - PuzzleSession.STATION_SLOT_XS[0]) + 2.9
+	_add_3d_box(_env_root, Vector3(term_w, 0.14, 4.18), Vector3(0.0, -0.06, PuzzleSession.STATION_Z), _mat(th["station_deck"], 0.86), false)
+	var post_mat: StandardMaterial3D = _mat(th["station_post"], 0.85)
+	var lantern_glow_mat: StandardMaterial3D = _mat(Color("#FFE066"), 0.25)
+	lantern_glow_mat.emission_enabled = true
+	lantern_glow_mat.emission = Color("#FFCC33")
+	lantern_glow_mat.emission_energy_multiplier = 0.85
 
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var sx: float = PuzzleSession.STATION_SLOT_XS[i]
-		# Drive-through recessed warm sand-stone bay floor sized for LONG_BUS
-		_add_3d_box(_env_root, Vector3(1.88, 0.06, 3.88), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(Color("#CCB58E"), 0.86), false)
-		# Wooden deck divider posts flanking bays (strictly outside bay footprint, never overlapping!)
+		_add_3d_box(_env_root, Vector3(1.88, 0.06, 3.88), Vector3(sx, 0.00, PuzzleSession.STATION_Z), _mat(th["station_bay"], 0.86), false)
 		if i < PuzzleSession.STATION_SLOT_COUNT - 1:
 			var div_x: float = (sx + PuzzleSession.STATION_SLOT_XS[i + 1]) * 0.5
 			_add_3d_box(_env_root, Vector3(0.18, 0.14, 3.70), Vector3(div_x, 0.04, PuzzleSession.STATION_Z), post_mat, false)
-		# Dynamic color-coded front & rear status rim strips
+			# Artisanal wooden bollard / warm glowing lantern cap on station dividers (strictly outside bay footprint)
+			_add_3d_box(_env_root, Vector3(0.24, 0.34, 0.24), Vector3(div_x, 0.20, PuzzleSession.STATION_Z - 1.72), post_mat, true)
+			if prop_style == "forest":
+				_add_3d_box(_env_root, Vector3(0.18, 0.18, 0.18), Vector3(div_x, 0.44, PuzzleSession.STATION_Z - 1.72), lantern_glow_mat, false)
+			else:
+				_add_3d_box(_env_root, Vector3(0.26, 0.08, 0.26), Vector3(div_x, 0.40, PuzzleSession.STATION_Z - 1.72), _mat(Color("#FFF5DE"), 0.65), false)
 		var rim_mesh: MeshInstance3D = _add_3d_box(
 			_env_root,
-			Vector3(1.84, 0.09, 0.24),
-			Vector3(sx, 0.03, PuzzleSession.STATION_Z - 1.96),
-			_mat(Color("#D4B483"), 0.55),
+			Vector3(1.84, 0.10, 0.26),
+			Vector3(sx, 0.035, PuzzleSession.STATION_Z - 1.96),
+			_mat(th["station_rim_idle"], 0.50),
 			false
 		)
 		_bay_rim_meshes.append(rim_mesh)
 
-	# 7. Stylized Low-Poly 3D Tropical Props (strictly outside perimeter roads — zero gameplay obstruction!)
-	var palm_spots: Array[Vector3] = [
-		Vector3(perim_l - 1.85, 0.0, PuzzleSession.STATION_Z - 0.4),
-		Vector3(perim_r + 1.85, 0.0, PuzzleSession.STATION_Z - 0.4),
+	# 7. Destination-Specific Stylized Low-Poly 3D Props (strictly outside perimeter road — zero puzzle obstruction!)
+	var corner_spots: Array[Vector3] = [
+		Vector3(perim_l - 1.85, 0.0, PuzzleSession.STATION_Z - 0.3),
+		Vector3(perim_r + 1.85, 0.0, PuzzleSession.STATION_Z - 0.3),
 		Vector3(perim_l - 1.85, 0.0, perim_b + 1.15),
 		Vector3(perim_r + 1.85, 0.0, perim_b + 1.15),
 	]
-	for idx_p: int in range(palm_spots.size()):
-		_add_palm_tree(_env_root, palm_spots[idx_p], float(idx_p) * 1.15)
+	if prop_style == "forest":
+		for idx_p: int in range(corner_spots.size()):
+			_add_pine_tree(_env_root, corner_spots[idx_p], 0.92 + float(idx_p % 2) * 0.16)
+		# Spotted magical toadstools & mossy woodland clusters along outer clearing
+		_add_toadstool_cluster(_env_root, Vector3(perim_l - 1.80, 0.0, lot_cz - 0.4))
+		_add_toadstool_cluster(_env_root, Vector3(perim_r + 1.80, 0.0, lot_cz + 0.3))
+		_add_toadstool_cluster(_env_root, Vector3(lot_cx - 3.6, 0.0, perim_b + 1.30))
+		_add_toadstool_cluster(_env_root, Vector3(lot_cx + 3.6, 0.0, perim_b + 1.30))
+		_add_pine_tree(_env_root, Vector3(perim_l - 1.75, 0.0, PuzzleSession.ROAD_Z + 1.5), 0.78)
+		_add_pine_tree(_env_root, Vector3(perim_r + 1.75, 0.0, PuzzleSession.ROAD_Z + 1.5), 0.82)
+		# Softly floating golden 3D fireflies around outer forest clearing
+		var orb_spots: Array[Vector3] = [
+			Vector3(perim_l - 1.6, 1.35, PuzzleSession.STATION_Z + 1.1),
+			Vector3(perim_r + 1.6, 1.45, PuzzleSession.STATION_Z + 0.9),
+			Vector3(perim_l - 1.5, 1.20, lot_cz + 1.4),
+			Vector3(perim_r + 1.5, 1.30, lot_cz - 1.2),
+			Vector3(lot_cx - 2.2, 1.15, perim_b + 1.2),
+			Vector3(lot_cx + 2.4, 1.25, perim_b + 1.1),
+		]
+		var ff_mesh: SphereMesh = SphereMesh.new()
+		ff_mesh.radius = 0.11
+		ff_mesh.height = 0.22
+		ff_mesh.radial_segments = 8
+		ff_mesh.rings = 5
+		for fi: int in range(orb_spots.size()):
+			var fmi: MeshInstance3D = MeshInstance3D.new()
+			fmi.mesh = ff_mesh
+			fmi.material_override = lantern_glow_mat
+			fmi.position = orb_spots[fi]
+			fmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_env_root.add_child(fmi)
+			_ambient_orbs.append({"node": fmi, "base": orb_spots[fi], "phase": float(fi) * 1.15})
+	else:
+		for idx_p: int in range(corner_spots.size()):
+			_add_palm_tree(_env_root, corner_spots[idx_p], float(idx_p) * 1.15)
+		_add_beach_umbrella(_env_root, Vector3(perim_l - 1.85, 0.0, lot_cz), SandColorPalette.get_sand_color(AppConfig.COLOR_STRAWBERRY))
+		_add_beach_umbrella(_env_root, Vector3(perim_r + 1.85, 0.0, lot_cz), SandColorPalette.get_sand_color(AppConfig.COLOR_SKY))
+		_add_coastal_prop_cluster(_env_root, Vector3(perim_l - 1.60, 0.0, PuzzleSession.ROAD_Z + 1.5))
+		_add_coastal_prop_cluster(_env_root, Vector3(perim_r + 1.60, 0.0, PuzzleSession.ROAD_Z + 1.5))
+		_add_coastal_prop_cluster(_env_root, Vector3(lot_cx - 3.5, 0.0, perim_b + 1.35))
+		_add_coastal_prop_cluster(_env_root, Vector3(lot_cx + 3.5, 0.0, perim_b + 1.35))
 
-	# Beach umbrellas, coastal bushes, smooth pebbles, and warm starfish accents
-	_add_beach_umbrella(_env_root, Vector3(perim_l - 1.85, 0.0, lot_cz), SandColorPalette.get_sand_color(AppConfig.COLOR_STRAWBERRY))
-	_add_beach_umbrella(_env_root, Vector3(perim_r + 1.85, 0.0, lot_cz), SandColorPalette.get_sand_color(AppConfig.COLOR_SKY))
-	_add_coastal_prop_cluster(_env_root, Vector3(perim_l - 1.60, 0.0, PuzzleSession.ROAD_Z + 1.5))
-	_add_coastal_prop_cluster(_env_root, Vector3(perim_r + 1.60, 0.0, PuzzleSession.ROAD_Z + 1.5))
-	_add_coastal_prop_cluster(_env_root, Vector3(lot_cx - 3.5, 0.0, perim_b + 1.35))
-	_add_coastal_prop_cluster(_env_root, Vector3(lot_cx + 3.5, 0.0, perim_b + 1.35))
+
+func _add_pine_tree(parent: Node3D, base_pos: Vector3, scale_f: float) -> void:
+	var tree: Node3D = Node3D.new()
+	tree.position = base_pos
+	tree.scale = Vector3.ONE * scale_f
+	parent.add_child(tree)
+
+	var trunk_mat: StandardMaterial3D = _mat(Color("#6E4526"), 0.88)
+	var pine_dark: StandardMaterial3D = _mat(Color("#257A4F"), 0.78)
+	var pine_mid: StandardMaterial3D = _mat(Color("#2FA364"), 0.74)
+
+	var trunk: CylinderMesh = CylinderMesh.new()
+	trunk.top_radius = 0.14
+	trunk.bottom_radius = 0.20
+	trunk.height = 0.85
+	trunk.radial_segments = 8
+	var tmi: MeshInstance3D = MeshInstance3D.new()
+	tmi.mesh = trunk
+	tmi.material_override = trunk_mat
+	tmi.position = Vector3(0.0, 0.42, 0.0)
+	tmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	tree.add_child(tmi)
+
+	for tier: int in range(3):
+		var cone: CylinderMesh = CylinderMesh.new()
+		cone.top_radius = 0.05
+		cone.bottom_radius = 0.92 - float(tier) * 0.22
+		cone.height = 0.92
+		cone.radial_segments = 9
+		var cmi: MeshInstance3D = MeshInstance3D.new()
+		cmi.mesh = cone
+		cmi.material_override = pine_dark if tier % 2 == 0 else pine_mid
+		cmi.position = Vector3(0.0, 1.05 + float(tier) * 0.54, 0.0)
+		cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		tree.add_child(cmi)
+
+
+func _add_toadstool_cluster(parent: Node3D, base_pos: Vector3) -> void:
+	var grp: Node3D = Node3D.new()
+	grp.position = base_pos
+	parent.add_child(grp)
+
+	var stem_mat: StandardMaterial3D = _mat(Color("#F7E6C4"), 0.82)
+	var cap_mat: StandardMaterial3D = _mat(Color("#DC3B5B"), 0.65)
+	var spot_mat: StandardMaterial3D = _mat(Color("#FFF6D8"), 0.70)
+	var bush_mat: StandardMaterial3D = _mat(Color("#36995C"), 0.82)
+
+	for idx_m: int in range(2):
+		var off: Vector3 = Vector3(-0.22, 0.0, -0.10) if idx_m == 0 else Vector3(0.32, 0.0, 0.18)
+		var sc: float = 1.0 if idx_m == 0 else 0.72
+		var st: CylinderMesh = CylinderMesh.new()
+		st.top_radius = 0.11 * sc
+		st.bottom_radius = 0.14 * sc
+		st.height = 0.36 * sc
+		st.radial_segments = 8
+		var smi: MeshInstance3D = MeshInstance3D.new()
+		smi.mesh = st
+		smi.material_override = stem_mat
+		smi.position = off + Vector3(0.0, 0.18 * sc, 0.0)
+		grp.add_child(smi)
+
+		var cap: SphereMesh = SphereMesh.new()
+		cap.radius = 0.34 * sc
+		cap.height = 0.34 * sc
+		cap.radial_segments = 10
+		cap.rings = 5
+		var cmi: MeshInstance3D = MeshInstance3D.new()
+		cmi.mesh = cap
+		cmi.material_override = cap_mat
+		cmi.position = off + Vector3(0.0, 0.36 * sc, 0.0)
+		cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		grp.add_child(cmi)
+
+		_add_3d_box(grp, Vector3(0.09 * sc, 0.05, 0.09 * sc), off + Vector3(0.08 * sc, 0.51 * sc, 0.06 * sc), spot_mat, false)
+		_add_3d_box(grp, Vector3(0.08 * sc, 0.05, 0.08 * sc), off + Vector3(-0.10 * sc, 0.49 * sc, -0.05 * sc), spot_mat, false)
+
+	var fern: SphereMesh = SphereMesh.new()
+	fern.radius = 0.28
+	fern.height = 0.32
+	fern.radial_segments = 8
+	fern.rings = 5
+	var fmi: MeshInstance3D = MeshInstance3D.new()
+	fmi.mesh = fern
+	fmi.material_override = bush_mat
+	fmi.position = Vector3(0.45, 0.12, -0.24)
+	grp.add_child(fmi)
 
 
 func _add_palm_tree(parent: Node3D, base_pos: Vector3, yaw: float) -> void:
@@ -934,10 +1111,19 @@ func _update_hud_and_bays() -> void:
 			if rim_mat != null:
 				if sl_state == PuzzleSession.SlotState.RELEASING:
 					rim_mat.albedo_color = Color("#9BE0B2")
+					rim_mat.emission_enabled = false
 				elif v != null:
-					rim_mat.albedo_color = SandColorPalette.get_ui_accent_color(v.color_id)
+					var acc_c: Color = SandColorPalette.get_ui_accent_color(v.color_id)
+					rim_mat.albedo_color = acc_c
+					var is_collecting_now: bool = (col != null and col.state == SandCollector.CollectorState.COLLECTING)
+					rim_mat.emission_enabled = is_collecting_now
+					if is_collecting_now:
+						rim_mat.emission = acc_c
+						rim_mat.emission_energy_multiplier = 0.35 + 0.25 * sin(_ambient_time * 10.0)
 				else:
-					rim_mat.albedo_color = Color("#D4B483")
+					var idle_rim: Color = _current_theme.get("station_rim_idle", Color("#D4B483"))
+					rim_mat.albedo_color = idle_rim
+					rim_mat.emission_enabled = false
 
 		if i < _bay_labels.size() and _camera != null and cont_size.x > 10.0 and vp_size.x > 1.0:
 			var chip: PanelContainer = _bay_labels[i]
@@ -1187,8 +1373,10 @@ func _show_victory_overlay() -> void:
 			var pc_title: String = str(pc_meta.get("title", str(pc_id)))
 			lines.append("✉ ¡Nueva postal desbloqueada: «%s»! (Ver en Recuerdos)" % pc_title)
 		var new_badges: Array = grants.get("new_badges", [])
+		var cur_dest: Dictionary = DestinationCatalog.get_destination_for_level(_current_level_num)
+		var cur_badge_name: String = str(cur_dest.get("chapter_badge_name", "Recuerdo del Capítulo"))
 		for _b: Variant in new_badges:
-			lines.append("★ ¡Capítulo completado! Distintivo: Recuerdo de Playa de las Cerezas")
+			lines.append("★ ¡Capítulo completado! Distintivo: %s" % cur_badge_name)
 		if lines.is_empty():
 			_victory_reward_banner.visible = false
 		else:
@@ -1264,7 +1452,7 @@ func _on_next_level_pressed() -> void:
 
 
 func _on_go_home() -> void:
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	AppConfig.transition_to_scene(self, MAIN_MENU_SCENE)
 
 
 func _make_modal_backdrop(tint: Color) -> ColorRect:
@@ -1332,42 +1520,76 @@ func _add_3d_box(parent: Node3D, box_size: Vector3, pos: Vector3, mat: StandardM
 	return mi
 
 
-class _TropicalBackdrop:
+class _DestinationBackdrop:
 	extends Control
+
+	var _sky_top: Color = Color("#46C6F4")
+	var _sky_mid: Color = Color("#24B8CA")
+	var _horizon: Color = Color("#DDF7F5")
+	var _ground: Color = Color("#F5CE7E")
+	var _ground_deep: Color = Color("#E4B35B")
+	var _kind: String = "coastal_glints"
+	var _p_col: Color = Color(1.0, 0.98, 0.84, 0.55)
+	var _t: float = 0.0
+
+	func apply_theme(th: Dictionary) -> void:
+		_sky_top = th.get("backdrop_sky_top", _sky_top)
+		_sky_mid = th.get("backdrop_sky_mid", _sky_mid)
+		_horizon = th.get("backdrop_horizon", _horizon)
+		_ground = th.get("backdrop_ground", _ground)
+		_ground_deep = th.get("backdrop_ground_deep", _ground_deep)
+		_kind = str(th.get("ambient_particle_kind", "coastal_glints"))
+		_p_col = th.get("ambient_particle_color", _p_col)
+		queue_redraw()
+
+	func step_ambient(delta: float) -> void:
+		_t += delta
+		if int(_t * 20.0) != int((_t - delta) * 20.0):
+			queue_redraw()
 
 	func _draw() -> void:
 		var r: Rect2 = Rect2(Vector2.ZERO, size)
-		# Sky-to-ocean-to-warm-sand sunny vertical backdrop
-		var strips: int = 24
-		var c_sky: Color = Color("#5CD5F7")
-		var c_horizon: Color = Color("#8CE8EE")
-		var c_sand: Color = Color("#F9DDA0")
-		var c_warm: Color = Color("#F0C574")
+		var strips: int = 26
 		for i: int in range(strips):
 			var t0: float = float(i) / float(strips)
 			var y0: float = t0 * r.size.y
 			var h: float = (r.size.y / float(strips)) + 1.5
 			var col: Color
-			if t0 < 0.28:
-				col = c_sky.lerp(c_horizon, t0 / 0.28)
-			elif t0 < 0.44:
-				col = c_horizon.lerp(c_sand, (t0 - 0.28) / 0.16)
+			if t0 < 0.24:
+				col = _sky_top.lerp(_sky_mid, t0 / 0.24)
+			elif t0 < 0.42:
+				col = _sky_mid.lerp(_horizon, (t0 - 0.24) / 0.18)
+			elif t0 < 0.65:
+				col = _horizon.lerp(_ground, (t0 - 0.42) / 0.23)
 			else:
-				col = c_sand.lerp(c_warm, (t0 - 0.44) / 0.56)
+				col = _ground.lerp(_ground_deep, (t0 - 0.65) / 0.35)
 			draw_rect(Rect2(0.0, y0, r.size.x, h), col)
 
-		# Soft stylized sunny clouds in top sky zone
-		var cloud: Color = Color(1.0, 1.0, 1.0, 0.32)
-		draw_circle(Vector2(r.size.x * 0.14, 62.0), 42.0, cloud)
-		draw_circle(Vector2(r.size.x * 0.22, 54.0), 50.0, cloud)
-		draw_circle(Vector2(r.size.x * 0.84, 78.0), 46.0, cloud)
-		draw_circle(Vector2(r.size.x * 0.92, 70.0), 38.0, cloud)
+		if _kind == "fireflies":
+			# Soft twilight moon halo + gently bobbing golden fireflies along top edges (outside sand frame!)
+			draw_circle(Vector2(r.size.x * 0.88, 92.0), 54.0, Color(1.0, 0.96, 0.72, 0.16))
+			draw_circle(Vector2(r.size.x * 0.88, 92.0), 28.0, Color(1.0, 0.95, 0.75, 0.30))
+			for k: int in range(10):
+				var fx: float = (0.06 + 0.08 * float(k % 2)) * r.size.x if k < 5 else (0.86 + 0.08 * float(k % 2)) * r.size.x
+				var fy: float = 95.0 + float(k % 5) * 82.0 + sin(_t * 1.4 + float(k)) * 12.0
+				var alpha: float = 0.35 + 0.45 * (0.5 + 0.5 * sin(_t * 2.4 + float(k) * 1.3))
+				draw_circle(Vector2(fx, fy), 9.0, Color(_p_col.r, _p_col.g, _p_col.b, alpha * 0.30))
+				draw_circle(Vector2(fx, fy), 3.6, Color(_p_col.r, _p_col.g, _p_col.b, alpha))
+		else:
+			# Warm tropical sun halo + softly drifting sunlit clouds
+			var drift: float = sin(_t * 0.35) * 12.0
+			draw_circle(Vector2(r.size.x * 0.88, 84.0), 58.0, Color(1.0, 0.96, 0.70, 0.24))
+			var cloud: Color = Color(1.0, 1.0, 1.0, 0.30)
+			draw_circle(Vector2(r.size.x * 0.12 + drift, 66.0), 42.0, cloud)
+			draw_circle(Vector2(r.size.x * 0.20 + drift, 56.0), 48.0, cloud)
+			draw_circle(Vector2(r.size.x * 0.84 - drift * 0.7, 78.0), 44.0, cloud)
+			draw_circle(Vector2(r.size.x * 0.92 - drift * 0.7, 70.0), 34.0, cloud)
 
 
 class _SandStreamCanvas:
 	extends Control
 
-	const MAX_PARTICLES: int = 220
+	const MAX_PARTICLES: int = 240
 	var _particles: Array[Dictionary] = []
 
 	func clear_particles() -> void:
@@ -1377,15 +1599,15 @@ class _SandStreamCanvas:
 	func spawn_grain(start_pt: Vector2, end_pt: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
 		if _particles.size() >= MAX_PARTICLES:
 			return
-		var mid: Vector2 = (start_pt + end_pt) * 0.5 + Vector2(rng.randf_range(-24.0, 24.0), -26.0)
+		var mid: Vector2 = (start_pt + end_pt) * 0.5 + Vector2(rng.randf_range(-20.0, 20.0), -22.0)
 		_particles.append({
 			"kind": 0,
 			"p0": start_pt + Vector2(rng.randf_range(-4.0, 4.0), 0.0),
 			"p1": mid,
-			"p2": end_pt + Vector2(rng.randf_range(-10.0, 10.0), rng.randf_range(-6.0, 6.0)),
+			"p2": end_pt + Vector2(rng.randf_range(-9.0, 9.0), rng.randf_range(-5.0, 5.0)),
 			"t": 0.0,
-			"dur": rng.randf_range(0.24, 0.38),
-			"r": rng.randf_range(3.2, 5.4),
+			"dur": rng.randf_range(0.24, 0.36),
+			"r": rng.randf_range(3.4, 5.6),
 			"col": col,
 		})
 
@@ -1394,7 +1616,7 @@ class _SandStreamCanvas:
 			AppConfig.ACCENT_ROSE, AppConfig.ACCENT_LEMON, AppConfig.ACCENT_SKY,
 			AppConfig.ACCENT_MINT, AppConfig.ACCENT_PEACH, AppConfig.ACCENT_LAVENDER,
 		]
-		for _i: int in range(60):
+		for _i: int in range(64):
 			var ang: float = rng.randf_range(0.0, TAU)
 			var spd: float = rng.randf_range(120.0, 420.0)
 			_particles.append({
@@ -1435,10 +1657,19 @@ class _SandStreamCanvas:
 				var p1: Vector2 = p["p1"]
 				var p2: Vector2 = p["p2"]
 				var pos: Vector2 = (inv * inv) * p0 + (2.0 * inv * u) * p1 + (u * u) * p2
-				var r: float = float(p["r"]) * (1.0 - 0.25 * u)
-				draw_circle(pos + Vector2(0.0, 1.5), r, Color(0.2, 0.1, 0.04, 0.22))
+				var r: float = float(p["r"]) * (1.0 - 0.22 * u)
+				# Soft ribbon wake behind falling grain
+				var u_prev: float = maxf(0.0, u - 0.08)
+				var inv_p: float = 1.0 - u_prev
+				var prev_pos: Vector2 = (inv_p * inv_p) * p0 + (2.0 * inv_p * u_prev) * p1 + (u_prev * u_prev) * p2
+				draw_line(prev_pos, pos, Color(col.r, col.g, col.b, 0.45), r * 1.15)
+				draw_circle(pos + Vector2(0.0, 1.5), r, Color(0.2, 0.1, 0.04, 0.20))
 				draw_circle(pos, r, col)
-				draw_circle(pos - Vector2(1.0, 1.0), r * 0.42, col.lightened(0.45))
+				draw_circle(pos - Vector2(1.0, 1.0), r * 0.44, col.lightened(0.45))
+				# Subtle landing sparkle puff right as grain reaches the vehicle cargo mound
+				if u > 0.88:
+					var sp_a: float = (1.0 - u) / 0.12
+					draw_circle(p2, r * 1.5 * sp_a, Color(1.0, 0.98, 0.88, 0.45 * sp_a))
 			else:
 				col.a = 1.0 - u
 				draw_circle(p["pos"], float(p["r"]), col)

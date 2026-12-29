@@ -43,6 +43,60 @@ const ACCENT_PEACH: Color = Color("#FF8A54")
 const ACCENT_LAVENDER: Color = Color("#B574EB")
 
 static var _palette_cache: Dictionary = {}
+static var _ui_font_cache: Font = null
+static var _display_font_cache: Font = null
+
+const FREDOKA_FONT_PATH: String = "res://assets/fonts/Fredoka-Variable.ttf"
+
+
+static func get_ui_font() -> Font:
+	if _ui_font_cache != null:
+		return _ui_font_cache
+	var base: FontFile = load(FREDOKA_FONT_PATH) as FontFile
+	if base != null:
+		var fv: FontVariation = FontVariation.new()
+		fv.base_font = base
+		fv.variation_opentype = {"wght": 600}
+		_ui_font_cache = fv
+	return _ui_font_cache
+
+
+static func get_display_font() -> Font:
+	if _display_font_cache != null:
+		return _display_font_cache
+	var base: FontFile = load(FREDOKA_FONT_PATH) as FontFile
+	if base != null:
+		var fv: FontVariation = FontVariation.new()
+		fv.base_font = base
+		fv.variation_opentype = {"wght": 700}
+		_display_font_cache = fv
+	return _display_font_cache
+
+
+static func transition_to_scene(caller: Node, scene_path: String) -> void:
+	## Cozy smooth cross-fade curtain transition between screens (falls back safely if tree unavailable).
+	if caller == null or not caller.is_inside_tree():
+		return
+	var tree: SceneTree = caller.get_tree()
+	if tree == null or DisplayServer.get_name() == "headless":
+		if tree != null:
+			tree.change_scene_to_file(scene_path)
+		return
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 120
+	var veil: ColorRect = ColorRect.new()
+	veil.color = Color(1.0, 0.965, 0.895, 0.0)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(veil)
+	tree.root.add_child(layer)
+	var tw: Tween = tree.create_tween()
+	tw.tween_property(veil, "color:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		tree.change_scene_to_file(scene_path)
+	)
+	tw.tween_property(veil, "color:a", 0.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(layer.queue_free)
 
 
 static func get_palette() -> Dictionary:
@@ -121,6 +175,9 @@ static func style_juicy_button(btn: Button, bg: Color, text_col: Color = Color("
 static func build_cozy_theme() -> Theme:
 	var theme: Theme = Theme.new()
 	theme.default_font_size = 18
+	var ui_font: Font = get_ui_font()
+	if ui_font != null:
+		theme.default_font = ui_font
 
 	theme.set_color("font_color", "Label", TEXT_DARK)
 	theme.set_color("font_color", "Button", TEXT_DARK)
