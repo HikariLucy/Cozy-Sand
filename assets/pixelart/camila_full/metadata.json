@@ -1,0 +1,61 @@
+{
+  "group_id": "a293da0d-db28-417b-b011-6d996c048b9f",
+  "states": [
+    {
+      "character": {
+        "id": "61769080-9372-4125-92bf-27717e69957f",
+        "name": "Idle",
+        "prompt": "Cheerful young woman traveler in cozy 16-bit RPG pixel art style, warm copper-red hair tied up in a high bun with loose bangs framing her happy smiling face, wearing a cute knee-length black summer sundress printed with tiny bright red cherries, light warm skin, tan leather sandals, rich hand-crafted shading, warm dark brown outlines",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-29T19:35:38.740488+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "celebrate": {
+            "south": [
+              "Idle/animations/celebrate/south/frame_000.png",
+              "Idle/animations/celebrate/south/frame_001.png",
+              "Idle/animations/celebrate/south/frame_002.png",
+              "Idle/animations/celebrate/south/frame_003.png"
+            ]
+          },
+          "idle": {
+            "south": [
+              "Idle/animations/idle/south/frame_000.png",
+              "Idle/animations/idle/south/frame_001.png",
+              "Idle/animations/idle/south/frame_002.png",
+              "Idle/animations/idle/south/frame_003.png"
+            ]
+          },
+          "walk": {
+            "south": [
+              "Idle/animations/walk/south/frame_000.png",
+              "Idle/animations/walk/south/frame_001.png",
+              "Idle/animations/walk/south/frame_002.png",
+              "Idle/animations/walk/south/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-29T19:42:06.715777"
+}
