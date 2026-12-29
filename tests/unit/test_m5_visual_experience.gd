@@ -67,7 +67,7 @@ func _test_destination_themes_all_ten() -> void:
 			live_count += 1
 
 	_assert(seen_styles.size() == 10, "All 10 destinations have distinct prop_style identifiers")
-	_assert(live_count == 2, "Exactly 2 destinations (levels 1-20) are live in M5; 3-10 remain upcoming")
+	_assert(live_count == 5, "Exactly 5 destinations (levels 1-50) are live; 6-10 remain upcoming")
 
 	var beach: Dictionary = DestinationTheme.get_theme("dest_01_cherry_beach")
 	var forest: Dictionary = DestinationTheme.get_theme("dest_02_firefly_forest")
@@ -127,8 +127,8 @@ func _test_export_preset_m5_and_tool_exclusions() -> void:
 		"export_presets.cfg maintains strictly increasing Android versionCode (>=7)"
 	)
 	_assert(
-		cfg_text.find("version/name=\"0.6.5-m5\"") != -1 or cfg_text.find("version/name=\"0.6.4-m5\"") != -1 or cfg_text.find("version/name=\"0.6.3-m5\"") != -1 or cfg_text.find("version/name=\"0.6.2-m5\"") != -1 or cfg_text.find("version/name=\"0.6.1-m5\"") != -1 or cfg_text.find("version/name=\"0.6.0-m5\"") != -1,
-		"export_presets.cfg sets M5 versionName (0.6.5-m5)"
+		cfg_text.find("version/name=\"0.7.0-m5\"") != -1 or cfg_text.find("version/name=\"0.6.5-m5\"") != -1 or cfg_text.find("version/name=\"0.6.4-m5\"") != -1 or cfg_text.find("version/name=\"0.6.3-m5\"") != -1,
+		"export_presets.cfg sets valid M5/World Expansion versionName"
 	)
 	_assert(cfg_text.find("com.hikarilucy.cozysand") != -1, "export_presets.cfg preserves package ID com.hikarilucy.cozysand")
 	_assert(cfg_text.find("scenes/tools/*") != -1 and cfg_text.find("scripts/tools/*") != -1, "export_presets.cfg excludes internal editor & tool scenes/scripts")

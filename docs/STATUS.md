@@ -3,25 +3,27 @@
 **Última actualización:** 2026-12-29  
 **Repositorio oficial:** https://github.com/HikariLucy/Cozy-Sand  
 **Rama principal (`main`):** Consolidada con **M0 + M1 + M2 + M3 + M3 Hotfix + M4 (`eb87509`)**  
-**Hito activo (detenido para aprobación artística de Jesús y Camila, sin merge automático a `main`):** **M5 — Premium Pixel Art Prototype & Mobile UX Overhaul** (`feat/m5-visual-travel-experience`, PR #6, Pre-release **`v0.6.5-m5`**)
+**Hito activo (sin merge automático a `main`):** **M5 — World Expansion, Visual Cohesion & ASMR Polish** (`feat/m5-visual-travel-experience`, PR #6, Pre-release **`v0.7.0-m5`**)
 
 ---
 
-## 1. Estado actual en `feat/m5-visual-travel-experience` (`v0.6.5-m5`)
+## 1. Estado actual en `feat/m5-visual-travel-experience` (`v0.7.0-m5`)
 
 | Campo | Valor |
 | :--- | :--- |
-| **Hito actual** | **M5 — Premium Pixel Art Prototype & Mobile UX** (**100 % completado con correcciones de prueba real Android, en espera de decisión artística**) |
-| **Versión Android / Tag** | **`0.6.5-m5` (`versionCode=12`)** — Pre-release `v0.6.5-m5` (APK `34,19 MB` + `SHA256SUMS.txt`) |
-| **SHA256 APK (`cozy-sand-m5-premium-pixel-ux-debug.apk`)** | `7B8A6CC5E81D9FA372535EED3C2C1318A2D3E29854CDB9FB72E59D63D735F862` |
+| **Hito actual** | **M5 — World Expansion (50 niveles, 5 destinos, 10 postales) + Cohesión Pixel Art + Avances ASMR M6** (**100 % completado**) |
+| **Versión Android / Tag** | **`0.7.0-m5` (`versionCode=13`)** — Pre-release `v0.7.0-m5` (APK `40,95 MB` + `SHA256SUMS.txt` + video demo) |
+| **SHA256 APK (`cozy-sand-m5-world-expansion-debug.apk`)** | `D79EB4230C3BF7BF027BBB9C3ADADFE23E0A986710CA1ED5D1D2CA777433A6E4` |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`, GDScript tipado estático) |
-| **Suite headless (`tests/run_tests.gd`)** | **858 / 858 aserciones PASS (`0` fallos)** en **13 suites** (incluye `TestM5PremiumPixelAndUX`) |
-| **Auditoría continua de colisiones** | **20 / 20 niveles WIN — `0` colisiones** |
-| **Premium Pixel Art (PixelLab MCP)** | 24 sprites direccionales de vehículos (`SMALL_CAR`, `MINIBUS`, `LONG_BUS` × 8 dirs) + shader GPU de 6 colores calibrados (`vehicle_color_swap.gdshader`), Camila RPG (8 dirs + `idle`/`walk`/`celebrate`), tilesets Wang 32×32 de Playa y Bosque, utilería artesanal y muelle vertical *drive-through* de 5 bahías abiertas (corrigiendo el ingreso lateral). Selector **Estilo Visual del Escenario** movido al tope de Ajustes |
-| **Rendimiento real escritorio (VSync OFF, Vega 10)** | **Premium Pixel Art:** **175,4 FPS** (`5,70 ms`) en Alta `2×2` (31k granos) • **85,7 FPS** (`11,67 ms`) en Ultra `3×3` (71k granos) • **59,8 FPS** en Estándar. **Simulación CPU optimizada 2,26×–3,56×** con paridad bit-a-bit verificada |
-| **Mobile UX & Immersive Travel Map** | Scroll vertical táctil Android sin dependencia de `gui_get_hovered_control()` (`CozyTouchScroll`), Mapa de Viaje con cabecera sin solapar Nivel 1, terreno Wang de PixelLab, senderos curvos orgánicos S-curve, estrellas sin solapar carteles, HUD táctil ampliado (`62 px`) con **tira fija siempre visible de 5 bahías + colores + porcentajes**, Diario a pantalla completa y **Postal #2** corregida |
-| **Pureza de la app para Camila** | **Cero botones Dev / Editor / Playground** en Menú o Ajustes; herramientas internas M4 y archivos crudos excluidos de la APK vía `exclude_filter`; cero tokens en repo o APK |
-| **Validación física Android (`0.6.5-m5`)** | **Pendiente de nueva prueba física** tras corregir los 6 hallazgos reportados en las capturas reales del Xiaomi (`adb devices -l` no detectó teléfono conectado; actualización compatible `adb install -r`) |
+| **Suite headless (`tests/run_tests.gd`)** | **1.125 / 1.125 aserciones PASS (`0` fallos)** en **14 suites** (incluye `TestM5WorldExpansion`) |
+| **Auditoría continua de colisiones** | **50 / 50 niveles WIN — `22.890` ticks — `0` colisiones (`PASS`)** |
+| **Aislamiento de capas modales (Fase A.1)** | Jerarquía estricta `CanvasLayer` (`0` Mundo/HUD → `10` FX tablero → `20` Modales → `30` Mapa/Diario → `40` Postales → `120` Transiciones) + `PixelPlayfieldView` con `y_sort_enabled=true` y `max_z=0` + bloqueo total de input sobre tablero |
+| **Velocidad Dash afinada (Fase A.2)** | Reducción centralizada de **`-12,5 %`** (`DASH_VELOCITY_TUNING_FACTOR = 0.875`) conservando respuesta instantánea, estelas y `0` bloqueos |
+| **Unificación Pixel Art Premium (5 Destinos)** | Nuevo `PixelBiomeAtlas` (0 créditos PixelLab usados): vistas superiores pixel art 16-bit + tilesets Wang y props para **Playa**, **Bosque**, **Jardín de Sakura (21–30)**, **Pueblo de los Dulces (31–40)** y **Alpes Nevados (41–50)**; **Miniatura 3D** conservada como alternativa en Ajustes |
+| **Postales y Mapa de Viaje (Fases D–E)** | Mapa inmersivo de 5 regiones (1–50) + Horizontes (51–100) con banner de llegada por destino + **10 / 10 postales ilustradas de Camila** en alta resolución + desbloqueo automático de Nivel 21 para partidas previas `20/20` |
+| **ASMR Granular & Ambiente (Fase F)** | Flujo granular suavizado con 3 texturas en ventana de Hann (2 voces con compresión logarítmica) + 5 paisajes sonoros procedurales por destino + chime de combo y destello final, protegidos por `AudioState` |
+| **Rendimiento medido escritorio (Vega 10)** | Renderizado vivo N25 (3 vehículos activos): Alta `2×2` `avg=33,02 ms` (`P95=70,42 ms`, `sim=11,15 ms`, `sync=0,09 ms`) • Movie Maker 24 FPS: CPU `6,75 ms/f` · GPU `14,48 ms/f` |
+| **Validación física Android (`0.7.0-m5`)** | **Pendiente** (`adb devices -l` no detectó teléfono conectado; APK instalable sobre `v0.6.5-m5` conservando progreso) |
 
 ---
 
@@ -38,7 +40,8 @@
   - `v0.6.2-m5` (`versionCode=9` — M5 Mobile Game UI & Artistic Identity)
   - `v0.6.3-m5` (`versionCode=10` — M5 Living Worlds & Travel Journey: Fase A–E)
   - `v0.6.4-m5` (`versionCode=11` — M5 Premium Pixel Art Prototype, 175 FPS Optimization & Mobile UX Overhaul)
-  - **`v0.6.5-m5`** (`versionCode=12` — Correcciones de prueba real Xiaomi: Mapa con terreno Wang y curvas S-curve sin solapar Nivel 1, tira fija de 5 bahías con %, scroll táctil Android sin hover y selector Pixel Art al tope de Ajustes)
+  - `v0.6.5-m5` (`versionCode=12` — Correcciones de prueba real Xiaomi)
+  - **`v0.7.0-m5`** (`versionCode=13` — World Expansion 50 niveles / 5 destinos / 10 postales, CanvasLayer modal isolation, -12,5 % dash, Pixel Art unificado y ASMR granular + ambiente)
 
 ---
 

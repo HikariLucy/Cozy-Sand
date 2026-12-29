@@ -23,6 +23,7 @@ func _init() -> void:
 		{"name": "TestM5MobileUICraft", "instance": TestM5MobileUICraft.new()},
 		{"name": "TestM5LivingWorlds", "instance": TestM5LivingWorlds.new()},
 		{"name": "TestM5PremiumPixelAndUX", "instance": TestM5PremiumPixelAndUX.new()},
+		{"name": "TestM5WorldExpansion", "instance": TestM5WorldExpansion.new()},
 	]
 
 	var total_passed: int = 0

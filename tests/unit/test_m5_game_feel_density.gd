@@ -82,8 +82,8 @@ func _test_dash_transit_speed_and_safety() -> void:
 			sum_ms += d_ms
 			min_ms = minf(min_ms, d_ms)
 		var avg_ms: float = sum_ms / float(s.completed_motion_durations_ms.size())
-		_assert(min_ms >= 140.0 and min_ms <= 420.0, "Shortest pure dash motion is crisp and readable (got %.1f ms)" % min_ms)
-		_assert(avg_ms >= 200.0 and avg_ms <= 520.0, "Average pure dash motion sits cleanly in snappy dash range (got %.1f ms)" % avg_ms)
+		_assert(min_ms >= 140.0 and min_ms <= 460.0, "Shortest pure dash motion is crisp and readable (got %.1f ms)" % min_ms)
+		_assert(avg_ms >= 200.0 and avg_ms <= 620.0, "Average pure dash motion sits cleanly in tuned -12.5%% dash range (got %.1f ms)" % avg_ms)
 
 
 func _test_subdivision_math_and_grain_variation() -> void:

@@ -236,7 +236,7 @@ func _test_difficulty_analyzer_and_level_generator() -> void:
 
 
 func _test_destination_2_levels_11_to_20_and_postcards_3_4() -> void:
-	_assert(LevelCatalog.LEVEL_COUNT == 20, "LevelCatalog exposes all 20 playable levels (Dest 1 + Dest 2)")
+	_assert(LevelCatalog.LEVEL_COUNT >= 20, "LevelCatalog exposes at least 20 playable levels (50 live in World Expansion)")
 	var dests: Array[Dictionary] = DestinationCatalog.get_destinations()
 	_assert(str(dests[1]["id"]) == "dest_02_firefly_forest" and bool(dests[1]["available"]), "Destination 2 (Bosque de las Luciérnagas) is live & available")
 
