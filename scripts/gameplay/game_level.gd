@@ -29,6 +29,7 @@ var _backdrop: _DestinationBackdrop = null
 var _margin: MarginContainer = null
 var _level_title_lbl: Label = null
 var _progress_bar: ProgressBar = null
+var _progress_pct_lbl: Label = null
 var _station_badge_lbl: Label = null
 var _station_pips: Array[Panel] = []
 var _sand_rect: TextureRect = null
@@ -83,6 +84,7 @@ var _density_buttons: Dictionary = {}
 var _density_info_lbl: Label = null
 var _style_buttons: Dictionary = {}
 var _travel_map_overlay: TravelMapOverlay = null
+var _travel_diary_view: TravelDiaryView = null
 var _postcard_reveal_modal: PostcardRevealModal = null
 var _dash_trail_accum: float = 0.0
 var _just_won_level_num: int = -1
@@ -164,6 +166,8 @@ func _apply_visual_style_mode() -> void:
 	var px: bool = _is_pixel_mode()
 	if _viewport_container != null:
 		_viewport_container.visible = not px
+	if _subviewport != null:
+		_subviewport.render_target_update_mode = SubViewport.UPDATE_DISABLED if px else SubViewport.UPDATE_ALWAYS
 	if _pixel_view != null:
 		_pixel_view.visible = px
 		if px and session != null:
@@ -370,12 +374,12 @@ func _build_ui() -> void:
 	main_vbox.add_theme_constant_override("separation", 5)
 	_margin.add_child(main_vbox)
 
-	# --- TOP BAR (Sculpted Wood & Glossy Medallion Controls, Bespoke Vector Icons) ---
+	# --- TOP BAR (One-hand comfortable >= 58px medallions, bold readable level HUD) ---
 	var top_bar: HBoxContainer = HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 8)
 	main_vbox.add_child(top_bar)
 
-	var pause_btn: Button = CozyCraftWidgets.create_round_icon_button("pause", Color("#1EA8D8"), 52, sfx)
+	var pause_btn: Button = CozyCraftWidgets.create_round_icon_button("pause", Color("#1EA8D8"), 58, sfx)
 	pause_btn.tooltip_text = "Pausa"
 	pause_btn.pressed.connect(func() -> void:
 		sfx.play("tap_ok")
@@ -383,7 +387,7 @@ func _build_ui() -> void:
 	)
 	top_bar.add_child(pause_btn)
 
-	# Center Carved Wood-and-Cream Level Plaque + Glossy Sand Progress Bar + 5 Bay Lanterns
+	# Center Carved Wood-and-Cream Level Plaque + Expressive Sand Progress Bar + 5 Bay Lanterns
 	var title_card: PanelContainer = PanelContainer.new()
 	title_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var hud_sb: StyleBoxFlat = StyleBoxFlat.new()
@@ -393,30 +397,30 @@ func _build_ui() -> void:
 	hud_sb.border_width_right = 3
 	hud_sb.border_width_top = 3
 	hud_sb.border_width_bottom = 6
-	hud_sb.set_corner_radius_all(20)
+	hud_sb.set_corner_radius_all(22)
 	hud_sb.shadow_color = Color(0.14, 0.08, 0.02, 0.24)
 	hud_sb.shadow_size = 5
 	hud_sb.shadow_offset = Vector2(0.0, 3.0)
 	hud_sb.content_margin_left = 12
 	hud_sb.content_margin_right = 12
 	hud_sb.content_margin_top = 6
-	hud_sb.content_margin_bottom = 7
+	hud_sb.content_margin_bottom = 8
 	title_card.add_theme_stylebox_override("panel", hud_sb)
 	top_bar.add_child(title_card)
 
 	var title_vb: VBoxContainer = VBoxContainer.new()
-	title_vb.add_theme_constant_override("separation", 4)
+	title_vb.add_theme_constant_override("separation", 5)
 	title_card.add_child(title_vb)
 
 	var title_row: HBoxContainer = HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 6)
+	title_row.add_theme_constant_override("separation", 8)
 	title_vb.add_child(title_row)
 
 	_level_title_lbl = Label.new()
 	_level_title_lbl.text = "Nivel 1 • Fresa de Verano"
 	_level_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_level_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_level_title_lbl.add_theme_font_size_override("font_size", 16)
+	_level_title_lbl.add_theme_font_size_override("font_size", 20)
 	var df_hud: Font = AppConfig.get_display_font()
 	if df_hud != null:
 		_level_title_lbl.add_theme_font_override("font", df_hud)
@@ -424,15 +428,15 @@ func _build_ui() -> void:
 	title_row.add_child(_level_title_lbl)
 
 	var pips_row: HBoxContainer = HBoxContainer.new()
-	pips_row.add_theme_constant_override("separation", 4)
+	pips_row.add_theme_constant_override("separation", 5)
 	pips_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(pips_row)
 	_station_pips.clear()
 	for _pi: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var pip: Panel = Panel.new()
-		pip.custom_minimum_size = Vector2(14, 14)
+		pip.custom_minimum_size = Vector2(18, 18)
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pip.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E9D7B7"), Color("#A66830"), 7, 2, 0))
+		pip.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E9D7B7"), Color("#A66830"), 9, 2, 0))
 		pips_row.add_child(pip)
 		_station_pips.append(pip)
 
@@ -441,16 +445,31 @@ func _build_ui() -> void:
 	_station_badge_lbl.visible = false
 	title_row.add_child(_station_badge_lbl)
 
-	_progress_bar = CozyCraftWidgets.create_sand_progress_bar(SandColorPalette.get_ui_accent_color(AppConfig.COLOR_MINT), 13.0)
-	_progress_bar.value = 0.0
-	title_vb.add_child(_progress_bar)
+	var prog_row: HBoxContainer = HBoxContainer.new()
+	prog_row.add_theme_constant_override("separation", 8)
+	title_vb.add_child(prog_row)
 
-	var restart_btn: Button = CozyCraftWidgets.create_round_icon_button("restart", Color("#FF844B"), 52, sfx)
+	_progress_bar = CozyCraftWidgets.create_sand_progress_bar(SandColorPalette.get_ui_accent_color(AppConfig.COLOR_MINT), 18.0)
+	_progress_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_progress_bar.value = 0.0
+	prog_row.add_child(_progress_bar)
+
+	_progress_pct_lbl = Label.new()
+	_progress_pct_lbl.text = "0%"
+	_progress_pct_lbl.custom_minimum_size = Vector2(46, 0)
+	_progress_pct_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_progress_pct_lbl.add_theme_font_size_override("font_size", 15)
+	if df_hud != null:
+		_progress_pct_lbl.add_theme_font_override("font", df_hud)
+	_progress_pct_lbl.add_theme_color_override("font_color", Color("#14784B"))
+	prog_row.add_child(_progress_pct_lbl)
+
+	var restart_btn: Button = CozyCraftWidgets.create_round_icon_button("restart", Color("#FF844B"), 58, sfx)
 	restart_btn.tooltip_text = "Reiniciar Nivel"
 	restart_btn.pressed.connect(_on_restart_pressed)
 	top_bar.add_child(restart_btn)
 
-	var settings_btn: Button = CozyCraftWidgets.create_round_icon_button("settings", Color("#FFAE2B"), 52, sfx)
+	var settings_btn: Button = CozyCraftWidgets.create_round_icon_button("settings", Color("#FFAE2B"), 58, sfx)
 	settings_btn.tooltip_text = "Ajustes"
 	settings_btn.pressed.connect(func() -> void:
 		sfx.play("tap_ok")
@@ -554,6 +573,10 @@ func _build_ui() -> void:
 	_build_defeat_overlay()
 	_build_settings_overlay()
 
+	_travel_diary_view = TravelDiaryView.new()
+	_travel_diary_view.setup(save_manager, sfx)
+	add_child(_travel_diary_view)
+
 	_travel_map_overlay = TravelMapOverlay.new()
 	_travel_map_overlay.setup(save_manager, sfx)
 	_travel_map_overlay.level_selected.connect(func(lvl_num: int) -> void:
@@ -561,7 +584,8 @@ func _build_ui() -> void:
 		load_level(lvl_num)
 	)
 	_travel_map_overlay.diary_requested.connect(func() -> void:
-		_on_go_home()
+		if _travel_diary_view != null:
+			_travel_diary_view.open_diary()
 	)
 	_travel_map_overlay.closed.connect(func() -> void:
 		if session != null and session.state == PuzzleSession.SessionState.PLAYING:
@@ -580,26 +604,29 @@ func _build_bay_hud_chips() -> void:
 	_bay_labels.clear()
 	_bay_fill_bars.clear()
 	_bay_title_lbls.clear()
+	var df: Font = AppConfig.get_display_font()
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var chip: PanelContainer = PanelContainer.new()
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.custom_minimum_size = Vector2(68, 30)
+		chip.custom_minimum_size = Vector2(84, 38)
 		chip.add_theme_stylebox_override(
 			"panel",
-			AppConfig.make_panel_style(Color(1.0, 0.99, 0.96, 0.94), AppConfig.WOOD_FRAME, 9, 2, 3)
+			AppConfig.make_panel_style(Color(1.0, 0.99, 0.96, 0.96), AppConfig.WOOD_FRAME, 11, 2, 4)
 		)
 		_bay_overlay_root.add_child(chip)
 
 		var vb: VBoxContainer = VBoxContainer.new()
 		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vb.add_theme_constant_override("separation", 2)
+		vb.add_theme_constant_override("separation", 3)
 		chip.add_child(vb)
 
 		var lbl: Label = Label.new()
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lbl.text = "#%d" % (i + 1)
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.add_theme_font_size_override("font_size", 14)
+		if df != null:
+			lbl.add_theme_font_override("font", df)
 		lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 		vb.add_child(lbl)
 
@@ -609,13 +636,13 @@ func _build_bay_hud_chips() -> void:
 		bar.max_value = 100.0
 		bar.value = 0.0
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(56, 7)
+		bar.custom_minimum_size = Vector2(70, 10)
 		var bg_sb: StyleBoxFlat = StyleBoxFlat.new()
 		bg_sb.bg_color = Color("#EFE0C4")
-		bg_sb.set_corner_radius_all(4)
+		bg_sb.set_corner_radius_all(5)
 		var fill_sb: StyleBoxFlat = StyleBoxFlat.new()
 		fill_sb.bg_color = AppConfig.OCEAN_TURQUOISE
-		fill_sb.set_corner_radius_all(4)
+		fill_sb.set_corner_radius_all(5)
 		bar.add_theme_stylebox_override("background", bg_sb)
 		bar.add_theme_stylebox_override("fill", fill_sb)
 		vb.add_child(bar)
@@ -1295,6 +1322,8 @@ func _update_hud_and_bays() -> void:
 	var pct: float = session.get_progress_ratio() * 100.0
 	if _progress_bar != null:
 		_progress_bar.value = pct
+	if _progress_pct_lbl != null:
+		_progress_pct_lbl.text = "%d%%" % int(round(pct))
 	var reserved: int = session.get_reserved_slot_count()
 	if _station_badge_lbl != null:
 		_station_badge_lbl.text = "%d/5" % reserved
@@ -1550,41 +1579,41 @@ func _build_victory_overlay() -> void:
 	_victory_reward_banner.add_child(_victory_reward_lbl)
 	vb.add_child(_victory_reward_banner)
 
-	_victory_next_btn = Button.new()
-	_victory_next_btn.text = "Siguiente Nivel"
-	_victory_next_btn.icon = CozyIcons.get_icon("play", Color("#FFFFFF"), Color("#0B5C38"))
-	_victory_next_btn.add_theme_constant_override("icon_max_width", 30)
-	_victory_next_btn.add_theme_constant_override("h_separation", 10)
-	_victory_next_btn.custom_minimum_size = Vector2(0, 68)
-	_victory_next_btn.add_theme_font_size_override("font_size", 24)
-	CozyCraftWidgets.style_candy_button(_victory_next_btn, Color("#1EC47C"), Color("#FFFFFF"), 22, 8, sfx, true)
-	_victory_next_btn.pressed.connect(_on_next_level_pressed)
-	vb.add_child(_victory_next_btn)
+	var map_primary_btn: Button = Button.new()
+	map_primary_btn.text = "Continuar en el Mapa"
+	map_primary_btn.icon = CozyIcons.get_icon("map", Color("#FFFFFF"), Color("#0B5C38"))
+	map_primary_btn.add_theme_constant_override("icon_max_width", 30)
+	map_primary_btn.add_theme_constant_override("h_separation", 10)
+	map_primary_btn.custom_minimum_size = Vector2(0, 68)
+	map_primary_btn.add_theme_font_size_override("font_size", 24)
+	CozyCraftWidgets.style_candy_button(map_primary_btn, Color("#1EC47C"), Color("#FFFFFF"), 22, 8, sfx, true)
+	map_primary_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_travel_map()
+	)
+	vb.add_child(map_primary_btn)
 
 	var vic_nav_row: HBoxContainer = HBoxContainer.new()
 	vic_nav_row.add_theme_constant_override("separation", 10)
 	vb.add_child(vic_nav_row)
 
-	var map_vbtn: Button = Button.new()
-	map_vbtn.text = "Mapa del Viaje"
-	map_vbtn.icon = CozyIcons.get_icon("map", Color("#FFFFFF"), Color("#0B5070"))
-	map_vbtn.add_theme_constant_override("icon_max_width", 24)
-	map_vbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map_vbtn.custom_minimum_size = Vector2(0, 52)
-	map_vbtn.add_theme_font_size_override("font_size", 17)
-	CozyCraftWidgets.style_candy_button(map_vbtn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
-	map_vbtn.pressed.connect(func() -> void:
-		sfx.play("tap_ok")
-		open_travel_map()
-	)
-	vic_nav_row.add_child(map_vbtn)
+	_victory_next_btn = Button.new()
+	_victory_next_btn.text = "Siguiente Nivel"
+	_victory_next_btn.icon = CozyIcons.get_icon("play", Color("#FFFFFF"), Color("#0B5070"))
+	_victory_next_btn.add_theme_constant_override("icon_max_width", 26)
+	_victory_next_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_victory_next_btn.custom_minimum_size = Vector2(0, 56)
+	_victory_next_btn.add_theme_font_size_override("font_size", 18)
+	CozyCraftWidgets.style_candy_button(_victory_next_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 6, sfx, true)
+	_victory_next_btn.pressed.connect(_on_next_level_pressed)
+	vic_nav_row.add_child(_victory_next_btn)
 
 	var menu_btn: Button = Button.new()
 	menu_btn.text = "Inicio"
 	menu_btn.icon = CozyIcons.get_icon("home", Color("#FFFFFF"), Color("#5D2D8A"))
 	menu_btn.add_theme_constant_override("icon_max_width", 24)
-	menu_btn.custom_minimum_size = Vector2(140, 52)
-	menu_btn.add_theme_font_size_override("font_size", 17)
+	menu_btn.custom_minimum_size = Vector2(138, 56)
+	menu_btn.add_theme_font_size_override("font_size", 18)
 	CozyCraftWidgets.style_candy_button(menu_btn, Color("#984CEB"), Color("#FFFFFF"), 18, 5, sfx, true)
 	menu_btn.pressed.connect(_on_go_home)
 	vic_nav_row.add_child(menu_btn)
@@ -1660,7 +1689,16 @@ func _build_settings_overlay() -> void:
 	)
 	_settings_overlay = sh["backdrop"]
 	_settings_card = sh["card"]
-	var vb: VBoxContainer = sh["body"]
+	var vb_outer: VBoxContainer = sh["body"]
+	var set_scroll: ScrollContainer = ScrollContainer.new()
+	set_scroll.custom_minimum_size = Vector2(0, 520)
+	set_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb_outer.add_child(set_scroll)
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 12)
+	set_scroll.add_child(vb)
+	CozyTouchScroll.attach(set_scroll)
 
 	var mus_lbl: Label = Label.new()
 	mus_lbl.text = "Música relajante (pistas originales en M6)"
@@ -1732,13 +1770,13 @@ func _build_settings_overlay() -> void:
 	style_row.add_theme_constant_override("separation", 8)
 	vb.add_child(style_row)
 	_style_buttons.clear()
-	for st_entry: Array in [["3d_miniature", "Miniatura 3D"], ["pixel_art_prototype", "Pixel Art (Prototipo)"]]:
+	for st_entry: Array in [["3d_miniature", "Miniatura 3D"], ["pixel_art_prototype", "Pixel Art Premium"]]:
 		var sid: String = str(st_entry[0])
 		var sb_btn: Button = Button.new()
 		sb_btn.text = str(st_entry[1])
 		sb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sb_btn.custom_minimum_size = Vector2(0, 44)
-		sb_btn.add_theme_font_size_override("font_size", 14)
+		sb_btn.custom_minimum_size = Vector2(0, 52)
+		sb_btn.add_theme_font_size_override("font_size", 16)
 		sb_btn.pressed.connect(func() -> void:
 			sfx.play("tap_ok")
 			set_visual_style(sid)
@@ -1863,6 +1901,8 @@ func _hide_all_modals() -> void:
 		_settings_overlay.visible = false
 	if _travel_map_overlay != null:
 		_travel_map_overlay.visible = false
+	if _travel_diary_view != null:
+		_travel_diary_view.visible = false
 	if _postcard_reveal_modal != null:
 		_postcard_reveal_modal.visible = false
 
@@ -2033,6 +2073,7 @@ class _DestinationBackdrop:
 	var _kind: String = "coastal_glints"
 	var _p_col: Color = Color(1.0, 0.98, 0.84, 0.55)
 	var _t: float = 0.0
+	var _grad_tex: ImageTexture = null
 
 	func apply_theme(th: Dictionary) -> void:
 		_sky_top = th.get("backdrop_sky_top", _sky_top)
@@ -2042,20 +2083,14 @@ class _DestinationBackdrop:
 		_ground_deep = th.get("backdrop_ground_deep", _ground_deep)
 		_kind = str(th.get("ambient_particle_kind", "coastal_glints"))
 		_p_col = th.get("ambient_particle_color", _p_col)
+		_bake_gradient_texture()
 		queue_redraw()
 
-	func step_ambient(delta: float) -> void:
-		_t += delta
-		if int(_t * 20.0) != int((_t - delta) * 20.0):
-			queue_redraw()
-
-	func _draw() -> void:
-		var r: Rect2 = Rect2(Vector2.ZERO, size)
-		var strips: int = 26
-		for i: int in range(strips):
-			var t0: float = float(i) / float(strips)
-			var y0: float = t0 * r.size.y
-			var h: float = (r.size.y / float(strips)) + 1.5
+	func _bake_gradient_texture() -> void:
+		var gh: int = 128
+		var img: Image = Image.create(1, gh, false, Image.FORMAT_RGBA8)
+		for y: int in range(gh):
+			var t0: float = float(y) / float(gh - 1)
 			var col: Color
 			if t0 < 0.24:
 				col = _sky_top.lerp(_sky_mid, t0 / 0.24)
@@ -2065,7 +2100,20 @@ class _DestinationBackdrop:
 				col = _horizon.lerp(_ground, (t0 - 0.42) / 0.23)
 			else:
 				col = _ground.lerp(_ground_deep, (t0 - 0.65) / 0.35)
-			draw_rect(Rect2(0.0, y0, r.size.x, h), col)
+			img.set_pixel(0, y, col)
+		_grad_tex = ImageTexture.create_from_image(img)
+
+	func step_ambient(delta: float) -> void:
+		var prev: float = _t
+		_t += delta
+		if int(_t * 15.0) != int(prev * 15.0):
+			queue_redraw()
+
+	func _draw() -> void:
+		var r: Rect2 = Rect2(Vector2.ZERO, size)
+		if _grad_tex == null:
+			_bake_gradient_texture()
+		draw_texture_rect(_grad_tex, r, false)
 
 		if _kind == "fireflies":
 			# Soft twilight moon halo + gently bobbing golden fireflies along top edges (outside sand frame!)

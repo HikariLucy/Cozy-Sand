@@ -44,6 +44,7 @@ var _postcard_viewer_caption: Label = null
 var _settings_shell: Dictionary = {}
 var _confirm_reset_shell: Dictionary = {}
 var _travel_map_overlay: TravelMapOverlay = null
+var _travel_diary_view: TravelDiaryView = null
 
 var _music_slider: HSlider = null
 var _sfx_slider: HSlider = null
@@ -103,9 +104,19 @@ func open_levels_modal(dest_id: String = "") -> void:
 
 
 func open_memories_modal() -> void:
+	## Opens the Full-Screen Travel Diary Scrapbook Album (Mobile UX Section 5).
 	close_all_modals(true)
-	_rebuild_memories_gallery()
-	CozyUIAnimator.pop_in_modal(_memories_shell["backdrop"], _memories_shell["card"])
+	if _travel_diary_view != null:
+		_travel_diary_view.save_manager = save_manager
+		_travel_diary_view.open_diary()
+
+
+func get_travel_diary_view() -> TravelDiaryView:
+	return _travel_diary_view
+
+
+func get_travel_map_overlay() -> TravelMapOverlay:
+	return _travel_map_overlay
 
 
 func open_postcard_viewer(postcard_id: String) -> void:
@@ -135,6 +146,8 @@ func open_reset_confirm_modal() -> void:
 func close_all_modals(instant: bool = false) -> void:
 	if _travel_map_overlay != null:
 		_travel_map_overlay.visible = false
+	if _travel_diary_view != null:
+		_travel_diary_view.visible = false
 	var shells: Array[Dictionary] = [
 		_dest_shell, _levels_shell, _memories_shell,
 		_postcard_shell, _settings_shell, _confirm_reset_shell,
@@ -302,13 +315,19 @@ func _build_ui() -> void:
 	_build_settings_modal()
 	_build_confirm_reset_modal()
 
+	_travel_diary_view = TravelDiaryView.new()
+	_travel_diary_view.setup(save_manager, sfx)
+	add_child(_travel_diary_view)
+
 	_travel_map_overlay = TravelMapOverlay.new()
 	_travel_map_overlay.setup(save_manager, sfx)
 	_travel_map_overlay.level_selected.connect(func(lvl_num: int) -> void:
 		_launch_level(lvl_num)
 	)
 	_travel_map_overlay.diary_requested.connect(func() -> void:
-		open_memories_modal()
+		if _travel_diary_view != null:
+			_travel_diary_view.save_manager = save_manager
+			_travel_diary_view.open_diary()
 	)
 	add_child(_travel_map_overlay)
 
@@ -433,6 +452,7 @@ func _build_destinations_modal() -> void:
 	_destinations_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_destinations_list.add_theme_constant_override("separation", 12)
 	scroll.add_child(_destinations_list)
+	CozyTouchScroll.attach(scroll)
 
 
 func _rebuild_destinations_list() -> void:
@@ -553,6 +573,7 @@ func _build_levels_modal() -> void:
 	_levels_path_host = VBoxContainer.new()
 	_levels_path_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_levels_path_host)
+	CozyTouchScroll.attach(scroll)
 
 	var back_btn: Button = Button.new()
 	back_btn.text = "← Volver a Destinos"
@@ -717,6 +738,7 @@ func _build_memories_modal() -> void:
 	_memories_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_memories_body.add_theme_constant_override("separation", 14)
 	scroll.add_child(_memories_body)
+	CozyTouchScroll.attach(scroll)
 
 
 func _rebuild_memories_gallery() -> void:
@@ -931,7 +953,16 @@ func _build_settings_modal() -> void:
 			close_all_modals(),
 		sfx, 614.0
 	)
-	var vb: VBoxContainer = _settings_shell["body"]
+	var vb_outer: VBoxContainer = _settings_shell["body"]
+	var set_scroll: ScrollContainer = ScrollContainer.new()
+	set_scroll.custom_minimum_size = Vector2(0, 560)
+	set_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb_outer.add_child(set_scroll)
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 12)
+	set_scroll.add_child(vb)
+	CozyTouchScroll.attach(set_scroll)
 
 	vb.add_child(_make_setting_heading("music", "Música relajante (próximamente en M6)"))
 	_music_slider = HSlider.new()
@@ -1004,13 +1035,13 @@ func _build_settings_modal() -> void:
 	st_row.add_theme_constant_override("separation", 8)
 	vb.add_child(st_row)
 	_style_buttons.clear()
-	for st_e: Array in [["3d_miniature", "Miniatura 3D"], ["pixel_art_prototype", "Pixel Art (Prototipo)"]]:
+	for st_e: Array in [["3d_miniature", "Miniatura 3D"], ["pixel_art_prototype", "Pixel Art Premium"]]:
 		var sid: String = str(st_e[0])
 		var sbtn: Button = Button.new()
 		sbtn.text = str(st_e[1])
 		sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sbtn.custom_minimum_size = Vector2(0, 44)
-		sbtn.add_theme_font_size_override("font_size", 14)
+		sbtn.custom_minimum_size = Vector2(0, 52)
+		sbtn.add_theme_font_size_override("font_size", 16)
 		sbtn.pressed.connect(func() -> void:
 			save_manager.visual_style = sid
 			save_manager.save_data()

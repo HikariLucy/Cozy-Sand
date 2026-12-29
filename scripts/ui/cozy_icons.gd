@@ -75,6 +75,11 @@ static func _eval_icon_sdf(icon_name: String, p: Vector2) -> Vector2:
 			# Plump rounded right-pointing play triangle
 			var d: float = _sd_triangle(p - Vector2(0.06, 0.0), Vector2(-0.42, -0.52), Vector2(-0.42, 0.52), Vector2(0.56, 0.0)) - 0.12
 			return Vector2(d, 0.0)
+		"back":
+			# Crisp rounded left-pointing back chevron arrow
+			var d1: float = _sd_segment(p, Vector2(0.26, -0.46), Vector2(-0.34, 0.0)) - 0.14
+			var d2: float = _sd_segment(p, Vector2(-0.34, 0.0), Vector2(0.26, 0.46)) - 0.14
+			return Vector2(minf(d1, d2), 0.0)
 		"pause":
 			var d1: float = _sd_rounded_box(p - Vector2(-0.26, 0.0), Vector2(0.17, 0.50), 0.12)
 			var d2: float = _sd_rounded_box(p - Vector2(0.26, 0.0), Vector2(0.17, 0.50), 0.12)
