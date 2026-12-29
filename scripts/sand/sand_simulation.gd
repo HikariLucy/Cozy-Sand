@@ -270,6 +270,16 @@ func clear_collectors() -> void:
 	last_extraction_events.clear()
 
 
+func consume_extraction_events() -> Array[Dictionary]:
+	## Returns and immediately clears the latest extraction events so visual/audio consumers
+	## can NEVER replay stale extraction ticks when paused, finished, or between sim ticks.
+	if last_extraction_events.is_empty():
+		return []
+	var copy: Array[Dictionary] = last_extraction_events.duplicate()
+	last_extraction_events.clear()
+	return copy
+
+
 func has_active_collector() -> bool:
 	for col: SandCollector in collectors:
 		if col != null and col.active and not col.is_full():
@@ -461,9 +471,27 @@ func _step_collectors() -> int:
 	if count_cols == 0:
 		return 0
 
-	var start_idx: int = tick_count % count_cols
+	# Deterministic collector order: prioritize fuller collectors first so two same-color vehicles
+	# finish and depart cleanly instead of splitting grains 50/50 and clogging two station bays!
+	var order: Array[int] = []
+	order.resize(count_cols)
+	for i: int in range(count_cols):
+		order[i] = (tick_count + i) % count_cols
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var ca_col: SandCollector = collectors[a]
+		var cb_col: SandCollector = collectors[b]
+		if ca_col == null or cb_col == null:
+			return ca_col != null
+		if ca_col.color_id == cb_col.color_id:
+			var ra: int = ca_col.get_remaining_capacity()
+			var rb: int = cb_col.get_remaining_capacity()
+			if ra != rb:
+				return ra < rb
+		return a < b
+	)
+
 	for k: int in range(count_cols):
-		var col: SandCollector = collectors[(start_idx + k) % count_cols]
+		var col: SandCollector = collectors[order[k]]
 		if col == null:
 			continue
 		col.last_extracted_positions.clear()
@@ -489,46 +517,61 @@ func _step_collectors() -> int:
 		var row_base: int = ry * width
 		var extracted_now: int = 0
 
-		for d: int in range(max_dist + 1):
+		# Two-pass organic funnel extraction:
+		# Pass 0 extracts in a softly tapered, deterministic micro-staggered funnel centered at pref_x
+		# so wide color strips drain as natural curved hourglass valleys instead of square vertical shafts.
+		# Pass 1 always tops up to the exact collector budget when fewer staggered grains were found,
+		# preserving 100% of level timing, balance, and difficulty!
+		for pass_i: int in range(2):
 			if extracted_now >= budget:
 				break
-			var candidates_count: int = 1 if d == 0 else 2
-			for side_i: int in range(candidates_count):
+			for d: int in range(max_dist + 1):
 				if extracted_now >= budget:
 					break
-				var x: int = pref_x
-				if d > 0:
-					var right_first: bool = ((tick_count + d) & 1) == 0
-					if (side_i == 0 and right_first) or (side_i == 1 and not right_first):
-						x = pref_x + d
-					else:
-						x = pref_x - d
-				if x < x_lo or x > x_hi:
-					continue
-				var idx: int = row_base + x
-				if cells[idx] == col.color_id:
-					var sh: int = shades[idx]
-					cells[idx] = CELL_EMPTY
-					shades[idx] = 128
-					total_particles -= 1
-					color_counts[col.color_id] -= 1
-					extracted_by_color[col.color_id] += 1
-					drained_particles += 1
-					total_collected_particles += 1
-					col.collected_count += 1
-					col.last_extracted_count += 1
-					col.last_extracted_positions.append(Vector2i(x, ry))
-					collected_by_collector[col.collector_id] = col.collected_count
-					last_extraction_events.append({
-						"collector_id": col.collector_id,
-						"color_id": col.color_id,
-						"x": x,
-						"y": ry,
-						"shade": sh,
-					})
-					_wake_cell_in_active(x, ry)
-					extracted_now += 1
-					total_ext += 1
+				var candidates_count: int = 1 if d == 0 else 2
+				for side_i: int in range(candidates_count):
+					if extracted_now >= budget:
+						break
+					var x: int = pref_x
+					if d > 0:
+						var right_first: bool = ((tick_count + d) & 1) == 0
+						if (side_i == 0 and right_first) or (side_i == 1 and not right_first):
+							x = pref_x + d
+						else:
+							x = pref_x - d
+					if x < x_lo or x > x_hi:
+						continue
+					var idx: int = row_base + x
+					if cells[idx] == col.color_id:
+						if pass_i == 0 and d > 2:
+							var fh: int = ((x * 374761393 + tick_count * 668265263 + d * 1442695041) & 0x7FFFFFFF)
+							fh = ((fh ^ (fh >> 13)) * 1274126177) & 0x7FFFFFFF
+							# Taper outer wings slightly so the drain curves organically rather than shearing vertically
+							var accept_mod: int = 4 if d < 12 else 3
+							if (fh % accept_mod) == 0:
+								continue
+						var sh: int = shades[idx]
+						cells[idx] = CELL_EMPTY
+						shades[idx] = 128
+						total_particles -= 1
+						color_counts[col.color_id] -= 1
+						extracted_by_color[col.color_id] += 1
+						drained_particles += 1
+						total_collected_particles += 1
+						col.collected_count += 1
+						col.last_extracted_count += 1
+						col.last_extracted_positions.append(Vector2i(x, ry))
+						collected_by_collector[col.collector_id] = col.collected_count
+						last_extraction_events.append({
+							"collector_id": col.collector_id,
+							"color_id": col.color_id,
+							"x": x,
+							"y": ry,
+							"shade": sh,
+						})
+						_wake_cell_in_active(x, ry)
+						extracted_now += 1
+						total_ext += 1
 
 		if col.is_full():
 			col.state = SandCollector.CollectorState.FULL
@@ -583,7 +626,9 @@ func _step_gravity_full_scan() -> int:
 	for y: int in range(h - 2, -1, -1):
 		var row_offset: int = y * w
 		var below_offset: int = row_offset + w
-		var left_to_right: bool = ((y + tick_parity) & 1) == 0
+		# Consistent horizontal scan direction across all rows per tick (alternates each tick)
+		# prevents opposite-row shear striping during avalanches!
+		var left_to_right: bool = (tick_parity == 0)
 		var y_hash: int = (y * 668265263 + tick_hash) & 0x7FFFFFFF
 
 		var x: int = 0 if left_to_right else w - 1
@@ -601,8 +646,12 @@ func _step_gravity_full_scan() -> int:
 					c[idx] = CELL_EMPTY
 					moved += 1
 				else:
-					var can_left: bool = x > 0 and c[below_idx - 1] == CELL_EMPTY
-					var can_right: bool = x < w - 1 and c[below_idx + 1] == CELL_EMPTY
+					# Physical side-clearance rule: a grain may slide diagonally into (x±1, y+1) ONLY
+					# when the adjacent cell (x±1, y) is empty — prevents tunneling through walls and
+					# prevents stealing vacancies underneath falling vertical columns (eliminating
+					# horizontal zebra stripes and vertical guillotine seams)!
+					var can_left: bool = x > 0 and c[idx - 1] == CELL_EMPTY and c[below_idx - 1] == CELL_EMPTY
+					var can_right: bool = x < w - 1 and c[idx + 1] == CELL_EMPTY and c[below_idx + 1] == CELL_EMPTY
 					if can_left and can_right:
 						var h_val: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
 						h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF
@@ -702,7 +751,7 @@ func _step_gravity_chunked() -> int:
 		for y: int in range(y_max, y_min - 1, -1):
 			var row_offset: int = y * w
 			var below_offset: int = row_offset + w
-			var left_to_right: bool = ((y + tick_parity) & 1) == 0
+			var left_to_right: bool = (tick_parity == 0)
 			var y_hash: int = (y * 668265263 + tick_hash) & 0x7FFFFFFF
 
 			var cx_start: int = 0 if left_to_right else cx_count - 1
@@ -739,8 +788,8 @@ func _step_gravity_chunked() -> int:
 								elif x >= right_guard:
 									touched_right = true
 							else:
-								var can_left: bool = x > 0 and c[below_idx - 1] == CELL_EMPTY
-								var can_right: bool = x < w - 1 and c[below_idx + 1] == CELL_EMPTY
+								var can_left: bool = x > 0 and c[idx - 1] == CELL_EMPTY and c[below_idx - 1] == CELL_EMPTY
+								var can_right: bool = x < w - 1 and c[idx + 1] == CELL_EMPTY and c[below_idx + 1] == CELL_EMPTY
 								if can_left and can_right:
 									var h_val: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
 									h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF

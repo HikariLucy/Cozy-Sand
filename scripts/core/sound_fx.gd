@@ -2,18 +2,33 @@ class_name SoundFX
 extends RefCounted
 
 ## Original procedurally synthesized cozy tactile SFX (100% original PCM WAV in memory, zero external assets).
+## Explicit AudioState lifecycle management ensures granular sand audio and active loops NEVER leak
+## across victory, defeat, pause, restart, exit, or scene transitions.
 ## Respects player SFX volume and provides optional Android handheld haptic feedback.
 ## Note: Background music tracks are planned for M6 (no unauthorized music included).
+
+enum AudioState {
+	MENU = 0,
+	PLAYING = 1,
+	PAUSED = 2,
+	VICTORY = 3,
+	DEFEAT = 4,
+	TRANSITION = 5,
+}
 
 const SAMPLE_RATE: int = 22050
 
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
+var _sand_player: AudioStreamPlayer = null
 var _next_player: int = 0
 var sfx_volume: float = 0.85
 var vibration_enabled: bool = true
+var audio_state: AudioState = AudioState.MENU
 var _last_sand_ms: int = 0
 var _last_sand_haptic_ms: int = 0
+var sand_play_count: int = 0
+var sand_blocked_by_state_count: int = 0
 
 
 func attach_to(parent: Node) -> void:
@@ -24,6 +39,8 @@ func attach_to(parent: Node) -> void:
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		parent.add_child(p)
 		_players.append(p)
+	_sand_player = AudioStreamPlayer.new()
+	parent.add_child(_sand_player)
 
 
 func apply_settings(save_mgr: SaveManager) -> void:
@@ -31,6 +48,34 @@ func apply_settings(save_mgr: SaveManager) -> void:
 		return
 	sfx_volume = save_mgr.sfx_volume
 	vibration_enabled = save_mgr.vibration_enabled
+	if sfx_volume <= 0.001:
+		stop_all_sfx()
+
+
+func set_audio_state(new_state: AudioState) -> void:
+	audio_state = new_state
+	if new_state != AudioState.PLAYING:
+		stop_sand_audio()
+	if new_state == AudioState.TRANSITION:
+		stop_all_sfx()
+
+
+func stop_sand_audio() -> void:
+	if _sand_player != null and is_instance_valid(_sand_player):
+		_sand_player.stop()
+	_last_sand_ms = 0
+	_last_sand_haptic_ms = 0
+
+
+func stop_all_sfx() -> void:
+	stop_sand_audio()
+	for p: AudioStreamPlayer in _players:
+		if p != null and is_instance_valid(p):
+			p.stop()
+
+
+func is_sand_audio_playing() -> bool:
+	return _sand_player != null and is_instance_valid(_sand_player) and _sand_player.playing
 
 
 func play(sfx_name: String, pitch_jitter: float = 0.04) -> void:
@@ -40,6 +85,8 @@ func play(sfx_name: String, pitch_jitter: float = 0.04) -> void:
 		return
 	var p: AudioStreamPlayer = _players[_next_player]
 	_next_player = (_next_player + 1) % _players.size()
+	if p == null or not is_instance_valid(p):
+		return
 	p.stream = _streams[sfx_name]
 	p.volume_db = linear_to_db(clampf(sfx_volume, 0.001, 1.0))
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
@@ -47,16 +94,29 @@ func play(sfx_name: String, pitch_jitter: float = 0.04) -> void:
 
 
 func play_sand_shimmer(intensity: float = 1.0) -> void:
+	## Hard-guarded by explicit AudioState.PLAYING: mathematically prevents infinite granular audio
+	## after victory, defeat, pause, restart, or scene exit!
+	if audio_state != AudioState.PLAYING:
+		sand_blocked_by_state_count += 1
+		stop_sand_audio()
+		return
+	if _sand_player == null or not is_instance_valid(_sand_player) or sfx_volume <= 0.001:
+		return
 	var now: int = Time.get_ticks_msec()
 	var cadence_ms: int = int(lerpf(95.0, 62.0, clampf((intensity - 1.0) * 0.35, 0.0, 1.0)))
 	if now - _last_sand_ms < cadence_ms:
 		return
 	_last_sand_ms = now
-	play("sand_grain", 0.16)
+	_sand_player.stream = _streams["sand_grain"]
+	_sand_player.volume_db = linear_to_db(clampf(sfx_volume, 0.001, 1.0))
+	_sand_player.pitch_scale = 1.0 + randf_range(-0.16, 0.16)
+	if _sand_player.is_inside_tree():
+		_sand_player.play()
+	sand_play_count += 1
 
 
 func vibrate_sand_flow() -> void:
-	if not vibration_enabled:
+	if not vibration_enabled or audio_state != AudioState.PLAYING:
 		return
 	var now: int = Time.get_ticks_msec()
 	if now - _last_sand_haptic_ms < GameFeelConfig.SAND_HAPTIC_INTERVAL_MS:
@@ -79,6 +139,7 @@ func _build_streams() -> void:
 	_streams["arrived"] = _synth_tone_chord([440.0, 554.37], 0.10, 0.32, true)
 	_streams["vehicle_full"] = _synth_arpeggio([523.25, 659.25, 783.99, 1046.5], 0.075, 0.45)
 	_streams["victory"] = _synth_arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.10, 0.55)
+	_streams["postcard_reveal"] = _synth_arpeggio([587.33, 739.99, 880.0, 1174.66, 1479.98], 0.11, 0.50)
 	_streams["defeat"] = _synth_arpeggio([392.0, 349.23, 311.13, 261.63], 0.13, 0.45)
 	_streams["sand_grain"] = _synth_sand_shimmer(0.065, 0.16)
 

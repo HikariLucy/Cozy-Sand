@@ -74,6 +74,12 @@ var _sim_fixed_dt: float = 1.0 / 60.0
 var _sim_accum: float = 0.0
 var _collector_flow: int = DEFAULT_COLLECTOR_FLOW
 var paused: bool = false
+var is_finishing_victory: bool = false
+var _victory_transfer_timer: float = 0.0
+var _victory_finish_elapsed: float = 0.0
+var _victory_departures_triggered: bool = false
+const VICTORY_TRANSFER_SETTLE_SEC: float = 0.30
+const VICTORY_FINISH_TIMEOUT_SEC: float = 3.50
 var last_traffic_time_ms: float = 0.0
 var technical_stall_count: int = 0
 var max_vehicle_wait_ticks: int = 0
@@ -139,6 +145,10 @@ func setup_level(level_data: Dictionary, density_profile_override: String = "") 
 	_compute_lot_bounds()
 	_init_slots()
 	state = SessionState.PLAYING
+	is_finishing_victory = false
+	_victory_transfer_timer = 0.0
+	_victory_finish_elapsed = 0.0
+	_victory_departures_triggered = false
 	moves_made = 0
 	_quiet_deadlock_ticks = 0
 	_sim_accum = 0.0
@@ -232,7 +242,7 @@ func _find_best_available_slot(exit_pt: Vector2) -> int:
 func tap_vehicle(vehicle_id: String) -> Dictionary:
 	## Validates trajectory & atomically reserves one strictly AVAILABLE station slot.
 	## Never teleports, never double-books a slot, and never assigns a slot still RELEASING.
-	if state != SessionState.PLAYING or paused:
+	if state != SessionState.PLAYING or paused or is_finishing_victory:
 		return {"ok": false, "reason": "not_playing"}
 
 	var v: VehicleSpec = find_vehicle(vehicle_id)
@@ -587,6 +597,10 @@ func update(delta: float, max_sim_steps: int = -1) -> void:
 	_check_releasing_slots_physical_clearance()
 	last_traffic_time_ms = float(Time.get_ticks_usec() - t_tr) / 1000.0
 
+	if is_finishing_victory:
+		_step_victory_wrapup(delta)
+		return
+
 	var eff_max_steps: int = _profile_max_sim_steps if max_sim_steps < 0 else mini(max_sim_steps, _profile_max_sim_steps)
 	_sim_accum += delta
 	var max_accum: float = _sim_fixed_dt * float(maxi(1, eff_max_steps))
@@ -608,6 +622,9 @@ func step_fixed(dt: float = 1.0 / 60.0) -> void:
 	_update_vehicle_transits(dt)
 	_check_releasing_slots_physical_clearance()
 	last_traffic_time_ms = float(Time.get_ticks_usec() - t_tr) / 1000.0
+	if is_finishing_victory:
+		_step_victory_wrapup(dt)
+		return
 	step_logic_tick()
 
 
@@ -1081,10 +1098,19 @@ func step_logic_tick() -> void:
 				_start_vehicle_departure(v)
 				any_collecting = true
 
-	# Check exact Victory (all grains collected, exact conservation)
+	# Check exact Victory (all grains extracted, exact conservation):
+	# Wait for final sand transfer particles to land and station vehicles to finish departing!
 	if sim.total_particles == 0 and sim.total_collected_particles == initial_total_particles:
-		state = SessionState.VICTORY
-		_last_events.append({"type": "victory"})
+		is_finishing_victory = true
+		_victory_transfer_timer = VICTORY_TRANSFER_SETTLE_SEC
+		_victory_finish_elapsed = 0.0
+		_victory_departures_triggered = false
+		for sl: Dictionary in slots:
+			var col_stop: SandCollector = sl["collector"]
+			if col_stop != null:
+				col_stop.active = false
+		_sync_sim_collectors()
+		_last_events.append({"type": "sand_depleted"})
 		return
 
 	# Check genuine Defeat (NEVER premature while vehicles are moving, departing/releasing, collecting, or sand is falling!)
@@ -1117,6 +1143,29 @@ func _has_any_unblocked_parked_vehicle() -> bool:
 			if VehicleBlocker.can_exit(v, vehicles, 18.0, 0.0):
 				return true
 	return false
+
+
+func _step_victory_wrapup(dt: float) -> void:
+	## Ensures the complete extraction -> sand-transfer -> vehicle-departure lifecycle finishes
+	## before declaring Victory (never freezes vehicles mid-bay or cuts off in-flight grains).
+	_victory_finish_elapsed += dt
+	if _victory_transfer_timer > 0.0:
+		_victory_transfer_timer = maxf(0.0, _victory_transfer_timer - dt)
+		return
+
+	if not _victory_departures_triggered:
+		_victory_departures_triggered = true
+		for sl: Dictionary in slots:
+			if int(sl["state"]) == SlotState.OCCUPIED:
+				var occ_v: VehicleSpec = find_vehicle(str(sl["occupant_id"]))
+				if occ_v != null:
+					_start_vehicle_departure(occ_v)
+
+	var any_active_motion: bool = _has_vehicle_in_transit() or get_releasing_slot_count() > 0
+	if (not any_active_motion) or _victory_finish_elapsed >= VICTORY_FINISH_TIMEOUT_SEC:
+		is_finishing_victory = false
+		state = SessionState.VICTORY
+		_last_events.append({"type": "victory"})
 
 
 func get_progress_ratio() -> float:
