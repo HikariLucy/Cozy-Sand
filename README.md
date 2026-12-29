@@ -4,7 +4,7 @@
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M5 — Visual Experience & Themed Destinations** completo en PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.6.0-m5`**) con dirección artística kawaii artesanal, tipografía redondeada **Fredoka** (SIL OFL 1.1), vehículos miniatura 3D renovados, shader granular táctil GPU, arquitectura reutilizable de 10 destinos (*Playa de las Cerezas* `1–10` y *Bosque de las Luciérnagas* `11–20` jugables + 8 perfiles visuales preparados), Diario de Viaje de Camila, **app 100% limpia sin opciones Dev/Editor**, **`559/559` aserciones headless PASS** y **`0` colisiones en `24.618` ticks auditados**.
+> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M5 — Visual Experience + Iteración Game Feel & Sand Density** completo en PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.6.1-m5`**) con dirección artística kawaii artesanal, tipografía **Fredoka** (SIL OFL 1.1), miniaturas 3D renovadas, **movimiento dash adaptativo (`4×–6×` más rápido con estelas y polvo)**, **densidad granular `Alta 2×2` (~32k granos por defecto, más `Estándar 1×` y `Ultra 3×3` en Ajustes)**, **`595/595` aserciones headless PASS** y **`0` colisiones en `8.524` ticks auditados**.
 
 ---
 

@@ -11,12 +11,13 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| **Hito actual** | **M5 — Visual Experience & Themed Destinations** (**100 % completado, detenido para auditoría**) |
-| **Versión Android / Tag** | **`0.6.0-m5` (`versionCode=7`)** — Pre-release `v0.6.0-m5` (APK `33,86 MB` + `SHA256SUMS.txt`) |
-| **SHA256 APK (`cozy-sand-m5-debug.apk`)** | `7E4552BC0C4F8464EFC2C4A53B9DE7B54FC1E99F8F5D96187F42B63EF780187B` |
+| **Hito actual** | **M5 — Visual Experience + Iteración Game Feel & Sand Density** (**100 % completado, detenido para auditoría**) |
+| **Versión Android / Tag** | **`0.6.1-m5` (`versionCode=8`)** — Pre-release `v0.6.1-m5` (APK `33,88 MB` + `SHA256SUMS.txt`) |
+| **SHA256 APK (`cozy-sand-m5-feel-debug.apk`)** | `97267D578EFFB2585FE9E803DE98D4C54DA426EB4273E76BEF39DBC95709E833` |
 | **Motor verificado** | Godot `4.8.stable.official.6b1d9928d` (`gl_compatibility`, GDScript tipado estático) |
-| **Suite headless (`tests/run_tests.gd`)** | **559 / 559 aserciones PASS (`0` fallos)** en 9 suites (M0–M5) |
-| **Auditoría continua de colisiones** | **20 / 20 niveles WIN — `24.618` ticks auditados — `0` colisiones** |
+| **Suite headless (`tests/run_tests.gd`)** | **595 / 595 aserciones PASS (`0` fallos)** en 10 suites (M0–M5 + `TestM5GameFeelDensity`) |
+| **Auditoría continua de colisiones** | **20 / 20 niveles WIN — `8.524` ticks auditados a velocidad dash — `0` colisiones** |
+| **Game Feel & Densidad (`0.6.1-m5`)** | Dash adaptativo `4×–6×` más rápido (`~267–500 ms` típicos) con estelas y polvo + perfiles **Estándar `1×`**, **Alta `2×2` (~32k granos, default)** y **Ultra `3×3` (~71k granos)** en Ajustes |
 | **Destinos y niveles jugables** | **20 niveles jugables** en 2 destinos con ambientación propia (*Playa de las Cerezas* `1–10` + *Bosque de las Luciérnagas* `11–20`) + **8 perfiles visuales preparados** (Destinos `3–10`, honestamente marcados *Próximamente*) |
 | **Postales de Camila** | **4 postales originales ilustradas** (Niveles 5, 10, 15 y 20) + 2 distintivos de capítulo |
 | **Pureza de la app para Camila** | **Cero botones Dev / Editor / Playground** en Menú o Ajustes; herramientas internas M4 conservadas en el repo y excluidas de la APK vía `exclude_filter` |

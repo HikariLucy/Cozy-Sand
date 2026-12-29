@@ -211,3 +211,21 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices -l
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m5-debug.apk
 ```
+
+---
+
+## 12. Compilación Android en M5 Iteración Game Feel & Sand Density (`0.6.1-m5`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m5-feel-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand` (misma firma debug; actualización sin pérdida de progreso sobre `0.6.0-m5` y anteriores)
+- **Versión:** `0.6.1-m5` (`versionCode=8`)
+- **Novedades clave para prueba física de Camila:** Movimiento dash adaptativo `4×–6×` más rápido con estelas y polvo + arena de alta densidad **`Alta 2×2` (~32k granos por defecto)** y perfiles comparables (`Estándar 1×` / `Alta 2×2` / `Ultra 3×3`) en Ajustes.
+- **Tamaño:** `33,88 MB` (`35.526.263 bytes`)
+- **SHA256:** `97267D578EFFB2585FE9E803DE98D4C54DA426EB4273E76BEF39DBC95709E833`
+- **GitHub Pre-release:** https://github.com/HikariLucy/Cozy-Sand/releases/tag/v0.6.1-m5
+- **Validación física:** **Pendiente** (`adb devices -l` sin dispositivo conectado al compilar).
+
+### Actualización directa conservando progreso
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m5-feel-debug.apk
+```
