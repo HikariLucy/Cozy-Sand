@@ -43,12 +43,14 @@ var _postcard_viewer_img: TextureRect = null
 var _postcard_viewer_caption: Label = null
 var _settings_shell: Dictionary = {}
 var _confirm_reset_shell: Dictionary = {}
+var _travel_map_overlay: TravelMapOverlay = null
 
 var _music_slider: HSlider = null
 var _sfx_slider: HSlider = null
 var _vib_toggle: CheckButton = null
 var _density_buttons: Dictionary = {}
 var _density_info_lbl: Label = null
+var _style_buttons: Dictionary = {}
 
 
 func _ready() -> void:
@@ -59,11 +61,20 @@ func _ready() -> void:
 	sfx = SoundFX.new()
 	sfx.attach_to(self)
 	sfx.apply_settings(save_manager)
+	sfx.set_audio_state(SoundFX.AudioState.MENU)
 
 	_build_ui()
 	AppConfig.apply_safe_area_margins(_margin, 14)
 	_refresh_progress_ui()
 	CozyUIAnimator.start_breathing_pulse(_play_btn, 0.025, 0.95)
+
+	if TravelMapOverlay.open_map_on_menu_ready:
+		TravelMapOverlay.open_map_on_menu_ready = false
+		var wf: int = TravelMapOverlay.pending_walk_from_level
+		var wt: int = TravelMapOverlay.pending_walk_to_level
+		TravelMapOverlay.pending_walk_from_level = -1
+		TravelMapOverlay.pending_walk_to_level = -1
+		open_travel_map(wf, wt)
 
 
 func _process(delta: float) -> void:
@@ -71,10 +82,16 @@ func _process(delta: float) -> void:
 		_living_overlay.step_diorama(delta)
 
 
-func open_destinations_modal() -> void:
+func open_travel_map(walk_from: int = -1, walk_to: int = -1) -> void:
 	close_all_modals(true)
-	_rebuild_destinations_list()
-	CozyUIAnimator.pop_in_modal(_dest_shell["backdrop"], _dest_shell["card"])
+	if _travel_map_overlay != null:
+		_travel_map_overlay.save_manager = save_manager
+		_travel_map_overlay.open_map(walk_from, walk_to)
+
+
+func open_destinations_modal() -> void:
+	## Opens the Navigable Visual Travel Map (Phase C replaces the flat destination list).
+	open_travel_map()
 
 
 func open_levels_modal(dest_id: String = "") -> void:
@@ -116,6 +133,8 @@ func open_reset_confirm_modal() -> void:
 
 
 func close_all_modals(instant: bool = false) -> void:
+	if _travel_map_overlay != null:
+		_travel_map_overlay.visible = false
 	var shells: Array[Dictionary] = [
 		_dest_shell, _levels_shell, _memories_shell,
 		_postcard_shell, _settings_shell, _confirm_reset_shell,
@@ -275,13 +294,23 @@ func _build_ui() -> void:
 	road_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dock_vb.add_child(road_pad)
 
-	# Build sculpted secondary modals
+	# Build sculpted secondary modals & Navigable Visual Travel Map (Phase C)
 	_build_destinations_modal()
 	_build_levels_modal()
 	_build_memories_modal()
 	_build_postcard_viewer_modal()
 	_build_settings_modal()
 	_build_confirm_reset_modal()
+
+	_travel_map_overlay = TravelMapOverlay.new()
+	_travel_map_overlay.setup(save_manager, sfx)
+	_travel_map_overlay.level_selected.connect(func(lvl_num: int) -> void:
+		_launch_level(lvl_num)
+	)
+	_travel_map_overlay.diary_requested.connect(func() -> void:
+		open_memories_modal()
+	)
+	add_child(_travel_map_overlay)
 
 
 func _make_floating_stat_pill(icon_name: String, icon_fill: Color, icon_out: Color, init_text: String) -> Dictionary:
@@ -368,6 +397,8 @@ func _on_play_pressed() -> void:
 
 
 func _launch_level(level_num: int) -> void:
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.TRANSITION)
 	GameLevel.selected_level_number = clampi(level_num, 1, LevelCatalog.LEVEL_COUNT)
 	AppConfig.transition_to_scene(self, GAME_LEVEL_SCENE)
 
@@ -689,92 +720,174 @@ func _build_memories_modal() -> void:
 
 
 func _rebuild_memories_gallery() -> void:
+	## Phase D — Handcrafted Travel Scrapbook Album (not an administrative stats table!).
+	## Separates Destination Badges (chapter seals) from Illustrated Travel Postcards (mounted photos)
+	## and sealed mystery envelopes for locked memories.
 	if _memories_body == null:
 		return
 	for ch: Node in _memories_body.get_children():
 		ch.queue_free()
 
 	var df: Font = AppConfig.get_display_font()
-	var stats_box: PanelContainer = PanelContainer.new()
-	stats_box.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF5DE"), Color("#D2A466"), 18, 3, 12))
-	var svb: VBoxContainer = VBoxContainer.new()
-	svb.add_theme_constant_override("separation", 4)
-	stats_box.add_child(svb)
 
-	var st_lbl: Label = Label.new()
-	st_lbl.text = "Niveles: %d/%d  •  Victorias: %d  •  Postales: %d/%d" % [
-		save_manager.completed_levels.size(), LevelCatalog.LEVEL_COUNT,
-		save_manager.total_victories,
-		save_manager.unlocked_postcards.size(), DestinationCatalog.get_implemented_postcard_count(),
-	]
-	st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	st_lbl.add_theme_font_size_override("font_size", 15)
-	st_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
-	svb.add_child(st_lbl)
+	# 1. Warm Album Title Strip & Destination Chapter Seals Shelf
+	var album_hdr: PanelContainer = PanelContainer.new()
+	album_hdr.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF5DE"), Color("#C98A4B"), 20, 3, 12))
+	var ah_vb: VBoxContainer = VBoxContainer.new()
+	ah_vb.add_theme_constant_override("separation", 8)
+	album_hdr.add_child(ah_vb)
+
+	var album_title: Label = Label.new()
+	album_title.text = "Álbum del Viaje de Camila"
+	album_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	album_title.add_theme_font_size_override("font_size", 20)
+	if df != null:
+		album_title.add_theme_font_override("font", df)
+	album_title.add_theme_color_override("font_color", Color("#7C3A1D"))
+	ah_vb.add_child(album_title)
+
+	var seals_row: HBoxContainer = HBoxContainer.new()
+	seals_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	seals_row.add_theme_constant_override("separation", 10)
+	ah_vb.add_child(seals_row)
 
 	for dest: Dictionary in DestinationCatalog.get_destinations():
 		if not bool(dest["available"]):
 			continue
 		var bid: String = str(dest["chapter_badge_id"])
 		var has_b: bool = save_manager.earned_badges.has(bid)
-		var bl: Label = Label.new()
-		bl.text = ("★ " if has_b else "○ ") + str(dest["chapter_badge_name"]) + (" (Conseguido)" if has_b else " (Completa el capítulo)")
-		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bl.add_theme_font_size_override("font_size", 14)
-		bl.add_theme_color_override("font_color", Color("#189E60") if has_b else AppConfig.TEXT_MUTED)
-		svb.add_child(bl)
-	_memories_body.add_child(stats_box)
+		var seal_card: PanelContainer = PanelContainer.new()
+		seal_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var s_bg: Color = Color("#E8FBF0") if has_b else Color("#F5E8D0")
+		var s_rim: Color = Color("#1EC47C") if has_b else Color("#C4A57B")
+		seal_card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(s_bg, s_rim, 14, 2, 8))
+		var shb: HBoxContainer = HBoxContainer.new()
+		shb.add_theme_constant_override("separation", 6)
+		seal_card.add_child(shb)
 
+		var sico: TextureRect = TextureRect.new()
+		sico.texture = CozyIcons.get_icon("star_filled" if has_b else "star_empty", Color("#FFD236") if has_b else Color("#C9B79C"), Color("#8F5508"))
+		sico.custom_minimum_size = Vector2(24, 24)
+		sico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		shb.add_child(sico)
+
+		var svb2: VBoxContainer = VBoxContainer.new()
+		svb2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var sn: Label = Label.new()
+		sn.text = str(dest["chapter_badge_name"])
+		sn.add_theme_font_size_override("font_size", 12)
+		if df != null:
+			sn.add_theme_font_override("font", df)
+		sn.add_theme_color_override("font_color", Color("#14784B") if has_b else AppConfig.TEXT_DARK)
+		sn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		svb2.add_child(sn)
+		var ss: Label = Label.new()
+		ss.text = "Distintivo ganado" if has_b else "Completa %s" % str(dest["name"])
+		ss.add_theme_font_size_override("font_size", 11)
+		ss.add_theme_color_override("font_color", Color("#189E60") if has_b else AppConfig.TEXT_MUTED)
+		svb2.add_child(ss)
+		shb.add_child(svb2)
+		seals_row.add_child(seal_card)
+	_memories_body.add_child(album_hdr)
+
+	# 2. Mounted Scrapbook Postcards (untouched high-res Camila art!) & Sealed Mystery Envelopes
 	for pc: Dictionary in DestinationCatalog.get_postcards():
 		if not bool(pc["implemented"]):
 			continue
 		var pc_id: String = str(pc["id"])
 		var unlocked: bool = save_manager.unlocked_postcards.has(pc_id)
+		var dest_info: Dictionary = DestinationCatalog.get_destination_by_id(str(pc.get("destination_id", "dest_01_cherry_beach")))
+
 		var card: PanelContainer = PanelContainer.new()
-		card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFFDF8"), Color("#E6925C") if unlocked else Color("#CBB9A0"), 20, 3, 12))
+		card.add_theme_stylebox_override(
+			"panel",
+			AppConfig.make_panel_style(Color("#FFFDF7") if unlocked else Color("#F4E8D4"), Color("#D68542") if unlocked else Color("#BAA486"), 22, 3, 14)
+		)
 		var cvb: VBoxContainer = VBoxContainer.new()
 		cvb.add_theme_constant_override("separation", 8)
 		card.add_child(cvb)
 
-		var tl: Label = Label.new()
-		tl.text = "Postal Nivel %d — %s" % [int(pc["unlock_level"]), str(pc["title"]) if unlocked else "Recuerdo por descubrir"]
-		tl.add_theme_font_size_override("font_size", 18)
-		if df != null:
-			tl.add_theme_font_override("font", df)
-		tl.add_theme_color_override("font_color", Color("#168BA3") if unlocked else AppConfig.TEXT_MUTED)
-		cvb.add_child(tl)
+		var top_row: HBoxContainer = HBoxContainer.new()
+		top_row.add_theme_constant_override("separation", 8)
+		cvb.add_child(top_row)
+
+		var stamp: PanelContainer = PanelContainer.new()
+		stamp.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFE8C8") if unlocked else Color("#E5D5BC"), Color("#C9793B") if unlocked else Color("#A8957B"), 10, 2, 5))
+		var st_l: Label = Label.new()
+		st_l.text = "NIVEL %d • %s" % [int(pc["unlock_level"]), str(dest_info.get("name", "")).to_upper()]
+		st_l.add_theme_font_size_override("font_size", 11)
+		st_l.add_theme_color_override("font_color", Color("#8F451A") if unlocked else AppConfig.TEXT_MUTED)
+		stamp.add_child(st_l)
+		top_row.add_child(stamp)
 
 		if unlocked:
+			var tl: Label = Label.new()
+			tl.text = "«%s»" % str(pc["title"])
+			tl.add_theme_font_size_override("font_size", 21)
+			if df != null:
+				tl.add_theme_font_override("font", df)
+			tl.add_theme_color_override("font_color", Color("#7C2B40"))
+			cvb.add_child(tl)
+
+			# Polaroid cream mounting mat preserving original high-res art (ZERO auto-pixelation!)
+			var mat: PanelContainer = PanelContainer.new()
+			mat.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFFFFF"), Color("#E6C89E"), 14, 2, 8))
 			var img_r: TextureRect = TextureRect.new()
-			img_r.custom_minimum_size = Vector2(0, 210)
+			img_r.custom_minimum_size = Vector2(0, 232)
 			img_r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			img_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			img_r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			img_r.texture = load(str(pc["image_path"])) as Texture2D
-			cvb.add_child(img_r)
+			mat.add_child(img_r)
+			cvb.add_child(mat)
 
 			var cap: Label = Label.new()
 			cap.text = str(pc["caption"])
 			cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			cap.add_theme_font_size_override("font_size", 14)
+			cap.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 			cvb.add_child(cap)
 
 			var view_btn: Button = Button.new()
-			view_btn.text = "Ver Postal Completa"
-			view_btn.custom_minimum_size = Vector2(0, 46)
+			view_btn.text = "Observar en Grande"
+			view_btn.icon = CozyIcons.get_icon("diary", Color("#FFF9ED"), Color("#0B5070"))
+			view_btn.add_theme_constant_override("icon_max_width", 24)
+			view_btn.custom_minimum_size = Vector2(0, 48)
 			view_btn.add_theme_font_size_override("font_size", 16)
-			CozyCraftWidgets.style_candy_button(view_btn, Color("#1EA8D8"), Color("#FFFFFF"), 14, 4, sfx, true)
+			CozyCraftWidgets.style_candy_button(view_btn, Color("#1EA8D8"), Color("#FFFFFF"), 16, 4, sfx, true)
 			view_btn.pressed.connect(func() -> void:
 				sfx.play("tap_ok")
 				open_postcard_viewer(pc_id)
 			)
 			cvb.add_child(view_btn)
 		else:
+			# Sealed Mystery Envelope look for undiscovered postcards!
+			var env_row: HBoxContainer = HBoxContainer.new()
+			env_row.add_theme_constant_override("separation", 12)
+			cvb.add_child(env_row)
+
+			var seal_ico: TextureRect = TextureRect.new()
+			seal_ico.texture = CozyIcons.get_icon("lock", Color("#FFF8E8"), Color("#8F451A"))
+			seal_ico.custom_minimum_size = Vector2(44, 44)
+			seal_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			env_row.add_child(seal_ico)
+
+			var env_vb: VBoxContainer = VBoxContainer.new()
+			env_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var env_t: Label = Label.new()
+			env_t.text = "Sobre Sellado — Recuerdo por Descubrir"
+			env_t.add_theme_font_size_override("font_size", 16)
+			if df != null:
+				env_t.add_theme_font_override("font", df)
+			env_t.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+			env_vb.add_child(env_t)
 			var hint: Label = Label.new()
-			hint.text = "Completa el Nivel %d para desbloquear este recuerdo de Camila." % int(pc.get("unlock_level", 5))
+			hint.text = "Completa el Nivel %d para abrir esta postal y guardarla en tu álbum." % int(pc.get("unlock_level", 5))
 			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			hint.add_theme_font_size_override("font_size", 14)
+			hint.add_theme_font_size_override("font_size", 13)
 			hint.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
-			cvb.add_child(hint)
+			env_vb.add_child(hint)
+			env_row.add_child(env_vb)
 
 		_memories_body.add_child(card)
 
@@ -886,6 +999,27 @@ func _build_settings_modal() -> void:
 	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 	vb.add_child(_density_info_lbl)
 
+	vb.add_child(_make_setting_heading("map", "Estilo Visual del Escenario"))
+	var st_row: HBoxContainer = HBoxContainer.new()
+	st_row.add_theme_constant_override("separation", 8)
+	vb.add_child(st_row)
+	_style_buttons.clear()
+	for st_e: Array in [["3d_miniature", "Miniatura 3D"], ["pixel_art_prototype", "Pixel Art (Prototipo)"]]:
+		var sid: String = str(st_e[0])
+		var sbtn: Button = Button.new()
+		sbtn.text = str(st_e[1])
+		sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sbtn.custom_minimum_size = Vector2(0, 44)
+		sbtn.add_theme_font_size_override("font_size", 14)
+		sbtn.pressed.connect(func() -> void:
+			save_manager.visual_style = sid
+			save_manager.save_data()
+			_refresh_style_buttons()
+			sfx.play("tap_ok")
+		)
+		st_row.add_child(sbtn)
+		_style_buttons[sid] = sbtn
+
 	var reset_btn: Button = Button.new()
 	reset_btn.text = "Reiniciar progreso de niveles"
 	reset_btn.custom_minimum_size = Vector2(0, 48)
@@ -981,6 +1115,18 @@ func _sync_settings_controls() -> void:
 	if _vib_toggle != null:
 		_vib_toggle.set_pressed_no_signal(save_manager.vibration_enabled)
 	_refresh_density_buttons()
+	_refresh_style_buttons()
+
+
+func _refresh_style_buttons() -> void:
+	var active_st: String = save_manager.visual_style if save_manager != null else "3d_miniature"
+	for sid: String in _style_buttons.keys():
+		var b: Button = _style_buttons[sid]
+		if b != null:
+			var is_sel: bool = (sid == active_st)
+			var bg: Color = Color("#1EC47C") if is_sel else Color("#E9D7BC")
+			var fg: Color = Color("#FFFFFF") if is_sel else AppConfig.TEXT_DARK
+			CozyCraftWidgets.style_candy_button(b, bg, fg, 14, 5 if is_sel else 2, sfx, is_sel)
 
 
 func _refresh_density_buttons() -> void:

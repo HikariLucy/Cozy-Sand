@@ -39,6 +39,7 @@ var _current_theme: Dictionary = {}
 # Unified 3D Tropical/Forest Scene nodes
 var _viewport_container: SubViewportContainer = null
 var _subviewport: SubViewport = null
+var _pixel_view: PixelPlayfieldView = null
 var _world_root: Node3D = null
 var _env_node: WorldEnvironment = null
 var _sun_light: DirectionalLight3D = null
@@ -80,12 +81,17 @@ var _sfx_slider: HSlider = null
 var _vib_toggle: CheckButton = null
 var _density_buttons: Dictionary = {}
 var _density_info_lbl: Label = null
+var _style_buttons: Dictionary = {}
+var _travel_map_overlay: TravelMapOverlay = null
+var _postcard_reveal_modal: PostcardRevealModal = null
 var _dash_trail_accum: float = 0.0
+var _just_won_level_num: int = -1
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _sim_time_ms: float = 0.0
 var _render_sync_ms: float = 0.0
 var _end_overlay_shown: bool = false
+var _pending_victory_overlay: bool = false
 
 
 func _ready() -> void:
@@ -108,16 +114,26 @@ func _ready() -> void:
 	load_level(selected_level_number)
 
 
+func _exit_tree() -> void:
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.TRANSITION)
+
+
 func load_level(level_number: int) -> void:
 	_current_level_num = clampi(level_number, 1, LevelCatalog.LEVEL_COUNT)
 	selected_level_number = _current_level_num
 	_current_level_data = LevelCatalog.build_level(_current_level_num)
 	_current_theme = DestinationTheme.get_theme_for_level(_current_level_num)
 
+	if sfx != null:
+		sfx.stop_all_sfx()
+		sfx.set_audio_state(SoundFX.AudioState.PLAYING)
+
 	session = PuzzleSession.new()
 	var active_density: String = save_manager.sand_density_profile if save_manager != null else GameFeelConfig.DEFAULT_DENSITY_PROFILE
 	session.setup_level(_current_level_data, active_density)
 	_end_overlay_shown = false
+	_pending_victory_overlay = false
 
 	# Capture crisp CPU souvenir snapshot of the initial intact artwork for the Victory memory card!
 	_initial_souvenir_texture = _render_souvenir_texture(session.sim)
@@ -130,10 +146,69 @@ func load_level(level_number: int) -> void:
 	_rebuild_3d_environment()
 	_rebuild_3d_vehicles()
 	_frame_camera_to_level()
+	if _pixel_view != null:
+		_pixel_view.bind_session(session, _current_theme)
+	_apply_visual_style_mode()
 	renderer.apply_to_texture_rect(_sand_rect, session.sim, true)
 	if _stream_overlay != null:
 		_stream_overlay.clear_particles()
 	_update_hud_and_bays()
+	_just_won_level_num = -1
+
+
+func _is_pixel_mode() -> bool:
+	return save_manager != null and save_manager.visual_style == "pixel_art_prototype"
+
+
+func _apply_visual_style_mode() -> void:
+	var px: bool = _is_pixel_mode()
+	if _viewport_container != null:
+		_viewport_container.visible = not px
+	if _pixel_view != null:
+		_pixel_view.visible = px
+		if px and session != null:
+			_pixel_view.bind_session(session, _current_theme)
+	if _sand_frame_panel != null and not _current_theme.is_empty():
+		var fs: StyleBoxFlat = _sand_frame_panel.get_theme_stylebox("panel") as StyleBoxFlat
+		if fs != null:
+			if px:
+				var is_f: bool = str(_current_theme.get("prop_style", "beach")) == "forest"
+				fs.bg_color = Color("#5C3A20") if is_f else Color("#B46B30")
+				fs.border_color = Color("#24140B")
+			else:
+				fs.bg_color = _current_theme["frame_outer"]
+				fs.border_color = _current_theme["frame_border"]
+
+
+func set_visual_style(style_id: String) -> void:
+	if save_manager == null:
+		return
+	var norm: String = "pixel_art_prototype" if style_id == "pixel_art_prototype" else "3d_miniature"
+	save_manager.visual_style = norm
+	save_manager.save_data()
+	_apply_visual_style_mode()
+	_refresh_style_buttons()
+
+
+func open_travel_map() -> void:
+	if _travel_map_overlay == null:
+		return
+	_hide_all_modals()
+	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
+		session.paused = true
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.PAUSED)
+	var walk_from: int = _just_won_level_num
+	var walk_to: int = clampi(_just_won_level_num + 1, 1, LevelCatalog.LEVEL_COUNT) if _just_won_level_num >= 1 else -1
+	_travel_map_overlay.open_map(walk_from, walk_to)
+
+
+func get_postcard_reveal_modal() -> PostcardRevealModal:
+	return _postcard_reveal_modal
+
+
+func get_travel_map_overlay() -> TravelMapOverlay:
+	return _travel_map_overlay
 
 
 func get_session() -> PuzzleSession:
@@ -167,6 +242,8 @@ func open_pause() -> void:
 		_settings_overlay.visible = false
 	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
 		session.paused = true
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.PAUSED)
 	if _pause_subtitle_lbl != null and session != null:
 		_pause_subtitle_lbl.text = "Nivel %d • %s" % [_current_level_num, session.level_name]
 	CozyUIAnimator.pop_in_modal(_pause_overlay, _pause_card)
@@ -177,6 +254,8 @@ func close_pause() -> void:
 		CozyUIAnimator.pop_out_modal(_pause_overlay, _pause_card)
 	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
 		session.paused = false
+		if sfx != null and not session.is_finishing_victory:
+			sfx.set_audio_state(SoundFX.AudioState.PLAYING)
 
 
 func open_settings() -> void:
@@ -186,6 +265,8 @@ func open_settings() -> void:
 		_pause_overlay.visible = false
 	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
 		session.paused = true
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.PAUSED)
 	_sync_settings_controls()
 	CozyUIAnimator.pop_in_modal(_settings_overlay, _settings_card)
 
@@ -195,6 +276,8 @@ func close_settings() -> void:
 		CozyUIAnimator.pop_out_modal(_settings_overlay, _settings_card)
 	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
 		session.paused = false
+		if sfx != null and not session.is_finishing_victory:
+			sfx.set_audio_state(SoundFX.AudioState.PLAYING)
 
 
 func _process(delta: float) -> void:
@@ -209,15 +292,24 @@ func _process(delta: float) -> void:
 	renderer.apply_to_texture_rect(_sand_rect, session.sim, false)
 	_render_sync_ms = float(Time.get_ticks_usec() - tr0) / 1000.0
 
-	_sync_3d_vehicles(delta)
+	if _is_pixel_mode():
+		if _pixel_view != null:
+			_pixel_view.step_visuals(delta)
+	else:
+		_sync_3d_vehicles(delta)
+		_animate_ambient_scene(delta)
 	_emit_vehicle_dash_trails(delta)
-	_animate_ambient_scene(delta)
 	_spawn_sand_streams()
 	_process_session_events()
 	_update_hud_and_bays()
 
 	if _stream_overlay != null:
 		_stream_overlay.step_particles(delta)
+	if _pending_victory_overlay and not _end_overlay_shown:
+		if _stream_overlay == null or not _stream_overlay.has_active_sand_grains():
+			_pending_victory_overlay = false
+			_end_overlay_shown = true
+			_show_victory_overlay()
 	if _backdrop != null:
 		_backdrop.step_ambient(delta)
 
@@ -428,6 +520,12 @@ func _build_ui() -> void:
 	_viewport_container.resized.connect(_on_viewport_resized)
 	playfield_stack.add_child(_viewport_container)
 
+	_pixel_view = PixelPlayfieldView.new()
+	_pixel_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pixel_view.visible = false
+	_pixel_view.gui_input.connect(_on_playfield_input)
+	playfield_stack.add_child(_pixel_view)
+
 	_subviewport = SubViewport.new()
 	_subviewport.own_world_3d = true
 	_subviewport.handle_input_locally = false
@@ -450,11 +548,32 @@ func _build_ui() -> void:
 	_stream_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stream_overlay)
 
-	# Build Crafted Overlays: Pause, Victory, Defeat, Settings
+	# Build Crafted Overlays: Pause, Victory, Defeat, Settings, Travel Map & Postcard Reveal Ceremony
 	_build_pause_overlay()
 	_build_victory_overlay()
 	_build_defeat_overlay()
 	_build_settings_overlay()
+
+	_travel_map_overlay = TravelMapOverlay.new()
+	_travel_map_overlay.setup(save_manager, sfx)
+	_travel_map_overlay.level_selected.connect(func(lvl_num: int) -> void:
+		_travel_map_overlay.visible = false
+		load_level(lvl_num)
+	)
+	_travel_map_overlay.diary_requested.connect(func() -> void:
+		_on_go_home()
+	)
+	_travel_map_overlay.closed.connect(func() -> void:
+		if session != null and session.state == PuzzleSession.SessionState.PLAYING:
+			session.paused = false
+			if sfx != null and not session.is_finishing_victory:
+				sfx.set_audio_state(SoundFX.AudioState.PLAYING)
+	)
+	add_child(_travel_map_overlay)
+
+	_postcard_reveal_modal = PostcardRevealModal.new()
+	_postcard_reveal_modal.setup(sfx)
+	add_child(_postcard_reveal_modal)
 
 
 func _build_bay_hud_chips() -> void:
@@ -957,14 +1076,16 @@ func _on_playfield_input(event: InputEvent) -> void:
 	if tap_pos.x < 0.0:
 		return
 
-	var picked: VehicleSpec = _pick_parked_vehicle_at_screen_pos(tap_pos)
+	var picked: VehicleSpec = _pixel_view.pick_parked_vehicle_at_local(tap_pos) if (_is_pixel_mode() and _pixel_view != null) else _pick_parked_vehicle_at_screen_pos(tap_pos)
 	if picked == null:
 		return
 
 	var res: Dictionary = session.tap_vehicle(picked.id)
 	var v_node: StylizedVehicle3D = _vehicle_nodes.get(picked.id, null)
 	if bool(res["ok"]):
-		if v_node != null:
+		if _is_pixel_mode() and _pixel_view != null:
+			_pixel_view.trigger_launch_kick(picked.id)
+		elif v_node != null:
 			v_node.trigger_launch_kick()
 		_emit_vehicle_dust_burst(picked, 6)
 		sfx.play("tap_ok")
@@ -972,13 +1093,18 @@ func _on_playfield_input(event: InputEvent) -> void:
 		sfx.vibrate(16)
 	else:
 		var reason: String = str(res.get("reason", ""))
-		if v_node != null:
+		if _is_pixel_mode() and _pixel_view != null:
+			_pixel_view.trigger_blocked_feedback(picked.id)
+		elif v_node != null:
 			v_node.trigger_blocked_feedback()
 		if reason == "blocked":
 			var b_id: String = str(res.get("blocker_id", ""))
-			var b_node: StylizedVehicle3D = _vehicle_nodes.get(b_id, null)
-			if b_node != null:
-				b_node.trigger_pop_feedback()
+			if _is_pixel_mode() and _pixel_view != null:
+				_pixel_view.trigger_launch_kick(b_id)
+			else:
+				var b_node: StylizedVehicle3D = _vehicle_nodes.get(b_id, null)
+				if b_node != null:
+					b_node.trigger_pop_feedback()
 		sfx.play("tap_blocked")
 		sfx.vibrate(34)
 
@@ -1030,6 +1156,8 @@ static func _point_in_vehicle_obb(pt: Vector2, v: VehicleSpec, touch_margin: flo
 
 
 func _project_world_to_overlay(world_pt: Vector3) -> Vector2:
+	if _is_pixel_mode() and _pixel_view != null:
+		return _pixel_view.world_to_global(Vector2(world_pt.x, world_pt.z))
 	if _camera == null or _viewport_container == null or _subviewport == null:
 		return Vector2(-999.0, -999.0)
 	var vp_size: Vector2 = Vector2(_subviewport.size)
@@ -1084,7 +1212,8 @@ func _emit_vehicle_dash_trails(delta: float) -> void:
 func _spawn_sand_streams() -> void:
 	if _stream_overlay == null or _sand_rect == null or _camera == null or _viewport_container == null:
 		return
-	var events: Array[Dictionary] = session.sim.last_extraction_events
+	# Consume events atomically so paused/finished states can NEVER replay stale extraction ticks!
+	var events: Array[Dictionary] = session.sim.consume_extraction_events()
 	if events.is_empty():
 		return
 
@@ -1092,8 +1221,9 @@ func _spawn_sand_streams() -> void:
 	var stream_cap: int = int(d_prof.get("stream_cap_per_tick", 16))
 	var density_scale: int = maxi(1, session.sand_density_scale)
 
-	sfx.play_sand_shimmer(float(density_scale))
-	sfx.vibrate_sand_flow()
+	if not session.paused and session.state == PuzzleSession.SessionState.PLAYING and not session.is_finishing_victory:
+		sfx.play_sand_shimmer(float(density_scale))
+		sfx.vibrate_sand_flow()
 
 	var sand_rect_global: Rect2 = _sand_rect.get_global_rect()
 	var vp_rect_global: Rect2 = _viewport_container.get_global_rect()
@@ -1113,11 +1243,9 @@ func _spawn_sand_streams() -> void:
 		if v == null:
 			continue
 		var world_target: Vector3 = Vector3(v.position.x, 1.05, v.position.y)
-		var proj: Vector2 = _camera.unproject_position(world_target)
-		var end_pt: Vector2 = vp_rect_global.position + Vector2(
-			(proj.x / vp_size.x) * vp_rect_global.size.x,
-			(proj.y / vp_size.y) * vp_rect_global.size.y
-		)
+		var end_pt: Vector2 = _project_world_to_overlay(world_target)
+		if end_pt.x < -100.0:
+			continue
 		var col: Color = SandColorPalette.get_stream_color(int(ev["color_id"]))
 		_stream_overlay.spawn_grain(start_pt, end_pt, col, _rng, grain_size_scale)
 
@@ -1145,11 +1273,17 @@ func _process_session_events() -> void:
 					fvn.trigger_launch_kick()
 				if dv != null:
 					_emit_vehicle_dust_burst(dv, 5)
+			"sand_depleted":
+				if sfx != null:
+					sfx.stop_sand_audio()
 			"victory":
+				if sfx != null:
+					sfx.set_audio_state(SoundFX.AudioState.VICTORY)
 				if not _end_overlay_shown:
-					_end_overlay_shown = true
-					_show_victory_overlay()
+					_pending_victory_overlay = true
 			"defeat":
+				if sfx != null:
+					sfx.set_audio_state(SoundFX.AudioState.DEFEAT)
 				if not _end_overlay_shown:
 					_end_overlay_shown = true
 					_show_defeat_overlay()
@@ -1224,11 +1358,19 @@ func _update_hud_and_bays() -> void:
 				continue
 
 			chip.visible = true
-			var world_anchor: Vector3 = Vector3(PuzzleSession.STATION_SLOT_XS[i], 0.35, PuzzleSession.STATION_Z - 2.15)
-			var proj: Vector2 = _camera.unproject_position(world_anchor)
-			var sx: float = (proj.x / vp_size.x) * cont_size.x
-			var sy: float = (proj.y / vp_size.y) * cont_size.y
-			chip.position = Vector2(clampf(sx - chip.custom_minimum_size.x * 0.5, 4.0, cont_size.x - chip.custom_minimum_size.x - 4.0), maxf(4.0, sy - 14.0))
+			var sx: float = 0.0
+			var sy: float = 0.0
+			if _is_pixel_mode() and _pixel_view != null:
+				var p_loc: Vector2 = _pixel_view.world_to_local(Vector2(PuzzleSession.STATION_SLOT_XS[i], PuzzleSession.STATION_Z - 2.15))
+				sx = p_loc.x
+				sy = p_loc.y
+			else:
+				var world_anchor: Vector3 = Vector3(PuzzleSession.STATION_SLOT_XS[i], 0.35, PuzzleSession.STATION_Z - 2.15)
+				var proj: Vector2 = _camera.unproject_position(world_anchor)
+				sx = (proj.x / vp_size.x) * cont_size.x
+				sy = (proj.y / vp_size.y) * cont_size.y
+			var parent_w: float = _pixel_view.size.x if (_is_pixel_mode() and _pixel_view != null) else cont_size.x
+			chip.position = Vector2(clampf(sx - chip.custom_minimum_size.x * 0.5, 4.0, maxf(8.0, parent_w - chip.custom_minimum_size.x - 4.0)), maxf(4.0, sy - 14.0))
 
 			var fill_pct: int = int(round(v.get_fill_ratio() * 100.0))
 			var fill_sb: StyleBoxFlat = bar.get_theme_stylebox("fill") as StyleBoxFlat
@@ -1301,14 +1443,28 @@ func _build_pause_overlay() -> void:
 	)
 	vb.add_child(set_btn)
 
+	var map_btn: Button = Button.new()
+	map_btn.text = "Mapa del Viaje"
+	map_btn.icon = CozyIcons.get_icon("map", Color("#FFFFFF"), Color("#0B5070"))
+	map_btn.add_theme_constant_override("icon_max_width", 28)
+	map_btn.add_theme_constant_override("h_separation", 10)
+	map_btn.custom_minimum_size = Vector2(0, 54)
+	map_btn.add_theme_font_size_override("font_size", 18)
+	CozyCraftWidgets.style_candy_button(map_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
+	map_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_travel_map()
+	)
+	vb.add_child(map_btn)
+
 	var home_btn: Button = Button.new()
-	home_btn.text = "Volver al Inicio"
-	home_btn.icon = CozyIcons.get_icon("home", Color("#FFFFFF"), Color("#0B5070"))
-	home_btn.add_theme_constant_override("icon_max_width", 28)
+	home_btn.text = "Menú Principal"
+	home_btn.icon = CozyIcons.get_icon("home", Color("#FFFFFF"), Color("#5D2D8A"))
+	home_btn.add_theme_constant_override("icon_max_width", 26)
 	home_btn.add_theme_constant_override("h_separation", 10)
-	home_btn.custom_minimum_size = Vector2(0, 54)
-	home_btn.add_theme_font_size_override("font_size", 18)
-	CozyCraftWidgets.style_candy_button(home_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
+	home_btn.custom_minimum_size = Vector2(0, 50)
+	home_btn.add_theme_font_size_override("font_size", 17)
+	CozyCraftWidgets.style_candy_button(home_btn, Color("#984CEB"), Color("#FFFFFF"), 18, 5, sfx, true)
 	home_btn.pressed.connect(_on_go_home)
 	vb.add_child(home_btn)
 
@@ -1373,7 +1529,7 @@ func _build_victory_overlay() -> void:
 	souv_vb.add_child(_victory_souvenir_rect)
 
 	var souv_cap: Label = Label.new()
-	souv_cap.text = "Tu recuerdo"
+	souv_cap.text = "Recuerdo del Nivel"
 	souv_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	souv_cap.add_theme_font_size_override("font_size", 13)
 	souv_cap.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
@@ -1405,13 +1561,33 @@ func _build_victory_overlay() -> void:
 	_victory_next_btn.pressed.connect(_on_next_level_pressed)
 	vb.add_child(_victory_next_btn)
 
+	var vic_nav_row: HBoxContainer = HBoxContainer.new()
+	vic_nav_row.add_theme_constant_override("separation", 10)
+	vb.add_child(vic_nav_row)
+
+	var map_vbtn: Button = Button.new()
+	map_vbtn.text = "Mapa del Viaje"
+	map_vbtn.icon = CozyIcons.get_icon("map", Color("#FFFFFF"), Color("#0B5070"))
+	map_vbtn.add_theme_constant_override("icon_max_width", 24)
+	map_vbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_vbtn.custom_minimum_size = Vector2(0, 52)
+	map_vbtn.add_theme_font_size_override("font_size", 17)
+	CozyCraftWidgets.style_candy_button(map_vbtn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
+	map_vbtn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_travel_map()
+	)
+	vic_nav_row.add_child(map_vbtn)
+
 	var menu_btn: Button = Button.new()
-	menu_btn.text = "Volver al Inicio"
-	menu_btn.custom_minimum_size = Vector2(0, 52)
-	menu_btn.add_theme_font_size_override("font_size", 18)
-	CozyCraftWidgets.style_candy_button(menu_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
+	menu_btn.text = "Inicio"
+	menu_btn.icon = CozyIcons.get_icon("home", Color("#FFFFFF"), Color("#5D2D8A"))
+	menu_btn.add_theme_constant_override("icon_max_width", 24)
+	menu_btn.custom_minimum_size = Vector2(140, 52)
+	menu_btn.add_theme_font_size_override("font_size", 17)
+	CozyCraftWidgets.style_candy_button(menu_btn, Color("#984CEB"), Color("#FFFFFF"), 18, 5, sfx, true)
 	menu_btn.pressed.connect(_on_go_home)
-	vb.add_child(menu_btn)
+	vic_nav_row.add_child(menu_btn)
 
 
 func _build_defeat_overlay() -> void:
@@ -1447,13 +1623,31 @@ func _build_defeat_overlay() -> void:
 	retry_btn.pressed.connect(_on_restart_pressed)
 	vb.add_child(retry_btn)
 
+	var def_nav_row: HBoxContainer = HBoxContainer.new()
+	def_nav_row.add_theme_constant_override("separation", 10)
+	vb.add_child(def_nav_row)
+
+	var def_map_btn: Button = Button.new()
+	def_map_btn.text = "Mapa del Viaje"
+	def_map_btn.icon = CozyIcons.get_icon("map", Color("#FFFFFF"), Color("#0B5070"))
+	def_map_btn.add_theme_constant_override("icon_max_width", 24)
+	def_map_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	def_map_btn.custom_minimum_size = Vector2(0, 52)
+	def_map_btn.add_theme_font_size_override("font_size", 17)
+	CozyCraftWidgets.style_candy_button(def_map_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
+	def_map_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_travel_map()
+	)
+	def_nav_row.add_child(def_map_btn)
+
 	var home_btn: Button = Button.new()
-	home_btn.text = "Volver al Inicio"
-	home_btn.custom_minimum_size = Vector2(0, 52)
-	home_btn.add_theme_font_size_override("font_size", 18)
-	CozyCraftWidgets.style_candy_button(home_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
+	home_btn.text = "Inicio"
+	home_btn.custom_minimum_size = Vector2(130, 52)
+	home_btn.add_theme_font_size_override("font_size", 17)
+	CozyCraftWidgets.style_candy_button(home_btn, Color("#984CEB"), Color("#FFFFFF"), 18, 5, sfx, true)
 	home_btn.pressed.connect(_on_go_home)
-	vb.add_child(home_btn)
+	def_nav_row.add_child(home_btn)
 
 
 func _build_settings_overlay() -> void:
@@ -1528,6 +1722,30 @@ func _build_settings_overlay() -> void:
 	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 	vb.add_child(_density_info_lbl)
 
+	var style_lbl: Label = Label.new()
+	style_lbl.text = "Estilo Visual del Escenario"
+	style_lbl.add_theme_font_size_override("font_size", 15)
+	style_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	vb.add_child(style_lbl)
+
+	var style_row: HBoxContainer = HBoxContainer.new()
+	style_row.add_theme_constant_override("separation", 8)
+	vb.add_child(style_row)
+	_style_buttons.clear()
+	for st_entry: Array in [["3d_miniature", "Miniatura 3D"], ["pixel_art_prototype", "Pixel Art (Prototipo)"]]:
+		var sid: String = str(st_entry[0])
+		var sb_btn: Button = Button.new()
+		sb_btn.text = str(st_entry[1])
+		sb_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb_btn.custom_minimum_size = Vector2(0, 44)
+		sb_btn.add_theme_font_size_override("font_size", 14)
+		sb_btn.pressed.connect(func() -> void:
+			sfx.play("tap_ok")
+			set_visual_style(sid)
+		)
+		style_row.add_child(sb_btn)
+		_style_buttons[sid] = sb_btn
+
 	var resume_btn: Button = Button.new()
 	resume_btn.text = "Continuar Partida"
 	resume_btn.custom_minimum_size = Vector2(0, 58)
@@ -1563,6 +1781,9 @@ func _build_settings_overlay() -> void:
 func _show_victory_overlay() -> void:
 	if session != null:
 		session.paused = true
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.VICTORY)
+	_just_won_level_num = _current_level_num
 	var grants: Dictionary = save_manager.claim_level_victory(_current_level_num, LevelCatalog.LEVEL_COUNT)
 	sfx.play("victory")
 	sfx.vibrate(45)
@@ -1572,18 +1793,21 @@ func _show_victory_overlay() -> void:
 	if _victory_subtitle_lbl != null:
 		_victory_subtitle_lbl.text = "%s • %d granos recolectados" % [session.level_name, session.initial_total_particles]
 
+	var unlocked_pc_meta: Dictionary = {}
 	if _victory_reward_banner != null and _victory_reward_lbl != null:
 		var lines: Array[String] = []
 		var new_pcs: Array = grants.get("new_postcards", [])
 		for pc_id: Variant in new_pcs:
 			var pc_meta: Dictionary = DestinationCatalog.get_postcard_for_level(_current_level_num)
+			if not pc_meta.is_empty():
+				unlocked_pc_meta = pc_meta
 			var pc_title: String = str(pc_meta.get("title", str(pc_id)))
-			lines.append("¡Nueva postal desbloqueada: «%s»! (Ver en Diario)" % pc_title)
+			lines.append("Postal del Viaje guardada: «%s»" % pc_title)
 		var new_badges: Array = grants.get("new_badges", [])
 		var cur_dest: Dictionary = DestinationCatalog.get_destination_for_level(_current_level_num)
 		var cur_badge_name: String = str(cur_dest.get("chapter_badge_name", "Recuerdo del Capítulo"))
 		for _b: Variant in new_badges:
-			lines.append("¡Capítulo completado! Distintivo: %s" % cur_badge_name)
+			lines.append("Distintivo de Destino: %s" % cur_badge_name)
 		if lines.is_empty():
 			_victory_reward_banner.visible = false
 		else:
@@ -1594,11 +1818,25 @@ func _show_victory_overlay() -> void:
 		if _current_level_num < LevelCatalog.LEVEL_COUNT:
 			_victory_next_btn.text = "Siguiente: Nivel %d" % (_current_level_num + 1)
 		else:
-			_victory_next_btn.text = "¡Destino Completado! Menú"
+			_victory_next_btn.text = "¡Destino Completado! Mapa"
 	if _stream_overlay != null:
 		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng)
+
+	# Phase D: If this clear newly unlocked a milestone postcard (idempotent!), present the
+	# grand full-size Postcard Reveal Ceremony first (zero timer, manual confirm) before Victory!
+	if not unlocked_pc_meta.is_empty() and _postcard_reveal_modal != null:
+		var show_vic: Callable = func() -> void:
+			_present_victory_card()
+		if _postcard_reveal_modal.confirmed_saved.is_connected(show_vic):
+			_postcard_reveal_modal.confirmed_saved.disconnect(show_vic)
+		_postcard_reveal_modal.confirmed_saved.connect(show_vic, CONNECT_ONE_SHOT)
+		_postcard_reveal_modal.show_postcard_reveal(unlocked_pc_meta)
+	else:
+		_present_victory_card()
+
+
+func _present_victory_card() -> void:
 	CozyUIAnimator.pop_in_modal(_victory_overlay, _victory_card)
-	# Sequential celebratory golden star pop-in!
 	for si: int in range(_victory_stars.size()):
 		CozyUIAnimator.bounce_pop(_victory_stars[si], 1.24, 0.14 + float(si) * 0.11)
 
@@ -1606,6 +1844,8 @@ func _show_victory_overlay() -> void:
 func _show_defeat_overlay() -> void:
 	if session != null:
 		session.paused = true
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.DEFEAT)
 	save_manager.record_defeat()
 	sfx.play("defeat")
 	sfx.vibrate(65)
@@ -1621,6 +1861,10 @@ func _hide_all_modals() -> void:
 		_pause_overlay.visible = false
 	if _settings_overlay != null:
 		_settings_overlay.visible = false
+	if _travel_map_overlay != null:
+		_travel_map_overlay.visible = false
+	if _postcard_reveal_modal != null:
+		_postcard_reveal_modal.visible = false
 
 
 func _sync_settings_controls() -> void:
@@ -1631,6 +1875,18 @@ func _sync_settings_controls() -> void:
 	if _vib_toggle != null:
 		_vib_toggle.set_pressed_no_signal(save_manager.vibration_enabled)
 	_refresh_density_buttons()
+	_refresh_style_buttons()
+
+
+func _refresh_style_buttons() -> void:
+	var active_st: String = save_manager.visual_style if save_manager != null else "3d_miniature"
+	for sid: String in _style_buttons.keys():
+		var b: Button = _style_buttons[sid]
+		if b != null:
+			var is_sel: bool = (sid == active_st)
+			var bg: Color = Color("#1EC47C") if is_sel else Color("#E9D7BC")
+			var fg: Color = Color("#FFFFFF") if is_sel else AppConfig.TEXT_DARK
+			CozyCraftWidgets.style_candy_button(b, bg, fg, 14, 5 if is_sel else 2, sfx, is_sel)
 
 
 func _refresh_density_buttons() -> void:
@@ -1679,12 +1935,16 @@ func _on_vibration_toggled(on: bool) -> void:
 
 
 func _on_restart_pressed() -> void:
-	sfx.play("tap_ok")
+	if sfx != null:
+		sfx.stop_all_sfx()
+		sfx.play("tap_ok")
 	load_level(_current_level_num)
 
 
 func _on_next_level_pressed() -> void:
-	sfx.play("tap_ok")
+	if sfx != null:
+		sfx.stop_all_sfx()
+		sfx.play("tap_ok")
 	if _current_level_num < LevelCatalog.LEVEL_COUNT:
 		load_level(_current_level_num + 1)
 	else:
@@ -1692,6 +1952,8 @@ func _on_next_level_pressed() -> void:
 
 
 func _on_go_home() -> void:
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.TRANSITION)
 	AppConfig.transition_to_scene(self, MAIN_MENU_SCENE)
 
 
@@ -1835,6 +2097,12 @@ class _SandStreamCanvas:
 	func clear_particles() -> void:
 		_particles.clear()
 		queue_redraw()
+
+	func has_active_sand_grains() -> bool:
+		for p: Dictionary in _particles:
+			if int(p.get("kind", 0)) == 0:
+				return true
+		return false
 
 	func spawn_grain(start_pt: Vector2, end_pt: Vector2, col: Color, rng: RandomNumberGenerator, size_scale: float = 1.0) -> void:
 		if _particles.size() >= MAX_PARTICLES:
