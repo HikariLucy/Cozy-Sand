@@ -169,12 +169,19 @@ func _apply_v2_data(data: Dictionary) -> void:
 		completed_destinations.erase("dest_02_enchanted_garden")
 		if not completed_destinations.has("dest_02_firefly_forest"):
 			completed_destinations.append("dest_02_firefly_forest")
-	# Auto-unlock Destination 2 & Level 11 for players who already completed Level 10 in M3!
-	if completed_levels.has(10):
-		if highest_unlocked_level < 11:
-			highest_unlocked_level = 11
-		if not unlocked_destinations.has("dest_02_firefly_forest"):
-			unlocked_destinations.append("dest_02_firefly_forest")
+	# Auto-unlock newly available destinations for returning players who already cleared previous chapter finales!
+	for gate: Array in [
+		[10, 11, "dest_02_firefly_forest"],
+		[20, 21, "dest_03_sakura_garden"],
+		[30, 31, "dest_04_candy_village"],
+		[40, 41, "dest_05_snowy_alps"],
+	]:
+		if completed_levels.has(int(gate[0])):
+			if highest_unlocked_level < int(gate[1]):
+				highest_unlocked_level = int(gate[1])
+			var next_d: String = str(gate[2])
+			if not unlocked_destinations.has(next_d):
+				unlocked_destinations.append(next_d)
 	unlocked_postcards = _read_str_array(arcade.get("unlocked_postcards", []))
 	earned_badges = _read_str_array(arcade.get("earned_badges", []))
 	claimed_rewards = _read_str_array(arcade.get("claimed_rewards", []))
@@ -323,6 +330,13 @@ func _grant_level_milestones_idempotent(level_number: int) -> Dictionary:
 		if not claimed_rewards.has(chap_rew):
 			claimed_rewards.append(chap_rew)
 			new_rewards.append(chap_rew)
+		# Unlock next playable destination chapter immediately upon completing current chapter finale!
+		var next_lvl: int = int(dest["level_end"]) + 1
+		if next_lvl <= LevelCatalog.LEVEL_COUNT:
+			var next_dest: Dictionary = DestinationCatalog.get_destination_for_level(next_lvl)
+			var next_did: String = str(next_dest.get("id", ""))
+			if next_did != "" and bool(next_dest.get("available", false)) and not unlocked_destinations.has(next_did):
+				unlocked_destinations.append(next_did)
 
 	return {
 		"new_postcards": new_postcards,

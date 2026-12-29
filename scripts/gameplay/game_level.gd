@@ -107,6 +107,8 @@ var _travel_diary_view: TravelDiaryView = null
 var _postcard_reveal_modal: PostcardRevealModal = null
 var _dash_trail_accum: float = 0.0
 var _just_won_level_num: int = -1
+var _consecutive_full_count: int = 0
+var _last_full_msec: int = 0
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _sim_time_ms: float = 0.0
@@ -149,6 +151,9 @@ func load_level(level_number: int) -> void:
 	if sfx != null:
 		sfx.stop_all_sfx()
 		sfx.set_audio_state(SoundFX.AudioState.PLAYING)
+		sfx.set_destination_ambient(str(_current_theme.get("prop_style", "beach")))
+	_consecutive_full_count = 0
+	_last_full_msec = 0
 
 	session = PuzzleSession.new()
 	var active_density: String = save_manager.sand_density_profile if save_manager != null else GameFeelConfig.DEFAULT_DENSITY_PROFILE
@@ -1396,7 +1401,13 @@ func _spawn_sand_streams() -> void:
 	var density_scale: int = maxi(1, session.sand_density_scale)
 
 	if not session.paused and session.state == PuzzleSession.SessionState.PLAYING and not session.is_finishing_victory:
-		sfx.play_sand_shimmer(float(density_scale))
+		var active_cols: int = 0
+		for sl_c: Dictionary in session.slots:
+			var sc_obj: SandCollector = sl_c["collector"]
+			if sc_obj != null and sc_obj.state == SandCollector.CollectorState.COLLECTING:
+				active_cols += 1
+		var flow_intensity: float = clampf(float(events.size()) / 14.0, 0.35, 2.5) * (1.0 + 0.18 * float(density_scale - 1))
+		sfx.play_sand_shimmer(flow_intensity, maxi(1, active_cols))
 		sfx.vibrate_sand_flow()
 
 	var sand_rect_global: Rect2 = _sand_rect.get_global_rect()
@@ -1442,7 +1453,15 @@ func _process_session_events() -> void:
 				if av != null:
 					_emit_vehicle_dust_burst(av, 4)
 			"vehicle_full_departing":
+				var now_ms: int = Time.get_ticks_msec()
+				if now_ms - _last_full_msec <= 3200:
+					_consecutive_full_count += 1
+				else:
+					_consecutive_full_count = 1
+				_last_full_msec = now_ms
 				sfx.play("vehicle_full")
+				if _consecutive_full_count >= 2:
+					sfx.play_combo_chime(_consecutive_full_count)
 				sfx.play("dash_whoosh", 0.10)
 				sfx.vibrate(24)
 				var dv_id: String = str(ev.get("vehicle_id", ""))
@@ -1454,10 +1473,15 @@ func _process_session_events() -> void:
 					if fvn != null:
 						fvn.trigger_launch_kick()
 				if dv != null:
-					_emit_vehicle_dust_burst(dv, 7)
+					_emit_vehicle_dust_burst(dv, 8)
+					if _consecutive_full_count >= 2 and _stream_overlay != null:
+						var sp_pt: Vector2 = _project_world_to_overlay(Vector3(dv.position.x, 0.85, dv.position.y))
+						if sp_pt.x > -100.0:
+							_stream_overlay.spawn_dust_puff(sp_pt, SandColorPalette.get_stream_color(dv.color_id), _rng)
 			"sand_depleted":
 				if sfx != null:
 					sfx.stop_sand_audio()
+					sfx.play("last_grain_sparkle", 0.03)
 			"victory":
 				if sfx != null:
 					sfx.set_audio_state(SoundFX.AudioState.VICTORY)
@@ -1915,7 +1939,7 @@ func _build_settings_overlay() -> void:
 	vb.add_child(_density_info_lbl)
 
 	var mus_lbl: Label = Label.new()
-	mus_lbl.text = "Música relajante (pistas originales en M6)"
+	mus_lbl.text = "Ambiente natural del destino (oleaje, brisa, nieve)"
 	mus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mus_lbl.add_theme_font_size_override("font_size", 16)
 	vb.add_child(mus_lbl)
@@ -2119,6 +2143,7 @@ func _on_density_selected(profile_id: String) -> void:
 
 func _on_music_changed(val: float) -> void:
 	save_manager.music_volume = val
+	sfx.apply_settings(save_manager)
 	save_manager.save_data()
 
 

@@ -414,7 +414,9 @@ func _refresh_progress_ui() -> void:
 		_living_overlay.apply_theme(dest_theme)
 
 	if _hero_bg_rect != null:
-		var hero_path: String = CAMILA_HERO_FOREST if dest_id == "dest_02_firefly_forest" else CAMILA_HERO_BEACH
+		var hero_path: String = str(active_dest.get("cover_path", ""))
+		if hero_path == "":
+			hero_path = CAMILA_HERO_BEACH
 		var tex: Texture2D = load(hero_path) as Texture2D
 		if tex != null:
 			_hero_bg_rect.texture = tex
@@ -1042,13 +1044,14 @@ func _build_settings_modal() -> void:
 	_density_info_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 	vb.add_child(_density_info_lbl)
 
-	vb.add_child(_make_setting_heading("music", "Música relajante (próximamente en M6)"))
+	vb.add_child(_make_setting_heading("music", "Ambiente natural por destino"))
 	_music_slider = HSlider.new()
 	_music_slider.min_value = 0.0
 	_music_slider.max_value = 1.0
 	_music_slider.step = 0.05
 	_music_slider.value_changed.connect(func(v: float) -> void:
 		save_manager.music_volume = v
+		sfx.apply_settings(save_manager)
 		save_manager.save_data()
 	)
 	vb.add_child(_music_slider)
