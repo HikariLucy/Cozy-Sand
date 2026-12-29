@@ -229,3 +229,29 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m5-feel-debug.apk
 ```
+
+---
+
+## 13. Compilación Android en M5 Iteración Mobile Game UI & Artistic Identity (`0.6.2-m5`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m5-ui-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand` (misma firma debug; actualización directa sin pérdida de progreso sobre `0.6.1-m5`, `0.6.0-m5` y versiones previas)
+- **Versión:** `0.6.2-m5` (`versionCode=9`)
+- **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100 % offline) • Orientación vertical (`handheld/orientation=1`) • `gl_compatibility`
+- **Exclusión de herramientas internas (`exclude_filter`):** `tests/*,tools/*,docs/*,*.md,scenes/tools/*,scripts/tools/*,scenes/playground/*,scripts/solver/*`
+- **Novedades clave:** Rediseño integral ***Cozy Sand Craft*** (Menú inmersivo a pantalla completa con diorama vivo de vehículos, 17 íconos vectoriales SDF originales `CozyIcons`, botones *candy-glaze* con *squash & stretch*, Camino Serpentino de Niveles, modal dedicado de Pausa, diálogo seguro de Confirmación de Reinicio y pantalla celebratoria de Victoria con rayos solares, confeti y 3 estrellas), conservando intactos el dash `4×–6×` y la densidad `Alta 2×2` por defecto.
+- **Tamaño:** `33,92 MB` (`35.563.638 bytes`)
+- **SHA256:** `3D3452F774ED1C4EAFBB352B1A1BB3052E982E24AAA657B626DC630A3CF104E8`
+- **GitHub Pre-release:** https://github.com/HikariLucy/Cozy-Sand/releases/tag/v0.6.2-m5
+- **Validación física:** **Pendiente** (`adb devices -l` sin dispositivo conectado al compilar).
+
+### Comando de exportación `0.6.2-m5` (PowerShell)
+```powershell
+New-Item -ItemType Directory -Force -Path build\android | Out-Null
+& "C:\Users\FGS\Tools\godot-4.8-stable\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m5-ui-debug.apk"
+```
+
+### Actualización directa por ADB conservando progreso
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m5-ui-debug.apk
+```

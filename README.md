@@ -4,19 +4,19 @@
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M5 — Visual Experience + Iteración Game Feel & Sand Density** completo en PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.6.1-m5`**) con dirección artística kawaii artesanal, tipografía **Fredoka** (SIL OFL 1.1), miniaturas 3D renovadas, **movimiento dash adaptativo (`4×–6×` más rápido con estelas y polvo)**, **densidad granular `Alta 2×2` (~32k granos por defecto, más `Estándar 1×` y `Ultra 3×3` en Ajustes)**, **`595/595` aserciones headless PASS** y **`0` colisiones en `8.524` ticks auditados**.
+> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M5 — Visual Experience + Game Feel & Sand Density + Mobile Game UI & Artistic Identity** completo en PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.6.2-m5`**) con identidad artesanal ***Cozy Sand Craft***, menú inmersivo con diorama vivo, 17 íconos vectoriales SDF originales, camino serpentino de niveles, modal de pausa, victoria celebratoria, **dash adaptativo (`4×–6×`)**, **densidad granular `Alta 2×2` (~32k granos por defecto + `Estándar 1×` y `Ultra 3×3`)**, **`674/674` aserciones headless PASS** y **`0` colisiones en `8.524` ticks auditados**.
 
 ---
 
-## Capturas Reales (M5 — `v0.6.0-m5`)
+## Capturas Reales (M5 *Cozy Sand Craft* — `v0.6.2-m5`)
 
-| Diario de Viaje (Playa) | Diario de Viaje (Bosque) | Playa de las Cerezas (L01) | Bosque de las Luciérnagas (L11) |
+| Menú Inmersivo (Playa) | Menú Inmersivo (Bosque) | Mapa de 10 Destinos | Camino de Niveles |
 | :---: | :---: | :---: | :---: |
-| ![Menú Playa](docs/reports/evidence/m5/after_01_menu_beach.png) | ![Menú Bosque](docs/reports/evidence/m5/after_02_menu_forest.png) | ![Playa L01](docs/reports/evidence/m5/after_05_beach_l01.png) | ![Bosque L11](docs/reports/evidence/m5/after_06_forest_l11.png) |
+| ![Menú Playa](docs/reports/evidence/m5_ui/01_menu_beach_immersive.png) | ![Menú Bosque](docs/reports/evidence/m5_ui/02_menu_forest_immersive.png) | ![Mapa Destinos](docs/reports/evidence/m5_ui/03_destinations_postcards.png) | ![Camino Niveles](docs/reports/evidence/m5_ui/04_levels_journey_path.png) |
 
-| Recolección Granular Activa (L15) | Miniaturas 3D (L05 — 30 veh.) | Mapa de 10 Destinos | Victoria con Camila y Recuerdo |
+| HUD Playa L01 (`Alta 2×2`) | Bosque L11 Recolectando | Pausa Artesanal | Victoria Celebratoria |
 | :---: | :---: | :---: | :---: |
-| ![Recolección L15](docs/reports/evidence/m5/after_07_gameplay_collecting.png) | ![Vehículos L05](docs/reports/evidence/m5/after_08_vehicles_showcase.png) | ![Mapa 10 Destinos](docs/reports/evidence/m5/after_03_destinations_10.png) | ![Victoria](docs/reports/evidence/m5/after_09_victory.png) |
+| ![Playa HUD](docs/reports/evidence/m5_ui/05_gameplay_beach_hud.png) | ![Bosque HUD](docs/reports/evidence/m5_ui/06_gameplay_forest_hud.png) | ![Pausa](docs/reports/evidence/m5_ui/07_pause_modal.png) | ![Victoria](docs/reports/evidence/m5_ui/08_victory_celebration.png) |
 
 ---
 
@@ -59,7 +59,7 @@
 # Abrir juego / editor
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --path .
 
-# Suite completa de pruebas headless (559/559 aserciones en 9 suites)
+# Suite completa de pruebas headless (674/674 aserciones en 11 suites)
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
 
 # Auditoría continua de colisiones sobre los 20 niveles (0 colisiones)
@@ -81,11 +81,11 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 
 ## Instalación en Android
 
-### Opción 1 — Descargar la GitHub Pre-release (`v0.6.0-m5`)
-1. Descarga `cozy-sand-m5-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
+### Opción 1 — Descargar la GitHub Pre-release (`v0.6.2-m5`)
+1. Descarga `cozy-sand-m5-ui-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
 2. Instala actualizando sin borrar datos (conserva todo el progreso y las postales existentes):
    ```powershell
-   adb install -r cozy-sand-m5-debug.apk
+   adb install -r cozy-sand-m5-ui-debug.apk
    ```
    *(O ábrelo directamente desde la app **Archivos** del teléfono.)*
 
@@ -93,7 +93,7 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 Consulta [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md):
 ```powershell
 New-Item -ItemType Directory -Force -Path build\android | Out-Null
-& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m5-debug.apk"
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m5-ui-debug.apk"
 ```
 
 ---
@@ -107,7 +107,7 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M2** | Vehicle Puzzle & Vertical Slice | **Integrado en `main`** (PR #3 • Release `v0.3.0-m2`) |
 | **M3** | Gameplay Refinement & Journey Foundations + Hotfix Tráfico | **Integrado en `main`** (PR #4 • Release `v0.4.1-m3`) |
 | **M4** | Level Intelligence, Editor & Solver | **Integrado en `main`** (PR #5 • `eb87509` • Release `v0.5.0-m4`) |
-| **M5** | Visual Experience & Themed Destinations | **Completado en PR #6** (Pre-release `v0.6.0-m5` — En auditoría) |
+| **M5** | Visual Experience, Game Feel & Mobile Game UI Identity | **Completado en PR #6** (Pre-release `v0.6.2-m5` — En auditoría) |
 | **M6** | ASMR & Audio | Planificado |
 | **M7** | Arcade Campaign — 100 niveles | Planificado |
 | **M8** | Rewards, Memories & Progression | Planificado |
@@ -127,4 +127,6 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 - [docs/SOLVER.md](docs/SOLVER.md) — Solucionador automatizado real (`PuzzleSolver`) y solidez matemática.
 - [docs/LEVEL-EDITOR.md](docs/LEVEL-EDITOR.md) — Manual del editor interno de desarrollo (M4).
 - [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Guía de compilación, exclusiones y registro de APKs Android.
-- [docs/reports/M5.md](docs/reports/M5.md) — Informe técnico y visual de auditoría M5.
+- [docs/reports/M5.md](docs/reports/M5.md) — Informe técnico y visual de auditoría M5 (`v0.6.0-m5`).
+- [docs/reports/M5-GAME-FEEL-DENSITY.md](docs/reports/M5-GAME-FEEL-DENSITY.md) — Informe de iteración Game Feel & Sand Density (`v0.6.1-m5`).
+- [docs/reports/M5-MOBILE-UI-IDENTITY.md](docs/reports/M5-MOBILE-UI-IDENTITY.md) — Informe de iteración Mobile Game UI & Artistic Identity (`v0.6.2-m5`).
