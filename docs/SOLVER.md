@@ -40,8 +40,14 @@
 | Estado (`SolverStatus`) | Significado riguroso |
 |---|---|
 | `SOLVED` | Solución encontrada **y verificada independientemente** contra un `PuzzleSession` real nuevo + `TrafficAuditor` (`VICTORY`, `0` granos restantes, `0` colisiones físicas, `0` bloqueos técnicos). |
-| `UNSOLVABLE` | Imposibilidad demostrada dentro del modelo completo (capacidad insuficiente o agotamiento completo de la frontera de búsqueda sin podar movimientos legales). |
-| `UNKNOWN` | Límite de presupuesto alcanzado (`max_nodes` o `max_time_ms`) antes de hallar solución o agotar el espacio de estados. |
+| `UNSOLVABLE` | Devuelto **únicamente** cuando existe una demostración matemática independiente del tiempo y de la concurrencia: falta de vehículos/arena, capacidad total inferior a los granos del color, o certificado geométrico de punto fijo (`_check_geometric_reachability_impossibility`) donde un ciclo de bloqueos hace inalcanzable la capacidad necesaria de algún color. |
+| `UNKNOWN` | Límite de presupuesto alcanzado (`max_nodes` o `max_time_ms` medido estrictamente sobre `search_ms`) **o** agotamiento de la frontera del modelo secuencial abstracto sin certificado de imposibilidad independiente del tiempo (`abstract_model_exhausted_no_proof`). Nunca clasifica falsamente como `UNSOLVABLE` un nivel cuya resolución pueda depender de concurrencia o temporización omitida. |
+
+### Separación transparente de tiempos
+`_make_result()` reporta por separado:
+- `search_ms`: tiempo efectivo de búsqueda acotado estrictamente por `max_time_ms`.
+- `verify_ms`: tiempo de reproducción independiente sobre `PuzzleSession` + `TrafficAuditor`.
+- `elapsed_ms`: suma total (`search_ms + verify_ms`).
 
 ---
 

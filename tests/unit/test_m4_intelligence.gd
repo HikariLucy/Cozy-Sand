@@ -160,8 +160,42 @@ func _test_solver_statuses_determinism_and_deduplication() -> void:
 		{"id": "lb", "type": 0, "color": AppConfig.COLOR_LEMON, "pos": Vector2(1.2, 3.0), "dir": VehicleSpec.DIR_W, "dir_key": "W", "capacity": lem_cnt - (lem_cnt / 2)},
 	]
 	var s_u2: Dictionary = PuzzleSolver.solve_level(unsolv_deadlock, 200, 3000, false)
-	_assert(int(s_u2["status"]) == PuzzleSolver.SolverStatus.UNSOLVABLE, "PuzzleSolver proves UNSOLVABLE via complete search-space exhaustion")
+	_assert(int(s_u2["status"]) == PuzzleSolver.SolverStatus.UNSOLVABLE, "PuzzleSolver proves UNSOLVABLE via timing-independent geometric lock certificate")
 	_assert(int(s_u2["dedup_hits"]) > 0, "Canonical state deduplication collapses symmetric permutations (dedup_hits=%d)" % int(s_u2["dedup_hits"]))
+
+	# 5. Soundness guarantee: when abstract sequential search exhausts WITHOUT a timing-independent proof
+	# (e.g. geometrically reachable LEMON car sits behind 5 unblocked SKY cars on a 5-slot station),
+	# solver conservatively reports UNKNOWN rather than risking an unsound UNSOLVABLE claim!
+	var no_proof_exhaust: Dictionary = {
+		"schema_version": 2,
+		"level_id": "test_abstract_exhaust_unknown",
+		"display_name": "Abstract Exhaust Unknown",
+		"artwork_key": "custom_tiny",
+		"artwork_rle": tiny_rle,
+		"sim_width": 16,
+		"sim_height": 16,
+		"station_slots": 5,
+		"rng_seed": 42,
+		"vehicles": [
+			{"id": "s1", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(-4.0, 0.0), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt / 5},
+			{"id": "s2", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(-2.0, 0.0), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt / 5},
+			{"id": "s3", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(0.0, 0.0), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt / 5},
+			{"id": "s4", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(2.0, 0.0), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt / 5},
+			{"id": "s5", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(4.0, 0.0), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt - 4 * (sky_cnt / 5)},
+			{"id": "l1", "type": 0, "color": AppConfig.COLOR_LEMON, "pos": Vector2(0.0, 3.0), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": lem_cnt},
+		],
+	}
+	# Wait: l1 is blocked ONLY by s3 (1 car), so let's block l1 behind a 5-car queue so all 5 bays fill before l1 is free!
+	no_proof_exhaust["vehicles"] = [
+		{"id": "s1", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(0.0, -2.0), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt / 5},
+		{"id": "s2", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(0.0, 0.2), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt / 5},
+		{"id": "s3", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(0.0, 2.4), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt / 5},
+		{"id": "s4", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(0.0, 4.6), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt / 5},
+		{"id": "s5", "type": 0, "color": AppConfig.COLOR_SKY, "pos": Vector2(0.0, 6.8), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": sky_cnt - 4 * (sky_cnt / 5)},
+		{"id": "l1", "type": 0, "color": AppConfig.COLOR_LEMON, "pos": Vector2(0.0, 9.0), "dir": VehicleSpec.DIR_N, "dir_key": "N", "capacity": lem_cnt},
+	]
+	var s_u3: Dictionary = PuzzleSolver.solve_level(no_proof_exhaust, 200, 3000, false)
+	_assert(int(s_u3["status"]) == PuzzleSolver.SolverStatus.UNKNOWN and str(s_u3["reason"]) == "abstract_model_exhausted_no_proof", "Abstract model exhaustion without timing-independent proof conservatively returns UNKNOWN")
 
 
 func _test_difficulty_analyzer_and_level_generator() -> void:

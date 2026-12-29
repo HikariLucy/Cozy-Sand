@@ -8,8 +8,13 @@ extends RefCounted
 ## - Real SandSimulation gravity, diagonal slides, bottom-accessible selective color extraction (zero tunneling).
 ## - Lazy-evaluated Deterministic Best-First / A* search with canonical state hashing & deduplication
 ##   (only clones & drains SandSimulation when a candidate transition is actually popped from the frontier!).
-## - Explicit result statuses: SOLVED, UNSOLVABLE (proven in complete model), UNKNOWN (budget exceeded).
-## - Every SOLVED sequence is independently verified end-to-end on a brand-new real PuzzleSession + TrafficAuditor!
+## - Explicit result statuses:
+##   * SOLVED: verified end-to-end on a brand-new real PuzzleSession + TrafficAuditor.
+##   * UNSOLVABLE: ONLY when a timing-independent mathematical impossibility proof holds
+##     (empty/missing vehicles, insufficient color capacity, or geometric lock cycle making
+##     required color capacity unreachable under ANY timing or concurrency).
+##   * UNKNOWN: search budget exceeded OR abstract sequential model exhausted without a
+##     timing-independent impossibility proof (never falsely classifies concurrent-timing levels!).
 
 enum SolverStatus {
 	SOLVED = 0,
@@ -32,27 +37,28 @@ static func solve_level(
 	level_data: Dictionary,
 	max_nodes: int = 500,
 	max_time_ms: int = 12000,
-	verify_real_session: bool = true
+	verify_real_session: bool = true,
+	search_flow_override: int = 64
 ) -> Dictionary:
 	var t_start: int = Time.get_ticks_usec()
 
 	var raw_v: Variant = level_data.get("vehicles", [])
 	if not (raw_v is Array) or (raw_v as Array).is_empty():
-		return _make_result(SolverStatus.UNSOLVABLE, [], 0, 0, 0, t_start, "no_vehicles")
+		return _make_result(SolverStatus.UNSOLVABLE, [], 0, 0, 0, t_start, 0.0, "no_vehicles")
 
 	var grid_w: int = int(level_data.get("sim_width", 96))
 	var grid_h: int = int(level_data.get("sim_height", 96))
 	var seed_val: int = int(level_data.get("rng_seed", 2026001))
 	var slot_limit: int = int(level_data.get("station_slots", PuzzleSession.STATION_SLOT_COUNT))
 	var flow_rate: int = clampi(int(level_data.get("collector_flow", PuzzleSession.DEFAULT_COLLECTOR_FLOW)), 1, 64)
-	var search_flow: int = maxi(flow_rate, 64)
+	var search_flow: int = maxi(flow_rate, clampi(search_flow_override, 1, 64))
 
 	var init_sim: SandSimulation = SandSimulation.new(grid_w, grid_h, seed_val)
 	init_sim.use_dirty_chunks = true
 	LevelSchema.populate_sim_from_level_data(init_sim, level_data)
 	var init_particles: int = init_sim.count_particles_exact()
 	if init_particles <= 0:
-		return _make_result(SolverStatus.UNSOLVABLE, [], 0, 0, 0, t_start, "empty_artwork")
+		return _make_result(SolverStatus.UNSOLVABLE, [], 0, 0, 0, t_start, 0.0, "empty_artwork")
 
 	var specs: Array[VehicleSpec] = []
 	var cap_by_color: PackedInt32Array = PackedInt32Array()
@@ -72,10 +78,13 @@ static func solve_level(
 		if sp.color_id >= 1 and sp.color_id <= 6:
 			cap_by_color[sp.color_id] += sp.get_capacity()
 
-	# Mathematical impossibility fast-check: insufficient capacity for any color present in artwork
+	# Mathematical impossibility proof #1 (timing-independent): total vehicle capacity < artwork grains
 	for cid: int in range(1, 7):
 		if init_sim.count_color_exact(cid) > cap_by_color[cid]:
-			return _make_result(SolverStatus.UNSOLVABLE, [], 0, 0, 0, t_start, "insufficient_color_capacity:%d" % cid)
+			return _make_result(SolverStatus.UNSOLVABLE, [], 0, 0, 0, t_start, 0.0, "insufficient_color_capacity:%d" % cid)
+
+	# Compute timing-independent geometric reachability certificate (fixed-point peeling of unblocked vehicles)
+	var geo_impossible_reason: String = _check_geometric_reachability_impossibility(specs, init_sim)
 
 	var n_vehicles: int = specs.size()
 	var init_parked: PackedInt32Array = PackedInt32Array()
@@ -108,8 +117,8 @@ static func solve_level(
 	generated += open_heap.size()
 
 	while not open_heap.is_empty():
-		var elapsed_ms: float = float(Time.get_ticks_usec() - t_start) / 1000.0
-		if expanded >= max_nodes or elapsed_ms >= float(max_time_ms):
+		var search_ms_now: float = float(Time.get_ticks_usec() - t_start) / 1000.0
+		if expanded >= max_nodes or search_ms_now >= float(max_time_ms):
 			budget_exceeded = true
 			break
 
@@ -169,8 +178,10 @@ static func solve_level(
 
 		# Goal check: all grains legitimately collected!
 		if next_sim.total_particles == 0:
+			var t_ver0: int = Time.get_ticks_usec()
 			if verify_real_session:
 				var ver: Dictionary = verify_solution_on_real_session(level_data, next_moves)
+				var ver_ms: float = float(Time.get_ticks_usec() - t_ver0) / 1000.0
 				if bool(ver["victory"]):
 					var res: Dictionary = _make_result(
 						SolverStatus.SOLVED,
@@ -179,6 +190,7 @@ static func solve_level(
 						generated,
 						dedup_hits,
 						t_start,
+						ver_ms,
 						"verified_real_session"
 					)
 					res["real_verification"] = ver
@@ -195,6 +207,7 @@ static func solve_level(
 					generated,
 					dedup_hits,
 					t_start,
+					0.0,
 					"solved_model"
 				)
 				res_fast["peak_bays_solver"] = peak_now
@@ -221,10 +234,46 @@ static func solve_level(
 			generated,
 			dedup_hits,
 			t_start,
+			0.0,
 			"budget_exceeded" if budget_exceeded else "candidates_failed_real_verify"
 		)
 
-	return _make_result(SolverStatus.UNSOLVABLE, [], expanded, generated, dedup_hits, t_start, "search_space_exhausted")
+	# Soundness guarantee: ONLY declare UNSOLVABLE when a timing-independent proof holds!
+	# Otherwise, because our abstract sequential model omits concurrent mid-transit overlaps & exact flow timing,
+	# conservatively return UNKNOWN rather than risking a false UNSOLVABLE classification.
+	if geo_impossible_reason != "":
+		return _make_result(SolverStatus.UNSOLVABLE, [], expanded, generated, dedup_hits, t_start, 0.0, geo_impossible_reason)
+
+	return _make_result(SolverStatus.UNKNOWN, [], expanded, generated, dedup_hits, t_start, 0.0, "abstract_model_exhausted_no_proof")
+
+
+static func _check_geometric_reachability_impossibility(specs: Array[VehicleSpec], sim: SandSimulation) -> String:
+	## Timing-independent geometric fixed-point proof:
+	## Iteratively peels every vehicle that can geometrically exit the lot (ignoring station limits & timing).
+	## Any vehicle still remaining can NEVER leave the lot under ANY timing/concurrency.
+	## If reachable capacity for any active artwork color < grains of that color, the level is strictly UNSOLVABLE.
+	var remaining: Array[VehicleSpec] = specs.duplicate()
+	var reachable_cap: PackedInt32Array = PackedInt32Array()
+	reachable_cap.resize(8)
+	reachable_cap.fill(0)
+
+	while not remaining.is_empty():
+		var peeled: bool = false
+		for i: int in range(remaining.size() - 1, -1, -1):
+			var v: VehicleSpec = remaining[i]
+			if VehicleBlocker.can_exit(v, remaining, 18.0, 0.0):
+				if v.color_id >= 1 and v.color_id <= 6:
+					reachable_cap[v.color_id] += v.get_capacity()
+				remaining.remove_at(i)
+				peeled = true
+		if not peeled:
+			break
+
+	for cid: int in range(1, 7):
+		var needed: int = sim.count_color_exact(cid)
+		if needed > reachable_cap[cid]:
+			return "geometric_lock_unreachable_color:%d:needed=%d:reachable=%d" % [cid, needed, reachable_cap[cid]]
+	return ""
 
 
 static func _enqueue_lazy_children(
@@ -499,8 +548,11 @@ static func _make_result(
 	generated: int,
 	dedup_hits: int,
 	t_start_usec: int,
+	verify_ms: float,
 	reason: String
 ) -> Dictionary:
+	var total_ms: float = float(Time.get_ticks_usec() - t_start_usec) / 1000.0
+	var search_ms: float = maxf(0.0, total_ms - verify_ms)
 	return {
 		"status": st,
 		"status_name": status_to_string(st),
@@ -508,7 +560,9 @@ static func _make_result(
 		"nodes_expanded": expanded,
 		"nodes_generated": generated,
 		"dedup_hits": dedup_hits,
-		"elapsed_ms": float(Time.get_ticks_usec() - t_start_usec) / 1000.0,
+		"search_ms": search_ms,
+		"verify_ms": verify_ms,
+		"elapsed_ms": total_ms,
 		"reason": reason,
 	}
 
