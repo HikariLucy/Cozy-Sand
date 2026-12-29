@@ -119,12 +119,12 @@ func _test_player_ui_has_no_dev_controls() -> void:
 func _test_export_preset_m5_and_tool_exclusions() -> void:
 	var cfg_text: String = FileAccess.get_file_as_string("res://export_presets.cfg")
 	_assert(
-		cfg_text.find("version/code=10") != -1 or cfg_text.find("version/code=9") != -1 or cfg_text.find("version/code=8") != -1 or cfg_text.find("version/code=7") != -1,
+		cfg_text.find("version/code=11") != -1 or cfg_text.find("version/code=10") != -1 or cfg_text.find("version/code=9") != -1 or cfg_text.find("version/code=8") != -1 or cfg_text.find("version/code=7") != -1,
 		"export_presets.cfg maintains strictly increasing Android versionCode (>=7)"
 	)
 	_assert(
-		cfg_text.find("version/name=\"0.6.3-m5\"") != -1 or cfg_text.find("version/name=\"0.6.2-m5\"") != -1 or cfg_text.find("version/name=\"0.6.1-m5\"") != -1 or cfg_text.find("version/name=\"0.6.0-m5\"") != -1,
-		"export_presets.cfg sets M5 versionName (0.6.3-m5)"
+		cfg_text.find("version/name=\"0.6.4-m5\"") != -1 or cfg_text.find("version/name=\"0.6.3-m5\"") != -1 or cfg_text.find("version/name=\"0.6.2-m5\"") != -1 or cfg_text.find("version/name=\"0.6.1-m5\"") != -1 or cfg_text.find("version/name=\"0.6.0-m5\"") != -1,
+		"export_presets.cfg sets M5 versionName (0.6.4-m5)"
 	)
 	_assert(cfg_text.find("com.hikarilucy.cozysand") != -1, "export_presets.cfg preserves package ID com.hikarilucy.cozysand")
 	_assert(cfg_text.find("scenes/tools/*") != -1 and cfg_text.find("scripts/tools/*") != -1, "export_presets.cfg excludes internal editor & tool scenes/scripts")

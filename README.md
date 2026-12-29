@@ -4,19 +4,19 @@
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M5 — Living Worlds & Travel Journey** completo en PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.6.3-m5`**) con **corrección física de avalanchas (`0` líneas horizontales en `1×`/`2×2`/`3×3`)**, **gestión explícita de estados de audio y cierre completo de transferencias**, **prototipo jugable en Pixel Art Cozy** (*Playa de las Cerezas* y *Bosque de las Luciérnagas*, conmutable en Ajustes), **Mapa Visual Navegable del Viaje** con Camila animada, **Ceremonia de Revelación de Postales** a gran tamaño + Álbum de Recuerdos, **`727/727` aserciones headless PASS** (12 suites) y **`0` colisiones en `8.743` ticks auditados**.
+> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M5 — Premium Pixel Art Prototype & Mobile UX Overhaul** completo en PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.6.4-m5`**) con **arte pixel art original de PixelLab** (24 sprites direccionales de vehículos + shader GPU de 6 colores, Camila RPG con animaciones `idle`/`walk`/`celebrate`, tilesets Wang 32×32 de Playa y Bosque, y muelle *drive-through* de 5 bahías abiertas), **optimización a 175 FPS en escritorio (Alta `2×2`) / 85 FPS (Ultra `3×3`)**, **scroll táctil vertical con arrastre e inercia (`CozyTouchScroll`)**, **Mapa del Viaje y Diario a pantalla completa**, **Postal #2 corregida**, **`858/858` aserciones headless PASS** (13 suites) y **`0` colisiones en los 20 niveles**. Detenido para aprobación artística explícita de Jesús y Camila entre **Pixel Art Premium** y **Miniatura 3D**.
 
 ---
 
-## Capturas Reales (M5 Living Worlds & Travel Journey — `v0.6.3-m5`)
+## Capturas Reales (M5 Premium Pixel Art & Mobile UX — `v0.6.4-m5`)
 
-| Prototipo Pixel Art (Playa L01) | Prototipo Pixel Art (Bosque L11) | Mapa del Viaje (Playa + Camila) | Mapa del Viaje (Bosque) |
+| Playa de las Cerezas (Pixel Art L01) | Recolección Activa (Muelle Drive-Through) | Bosque de las Luciérnagas (L13) | Comparativa Pixel Art vs 3D (L20) |
 | :---: | :---: | :---: | :---: |
-| ![Playa Pixel](docs/reports/evidence/m5_living_worlds/02_phase_b_beach_pixel_prototype.png) | ![Bosque Pixel](docs/reports/evidence/m5_living_worlds/04_phase_b_forest_pixel_prototype.png) | ![Mapa Playa](docs/reports/evidence/m5_living_worlds/07_phase_c_travel_map_beach.png) | ![Mapa Bosque](docs/reports/evidence/m5_living_worlds/08_phase_c_travel_map_forest.png) |
+| ![Playa Premium Pixel](docs/evidence/m5_premium_pixel_beach_l01.png) | ![Playa Activa](docs/evidence/m5_premium_pixel_beach_l01_active.png) | ![Bosque L13](docs/evidence/m5_premium_pixel_forest_l13.png) | ![Comparativa Bosque](docs/evidence/m5_pixel_forest_comparison.png) |
 
-| Revelación de Postal (Sin límite de tiempo) | Álbum de Recuerdos | Nivel 13 Sin Artefactos (`2×2`) | Menú Inmersivo *Cozy Sand Craft* |
+| Mapa a Pantalla Completa (Playa) | Mapa + Camila Celebrando (Bosque) | Diario a Pantalla Completa | Hoja de Vehículos (8 Dirs + 6 Colores) |
 | :---: | :---: | :---: | :---: |
-| ![Postal Ceremonia](docs/reports/evidence/m5_living_worlds/09_phase_d_postcard_reveal_ceremony.png) | ![Álbum](docs/reports/evidence/m5_living_worlds/10_phase_d_scrapbook_album_diary.png) | ![L13 Smooth](docs/reports/evidence/m5_living_worlds/05_phase_a_l13_buho_smooth_sand.png) | ![Menú Playa](docs/reports/evidence/m5_ui/01_menu_beach_immersive.png) |
+| ![Mapa Playa](docs/evidence/m5_mobile_ux_map_beach.png) | ![Mapa Bosque](docs/evidence/m5_mobile_ux_map_forest.png) | ![Diario](docs/evidence/m5_mobile_ux_diary_scrolled.png) | ![Vehículos](docs/evidence/m5_pixel_vehicles_sheet.png) |
 
 ---
 
@@ -59,7 +59,7 @@
 # Abrir juego / editor
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --path .
 
-# Suite completa de pruebas headless (727/727 aserciones en 12 suites)
+# Suite completa de pruebas headless (858/858 aserciones en 13 suites)
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
 
 # Auditoría continua de colisiones sobre los 20 niveles (0 colisiones)
@@ -81,11 +81,11 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 
 ## Instalación en Android
 
-### Opción 1 — Descargar la GitHub Pre-release (`v0.6.3-m5`)
-1. Descarga `cozy-sand-m5-living-worlds-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
+### Opción 1 — Descargar la GitHub Pre-release (`v0.6.4-m5`)
+1. Descarga `cozy-sand-m5-premium-pixel-ux-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
 2. Instala actualizando sin borrar datos (conserva todo el progreso y las postales existentes):
    ```powershell
-   adb install -r cozy-sand-m5-living-worlds-debug.apk
+   adb install -r cozy-sand-m5-premium-pixel-ux-debug.apk
    ```
    *(O ábrelo directamente desde la app **Archivos** del teléfono.)*
 
@@ -107,7 +107,7 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M2** | Vehicle Puzzle & Vertical Slice | **Integrado en `main`** (PR #3 • Release `v0.3.0-m2`) |
 | **M3** | Gameplay Refinement & Journey Foundations + Hotfix Tráfico | **Integrado en `main`** (PR #4 • Release `v0.4.1-m3`) |
 | **M4** | Level Intelligence, Editor & Solver | **Integrado en `main`** (PR #5 • `eb87509` • Release `v0.5.0-m4`) |
-| **M5** | Visual Experience, Game Feel, UI Identity & Living Worlds | **Completado en PR #6** (Pre-release `v0.6.3-m5` — En auditoría) |
+| **M5** | Visual Experience, Game Feel, UI Identity, Premium Pixel Art & Mobile UX | **Completado en PR #6** (Pre-release `v0.6.4-m5` — En espera de aprobación artística) |
 | **M6** | ASMR & Audio | Planificado |
 | **M7** | Arcade Campaign — 100 niveles | Planificado |
 | **M8** | Rewards, Memories & Progression | Planificado |
@@ -131,3 +131,4 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 - [docs/reports/M5-GAME-FEEL-DENSITY.md](docs/reports/M5-GAME-FEEL-DENSITY.md) — Informe de iteración Game Feel & Sand Density (`v0.6.1-m5`).
 - [docs/reports/M5-MOBILE-UI-IDENTITY.md](docs/reports/M5-MOBILE-UI-IDENTITY.md) — Informe de iteración Mobile Game UI & Artistic Identity (`v0.6.2-m5`).
 - [docs/reports/M5-LIVING-WORLDS-JOURNEY.md](docs/reports/M5-LIVING-WORLDS-JOURNEY.md) — Informe de Living Worlds & Travel Journey (`v0.6.3-m5`).
+- [docs/reports/M5-PREMIUM-PIXEL-ART-AND-MOBILE-UX.md](docs/reports/M5-PREMIUM-PIXEL-ART-AND-MOBILE-UX.md) — Informe de Premium Pixel Art Prototype (PixelLab MCP), optimización FPS y Mobile UX (`v0.6.4-m5`).

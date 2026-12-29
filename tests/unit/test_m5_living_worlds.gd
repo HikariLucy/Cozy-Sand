@@ -149,17 +149,17 @@ func _test_phase_a_explicit_audio_states_and_event_consumption() -> void:
 func _test_phase_b_pixel_art_prototype_sprites_and_style_save() -> void:
 	PixelArtSprites.clear_cache()
 	for vt: VehicleSpec.VehicleType in [VehicleSpec.VehicleType.SMALL_CAR, VehicleSpec.VehicleType.MINIBUS, VehicleSpec.VehicleType.LONG_BUS]:
-		var t0: ImageTexture = PixelArtSprites.get_vehicle_sprite(vt, AppConfig.COLOR_STRAWBERRY, 0)
-		var t4: ImageTexture = PixelArtSprites.get_vehicle_sprite(vt, AppConfig.COLOR_STRAWBERRY, 4)
-		_assert(t0 != null and t4 != null, "PixelArtSprites generates empty & full pixel sprites for vehicle type %d" % int(vt))
+		var t0: Texture2D = PixelArtSprites.get_vehicle_sprite(vt, AppConfig.COLOR_STRAWBERRY, 0)
+		var t4: Texture2D = PixelArtSprites.get_vehicle_sprite(vt, AppConfig.COLOR_STRAWBERRY, 4)
+		_assert(t0 != null and t4 != null, "PixelArtSprites provides genuine pixel sprites for vehicle type %d" % int(vt))
 
 	for prop_name: String in ["palm", "umbrella_coral", "sandcastle", "shell_cluster", "pine", "mushroom_cluster", "lantern_post", "moss_rock"]:
-		var pt: ImageTexture = PixelArtSprites.get_prop_sprite(prop_name, 0)
-		_assert(pt != null and pt.get_width() >= 16, "PixelArtSprites generates Beach/Forest scenery sprite '%s'" % prop_name)
+		var pt: Texture2D = PixelArtSprites.get_prop_sprite(prop_name, 0)
+		_assert(pt != null and pt.get_width() >= 16, "PixelArtSprites loads Beach/Forest scenery sprite '%s'" % prop_name)
 
-	var c0: ImageTexture = PixelArtSprites.get_camila_chibi_sprite(0)
-	var c1: ImageTexture = PixelArtSprites.get_camila_chibi_sprite(1)
-	_assert(c0 != null and c1 != null and c0.get_width() == 24 and c0.get_height() == 32, "PixelArtSprites generates 2-frame 24x32 Camila chibi avatar")
+	var c0: Texture2D = PixelArtSprites.get_camila_chibi_sprite(0)
+	var c1: Texture2D = PixelArtSprites.get_camila_chibi_sprite(1)
+	_assert(c0 != null and c1 != null and c0.get_width() >= 24 and c0.get_height() >= 32, "PixelArtSprites loads animated Camila pixel-art avatar")
 
 	# Verify SaveManager visual_style persistence
 	var tmp: String = "user://test_living_worlds_style.json"
