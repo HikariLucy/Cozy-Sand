@@ -35,6 +35,7 @@ var _prop_nodes: Array[Dictionary] = []      # {node: Sprite2D, world_pos: Vecto
 var _vehicle_visuals: Dictionary = {}        # vehicle_id -> {root, shadow, sprite, dir_name, last_pos, prev_speed}
 var _vehicle_shake: Dictionary = {}
 var _vehicle_kick: Dictionary = {}
+var _vehicle_settle: Dictionary = {}
 var _bay_pulse_t: float = 0.0
 
 
@@ -55,29 +56,47 @@ func _ensure_scene_layers() -> void:
 	_terrain_sprite = Sprite2D.new()
 	_terrain_sprite.centered = false
 	_terrain_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_terrain_sprite.z_index = 0
 	_world_layer.add_child(_terrain_sprite)
 
 	_station_sprite = Sprite2D.new()
 	_station_sprite.centered = true
 	_station_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_station_sprite.z_index = 1
+	_station_sprite.z_index = 0
 	_world_layer.add_child(_station_sprite)
 
 	_props_root = Node2D.new()
 	_props_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_props_root.z_index = 2
+	_props_root.y_sort_enabled = true
+	_props_root.z_index = 0
 	_world_layer.add_child(_props_root)
 
 	_vehicles_root = Node2D.new()
 	_vehicles_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_vehicles_root.z_index = 4
+	_vehicles_root.y_sort_enabled = true
+	_vehicles_root.z_index = 0
 	_world_layer.add_child(_vehicles_root)
 
 	_fx_overlay = _PixelAtmosphericFX.new()
 	_fx_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fx_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fx_overlay.z_index = 6
+	_fx_overlay.z_index = 0
 	add_child(_fx_overlay)
+
+
+func get_max_internal_z_index() -> int:
+	## Structural audit helper: verifies ZERO positive z_index leaks out of PixelPlayfieldView
+	## (all internal depth ordering is strictly tree-order + Y-sort, never polluting modal layers!).
+	return _scan_max_z(self)
+
+
+func _scan_max_z(node: Node) -> int:
+	var m: int = 0
+	if node is CanvasItem:
+		m = maxi(m, (node as CanvasItem).z_index)
+	for ch: Node in node.get_children():
+		m = maxi(m, _scan_max_z(ch))
+	return m
 
 
 func bind_session(p_session: PuzzleSession, p_theme: Dictionary) -> void:
@@ -86,6 +105,7 @@ func bind_session(p_session: PuzzleSession, p_theme: Dictionary) -> void:
 	theme_data = p_theme
 	_vehicle_shake.clear()
 	_vehicle_kick.clear()
+	_vehicle_settle.clear()
 	_recompute_projection()
 	_bake_static_world_terrain()
 	_rebuild_biome_props()
@@ -93,12 +113,16 @@ func bind_session(p_session: PuzzleSession, p_theme: Dictionary) -> void:
 	_layout_static_layers()
 	_sync_vehicles(0.0)
 	if _fx_overlay != null:
-		_fx_overlay.bind(self, session, _is_forest())
+		_fx_overlay.bind(self, session, _get_biome_key())
 		_fx_overlay.queue_redraw()
 
 
+func _get_biome_key() -> String:
+	return PixelBiomeAtlas.normalize_biome_key(str(theme_data.get("prop_style", "beach")))
+
+
 func _is_forest() -> bool:
-	return str(theme_data.get("prop_style", "beach")) == "forest"
+	return _get_biome_key() == "forest"
 
 
 func trigger_blocked_feedback(vehicle_id: String) -> void:
@@ -107,6 +131,11 @@ func trigger_blocked_feedback(vehicle_id: String) -> void:
 
 func trigger_launch_kick(vehicle_id: String) -> void:
 	_vehicle_kick[vehicle_id] = 0.22
+
+
+func trigger_dock_settle(vehicle_id: String) -> void:
+	## Gentle cozy suspension settle animation when a vehicle docks in a bay!
+	_vehicle_settle[vehicle_id] = 0.24
 
 
 func _on_view_resized() -> void:
@@ -138,6 +167,12 @@ func step_visuals(delta: float) -> void:
 			_vehicle_kick.erase(k2)
 		else:
 			_vehicle_kick[k2] = rem2
+	for k3: String in _vehicle_settle.keys():
+		var rem3: float = float(_vehicle_settle[k3]) - delta
+		if rem3 <= 0.0:
+			_vehicle_settle.erase(k3)
+		else:
+			_vehicle_settle[k3] = rem3
 
 	# Subtle gentle breeze sway on trees/palms & lantern glow breath (GPU transform only, zero redraw!)
 	for pd: Dictionary in _prop_nodes:
@@ -253,19 +288,22 @@ func _bake_static_world_terrain() -> void:
 	]
 	var lot_r: Rect2 = session.lot_bounds.grow(0.15)
 
+	var bk: String = _get_biome_key()
+	var is_f: bool = (bk == "forest")
+	var wang_pair: Dictionary = PixelBiomeAtlas.get_biome_wang_tilesets(bk)
+
 	if not is_f:
-		# PLAYA DE LAS CEREZAS: Layer 1 Ocean -> Golden Beach Sand (Wang 16-tile)
-		var ts_ocean: Dictionary = PixelArtSprites.get_wang_tileset("beach_ocean_sand")
-		var ts_road: Dictionary = PixelArtSprites.get_wang_tileset("beach_sand_road")
-		var ocean_sheet: Image = ts_ocean.get("image", null)
-		var ocean_rects: Dictionary = ts_ocean.get("rects", {})
+		# BEACH / SAKURA / CANDY / ALPS: Layer 1 Outer Water/Pond/Trim -> Ground -> Road (Wang 16-tile!)
+		var ts_outer: Dictionary = wang_pair["outer_ts"]
+		var ts_road: Dictionary = wang_pair["road_ts"]
+		var outer_sheet: Image = ts_outer.get("image", null)
+		var outer_rects: Dictionary = ts_outer.get("rects", {})
 		var road_sheet: Image = ts_road.get("image", null)
 		var road_tile_rects: Dictionary = ts_road.get("rects", {})
 
 		for ty: int in range(rows):
 			for tx: int in range(cols):
 				var mask_isl: int = _sample_wang_mask(tx, ty, cols, rows, func(wp: Vector2) -> bool:
-					# Organic wavy coastal cove edge!
 					var wave: float = sin(wp.y * 0.72) * 0.24 + cos(wp.x * 0.65) * 0.18
 					return island_r.grow(wave).has_point(wp)
 				)
@@ -278,13 +316,13 @@ func _bake_static_world_terrain() -> void:
 				var dst_pt: Vector2i = Vector2i(tx * tw, ty * th)
 				if mask_road > 0 and mask_isl == 15 and road_sheet != null and road_tile_rects.has(mask_road):
 					img.blit_rect(road_sheet, road_tile_rects[mask_road], dst_pt)
-				elif ocean_sheet != null and ocean_rects.has(mask_isl):
-					img.blit_rect(ocean_sheet, ocean_rects[mask_isl], dst_pt)
+				elif outer_sheet != null and outer_rects.has(mask_isl):
+					img.blit_rect(outer_sheet, outer_rects[mask_isl], dst_pt)
 				else:
-					img.fill_rect(Rect2i(dst_pt, Vector2i(tw, th)), Color("#24B7D6"))
+					img.fill_rect(Rect2i(dst_pt, Vector2i(tw, th)), theme_data.get("world_bg_color", Color("#24B7D6")))
 	else:
 		# BOSQUE DE LAS LUCIÉRNAGAS: Deep Nocturnal Mossy Forest Floor -> Cobblestone Woodland Path (Wang 16-tile)
-		var ts_for: Dictionary = PixelArtSprites.get_wang_tileset("forest_moss_path")
+		var ts_for: Dictionary = wang_pair["outer_ts"]
 		var for_sheet: Image = ts_for.get("image", null)
 		var for_rects: Dictionary = ts_for.get("rects", {})
 
@@ -304,12 +342,11 @@ func _bake_static_world_terrain() -> void:
 				else:
 					img.fill_rect(Rect2i(dst_pt, Vector2i(tw, th)), Color("#153E36"))
 
-	# Bake realistic open-ended 5-bay vertical drive-through loading dock (ZERO side railings blocking cars!)
-	# Uses genuine PixelLab weathered timber planks & brass lanterns sliced from station_pier_deck.png.
-	_bake_drive_through_station_dock(img, cols * tw, rows * th, is_f)
+	# Bake realistic open-ended 5-bay vertical drive-through loading dock themed to active biome!
+	_bake_drive_through_station_dock(img, cols * tw, rows * th, bk)
 
 	# Subtle organic parking-court stone border & crisp road lane guide ticks baked directly into terrain
-	_bake_court_guides(img, cols * tw, rows * th, is_f, perim)
+	_bake_court_guides(img, cols * tw, rows * th, bk, perim)
 
 	_terrain_sprite.texture = ImageTexture.create_from_image(img)
 
@@ -330,13 +367,14 @@ func _sample_wang_mask(tx: int, ty: int, cols: int, rows: int, pred: Callable) -
 	return (nw << 3) | (ne << 2) | (sw << 1) | se
 
 
-func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, is_f: bool) -> void:
+func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, biome_key: String) -> void:
 	## Builds a realistic 5-bay vertical drive-through timber loading dock strictly aligned with
 	## PuzzleSession's South->North vehicle path (ROAD_Z -> STATION_Z -> DEPART_ROAD_Z):
 	## - South entrance and North exit of every bay are 100% OPEN drive-through ramps (zero railings!).
 	## - 6 narrow wooden divider piers with glowing brass harbor lanterns sit STRICTLY BETWEEN bays.
 	var sx: float = float(img_w) / _baked_world_rect.size.x
 	var sy: float = float(img_h) / _baked_world_rect.size.y
+	var bp: Dictionary = PixelBiomeAtlas.get_biome_frame_palette(biome_key)
 
 	var pier_tex: Texture2D = PixelArtSprites.get_prop_texture("station_pier")
 	var pier_img: Image = pier_tex.get_image() if pier_tex != null else null
@@ -351,11 +389,12 @@ func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, is_f: 
 	var py0: int = clampi(int((bay_z0 - _baked_world_rect.position.y) * sy), 2, img_h - 4)
 	var py1: int = clampi(int((bay_z1 - _baked_world_rect.position.y) * sy), 2, img_h - 4)
 
-	var ramp_col: Color = Color("#6B5A42") if is_f else Color("#C89B62")
+	var dock_wood: Color = bp["dock_wood"]
+	var ramp_col: Color = bp["dock_ramp"]
 	var curb_dark: Color = Color("#2C1A0E")
-	var post_wood: Color = Color("#6E4424") if is_f else Color("#A66028")
-	var post_hi: Color = Color("#9B6A3C") if is_f else Color("#D88E46")
-	var arrow_col: Color = Color("#F5E9C2", 0.78) if is_f else Color("#FFF8DC", 0.84)
+	var post_wood: Color = bp["dock_post"]
+	var post_hi: Color = bp["dock_post_hi"]
+	var arrow_col: Color = Color("#FFF8DC", 0.84)
 
 	# 1. Five OPEN drive-through timber loading lanes (flush ramps at South entry & North exit!)
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
@@ -366,13 +405,19 @@ func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, is_f: 
 		# Tile genuine PixelLab timber planks vertically inside the open bay slip
 		for y: int in range(py0, py1):
 			for x: int in range(lx0, lx1):
-				var c: Color = Color("#8F5B32") if is_f else Color("#B87338")
+				var c: Color = dock_wood
 				if pier_img != null:
 					var px_s: int = plank_rect.position.x + ((x - lx0) % plank_rect.size.x)
 					var py_s: int = plank_rect.position.y + ((y - py0) % plank_rect.size.y)
 					var sc: Color = pier_img.get_pixel(px_s, py_s)
 					if sc.a > 0.2:
-						c = sc.darkened(0.24) if is_f else sc.darkened(0.06)
+						if biome_key == "beach":
+							c = sc.darkened(0.06)
+						elif biome_key == "forest":
+							c = sc.darkened(0.24)
+						else:
+							var lum_s: float = sc.r * 0.299 + sc.g * 0.587 + sc.b * 0.114
+							c = dock_wood.darkened(0.22).lerp(dock_wood.lightened(0.18), clampf(lum_s * 1.4, 0.0, 1.0))
 				# Subtle beveled entry/exit threshold strips (flush ramp — NOT a barrier!)
 				if y <= py0 + 3 or y >= py1 - 4:
 					c = c.lerp(ramp_col, 0.55)
@@ -419,19 +464,19 @@ func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, is_f: 
 			img.blend_rect(pier_img, lantern_rect, Vector2i(ox, oy))
 
 
-func _bake_court_guides(img: Image, img_w: int, img_h: int, is_f: bool, perim: Rect2) -> void:
+func _bake_court_guides(img: Image, img_w: int, img_h: int, biome_key: String, perim: Rect2) -> void:
 	var sx: float = float(img_w) / _baked_world_rect.size.x
 	var sy: float = float(img_h) / _baked_world_rect.size.y
-	# Subtle warm sunlit sandy/stone courtyard tint inside parking lot so colorful vehicles POP!
+	var bp: Dictionary = PixelBiomeAtlas.get_biome_frame_palette(biome_key)
 	var lr: Rect2 = session.lot_bounds
 	var x0: int = clampi(int((lr.position.x - _baked_world_rect.position.x) * sx), 2, img_w - 3)
 	var y0: int = clampi(int((lr.position.y - _baked_world_rect.position.y) * sy), 2, img_h - 3)
 	var x1: int = clampi(int((lr.end.x - _baked_world_rect.position.x) * sx), 2, img_w - 3)
 	var y1: int = clampi(int((lr.end.y - _baked_world_rect.position.y) * sy), 2, img_h - 3)
 
-	var tint: Color = Color(0.95, 0.90, 0.78, 0.24) if is_f else Color(1.0, 0.96, 0.84, 0.28)
-	var border_c: Color = Color("#463524") if is_f else Color("#B5773A")
-	var inner_hi: Color = Color("#8D7A58") if is_f else Color("#FFF3D0")
+	var tint: Color = bp["lot_tint"]
+	var border_c: Color = bp["lot_border"]
+	var inner_hi: Color = bp["lot_hi"]
 
 	for y: int in range(y0, y1):
 		for x: int in range(x0, x1):
@@ -444,7 +489,7 @@ func _bake_court_guides(img: Image, img_w: int, img_h: int, is_f: bool, perim: R
 				img.set_pixel(x, y, base.blend(tint))
 
 	# Subtle dashed center markings along arrival & departure roads
-	var dash_c: Color = Color("#EADFA8", 0.70) if is_f else Color("#FFF6D8", 0.78)
+	var dash_c: Color = Color("#FFF6D8", 0.78) if biome_key != "forest" else Color("#EADFA8", 0.70)
 	for road_z: float in [perim.position.y, PuzzleSession.DEPART_ROAD_Z]:
 		var ry: int = clampi(int((road_z - _baked_world_rect.position.y) * sy), 1, img_h - 3)
 		var wx: float = perim.position.x + 0.5
@@ -473,41 +518,79 @@ func _rebuild_biome_props() -> void:
 	var pl: float = perim.position.x
 	var pr: float = perim.position.x + perim.size.x
 	var pb: float = perim.position.y + perim.size.y
-	var is_f: bool = _is_forest()
-
+	var bk: String = _get_biome_key()
 	var specs: Array[Array] = []
-	if not is_f:
-		# Playa de las Cerezas — lush palms, striped umbrellas, ornate sandcastle, little red crabs!
-		specs = [
-			["beach_palm", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.75, true],
-			["beach_palm", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.75, true],
-			["beach_umbrella", Vector2(pl - 1.50, 0.45), 1.75, false],
-			["beach_umbrella", Vector2(pr + 1.50, 0.85), 1.75, false],
-			["beach_sandcastle", Vector2(pl - 1.48, pb - 0.35), 1.85, false],
-			["beach_palm", Vector2(pr + 1.55, pb - 0.25), 2.65, true],
-			["beach_crab", Vector2(pl + 1.35, pb + 1.25), 1.10, false],
-			["beach_sandcastle", Vector2((pl + pr) * 0.5, pb + 1.28), 1.45, false],
-			["beach_crab", Vector2(pr - 1.45, pb + 1.25), 1.10, false],
-		]
-	else:
-		# Bosque de las Luciérnagas — majestic ancient twilight trees, warm lanterns, glowing mushrooms & mossy rocks!
-		specs = [
-			["forest_tree", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
-			["forest_tree", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
-			["forest_lantern", Vector2(pl - 1.48, -1.65), 1.85, false],
-			["forest_lantern", Vector2(pr + 1.48, -1.65), 1.85, false],
-			["forest_mushroom", Vector2(pl - 1.48, 1.35), 1.55, false],
-			["forest_mushroom", Vector2(pr + 1.48, 1.35), 1.55, false],
-			["forest_tree", Vector2(pl - 1.55, pb - 0.15), 2.80, true],
-			["forest_tree", Vector2(pr + 1.55, pb - 0.15), 2.80, true],
-			["forest_rock", Vector2(pl + 1.65, pb + 1.25), 1.30, false],
-			["forest_mushroom", Vector2((pl + pr) * 0.5, pb + 1.26), 1.45, false],
-			["forest_lantern", Vector2(pr - 1.55, pb + 1.20), 1.65, false],
-		]
+	match bk:
+		"forest":
+			specs = [
+				["forest_tree", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
+				["forest_tree", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
+				["forest_lantern", Vector2(pl - 1.48, -1.65), 1.85, false],
+				["forest_lantern", Vector2(pr + 1.48, -1.65), 1.85, false],
+				["forest_mushroom", Vector2(pl - 1.48, 1.35), 1.55, false],
+				["forest_mushroom", Vector2(pr + 1.48, 1.35), 1.55, false],
+				["forest_tree", Vector2(pl - 1.55, pb - 0.15), 2.80, true],
+				["forest_tree", Vector2(pr + 1.55, pb - 0.15), 2.80, true],
+				["forest_rock", Vector2(pl + 1.65, pb + 1.25), 1.30, false],
+				["forest_mushroom", Vector2((pl + pr) * 0.5, pb + 1.26), 1.45, false],
+				["forest_lantern", Vector2(pr - 1.55, pb + 1.20), 1.65, false],
+			]
+		"sakura":
+			specs = [
+				["sakura_tree", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
+				["sakura_tree", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
+				["sakura_lantern", Vector2(pl - 1.48, -1.55), 1.85, false],
+				["sakura_lantern", Vector2(pr + 1.48, -1.55), 1.85, false],
+				["sakura_koi", Vector2(pl - 2.35, 1.15), 1.35, true],
+				["sakura_koi", Vector2(pr + 2.35, 1.55), 1.35, true],
+				["sakura_tree", Vector2(pl - 1.55, pb - 0.15), 2.85, true],
+				["sakura_tree", Vector2(pr + 1.55, pb - 0.15), 2.85, true],
+				["sakura_rock", Vector2(pl + 1.55, pb + 1.25), 1.35, false],
+				["sakura_lantern", Vector2((pl + pr) * 0.5, pb + 1.22), 1.60, false],
+				["sakura_rock", Vector2(pr - 1.55, pb + 1.25), 1.35, false],
+			]
+		"candy":
+			specs = [
+				["candy_tree", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.85, true],
+				["candy_tree", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.85, true],
+				["candy_awning", Vector2(pl - 1.50, 0.35), 1.85, false],
+				["candy_awning", Vector2(pr + 1.50, 0.75), 1.85, false],
+				["candy_house", Vector2(pl - 1.48, pb - 0.25), 1.90, false],
+				["candy_tree", Vector2(pr + 1.55, pb - 0.20), 2.75, true],
+				["candy_lantern", Vector2(pl + 1.55, pb + 1.20), 1.65, false],
+				["candy_house", Vector2((pl + pr) * 0.5, pb + 1.26), 1.50, false],
+				["candy_lantern", Vector2(pr - 1.55, pb + 1.20), 1.65, false],
+			]
+		"alps":
+			specs = [
+				["alps_pine", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
+				["alps_pine", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
+				["alps_lantern", Vector2(pl - 1.48, -1.55), 1.85, false],
+				["alps_lantern", Vector2(pr + 1.48, -1.55), 1.85, false],
+				["alps_snowman", Vector2(pl - 1.48, 1.40), 1.65, false],
+				["alps_rock", Vector2(pr + 1.48, 1.40), 1.50, false],
+				["alps_pine", Vector2(pl - 1.55, pb - 0.15), 2.85, true],
+				["alps_pine", Vector2(pr + 1.55, pb - 0.15), 2.85, true],
+				["alps_rock", Vector2(pl + 1.55, pb + 1.25), 1.35, false],
+				["alps_snowman", Vector2((pl + pr) * 0.5, pb + 1.24), 1.55, false],
+				["alps_lantern", Vector2(pr - 1.55, pb + 1.20), 1.65, false],
+			]
+		_:
+			specs = [
+				["beach_palm", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.75, true],
+				["beach_palm", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.75, true],
+				["beach_umbrella", Vector2(pl - 1.50, 0.45), 1.75, false],
+				["beach_umbrella", Vector2(pr + 1.50, 0.85), 1.75, false],
+				["beach_sandcastle", Vector2(pl - 1.48, pb - 0.35), 1.85, false],
+				["beach_palm", Vector2(pr + 1.55, pb - 0.25), 2.65, true],
+				["beach_crab", Vector2(pl + 1.35, pb + 1.25), 1.10, false],
+				["beach_sandcastle", Vector2((pl + pr) * 0.5, pb + 1.28), 1.45, false],
+				["beach_crab", Vector2(pr - 1.45, pb + 1.25), 1.10, false],
+			]
 
 	for i: int in range(specs.size()):
 		var entry: Array = specs[i]
-		var tex: Texture2D = PixelArtSprites.get_prop_texture(str(entry[0]))
+		var tex: Texture2D = PixelBiomeAtlas.get_biome_prop_texture(str(entry[0]))
 		if tex == null:
 			continue
 		var sp: Sprite2D = Sprite2D.new()
@@ -545,7 +628,7 @@ func _rebuild_vehicle_sprites() -> void:
 		root.add_child(sp)
 
 		var overlay: _VehicleDetailOverlay = _VehicleDetailOverlay.new()
-		overlay.z_index = 1
+		overlay.z_index = 0
 		root.add_child(overlay)
 
 		_vehicle_visuals[v.id] = {
@@ -585,7 +668,7 @@ func _layout_static_layers() -> void:
 		var sc: float = (wh * _scale_px_per_unit) / maxf(1.0, tsz_p.y)
 		sp.position = world_to_local(wp)
 		sp.scale = Vector2(sc, sc)
-		sp.z_index = 20 + int((wp.y + 15.0) * 5.0)
+		sp.z_index = 0
 
 
 func _sync_vehicles(_delta: float) -> void:
@@ -622,15 +705,21 @@ func _sync_vehicles(_delta: float) -> void:
 			var kick_p: float = sin(kt * PI)
 			sx_anim = 1.0 - 0.08 * kick_p
 			sy_anim = 1.0 + 0.12 * kick_p
+		elif _vehicle_settle.has(v.id):
+			var st_u: float = float(_vehicle_settle[v.id]) / 0.24
+			var settle_p: float = sin(st_u * PI * 1.5) * st_u
+			sx_anim = 1.0 + 0.09 * settle_p
+			sy_anim = 1.0 - 0.08 * settle_p
+			p_center.y += 2.2 * settle_p
 		elif v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT or v.state == VehicleSpec.VehicleState.EXITING_LOT or v.state == VehicleSpec.VehicleState.DEPARTING_STATION:
-			var bob: float = sin(_t * 28.0 + float(v.tap_order)) * 1.6
+			var bob: float = sin(_t * 26.0 + float(v.tap_order)) * 1.4
 			p_center.y += bob
-			if v.current_speed > 28.0:
-				sx_anim = 1.04
-				sy_anim = 0.96
+			if v.current_speed > 25.0:
+				sx_anim = 1.035
+				sy_anim = 0.965
 
 		root.position = p_center
-		root.z_index = 10 + int((v.position.y + 15.0) * 10.0)
+		root.z_index = 0
 
 		# Scale crisp PixelLab sprite consistently to match exact logical vehicle dimensions!
 		if sp.texture != null:
@@ -707,13 +796,13 @@ class _PixelAtmosphericFX:
 
 	var _host: PixelPlayfieldView = null
 	var _session: PuzzleSession = null
-	var _is_forest: bool = false
+	var _biome_key: String = "beach"
 	var _t: float = 0.0
 
-	func bind(host: PixelPlayfieldView, sess: PuzzleSession, is_forest: bool) -> void:
+	func bind(host: PixelPlayfieldView, sess: PuzzleSession, biome_key: String) -> void:
 		_host = host
 		_session = sess
-		_is_forest = is_forest
+		_biome_key = biome_key
 		queue_redraw()
 
 	func step_fx(delta: float) -> void:
@@ -741,19 +830,39 @@ class _PixelAtmosphericFX:
 				draw_rect(Rect2(lamp_px.x - 4.0, lamp_px.y - 4.0, 8.0, 8.0), Color("#2A1810"))
 				draw_rect(Rect2(lamp_px.x - 3.0, lamp_px.y - 3.0, 6.0, 6.0), ac)
 
-		# 2. Biome atmospheric life: sparkling ocean wave foam glints OR magical golden twilight fireflies!
-		if _is_forest:
-			for fi: int in range(14):
-				var fx: float = fposmod(float(fi) * 0.17 + 0.05, 0.90) * size.x + sin(_t * 1.2 + float(fi)) * 16.0
-				var fy: float = fposmod(float(fi) * 0.23 + 0.06, 0.88) * size.y + cos(_t * 1.5 + float(fi)) * 12.0
-				var fa: float = 0.28 + 0.62 * (0.5 + 0.5 * sin(_t * 2.8 + float(fi) * 1.7))
-				draw_circle(Vector2(fx, fy), 9.0, Color(1.0, 0.90, 0.35, fa * 0.22))
-				draw_rect(Rect2(fx - 1.5, fy - 1.5, 3.0, 3.0), Color(1.0, 0.98, 0.72, fa))
-		else:
-			# Animated sunlit ocean foam glints along left & right outer water margins
-			var shift: float = sin(_t * 1.9) * 5.0
-			for wi: int in range(7):
-				var wy: float = (0.08 + float(wi) * 0.13) * size.y
-				var a: float = 0.35 + 0.35 * (0.5 + 0.5 * sin(_t * 2.4 + float(wi) * 1.3))
-				draw_rect(Rect2(10.0 + shift, wy, 14.0, 3.0), Color(0.95, 1.0, 1.0, a))
-				draw_rect(Rect2(size.x - 24.0 - shift, wy + 18.0, 14.0, 3.0), Color(0.95, 1.0, 1.0, a))
+		# 2. Biome atmospheric life tailored to all 5 playable destinations!
+		match _biome_key:
+			"forest":
+				for fi: int in range(14):
+					var fx: float = fposmod(float(fi) * 0.17 + 0.05, 0.90) * size.x + sin(_t * 1.2 + float(fi)) * 16.0
+					var fy: float = fposmod(float(fi) * 0.23 + 0.06, 0.88) * size.y + cos(_t * 1.5 + float(fi)) * 12.0
+					var fa: float = 0.28 + 0.62 * (0.5 + 0.5 * sin(_t * 2.8 + float(fi) * 1.7))
+					draw_circle(Vector2(fx, fy), 9.0, Color(1.0, 0.90, 0.35, fa * 0.22))
+					draw_rect(Rect2(fx - 1.5, fy - 1.5, 3.0, 3.0), Color(1.0, 0.98, 0.72, fa))
+			"sakura":
+				for pi: int in range(16):
+					var px: float = fposmod(float(pi) * 0.13 + _t * 0.025 + sin(_t * 1.1 + float(pi)) * 0.03, 1.0) * size.x
+					var py: float = fposmod(float(pi) * 0.19 + _t * 0.055, 1.0) * size.y
+					var pcol: Color = Color("#FFB8D4", 0.85) if pi % 2 == 0 else Color("#FFE4EE", 0.82)
+					draw_rect(Rect2(px, py, 5.0, 3.0), pcol)
+					draw_rect(Rect2(px + 2.0, py + 2.0, 3.0, 2.0), Color("#F278A4", 0.65))
+			"candy":
+				for ci: int in range(14):
+					var cx: float = (0.04 + 0.07 * float(ci % 2)) * size.x if ci < 7 else (0.88 + 0.07 * float(ci % 2)) * size.x
+					var cy: float = fposmod(float(ci) * 0.14 - _t * 0.02, 0.92) * size.y + 18.0
+					var ca: float = 0.35 + 0.55 * (0.5 + 0.5 * sin(_t * 3.1 + float(ci) * 1.4))
+					var sc: Color = Color("#FFF4B0", ca) if ci % 2 == 0 else Color("#FFB2D0", ca)
+					draw_rect(Rect2(cx - 2.0, cy - 2.0, 4.0, 4.0), sc)
+			"alps":
+				for si: int in range(22):
+					var sx: float = fposmod(float(si) * 0.11 + sin(_t * 0.9 + float(si)) * 0.025, 1.0) * size.x
+					var sy: float = fposmod(float(si) * 0.17 + _t * (0.05 + float(si % 3) * 0.015), 1.0) * size.y
+					var sz: float = 4.0 if si % 3 == 0 else 3.0
+					draw_rect(Rect2(sx, sy, sz, sz), Color(1.0, 1.0, 1.0, 0.80))
+			_:
+				var shift: float = sin(_t * 1.9) * 5.0
+				for wi: int in range(7):
+					var wy: float = (0.08 + float(wi) * 0.13) * size.y
+					var a: float = 0.35 + 0.35 * (0.5 + 0.5 * sin(_t * 2.4 + float(wi) * 1.3))
+					draw_rect(Rect2(10.0 + shift, wy, 14.0, 3.0), Color(0.95, 1.0, 1.0, a))
+					draw_rect(Rect2(size.x - 24.0 - shift, wy + 18.0, 14.0, 3.0), Color(0.95, 1.0, 1.0, a))

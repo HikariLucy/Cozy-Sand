@@ -5,20 +5,21 @@ extends RefCounted
 ## All dash speeds, easing curves, sand subdivision profiles, avalanche feel, and haptic pacing
 ## are defined in one clean source of truth for easy tuning and objective A/B benchmarking.
 
-# --- 1. Vehicle Dash Motion (Target: ~250-400 ms per transit, 4x-6x faster than M3/M4 baseline) ---
+# --- 1. Vehicle Dash Motion (Tuned -12.5% from v0.6.5-m5 per Android real-device feedback) ---
 const BASE_VEHICLE_SPEED: float = 11.5
-const DASH_SPEED_MULTIPLIER: float = 4.5       # Reference multiplier (~4.5x baseline)
-const DASH_TARGET_MIN_SEC: float = 0.25        # 250 ms target for short/direct trips
-const DASH_TARGET_MAX_SEC: float = 0.40        # 400 ms target for longer perimeter trips
-const DASH_MIN_SPEED: float = 46.0             # Minimum snappy dash cruise speed (4.0x baseline)
-const DASH_MAX_SPEED: float = 84.0             # Upper cap preserving smooth readability & 0.16u zero-collision substeps
-const DASH_LAUNCH_SPEED: float = 24.0          # Instant energetic departure kick (zero sluggish 0-start)
-const DASH_ACCEL_RATE: float = 420.0           # Rapid ease-in acceleration to cruise speed (~0.10s)
-const DASH_DECEL_RATE: float = 320.0           # Crisp yield deceleration
-const DASH_WAIT_PROBE_SPEED: float = 10.0      # Immediate re-entry speed when traffic clears
-const BAY_BRAKE_DISTANCE: float = 2.2          # Cushioned deceleration envelope entering station bay
-const BAY_ARRIVAL_SPEED: float = 10.0          # Smooth soft settle speed right before docking
-const DASH_TRAIL_MIN_SPEED: float = 24.0       # Threshold speed for subtle wind streaks & dust puffs
+const DASH_VELOCITY_TUNING_FACTOR: float = 0.875 # Centralized -12.5% speed refinement (within 10%-15% target)
+const DASH_SPEED_MULTIPLIER: float = 3.94        # ~3.94x baseline (snappy & readable, zero sluggishness)
+const DASH_TARGET_MIN_SEC: float = 0.28          # 280 ms target for short/direct trips (+12% smoother)
+const DASH_TARGET_MAX_SEC: float = 0.45          # 450 ms target for longer perimeter trips (+12.5% smoother)
+const DASH_MIN_SPEED: float = 40.25              # Minimum snappy dash cruise speed (-12.5% from 46.0)
+const DASH_MAX_SPEED: float = 73.5               # Upper cap (-12.5% from 84.0) preserving crisp readability & 0-collision substeps
+const DASH_LAUNCH_SPEED: float = 21.5            # Immediate responsive departure kick (zero sluggish 0-start)
+const DASH_ACCEL_RATE: float = 370.0             # Natural energetic ease-in acceleration to cruise speed
+const DASH_DECEL_RATE: float = 285.0             # Smooth cushioned yield deceleration
+const DASH_WAIT_PROBE_SPEED: float = 9.5         # Immediate re-entry speed when traffic clears
+const BAY_BRAKE_DISTANCE: float = 2.35           # Silky cushioned deceleration envelope entering station bay
+const BAY_ARRIVAL_SPEED: float = 9.0             # Gentle soft settle speed right before docking
+const DASH_TRAIL_MIN_SPEED: float = 21.0         # Threshold speed for subtle wind streaks & dust puffs
 
 # --- 2. Granular Sand Density Profiles (Subdivision preserves exact silhouettes & level balance) ---
 const DENSITY_STANDARD: String = "standard"    # 1x1 (96x96  = ~8,000 grains)  — legacy baseline / max battery

@@ -218,7 +218,35 @@ func _is_point_in_scroll(global_pt: Vector2) -> bool:
 				if _subtree_blocks_point(sc, global_pt):
 					return false
 		cur = parent
+	# Also check if any higher CanvasLayer in the current scene owns a visible blocking modal/overlay!
+	var my_layer_order: int = _get_canvas_layer_order(target_scroll)
+	var tree_root: Node = target_scroll.get_tree().current_scene if target_scroll.is_inside_tree() else null
+	if tree_root != null and _has_higher_canvas_layer_blocker(tree_root, my_layer_order, global_pt):
+		return false
 	return true
+
+
+func _get_canvas_layer_order(node: Node) -> int:
+	var cur: Node = node
+	while cur != null:
+		if cur is CanvasLayer:
+			return (cur as CanvasLayer).layer
+		cur = cur.get_parent()
+	return 0
+
+
+func _has_higher_canvas_layer_blocker(node: Node, my_layer: int, global_pt: Vector2) -> bool:
+	if node is CanvasLayer:
+		var cl: CanvasLayer = node as CanvasLayer
+		if cl.visible and cl.layer > my_layer:
+			for ch: Node in cl.get_children():
+				if ch is Control and _subtree_blocks_point(ch as Control, global_pt):
+					return true
+		return false
+	for ch: Node in node.get_children():
+		if _has_higher_canvas_layer_blocker(ch, my_layer, global_pt):
+			return true
+	return false
 
 
 func _subtree_blocks_point(node: Control, global_pt: Vector2) -> bool:

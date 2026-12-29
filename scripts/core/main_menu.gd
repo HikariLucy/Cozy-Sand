@@ -45,6 +45,10 @@ var _settings_shell: Dictionary = {}
 var _confirm_reset_shell: Dictionary = {}
 var _travel_map_overlay: TravelMapOverlay = null
 var _travel_diary_view: TravelDiaryView = null
+var _modal_layer: CanvasLayer = null
+var _modal_root: Control = null
+var _nav_layer: CanvasLayer = null
+var _nav_root: Control = null
 
 var _music_slider: HSlider = null
 var _sfx_slider: HSlider = null
@@ -307,7 +311,30 @@ func _build_ui() -> void:
 	road_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dock_vb.add_child(road_pad)
 
-	# Build sculpted secondary modals & Navigable Visual Travel Map (Phase C)
+	# Dedicated CanvasLayer hierarchy for Main Menu modals (Layer 20) & full-screen Travel Map/Diary (Layer 30)
+	_modal_layer = CanvasLayer.new()
+	_modal_layer.name = "MenuModalLayer"
+	_modal_layer.layer = 20
+	add_child(_modal_layer)
+	_modal_root = Control.new()
+	_modal_root.name = "MenuModalRoot"
+	_modal_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_modal_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_modal_root.theme = theme
+	_modal_layer.add_child(_modal_root)
+
+	_nav_layer = CanvasLayer.new()
+	_nav_layer.name = "MenuNavigationLayer"
+	_nav_layer.layer = 30
+	add_child(_nav_layer)
+	_nav_root = Control.new()
+	_nav_root.name = "MenuNavigationRoot"
+	_nav_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_nav_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nav_root.theme = theme
+	_nav_layer.add_child(_nav_root)
+
+	# Build sculpted secondary modals (Layer 20) & Navigable Visual Travel Map / Diary (Layer 30)
 	_build_destinations_modal()
 	_build_levels_modal()
 	_build_memories_modal()
@@ -315,12 +342,9 @@ func _build_ui() -> void:
 	_build_settings_modal()
 	_build_confirm_reset_modal()
 
-	_travel_diary_view = TravelDiaryView.new()
-	_travel_diary_view.setup(save_manager, sfx)
-	add_child(_travel_diary_view)
-
 	_travel_map_overlay = TravelMapOverlay.new()
 	_travel_map_overlay.setup(save_manager, sfx)
+	_travel_map_overlay.z_index = 0
 	_travel_map_overlay.level_selected.connect(func(lvl_num: int) -> void:
 		_launch_level(lvl_num)
 	)
@@ -329,7 +353,12 @@ func _build_ui() -> void:
 			_travel_diary_view.save_manager = save_manager
 			_travel_diary_view.open_diary()
 	)
-	add_child(_travel_map_overlay)
+	_nav_root.add_child(_travel_map_overlay)
+
+	_travel_diary_view = TravelDiaryView.new()
+	_travel_diary_view.setup(save_manager, sfx)
+	_travel_diary_view.z_index = 0
+	_nav_root.add_child(_travel_diary_view)
 
 
 func _make_floating_stat_pill(icon_name: String, icon_fill: Color, icon_out: Color, init_text: String) -> Dictionary:
@@ -428,7 +457,7 @@ func _launch_level(level_num: int) -> void:
 
 func _build_destinations_modal() -> void:
 	_dest_shell = CozyCraftWidgets.create_modal_shell(
-		self, "Mapa de Destinos", Color("#1EA8D8"),
+		_modal_root, "Mapa de Destinos", Color("#1EA8D8"),
 		func() -> void:
 			sfx.play("tap_ok")
 			close_all_modals(),
@@ -557,7 +586,7 @@ func _rebuild_destinations_list() -> void:
 
 func _build_levels_modal() -> void:
 	_levels_shell = CozyCraftWidgets.create_modal_shell(
-		self, "Playa de las Cerezas", Color("#1EA7D9"),
+		_modal_root, "Playa de las Cerezas", Color("#1EA7D9"),
 		func() -> void:
 			sfx.play("tap_ok")
 			close_all_modals(),
@@ -721,7 +750,7 @@ func _rebuild_journey_path() -> void:
 
 func _build_memories_modal() -> void:
 	_memories_shell = CozyCraftWidgets.create_modal_shell(
-		self, "Diario de Camila", Color("#984CEB"),
+		_modal_root, "Diario de Camila", Color("#984CEB"),
 		func() -> void:
 			sfx.play("tap_ok")
 			close_all_modals(),
@@ -916,7 +945,7 @@ func _rebuild_memories_gallery() -> void:
 
 func _build_postcard_viewer_modal() -> void:
 	_postcard_shell = CozyCraftWidgets.create_modal_shell(
-		self, "Postal de Camila", Color("#FF8A54"),
+		_modal_root, "Postal de Camila", Color("#FF8A54"),
 		func() -> void:
 			sfx.play("tap_ok")
 			CozyUIAnimator.pop_out_modal(_postcard_shell["backdrop"], _postcard_shell["card"]),
@@ -947,7 +976,7 @@ func _build_postcard_viewer_modal() -> void:
 func _build_settings_modal() -> void:
 	## Strictly player-facing Settings (ZERO developer tools, ZERO editor buttons per M5 Section 3!).
 	_settings_shell = CozyCraftWidgets.create_modal_shell(
-		self, "Ajustes", Color("#FFAE2B"),
+		_modal_root, "Ajustes", Color("#FFAE2B"),
 		func() -> void:
 			sfx.play("tap_ok")
 			close_all_modals(),
@@ -1076,7 +1105,7 @@ func _build_settings_modal() -> void:
 
 func _build_confirm_reset_modal() -> void:
 	_confirm_reset_shell = CozyCraftWidgets.create_modal_shell(
-		self, "¿Reiniciar Viaje?", Color("#EE5253"),
+		_modal_root, "¿Reiniciar Viaje?", Color("#EE5253"),
 		func() -> void:
 			sfx.play("tap_ok")
 			CozyUIAnimator.pop_out_modal(_confirm_reset_shell["backdrop"], _confirm_reset_shell["card"]),

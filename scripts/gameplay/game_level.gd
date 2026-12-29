@@ -61,6 +61,21 @@ var _bay_strip_dots: Array[Panel] = []
 var _bay_strip_bars: Array[ProgressBar] = []
 var _bay_strip_lbls: Array[Label] = []
 
+# Structural CanvasLayer hierarchy (guarantees ZERO world/vehicle/particle bleed over modals!)
+# Layer 0 (self): Unified Destination Backdrop, Sand Frame, Playfield (Pixel/3D), HUD
+# Layer 10: Board FX (_stream_overlay: sand streams, dust, dash trails — strictly below modals)
+# Layer 20: Modal Windows (Pause, Settings, Victory, Defeat — dimmed backdrop blocks all board input)
+# Layer 30: Full-Screen Navigation (Travel Map, Travel Diary)
+# Layer 40: Ceremonies (Full-size Postcard Reveal Modal)
+var _fx_layer: CanvasLayer = null
+var _fx_root: Control = null
+var _modal_layer: CanvasLayer = null
+var _modal_root: Control = null
+var _nav_layer: CanvasLayer = null
+var _nav_root: Control = null
+var _ceremony_layer: CanvasLayer = null
+var _ceremony_root: Control = null
+
 # Decorative cascading sand streams & sparkles
 var _stream_overlay: _SandStreamCanvas = null
 
@@ -176,16 +191,21 @@ func _apply_visual_style_mode() -> void:
 		_pixel_view.visible = px
 		if px and session != null:
 			_pixel_view.bind_session(session, _current_theme)
-	if _sand_frame_panel != null and not _current_theme.is_empty():
-		var fs: StyleBoxFlat = _sand_frame_panel.get_theme_stylebox("panel") as StyleBoxFlat
-		if fs != null:
-			if px:
-				var is_f: bool = str(_current_theme.get("prop_style", "beach")) == "forest"
-				fs.bg_color = Color("#5C3A20") if is_f else Color("#B46B30")
-				fs.border_color = Color("#24140B")
-			else:
-				fs.bg_color = _current_theme["frame_outer"]
-				fs.border_color = _current_theme["frame_border"]
+	if _backdrop != null:
+		_backdrop.set_pixel_art_mode(px, str(_current_theme.get("prop_style", "beach")))
+	if not _current_theme.is_empty():
+		var bk: String = PixelBiomeAtlas.normalize_biome_key(str(_current_theme.get("prop_style", "beach")))
+		var bp: Dictionary = PixelBiomeAtlas.get_biome_frame_palette(bk)
+		if _sand_frame_panel != null:
+			var fs: StyleBoxFlat = _sand_frame_panel.get_theme_stylebox("panel") as StyleBoxFlat
+			if fs != null:
+				fs.bg_color = bp["sand_outer"] if px else _current_theme["frame_outer"]
+				fs.border_color = bp["sand_border"] if px else _current_theme["frame_border"]
+		if _playfield_frame != null:
+			var ps: StyleBoxFlat = _playfield_frame.get_theme_stylebox("panel") as StyleBoxFlat
+			if ps != null:
+				ps.bg_color = bp["playfield_outer"] if px else _current_theme["world_bg_color"]
+				ps.border_color = bp["playfield_border"] if px else _current_theme["playfield_border"]
 
 
 func set_visual_style(style_id: String) -> void:
@@ -241,6 +261,51 @@ func is_victory_visible() -> bool:
 
 func is_defeat_visible() -> bool:
 	return _defeat_overlay != null and _defeat_overlay.visible
+
+
+func is_any_modal_active() -> bool:
+	## True whenever ANY modal, navigation view, or postcard ceremony is visible (blocks board input!).
+	if _pause_overlay != null and _pause_overlay.visible:
+		return true
+	if _settings_overlay != null and _settings_overlay.visible:
+		return true
+	if _victory_overlay != null and _victory_overlay.visible:
+		return true
+	if _defeat_overlay != null and _defeat_overlay.visible:
+		return true
+	if _travel_map_overlay != null and _travel_map_overlay.visible:
+		return true
+	if _travel_diary_view != null and _travel_diary_view.visible:
+		return true
+	if _postcard_reveal_modal != null and _postcard_reveal_modal.visible:
+		return true
+	return false
+
+
+func get_render_layer_hierarchy() -> Dictionary:
+	## Structural audit helper verifying strict ascending CanvasLayer separation across all visual planes.
+	return {
+		"world_layer": 0,
+		"fx_layer": _fx_layer.layer if _fx_layer != null else -1,
+		"modal_layer": _modal_layer.layer if _modal_layer != null else -1,
+		"nav_layer": _nav_layer.layer if _nav_layer != null else -1,
+		"ceremony_layer": _ceremony_layer.layer if _ceremony_layer != null else -1,
+		"pixel_max_z": _pixel_view.get_max_internal_z_index() if _pixel_view != null else 0,
+	}
+
+
+func _create_layer_root(layer_name: String, layer_num: int) -> Dictionary:
+	var cl: CanvasLayer = CanvasLayer.new()
+	cl.name = layer_name
+	cl.layer = layer_num
+	add_child(cl)
+	var root: Control = Control.new()
+	root.name = layer_name + "Root"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = theme
+	cl.add_child(root)
+	return {"layer": cl, "root": root}
 
 
 func open_pause() -> void:
@@ -619,24 +684,39 @@ func _build_ui() -> void:
 	playfield_stack.add_child(_bay_overlay_root)
 	_build_bay_hud_chips()
 
-	# Decorative cascading sand stream & celebration particle overlay across the whole screen
+	# Build dedicated CanvasLayer hierarchy (strictly isolates board/vehicles/FX below all modals!)
+	var fx_l: Dictionary = _create_layer_root("BoardFXLayer", 10)
+	_fx_layer = fx_l["layer"]
+	_fx_root = fx_l["root"]
+
+	var mod_l: Dictionary = _create_layer_root("ModalLayer", 20)
+	_modal_layer = mod_l["layer"]
+	_modal_root = mod_l["root"]
+
+	var nav_l: Dictionary = _create_layer_root("NavigationLayer", 30)
+	_nav_layer = nav_l["layer"]
+	_nav_root = nav_l["root"]
+
+	var cer_l: Dictionary = _create_layer_root("CeremonyLayer", 40)
+	_ceremony_layer = cer_l["layer"]
+	_ceremony_root = cer_l["root"]
+
+	# Decorative cascading sand stream & celebration particle overlay (Layer 10: strictly below modals!)
 	_stream_overlay = _SandStreamCanvas.new()
 	_stream_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stream_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_stream_overlay)
+	_fx_root.add_child(_stream_overlay)
 
-	# Build Crafted Overlays: Pause, Victory, Defeat, Settings, Travel Map & Postcard Reveal Ceremony
+	# Build Crafted Overlays on Layer 20 (strictly above world, vehicles, HUD & board particles!)
 	_build_pause_overlay()
 	_build_victory_overlay()
 	_build_defeat_overlay()
 	_build_settings_overlay()
 
-	_travel_diary_view = TravelDiaryView.new()
-	_travel_diary_view.setup(save_manager, sfx)
-	add_child(_travel_diary_view)
-
+	# Full-screen Navigation Views on Layer 30 (Travel Diary mounted AFTER Travel Map so Diary opens above Map!)
 	_travel_map_overlay = TravelMapOverlay.new()
 	_travel_map_overlay.setup(save_manager, sfx)
+	_travel_map_overlay.z_index = 0
 	_travel_map_overlay.level_selected.connect(func(lvl_num: int) -> void:
 		_travel_map_overlay.visible = false
 		load_level(lvl_num)
@@ -651,11 +731,18 @@ func _build_ui() -> void:
 			if sfx != null and not session.is_finishing_victory:
 				sfx.set_audio_state(SoundFX.AudioState.PLAYING)
 	)
-	add_child(_travel_map_overlay)
+	_nav_root.add_child(_travel_map_overlay)
 
+	_travel_diary_view = TravelDiaryView.new()
+	_travel_diary_view.setup(save_manager, sfx)
+	_travel_diary_view.z_index = 0
+	_nav_root.add_child(_travel_diary_view)
+
+	# Grand Postcard Reveal Ceremony on Layer 40 (highest in-game layer below AppConfig scene transitions!)
 	_postcard_reveal_modal = PostcardRevealModal.new()
 	_postcard_reveal_modal.setup(sfx)
-	add_child(_postcard_reveal_modal)
+	_postcard_reveal_modal.z_index = 0
+	_ceremony_root.add_child(_postcard_reveal_modal)
 
 
 func _build_bay_hud_chips() -> void:
@@ -1145,6 +1232,8 @@ func _on_viewport_resized() -> void:
 
 
 func _on_playfield_input(event: InputEvent) -> void:
+	if is_any_modal_active():
+		return
 	if session == null or session.state != PuzzleSession.SessionState.PLAYING or session.paused:
 		return
 
@@ -1342,22 +1431,30 @@ func _process_session_events() -> void:
 		match ev_type:
 			"arrived_station":
 				sfx.play("arrived")
-				var av: VehicleSpec = session.find_vehicle(str(ev.get("vehicle_id", "")))
-				var vn: StylizedVehicle3D = _vehicle_nodes.get(str(ev.get("vehicle_id", "")), null)
-				if vn != null:
-					vn.trigger_dock_settle()
+				var av_id: String = str(ev.get("vehicle_id", ""))
+				var av: VehicleSpec = session.find_vehicle(av_id)
+				if _is_pixel_mode() and _pixel_view != null:
+					_pixel_view.trigger_dock_settle(av_id)
+				else:
+					var vn: StylizedVehicle3D = _vehicle_nodes.get(av_id, null)
+					if vn != null:
+						vn.trigger_dock_settle()
 				if av != null:
 					_emit_vehicle_dust_burst(av, 4)
 			"vehicle_full_departing":
 				sfx.play("vehicle_full")
 				sfx.play("dash_whoosh", 0.10)
 				sfx.vibrate(24)
-				var dv: VehicleSpec = session.find_vehicle(str(ev.get("vehicle_id", "")))
-				var fvn: StylizedVehicle3D = _vehicle_nodes.get(str(ev.get("vehicle_id", "")), null)
-				if fvn != null:
-					fvn.trigger_launch_kick()
+				var dv_id: String = str(ev.get("vehicle_id", ""))
+				var dv: VehicleSpec = session.find_vehicle(dv_id)
+				if _is_pixel_mode() and _pixel_view != null:
+					_pixel_view.trigger_launch_kick(dv_id)
+				else:
+					var fvn: StylizedVehicle3D = _vehicle_nodes.get(dv_id, null)
+					if fvn != null:
+						fvn.trigger_launch_kick()
 				if dv != null:
-					_emit_vehicle_dust_burst(dv, 5)
+					_emit_vehicle_dust_burst(dv, 7)
 			"sand_depleted":
 				if sfx != null:
 					sfx.stop_sand_audio()
@@ -1482,7 +1579,7 @@ func _update_hud_and_bays() -> void:
 
 func _build_pause_overlay() -> void:
 	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
-		self, "Pausa", Color("#1EA8D8"),
+		_modal_root, "Pausa", Color("#1EA8D8"),
 		func() -> void:
 			sfx.play("tap_ok")
 			close_pause(),
@@ -1566,7 +1663,7 @@ func _build_pause_overlay() -> void:
 
 func _build_victory_overlay() -> void:
 	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
-		self, "¡Nivel Completado!", Color("#1EC47C"),
+		_modal_root, "¡Nivel Completado!", Color("#1EC47C"),
 		Callable(), sfx, 616.0, false
 	)
 	_victory_overlay = sh["backdrop"]
@@ -1687,7 +1784,7 @@ func _build_victory_overlay() -> void:
 
 func _build_defeat_overlay() -> void:
 	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
-		self, "¡Estación Saturada!", Color("#EE5253"),
+		_modal_root, "¡Estación Saturada!", Color("#EE5253"),
 		Callable(), sfx, 592.0, false
 	)
 	_defeat_overlay = sh["backdrop"]
@@ -1747,7 +1844,7 @@ func _build_defeat_overlay() -> void:
 
 func _build_settings_overlay() -> void:
 	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
-		self, "Ajustes", Color("#FFAE2B"),
+		_modal_root, "Ajustes", Color("#FFAE2B"),
 		func() -> void:
 			sfx.play("tap_ok")
 			close_settings(),
@@ -2140,6 +2237,14 @@ class _DestinationBackdrop:
 	var _p_col: Color = Color(1.0, 0.98, 0.84, 0.55)
 	var _t: float = 0.0
 	var _grad_tex: ImageTexture = null
+	var _pixel_mode: bool = false
+	var _biome_key: String = "beach"
+
+	func set_pixel_art_mode(enabled: bool, prop_style: String) -> void:
+		_pixel_mode = enabled
+		_biome_key = PixelBiomeAtlas.normalize_biome_key(prop_style)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if enabled else CanvasItem.TEXTURE_FILTER_LINEAR
+		queue_redraw()
 
 	func apply_theme(th: Dictionary) -> void:
 		_sky_top = th.get("backdrop_sky_top", _sky_top)
@@ -2149,6 +2254,7 @@ class _DestinationBackdrop:
 		_ground_deep = th.get("backdrop_ground_deep", _ground_deep)
 		_kind = str(th.get("ambient_particle_kind", "coastal_glints"))
 		_p_col = th.get("ambient_particle_color", _p_col)
+		_biome_key = PixelBiomeAtlas.normalize_biome_key(str(th.get("prop_style", "beach")))
 		_bake_gradient_texture()
 		queue_redraw()
 
@@ -2177,12 +2283,52 @@ class _DestinationBackdrop:
 
 	func _draw() -> void:
 		var r: Rect2 = Rect2(Vector2.ZERO, size)
+		if _pixel_mode:
+			# Unified 16-bit Pixel Art Premium upper vista seamlessly joining the lower playfield!
+			var split_y: float = r.size.y * 0.46
+			var vista: ImageTexture = PixelBiomeAtlas.get_upper_pixel_vista(_biome_key)
+			if vista != null:
+				draw_texture_rect(vista, Rect2(0.0, 0.0, r.size.x, split_y), false)
+			var bp: Dictionary = PixelBiomeAtlas.get_biome_frame_palette(_biome_key)
+			draw_rect(Rect2(0.0, split_y - 2.0, r.size.x, r.size.y - split_y + 4.0), bp["playfield_outer"])
+			# Crisp animated pixel atmospheric accents flanking the sand frame (never behind sand!)
+			match _biome_key:
+				"forest":
+					for k: int in range(10):
+						var fx: float = (0.04 + 0.07 * float(k % 2)) * r.size.x if k < 5 else (0.87 + 0.07 * float(k % 2)) * r.size.x
+						var fy: float = 96.0 + float(k % 5) * 76.0 + sin(_t * 1.4 + float(k)) * 10.0
+						var alpha: float = 0.35 + 0.55 * (0.5 + 0.5 * sin(_t * 2.4 + float(k) * 1.3))
+						draw_rect(Rect2(fx - 4.0, fy - 4.0, 8.0, 8.0), Color(1.0, 0.92, 0.42, alpha * 0.28))
+						draw_rect(Rect2(fx - 2.0, fy - 2.0, 4.0, 4.0), Color(1.0, 0.98, 0.72, alpha))
+				"sakura":
+					for pk: int in range(12):
+						var px: float = (0.03 + 0.08 * float(pk % 2)) * r.size.x if pk < 6 else (0.87 + 0.08 * float(pk % 2)) * r.size.x
+						var py: float = fposmod(84.0 + float(pk) * 62.0 + _t * 22.0, split_y - 24.0) + 24.0
+						draw_rect(Rect2(px + sin(_t * 1.6 + float(pk)) * 6.0, py, 6.0, 4.0), Color("#FFB8D4", 0.85))
+				"candy":
+					for ck: int in range(10):
+						var cx: float = (0.04 + 0.07 * float(ck % 2)) * r.size.x if ck < 5 else (0.88 + 0.07 * float(ck % 2)) * r.size.x
+						var cy: float = 104.0 + float(ck % 5) * 68.0 + cos(_t * 1.8 + float(ck)) * 8.0
+						var ca: float = 0.40 + 0.50 * (0.5 + 0.5 * sin(_t * 2.9 + float(ck)))
+						draw_rect(Rect2(cx, cy, 5.0, 5.0), Color("#FFF4A8", ca))
+				"alps":
+					for sk: int in range(16):
+						var sx: float = (0.03 + 0.08 * float(sk % 2)) * r.size.x if sk < 8 else (0.86 + 0.08 * float(sk % 2)) * r.size.x
+						var sy: float = fposmod(40.0 + float(sk) * 44.0 + _t * 28.0, split_y - 16.0) + 16.0
+						draw_rect(Rect2(sx + sin(_t + float(sk)) * 5.0, sy, 4.0, 4.0), Color(1.0, 1.0, 1.0, 0.85))
+				_:
+					var drift_p: float = sin(_t * 0.45) * 8.0
+					for wk: int in range(6):
+						var wx: float = (0.04 if wk < 3 else 0.88) * r.size.x + drift_p
+						var wy: float = 285.0 + float(wk % 3) * 38.0
+						draw_rect(Rect2(wx, wy, 14.0, 4.0), Color(0.95, 1.0, 1.0, 0.65))
+			return
+
 		if _grad_tex == null:
 			_bake_gradient_texture()
 		draw_texture_rect(_grad_tex, r, false)
 
 		if _kind == "fireflies":
-			# Soft twilight moon halo + gently bobbing golden fireflies along top edges (outside sand frame!)
 			draw_circle(Vector2(r.size.x * 0.88, 92.0), 54.0, Color(1.0, 0.96, 0.72, 0.16))
 			draw_circle(Vector2(r.size.x * 0.88, 92.0), 28.0, Color(1.0, 0.95, 0.75, 0.30))
 			for k: int in range(10):
@@ -2192,7 +2338,6 @@ class _DestinationBackdrop:
 				draw_circle(Vector2(fx, fy), 9.0, Color(_p_col.r, _p_col.g, _p_col.b, alpha * 0.30))
 				draw_circle(Vector2(fx, fy), 3.6, Color(_p_col.r, _p_col.g, _p_col.b, alpha))
 		else:
-			# Warm tropical sun halo + softly drifting sunlit clouds
 			var drift: float = sin(_t * 0.35) * 12.0
 			draw_circle(Vector2(r.size.x * 0.88, 84.0), 58.0, Color(1.0, 0.96, 0.70, 0.24))
 			var cloud: Color = Color(1.0, 1.0, 1.0, 0.30)
