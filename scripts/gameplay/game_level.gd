@@ -172,8 +172,6 @@ func load_level(level_number: int) -> void:
 	_rebuild_3d_environment()
 	_rebuild_3d_vehicles()
 	_frame_camera_to_level()
-	if _pixel_view != null:
-		_pixel_view.bind_session(session, _current_theme)
 	_apply_visual_style_mode()
 	renderer.apply_to_texture_rect(_sand_rect, session.sim, true)
 	if _stream_overlay != null:
@@ -1228,8 +1226,7 @@ func _frame_camera_to_level() -> void:
 	var needed_h: float = world_h * 0.88 + 1.05
 	var needed_h_from_w: float = (world_w + 0.95) / maxf(0.45, aspect)
 	_camera.size = maxf(needed_h, needed_h_from_w)
-	_camera.position = Vector3(cx, 20.0, cz + 10.6)
-	_camera.look_at(Vector3(cx, 0.0, cz), Vector3.UP)
+	_camera.look_at_from_position(Vector3(cx, 20.0, cz + 10.6), Vector3(cx, 0.0, cz), Vector3.UP)
 
 
 func _on_viewport_resized() -> void:
@@ -1411,10 +1408,10 @@ func _spawn_sand_streams() -> void:
 		sfx.vibrate_sand_flow()
 
 	var sand_rect_global: Rect2 = _sand_rect.get_global_rect()
-	var vp_rect_global: Rect2 = _viewport_container.get_global_rect()
-	var vp_size: Vector2 = Vector2(_subviewport.size)
-	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
-		return
+	if not _is_pixel_mode():
+		var vp_size: Vector2 = Vector2(_subviewport.size)
+		if vp_size.x <= 1.0 or vp_size.y <= 1.0:
+			return
 
 	var step_skip: int = maxi(1, events.size() / maxi(1, stream_cap))
 	var grain_size_scale: float = 1.0 if density_scale == 1 else (0.78 if density_scale == 2 else 0.66)

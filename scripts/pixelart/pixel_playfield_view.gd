@@ -377,8 +377,13 @@ func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, biome_
 
 	var pier_tex: Texture2D = PixelArtSprites.get_prop_texture("station_pier")
 	var pier_img: Image = pier_tex.get_image() if pier_tex != null else null
-	if pier_img != null and pier_img.get_format() != Image.FORMAT_RGBA8:
-		pier_img.convert(Image.FORMAT_RGBA8)
+	if pier_img != null and not pier_img.is_empty():
+		if pier_img.is_compressed():
+			pier_img.decompress()
+		if pier_img.get_format() != Image.FORMAT_RGBA8:
+			pier_img.convert(Image.FORMAT_RGBA8)
+	else:
+		pier_img = null
 
 	# Sample warm vertical honey-timber plank swatch & brass lantern sprite directly from PixelLab PNG
 	var plank_rect: Rect2i = Rect2i(20, 22, 16, 18)
@@ -408,15 +413,16 @@ func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, biome_
 				if pier_img != null:
 					var px_s: int = plank_rect.position.x + ((x - lx0) % plank_rect.size.x)
 					var py_s: int = plank_rect.position.y + ((y - py0) % plank_rect.size.y)
-					var sc: Color = pier_img.get_pixel(px_s, py_s)
-					if sc.a > 0.2:
-						if biome_key == "beach":
-							c = sc.darkened(0.06)
-						elif biome_key == "forest":
-							c = sc.darkened(0.24)
-						else:
-							var lum_s: float = sc.r * 0.299 + sc.g * 0.587 + sc.b * 0.114
-							c = dock_wood.darkened(0.22).lerp(dock_wood.lightened(0.18), clampf(lum_s * 1.4, 0.0, 1.0))
+					if px_s >= 0 and px_s < pier_img.get_width() and py_s >= 0 and py_s < pier_img.get_height():
+						var sc: Color = pier_img.get_pixel(px_s, py_s)
+						if sc.a > 0.2:
+							if biome_key == "beach":
+								c = sc.darkened(0.06)
+							elif biome_key == "forest":
+								c = sc.darkened(0.24)
+							else:
+								var lum_s: float = sc.r * 0.299 + sc.g * 0.587 + sc.b * 0.114
+								c = dock_wood.darkened(0.22).lerp(dock_wood.lightened(0.18), clampf(lum_s * 1.4, 0.0, 1.0))
 				# Subtle beveled entry/exit threshold strips (flush ramp — NOT a barrier!)
 				if y <= py0 + 3 or y >= py1 - 4:
 					c = c.lerp(ramp_col, 0.55)
@@ -455,7 +461,7 @@ func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, biome_
 				else:
 					img.set_pixel(x, y, post_wood)
 		# Blit PixelLab glowing brass harbor lantern post cleanly on the North cap of each divider pier!
-		if pier_img != null:
+		if pier_img != null and lantern_rect.end.x <= pier_img.get_width() and lantern_rect.end.y <= pier_img.get_height():
 			var lw: int = lantern_rect.size.x
 			var lh: int = lantern_rect.size.y
 			var ox: int = clampi(dcx - (lw >> 1), 1, img_w - lw - 1)

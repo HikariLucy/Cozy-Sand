@@ -187,6 +187,8 @@ func _build_ui() -> void:
 func open_map(walk_from_lvl: int = -1, walk_to_lvl: int = -1) -> void:
 	if _scroll == null:
 		_build_ui()
+	if _map_canvas != null:
+		_map_canvas.ensure_baked_terrain()
 	rebuild_map()
 	visible = true
 	if _arrival_banner != null:
@@ -555,7 +557,6 @@ class _TravelMapCanvas:
 
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ensure_baked_terrain()
 
 	func ensure_baked_terrain() -> void:
 		for bk: String in ["beach", "forest", "sakura", "candy", "alps"]:
@@ -627,6 +628,8 @@ class _TravelMapCanvas:
 			var bk: String = str(regions[r_i][0])
 			var y0: float = float(regions[r_i][1])
 			var div_c: Color = regions[r_i][2]
+			if not _baked_region_tex.has(bk):
+				_baked_region_tex[bk] = _bake_single_region_tex(bk)
 			var tex: ImageTexture = _baked_region_tex.get(bk, null) as ImageTexture
 			if tex != null:
 				draw_texture_rect(tex, Rect2(0.0, y0, w, TravelMapOverlay.REGION_SPAN_Y), false)

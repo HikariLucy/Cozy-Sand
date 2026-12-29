@@ -23,6 +23,8 @@ enum AudioState {
 }
 
 const SAMPLE_RATE: int = 22050
+const AMBIENT_SAMPLE_RATE: int = 11025
+const LOOP_GUARD_TAIL_SAMPLES: int = 128
 
 var _streams: Dictionary = {}
 var _ambient_streams: Dictionary = {}
@@ -112,10 +114,12 @@ func _sync_ambient_playback() -> void:
 	if amb == null:
 		return
 	if _ambient_player.stream != amb:
+		if _ambient_player.playing:
+			_ambient_player.stop()
 		_ambient_player.stream = amb
 	# Gentle, cozy background level (-16 dB scaled by music_volume) so SFX & ASMR sand stay clear
 	_ambient_player.volume_db = linear_to_db(clampf(music_volume * 0.22, 0.001, 1.0))
-	if not _ambient_player.playing:
+	if not _ambient_player.playing and _ambient_player.is_inside_tree():
 		_ambient_player.play()
 
 
@@ -158,9 +162,13 @@ func play(sfx_name: String, pitch_jitter: float = 0.04) -> void:
 		return
 	var p: AudioStreamPlayer = _players[_next_player]
 	_next_player = (_next_player + 1) % _players.size()
-	if p == null or not is_instance_valid(p):
+	if p == null or not is_instance_valid(p) or not p.is_inside_tree():
 		return
-	p.stream = _streams[sfx_name]
+	var next_stream: AudioStream = _streams[sfx_name]
+	if p.stream != next_stream:
+		if p.playing:
+			p.stop()
+		p.stream = next_stream
 	p.volume_db = linear_to_db(clampf(sfx_volume, 0.001, 1.0))
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	p.play()
@@ -172,9 +180,13 @@ func play_combo_chime(combo_step: int) -> void:
 		return
 	var p: AudioStreamPlayer = _players[_next_player]
 	_next_player = (_next_player + 1) % _players.size()
-	if p == null or not is_instance_valid(p):
+	if p == null or not is_instance_valid(p) or not p.is_inside_tree():
 		return
-	p.stream = _streams.get("combo_chime", _streams["arrived"])
+	var next_stream: AudioStream = _streams.get("combo_chime", _streams["arrived"])
+	if p.stream != next_stream:
+		if p.playing:
+			p.stop()
+		p.stream = next_stream
 	p.volume_db = linear_to_db(clampf(sfx_volume * 0.72, 0.001, 1.0))
 	p.pitch_scale = clampf(1.0 + float(clampi(combo_step - 1, 0, 5)) * 0.075, 1.0, 1.42)
 	p.play()
@@ -212,7 +224,11 @@ func play_sand_shimmer(intensity: float = 1.0, active_collectors: int = 1) -> vo
 
 	# Soft logarithmic gain compression prevents harsh clipping even with 5 simultaneous vehicles!
 	var compressed_gain: float = clampf(sfx_volume * (0.58 + 0.34 * sqrt(_sand_flow_smooth)), 0.001, 0.92)
-	sp.stream = _streams.get(v_key, _streams["sand_grain"])
+	var next_sand_stream: AudioStream = _streams.get(v_key, _streams["sand_grain"])
+	if sp.stream != next_sand_stream:
+		if sp.playing:
+			sp.stop()
+		sp.stream = next_sand_stream
 	sp.volume_db = linear_to_db(compressed_gain)
 	sp.pitch_scale = lerpf(0.92, 1.12, _sand_flow_smooth) + randf_range(-0.07, 0.07)
 	if sp.is_inside_tree():
@@ -258,16 +274,22 @@ func _build_streams() -> void:
 func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 	if _ambient_streams.has(biome_key):
 		return _ambient_streams[biome_key] as AudioStreamWAV
-	var dur: float = 3.2
-	var n: int = int(float(SAMPLE_RATE) * dur)
+	var dur: float = 2.6
+	var loop_len: int = int(float(AMBIENT_SAMPLE_RATE) * dur)
+	# Allocate extra zero-padded trailing guard samples AFTER loop_end so Godot 4's C++ WAV resampler
+	# can NEVER read past the PCM buffer on Android Scudo/AAudio/OpenSLES (fixes v0.7.0-m5 loop_end==n crash!).
+	var total_samples: int = loop_len + LOOP_GUARD_TAIL_SAMPLES + 64
 	var data: PackedByteArray = PackedByteArray()
-	data.resize(n * 2)
-	var rng: int = 135791 + biome_key.hash()
+	data.resize(total_samples * 2)
+	data.fill(0)
+	var rng: int = (135791 + (biome_key.hash() & 0x7FFFFFFF)) & 0x7FFFFFFF
 	var lp1: float = 0.0
 	var lp2: float = 0.0
-	for i: int in range(n):
-		var u: float = float(i) / float(n)
-		var t: float = float(i) / float(SAMPLE_RATE)
+	var inv_loop: float = 1.0 / float(maxi(1, loop_len))
+	var inv_sr: float = 1.0 / float(AMBIENT_SAMPLE_RATE)
+	for i: int in range(loop_len):
+		var u: float = float(i) * inv_loop
+		var t: float = float(i) * inv_sr
 		rng = (rng * 1664525 + 1013904223) & 0x7FFFFFFF
 		var white: float = (float(rng & 65535) / 32768.0) - 1.0
 		var val: float = 0.0
@@ -275,33 +297,33 @@ func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 			"beach":
 				# Slow rhythmic ocean wave swell + soft sea breeze
 				var swell: float = 0.42 + 0.58 * pow(0.5 + 0.5 * sin(TAU * u), 1.8)
-				lp1 += (white - lp1) * (0.04 + 0.08 * swell)
+				lp1 += (white - lp1) * (0.07 + 0.14 * swell)
 				val = lp1 * 0.42 * swell
 			"forest":
 				# Soft nocturnal canopy breeze + delicate warm harmonic glow
-				lp1 += (white - lp1) * 0.035
+				lp1 += (white - lp1) * 0.065
 				var shimmer: float = sin(TAU * 528.0 * t) * 0.025 * pow(0.5 + 0.5 * sin(TAU * u * 2.0), 4.0)
 				val = lp1 * 0.28 + shimmer
 			"sakura":
 				# Gentle spring breeze + subtle pentatonic garden wind-chime overtone
-				lp1 += (white - lp1) * 0.05
+				lp1 += (white - lp1) * 0.09
 				var chime_env: float = pow(0.5 + 0.5 * sin(TAU * u), 6.0)
 				var chime: float = (sin(TAU * 587.33 * t) + 0.4 * sin(TAU * 880.0 * t)) * 0.035 * chime_env
 				val = lp1 * 0.26 + chime
 			"candy":
 				# Cozy warm bakery room hum + delicate sweet music-box air
-				lp1 += (white - lp1) * 0.03
+				lp1 += (white - lp1) * 0.055
 				var hum: float = (sin(TAU * 261.63 * t) + 0.35 * sin(TAU * 392.0 * t)) * 0.028 * (0.6 + 0.4 * sin(TAU * u))
 				val = lp1 * 0.20 + hum
 			"alps":
 				# Calm mountain breeze + subtle warm wooden hearth crackle
 				var gust: float = 0.55 + 0.45 * sin(TAU * u)
-				lp1 += (white - lp1) * 0.045
-				lp2 += (white - lp2) * 0.35
+				lp1 += (white - lp1) * 0.08
+				lp2 += (white - lp2) * 0.45
 				var crackle: float = (lp2 * 0.30) if ((rng & 1023) < 4) else 0.0
 				val = lp1 * 0.30 * gust + crackle
 			_:
-				lp1 += (white - lp1) * 0.05
+				lp1 += (white - lp1) * 0.08
 				val = lp1 * 0.28
 		# Seamless loop cross-fade edges so loop restart has zero click!
 		var loop_env: float = 1.0
@@ -312,10 +334,10 @@ func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 		var s16: int = int(round(clampf(val * loop_env, -1.0, 1.0) * 32767.0))
 		data[i * 2] = s16 & 255
 		data[i * 2 + 1] = (s16 >> 8) & 255
-	var wav: AudioStreamWAV = _wrap_wav(data)
+	var wav: AudioStreamWAV = _wrap_wav(data, AMBIENT_SAMPLE_RATE)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_begin = 0
-	wav.loop_end = n
+	wav.loop_end = loop_len - 1
 	_ambient_streams[biome_key] = wav
 	return wav
 
@@ -404,10 +426,10 @@ func _synth_dash_whoosh(dur: float, amp: float) -> AudioStreamWAV:
 	return _wrap_wav(data)
 
 
-func _wrap_wav(pcm16: PackedByteArray) -> AudioStreamWAV:
+func _wrap_wav(pcm16: PackedByteArray, rate: int = SAMPLE_RATE) -> AudioStreamWAV:
 	var wav: AudioStreamWAV = AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = SAMPLE_RATE
+	wav.mix_rate = rate
 	wav.stereo = false
 	wav.data = pcm16
 	return wav

@@ -126,8 +126,10 @@ func _test_export_preset_m5_and_tool_exclusions() -> void:
 		vc_val >= 7,
 		"export_presets.cfg maintains strictly increasing Android versionCode (>=7)"
 	)
+	var vn_rx: RegEx = RegEx.new()
+	vn_rx.compile("version/name=\"0\\.(6|7)\\.\\d+-m5\"")
 	_assert(
-		cfg_text.find("version/name=\"0.7.0-m5\"") != -1 or cfg_text.find("version/name=\"0.6.5-m5\"") != -1 or cfg_text.find("version/name=\"0.6.4-m5\"") != -1 or cfg_text.find("version/name=\"0.6.3-m5\"") != -1,
+		vn_rx.search(cfg_text) != null,
 		"export_presets.cfg sets valid M5/World Expansion versionName"
 	)
 	_assert(cfg_text.find("com.hikarilucy.cozysand") != -1, "export_presets.cfg preserves package ID com.hikarilucy.cozysand")

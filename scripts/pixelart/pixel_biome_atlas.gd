@@ -163,66 +163,78 @@ static func get_biome_wang_tilesets(biome_key: String) -> Dictionary:
 
 
 static func _remap_wang_image(src: Image, biome_key: String, role: String) -> Image:
-	if src == null:
+	if src == null or src.is_empty():
 		return null
 	var dst: Image = src.duplicate() as Image
+	if dst.is_compressed():
+		dst.decompress()
 	if dst.get_format() != Image.FORMAT_RGBA8:
 		dst.convert(Image.FORMAT_RGBA8)
 	var w: int = dst.get_width()
 	var h: int = dst.get_height()
+	var raw: PackedByteArray = dst.get_data()
+	if raw.size() < w * h * 4:
+		return dst
 	for y: int in range(h):
+		var row_off: int = y * w * 4
 		for x: int in range(w):
-			var c: Color = dst.get_pixel(x, y)
-			if c.a < 0.05:
+			var idx: int = row_off + x * 4
+			var a_b: int = raw[idx + 3]
+			if a_b < 13:
 				continue
-			var lum: float = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
-			var is_water: bool = (role == "outer" and c.b > c.r + 0.08 and c.g > c.r + 0.05)
-			var is_road: bool = (role == "road" and lum < 0.56 and absf(c.r - c.b) < 0.18)
-			var out_c: Color = c
+			var r: float = float(raw[idx]) * (1.0 / 255.0)
+			var g: float = float(raw[idx + 1]) * (1.0 / 255.0)
+			var b: float = float(raw[idx + 2]) * (1.0 / 255.0)
+			var lum: float = r * 0.299 + g * 0.587 + b * 0.114
+			var is_water: bool = (role == "outer" and b > r + 0.08 and g > r + 0.05)
+			var is_road: bool = (role == "road" and lum < 0.56 and absf(r - b) < 0.18)
+			var or_f: float = r
+			var og_f: float = g
+			var ob_f: float = b
 			match biome_key:
 				"sakura":
 					if is_water:
-						# Tranquil jade-teal koi pond with soft spring reflections
-						out_c = Color(0.18, 0.56, 0.58).lerp(Color(0.55, 0.84, 0.82), clampf((lum - 0.25) * 1.4, 0.0, 1.0))
+						var t_w: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
+						or_f = lerpf(0.18, 0.55, t_w); og_f = lerpf(0.56, 0.84, t_w); ob_f = lerpf(0.58, 0.82, t_w)
 					elif is_road:
-						# Warm Kyoto slate garden flagstone
-						out_c = Color(0.36, 0.34, 0.39).lerp(Color(0.64, 0.60, 0.64), clampf((lum - 0.18) * 1.8, 0.0, 1.0))
+						var t_r: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
+						or_f = lerpf(0.36, 0.64, t_r); og_f = lerpf(0.34, 0.60, t_r); ob_f = lerpf(0.39, 0.64, t_r)
 					else:
-						# Lush spring moss-green garden lawn with subtle cherry-petal flecks
-						var petal_hit: bool = ((x * 17 + y * 31) % 53 == 0 and lum > 0.72)
-						if petal_hit:
-							out_c = Color("#FFB8D2")
+						if (x * 17 + y * 31) % 53 == 0 and lum > 0.72:
+							or_f = 1.0; og_f = 0.722; ob_f = 0.824
 						else:
-							out_c = Color(0.46, 0.72, 0.44).lerp(Color(0.76, 0.90, 0.62), clampf((lum - 0.52) * 2.1, 0.0, 1.0))
+							var t_g: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
+							or_f = lerpf(0.46, 0.76, t_g); og_f = lerpf(0.72, 0.90, t_g); ob_f = lerpf(0.44, 0.62, t_g)
 				"candy":
 					if is_water:
-						# Strawberry-rose pastel plaza trim / sweet frosting border
-						out_c = Color(0.86, 0.46, 0.60).lerp(Color(0.99, 0.78, 0.84), clampf((lum - 0.25) * 1.4, 0.0, 1.0))
+						var t_w2: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
+						or_f = lerpf(0.86, 0.99, t_w2); og_f = lerpf(0.46, 0.78, t_w2); ob_f = lerpf(0.60, 0.84, t_w2)
 					elif is_road:
-						# Warm cocoa-wafer bakery cobblestone
-						out_c = Color(0.44, 0.30, 0.26).lerp(Color(0.74, 0.56, 0.48), clampf((lum - 0.18) * 1.8, 0.0, 1.0))
+						var t_r2: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
+						or_f = lerpf(0.44, 0.74, t_r2); og_f = lerpf(0.30, 0.56, t_r2); ob_f = lerpf(0.26, 0.48, t_r2)
 					else:
-						# Warm vanilla-biscuit cream plaza tiles with subtle pastel sugar sprinkles
 						var spr_h: int = (x * 23 + y * 41) % 79
 						if spr_h == 0 and lum > 0.74:
-							out_c = Color("#FF94B6")
+							or_f = 1.0; og_f = 0.580; ob_f = 0.714
 						elif spr_h == 37 and lum > 0.74:
-							out_c = Color("#8CE6D0")
+							or_f = 0.549; og_f = 0.902; ob_f = 0.816
 						else:
-							out_c = Color(0.93, 0.82, 0.68).lerp(Color(1.0, 0.95, 0.85), clampf((lum - 0.55) * 2.2, 0.0, 1.0))
+							var t_g2: float = clampf((lum - 0.55) * 2.2, 0.0, 1.0)
+							or_f = lerpf(0.93, 1.0, t_g2); og_f = lerpf(0.82, 0.95, t_g2); ob_f = lerpf(0.68, 0.85, t_g2)
 				"alps":
 					if is_water:
-						# Crisp glacier-blue frozen alpine stream
-						out_c = Color(0.24, 0.52, 0.78).lerp(Color(0.72, 0.91, 1.0), clampf((lum - 0.25) * 1.4, 0.0, 1.0))
+						var t_w3: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
+						or_f = lerpf(0.24, 0.72, t_w3); og_f = lerpf(0.52, 0.91, t_w3); ob_f = lerpf(0.78, 1.0, t_w3)
 					elif is_road:
-						# Heated dark alpine mountain stone road
-						out_c = Color(0.26, 0.31, 0.40).lerp(Color(0.55, 0.62, 0.72), clampf((lum - 0.18) * 1.8, 0.0, 1.0))
+						var t_r3: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
+						or_f = lerpf(0.26, 0.55, t_r3); og_f = lerpf(0.31, 0.62, t_r3); ob_f = lerpf(0.40, 0.72, t_r3)
 					else:
-						# Soft sparkling crisp alpine snowfield (light ice-blue shadow -> pure snow white)
-						out_c = Color(0.78, 0.89, 0.97).lerp(Color(0.97, 0.99, 1.0), clampf((lum - 0.52) * 2.1, 0.0, 1.0))
-			out_c.a = c.a
-			dst.set_pixel(x, y, out_c)
-	return dst
+						var t_g3: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
+						or_f = lerpf(0.78, 0.97, t_g3); og_f = lerpf(0.89, 0.99, t_g3); ob_f = lerpf(0.97, 1.0, t_g3)
+			raw[idx] = clampi(int(round(or_f * 255.0)), 0, 255)
+			raw[idx + 1] = clampi(int(round(og_f * 255.0)), 0, 255)
+			raw[idx + 2] = clampi(int(round(ob_f * 255.0)), 0, 255)
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, raw)
 
 
 # ==============================================================================
@@ -269,9 +281,11 @@ static func _build_recolored_prop(base_prop: String, variant_kind: String) -> Te
 	if base_tex == null:
 		return null
 	var src: Image = base_tex.get_image()
-	if src == null:
+	if src == null or src.is_empty():
 		return base_tex
 	var dst: Image = src.duplicate() as Image
+	if dst.is_compressed():
+		dst.decompress()
 	if dst.get_format() != Image.FORMAT_RGBA8:
 		dst.convert(Image.FORMAT_RGBA8)
 	var w: int = dst.get_width()

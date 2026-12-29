@@ -59,6 +59,10 @@ static func _load_img(res_path: String) -> Image:
 		img = Image.new()
 		if img.load(ProjectSettings.globalize_path(res_path)) != OK:
 			return null
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed():
+		img.decompress()
 	if img.get_format() != Image.FORMAT_RGBA8:
 		img.convert(Image.FORMAT_RGBA8)
 	_img_cache[res_path] = img

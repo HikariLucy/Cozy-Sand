@@ -195,10 +195,17 @@ func _test_asmr_granular_and_ambient_audio_lifecycle() -> void:
 	sfx.attach_to(host)
 
 	# Verify smooth ASMR granular voice pool & 5 destination ambient soundscapes build cleanly
+	# with strict Android-safe AudioStreamWAV loop bounds (loop_end < total_samples - 128 guard tail!)
 	for bk: String in ["beach", "forest", "sakura", "candy", "alps"]:
 		sfx.set_audio_state(SoundFX.AudioState.PLAYING)
 		sfx.set_destination_ambient(bk)
 		_assert(sfx._ambient_streams.has(bk), "Procedural ambient soundscape synthesized for '%s'" % bk)
+		var wav: AudioStreamWAV = sfx._ambient_streams[bk] as AudioStreamWAV
+		var total_samples: int = wav.data.size() / 2 if wav != null else 0
+		_assert(
+			wav != null and wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and wav.loop_begin == 0 and wav.loop_end > 0 and wav.loop_end <= total_samples - SoundFX.LOOP_GUARD_TAIL_SAMPLES,
+			"Ambient WAV '%s' has Android-safe loop_end (%d <= %d - %d) preventing C++ resampler over-read" % [bk, wav.loop_end if wav != null else -1, total_samples, SoundFX.LOOP_GUARD_TAIL_SAMPLES]
+		)
 
 	# Verify strict AudioState lifecycle blocks infinite sand & ambient audio on pause/victory/transition
 	sfx.set_audio_state(SoundFX.AudioState.VICTORY)
