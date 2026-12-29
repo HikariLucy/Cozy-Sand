@@ -255,3 +255,29 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m5-ui-debug.apk
 ```
+
+---
+
+## 14. Compilación Android en M5 Iteración Living Worlds & Travel Journey (`0.6.3-m5`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m5-living-worlds-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand` (misma firma debug; actualización directa sin pérdida de progreso sobre `0.6.2-m5` y versiones previas)
+- **Versión:** `0.6.3-m5` (`versionCode=10`)
+- **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100 % offline) • Orientación vertical (`handheld/orientation=1`) • `gl_compatibility`
+- **Exclusión de herramientas internas (`exclude_filter`):** `tests/*,tools/*,docs/*,*.md,scenes/tools/*,scripts/tools/*,scenes/playground/*,scripts/solver/*`
+- **Novedades clave:** Corrección crítica de artefactos granulares (`0` líneas horizontales en L13/L20 a `1×`/`2×2`/`3×3`), eliminación del sonido granular infinito (`SoundFX.AudioState` + `consume_extraction_events()`), ciclo completo transferencia → salida de vehículos → victoria, **Prototipo Pixel Art Cozy** conmutable en vivo en Ajustes (*Playa de las Cerezas* y *Bosque de las Luciérnagas*), **Mapa Visual Navegable del Viaje** con avatar chibi de Camila y **Ceremonia de Revelación de Postales** a gran tamaño + Álbum de Recuerdos.
+- **Tamaño:** `33,98 MB` (`35.625.818` bytes)
+- **SHA256:** `6148073562B750D6EFA9BE514F31115C328BB867B5A0086890E99B6AA19C3506`
+- **GitHub Pre-release:** https://github.com/HikariLucy/Cozy-Sand/releases/tag/v0.6.3-m5
+- **Validación física:** **Pendiente** (`adb devices -l` sin dispositivo conectado al compilar).
+
+### Comando de exportación `0.6.3-m5` (PowerShell)
+```powershell
+New-Item -ItemType Directory -Force -Path build\android | Out-Null
+& "C:\Users\FGS\Tools\godot-4.8-stable\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m5-living-worlds-debug.apk"
+```
+
+### Actualización directa por ADB conservando progreso
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m5-living-worlds-debug.apk
+```
