@@ -19,6 +19,7 @@ func _init() -> void:
 		{"name": "TestM3Refinement", "instance": TestM3Refinement.new()},
 		{"name": "TestM4Intelligence", "instance": TestM4Intelligence.new()},
 		{"name": "TestM5VisualExperience", "instance": TestM5VisualExperience.new()},
+		{"name": "TestM5GameFeelDensity", "instance": TestM5GameFeelDensity.new()},
 	]
 
 	var total_passed: int = 0
