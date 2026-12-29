@@ -263,3 +263,18 @@ static func get_postcard_for_level(level_number: int) -> Dictionary:
 		if int(pc["unlock_level"]) == level_number and bool(pc["implemented"]):
 			return pc
 	return {}
+
+
+static func get_destination_by_id(dest_id: String) -> Dictionary:
+	for d: Dictionary in get_destinations():
+		if str(d["id"]) == dest_id:
+			return d
+	return get_destinations()[0]
+
+
+static func get_implemented_postcard_count() -> int:
+	var count: int = 0
+	for pc: Dictionary in get_postcards():
+		if bool(pc.get("implemented", false)):
+			count += 1
+	return count

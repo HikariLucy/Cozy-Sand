@@ -57,6 +57,7 @@ static func get_ui_font() -> Font:
 		var fv: FontVariation = FontVariation.new()
 		fv.base_font = base
 		fv.variation_opentype = {"wght": 600}
+		fv.variation_embolden = 0.24
 		_ui_font_cache = fv
 	return _ui_font_cache
 
@@ -69,12 +70,13 @@ static func get_display_font() -> Font:
 		var fv: FontVariation = FontVariation.new()
 		fv.base_font = base
 		fv.variation_opentype = {"wght": 700}
+		fv.variation_embolden = 0.55
 		_display_font_cache = fv
 	return _display_font_cache
 
 
 static func transition_to_scene(caller: Node, scene_path: String) -> void:
-	## Cozy smooth cross-fade curtain transition between screens (falls back safely if tree unavailable).
+	## Playful tactile sand-curtain scene transition with floating Cozy Sand medallion (~300ms total).
 	if caller == null or not caller.is_inside_tree():
 		return
 	var tree: SceneTree = caller.get_tree()
@@ -84,18 +86,39 @@ static func transition_to_scene(caller: Node, scene_path: String) -> void:
 		return
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = 120
+
 	var veil: ColorRect = ColorRect.new()
-	veil.color = Color(1.0, 0.965, 0.895, 0.0)
+	veil.color = Color("#FCE8BE")
+	veil.modulate.a = 0.0
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(veil)
+
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.add_child(center)
+
+	var badge: PanelContainer = PanelContainer.new()
+	badge.add_theme_stylebox_override("panel", make_panel_style(Color("#FFF9ED"), Color("#C67D3B"), 40, 5, 16))
+	var icon_tr: TextureRect = TextureRect.new()
+	icon_tr.texture = CozyIcons.get_icon("cherry", Color("#F23B6A"), Color("#5C1828"))
+	icon_tr.custom_minimum_size = Vector2(56, 56)
+	icon_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	badge.add_child(icon_tr)
+	badge.pivot_offset = Vector2(44, 44)
+	badge.scale = Vector2(0.55, 0.55)
+	center.add_child(badge)
+
 	tree.root.add_child(layer)
 	var tw: Tween = tree.create_tween()
-	tw.tween_property(veil, "color:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(veil, "modulate:a", 1.0, 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(badge, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func() -> void:
 		tree.change_scene_to_file(scene_path)
 	)
-	tw.tween_property(veil, "color:a", 0.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.03)
+	tw.tween_property(veil, "modulate:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(badge, "scale", Vector2(1.18, 1.18), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(layer.queue_free)
 
 

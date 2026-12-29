@@ -58,8 +58,10 @@ var _bay_overlay_root: Control = null
 # Decorative cascading sand streams & sparkles
 var _stream_overlay: _SandStreamCanvas = null
 
-# Modals / Overlays
+# Modals / Overlays (Cozy Sand Craft sculpted dialogs)
 var _victory_overlay: Control = null
+var _victory_card: Control = null
+var _victory_stars: Array[TextureRect] = []
 var _victory_souvenir_rect: TextureRect = null
 var _victory_subtitle_lbl: Label = null
 var _victory_reward_banner: PanelContainer = null
@@ -67,7 +69,12 @@ var _victory_reward_lbl: Label = null
 var _victory_next_btn: Button = null
 
 var _defeat_overlay: Control = null
+var _defeat_card: Control = null
+var _pause_overlay: Control = null
+var _pause_card: Control = null
+var _pause_subtitle_lbl: Label = null
 var _settings_overlay: Control = null
+var _settings_card: Control = null
 var _music_slider: HSlider = null
 var _sfx_slider: HSlider = null
 var _vib_toggle: CheckButton = null
@@ -153,18 +160,39 @@ func is_defeat_visible() -> bool:
 	return _defeat_overlay != null and _defeat_overlay.visible
 
 
+func open_pause() -> void:
+	if _pause_overlay == null:
+		return
+	if _settings_overlay != null:
+		_settings_overlay.visible = false
+	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
+		session.paused = true
+	if _pause_subtitle_lbl != null and session != null:
+		_pause_subtitle_lbl.text = "Nivel %d • %s" % [_current_level_num, session.level_name]
+	CozyUIAnimator.pop_in_modal(_pause_overlay, _pause_card)
+
+
+func close_pause() -> void:
+	if _pause_overlay != null and _pause_overlay.visible:
+		CozyUIAnimator.pop_out_modal(_pause_overlay, _pause_card)
+	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
+		session.paused = false
+
+
 func open_settings() -> void:
 	if _settings_overlay == null:
 		return
+	if _pause_overlay != null:
+		_pause_overlay.visible = false
 	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
 		session.paused = true
 	_sync_settings_controls()
-	_settings_overlay.visible = true
+	CozyUIAnimator.pop_in_modal(_settings_overlay, _settings_card)
 
 
 func close_settings() -> void:
-	if _settings_overlay != null:
-		_settings_overlay.visible = false
+	if _settings_overlay != null and _settings_overlay.visible:
+		CozyUIAnimator.pop_out_modal(_settings_overlay, _settings_card)
 	if session != null and session.state == PuzzleSession.SessionState.PLAYING:
 		session.paused = false
 
@@ -250,27 +278,38 @@ func _build_ui() -> void:
 	main_vbox.add_theme_constant_override("separation", 5)
 	_margin.add_child(main_vbox)
 
-	# --- TOP BAR (Clean Mobile Icons, Zero Awkward Abbreviations, Safe-Area Aware) ---
+	# --- TOP BAR (Sculpted Wood & Glossy Medallion Controls, Bespoke Vector Icons) ---
 	var top_bar: HBoxContainer = HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 8)
 	main_vbox.add_child(top_bar)
 
-	var home_btn: Button = Button.new()
-	home_btn.text = "⌂"
-	home_btn.tooltip_text = "Volver al Inicio"
-	home_btn.custom_minimum_size = Vector2(56, 50)
-	home_btn.add_theme_font_size_override("font_size", 24)
-	AppConfig.style_juicy_button(home_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 15, 4)
-	home_btn.pressed.connect(_on_go_home)
-	top_bar.add_child(home_btn)
+	var pause_btn: Button = CozyCraftWidgets.create_round_icon_button("pause", Color("#1EA8D8"), 52, sfx)
+	pause_btn.tooltip_text = "Pausa"
+	pause_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_pause()
+	)
+	top_bar.add_child(pause_btn)
 
-	# Center Level Pill + Sleek Progress Bar + 5 Color-Coded Station Pips
+	# Center Carved Wood-and-Cream Level Plaque + Glossy Sand Progress Bar + 5 Bay Lanterns
 	var title_card: PanelContainer = PanelContainer.new()
 	title_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_card.add_theme_stylebox_override(
-		"panel",
-		AppConfig.make_panel_style(AppConfig.SURFACE_CARD, AppConfig.WOOD_FRAME, 16, 2, 7)
-	)
+	var hud_sb: StyleBoxFlat = StyleBoxFlat.new()
+	hud_sb.bg_color = Color("#FFF9ED")
+	hud_sb.border_color = Color("#B56F31")
+	hud_sb.border_width_left = 3
+	hud_sb.border_width_right = 3
+	hud_sb.border_width_top = 3
+	hud_sb.border_width_bottom = 6
+	hud_sb.set_corner_radius_all(20)
+	hud_sb.shadow_color = Color(0.14, 0.08, 0.02, 0.24)
+	hud_sb.shadow_size = 5
+	hud_sb.shadow_offset = Vector2(0.0, 3.0)
+	hud_sb.content_margin_left = 12
+	hud_sb.content_margin_right = 12
+	hud_sb.content_margin_top = 6
+	hud_sb.content_margin_bottom = 7
+	title_card.add_theme_stylebox_override("panel", hud_sb)
 	top_bar.add_child(title_card)
 
 	var title_vb: VBoxContainer = VBoxContainer.new()
@@ -284,18 +323,24 @@ func _build_ui() -> void:
 	_level_title_lbl = Label.new()
 	_level_title_lbl.text = "Nivel 1 • Fresa de Verano"
 	_level_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_level_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_level_title_lbl.add_theme_font_size_override("font_size", 16)
+	var df_hud: Font = AppConfig.get_display_font()
+	if df_hud != null:
+		_level_title_lbl.add_theme_font_override("font", df_hud)
 	_level_title_lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 	title_row.add_child(_level_title_lbl)
 
 	var pips_row: HBoxContainer = HBoxContainer.new()
 	pips_row.add_theme_constant_override("separation", 4)
+	pips_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(pips_row)
 	_station_pips.clear()
 	for _pi: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var pip: Panel = Panel.new()
-		pip.custom_minimum_size = Vector2(12, 12)
-		pip.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E9D7B7"), AppConfig.WOOD_FRAME, 6, 1, 0))
+		pip.custom_minimum_size = Vector2(14, 14)
+		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pip.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#E9D7B7"), Color("#A66830"), 7, 2, 0))
 		pips_row.add_child(pip)
 		_station_pips.append(pip)
 
@@ -304,60 +349,30 @@ func _build_ui() -> void:
 	_station_badge_lbl.visible = false
 	title_row.add_child(_station_badge_lbl)
 
-	_progress_bar = ProgressBar.new()
-	_progress_bar.min_value = 0.0
-	_progress_bar.max_value = 100.0
+	_progress_bar = CozyCraftWidgets.create_sand_progress_bar(SandColorPalette.get_ui_accent_color(AppConfig.COLOR_MINT), 13.0)
 	_progress_bar.value = 0.0
-	_progress_bar.show_percentage = false
-	_progress_bar.custom_minimum_size = Vector2(0, 11)
-	var pbg: StyleBoxFlat = StyleBoxFlat.new()
-	pbg.bg_color = Color("#F3DEC0")
-	pbg.set_corner_radius_all(6)
-	var pfill: StyleBoxFlat = StyleBoxFlat.new()
-	pfill.bg_color = SandColorPalette.get_ui_accent_color(AppConfig.COLOR_MINT)
-	pfill.set_corner_radius_all(6)
-	_progress_bar.add_theme_stylebox_override("background", pbg)
-	_progress_bar.add_theme_stylebox_override("fill", pfill)
 	title_vb.add_child(_progress_bar)
 
-	var restart_btn: Button = Button.new()
-	restart_btn.text = "↻"
+	var restart_btn: Button = CozyCraftWidgets.create_round_icon_button("restart", Color("#FF844B"), 52, sfx)
 	restart_btn.tooltip_text = "Reiniciar Nivel"
-	restart_btn.custom_minimum_size = Vector2(56, 50)
-	restart_btn.add_theme_font_size_override("font_size", 24)
-	AppConfig.style_juicy_button(restart_btn, AppConfig.ACCENT_PEACH, Color("#FFFFFF"), 15, 4)
 	restart_btn.pressed.connect(_on_restart_pressed)
 	top_bar.add_child(restart_btn)
 
-	var settings_btn: Button = Button.new()
-	settings_btn.text = "⚙"
+	var settings_btn: Button = CozyCraftWidgets.create_round_icon_button("settings", Color("#FFAE2B"), 52, sfx)
 	settings_btn.tooltip_text = "Ajustes"
-	settings_btn.custom_minimum_size = Vector2(56, 50)
-	settings_btn.add_theme_font_size_override("font_size", 22)
-	AppConfig.style_juicy_button(settings_btn, AppConfig.ACCENT_LEMON, AppConfig.TEXT_DARK, 15, 4)
-	settings_btn.pressed.connect(open_settings)
+	settings_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_settings()
+	)
 	top_bar.add_child(settings_btn)
 
-	# --- TOP ~36% ZONE: GENEROUS SCULPTED WOODEN SAND ARTWORK FRAME ---
+	# --- TOP ~36% ZONE: GENEROUS SCULPTED WOODEN SAND ARTWORK FRAME WITH GOLDEN STUDS ---
 	var sand_center: CenterContainer = CenterContainer.new()
 	sand_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_vbox.add_child(sand_center)
 
 	_sand_frame_panel = PanelContainer.new()
-	var frame_style: StyleBoxFlat = StyleBoxFlat.new()
-	frame_style.bg_color = Color("#BA7B3E")
-	frame_style.border_color = Color("#7A461C")
-	frame_style.set_border_width_all(5)
-	frame_style.border_width_bottom = 11
-	frame_style.set_corner_radius_all(24)
-	frame_style.shadow_color = Color(0.14, 0.08, 0.02, 0.34)
-	frame_style.shadow_size = 10
-	frame_style.shadow_offset = Vector2(0.0, 5.0)
-	frame_style.content_margin_left = 7
-	frame_style.content_margin_right = 7
-	frame_style.content_margin_top = 7
-	frame_style.content_margin_bottom = 7
-	_sand_frame_panel.add_theme_stylebox_override("panel", frame_style)
+	CozyCraftWidgets.style_sand_frame_wood(_sand_frame_panel, Color("#BA7B3E"), Color("#7A461C"))
 	sand_center.add_child(_sand_frame_panel)
 
 	var inner_tray: PanelContainer = PanelContainer.new()
@@ -435,7 +450,8 @@ func _build_ui() -> void:
 	_stream_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stream_overlay)
 
-	# Build Overlays: Victory, Defeat, Settings
+	# Build Crafted Overlays: Pause, Victory, Defeat, Settings
+	_build_pause_overlay()
 	_build_victory_overlay()
 	_build_defeat_overlay()
 	_build_settings_overlay()
@@ -1220,27 +1236,112 @@ func _update_hud_and_bays() -> void:
 				fill_sb.bg_color = SandColorPalette.get_ui_accent_color(v.color_id)
 			bar.value = float(fill_pct)
 			if col != null and col.state == SandCollector.CollectorState.WAITING_FOR_COLOR:
-				lbl.text = "⏳ %d%%" % fill_pct if fill_pct > 0 else "⏳"
+				lbl.text = "• %d%%" % fill_pct if fill_pct > 0 else "Espera"
 				lbl.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
 			else:
 				lbl.text = "%d%%" % fill_pct
 				lbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 
 
-func _build_victory_overlay() -> void:
-	_victory_overlay = _make_modal_backdrop(Color(0.06, 0.22, 0.28, 0.72))
-	var card: PanelContainer = _make_modal_card(_victory_overlay, AppConfig.ACCENT_LEMON)
-	var vb: VBoxContainer = VBoxContainer.new()
-	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 12)
-	card.add_child(vb)
+func _build_pause_overlay() -> void:
+	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
+		self, "Pausa", Color("#1EA8D8"),
+		func() -> void:
+			sfx.play("tap_ok")
+			close_pause(),
+		sfx, 540.0
+	)
+	_pause_overlay = sh["backdrop"]
+	_pause_card = sh["card"]
+	var vb: VBoxContainer = sh["body"]
 
-	var heading: Label = Label.new()
-	heading.text = "¡Nivel Completado!"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 32)
-	heading.add_theme_color_override("font_color", AppConfig.OCEAN_DEEP)
-	vb.add_child(heading)
+	_pause_subtitle_lbl = Label.new()
+	_pause_subtitle_lbl.text = "Nivel 1 • Fresa de Verano"
+	_pause_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pause_subtitle_lbl.add_theme_font_size_override("font_size", 17)
+	_pause_subtitle_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	vb.add_child(_pause_subtitle_lbl)
+
+	var cont_btn: Button = Button.new()
+	cont_btn.text = "Continuar"
+	cont_btn.icon = CozyIcons.get_icon("play", Color("#FFFFFF"), Color("#0B5C38"))
+	cont_btn.add_theme_constant_override("icon_max_width", 30)
+	cont_btn.add_theme_constant_override("h_separation", 10)
+	cont_btn.custom_minimum_size = Vector2(0, 62)
+	cont_btn.add_theme_font_size_override("font_size", 22)
+	CozyCraftWidgets.style_candy_button(cont_btn, Color("#1EC47C"), Color("#FFFFFF"), 20, 7, sfx, true)
+	cont_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		close_pause()
+	)
+	vb.add_child(cont_btn)
+
+	var rest_btn: Button = Button.new()
+	rest_btn.text = "Reiniciar Nivel"
+	rest_btn.icon = CozyIcons.get_icon("restart", Color("#FFFFFF"), Color("#8F3810"))
+	rest_btn.add_theme_constant_override("icon_max_width", 28)
+	rest_btn.add_theme_constant_override("h_separation", 10)
+	rest_btn.custom_minimum_size = Vector2(0, 56)
+	rest_btn.add_theme_font_size_override("font_size", 19)
+	CozyCraftWidgets.style_candy_button(rest_btn, Color("#FF844B"), Color("#FFFFFF"), 18, 6, sfx, true)
+	rest_btn.pressed.connect(_on_restart_pressed)
+	vb.add_child(rest_btn)
+
+	var set_btn: Button = Button.new()
+	set_btn.text = "Ajustes"
+	set_btn.icon = CozyIcons.get_icon("settings", Color("#FFFFFF"), Color("#8C5506"))
+	set_btn.add_theme_constant_override("icon_max_width", 28)
+	set_btn.add_theme_constant_override("h_separation", 10)
+	set_btn.custom_minimum_size = Vector2(0, 56)
+	set_btn.add_theme_font_size_override("font_size", 19)
+	CozyCraftWidgets.style_candy_button(set_btn, Color("#FFAE2B"), Color("#FFFFFF"), 18, 6, sfx, true)
+	set_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_settings()
+	)
+	vb.add_child(set_btn)
+
+	var home_btn: Button = Button.new()
+	home_btn.text = "Volver al Inicio"
+	home_btn.icon = CozyIcons.get_icon("home", Color("#FFFFFF"), Color("#0B5070"))
+	home_btn.add_theme_constant_override("icon_max_width", 28)
+	home_btn.add_theme_constant_override("h_separation", 10)
+	home_btn.custom_minimum_size = Vector2(0, 54)
+	home_btn.add_theme_font_size_override("font_size", 18)
+	CozyCraftWidgets.style_candy_button(home_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
+	home_btn.pressed.connect(_on_go_home)
+	vb.add_child(home_btn)
+
+
+func _build_victory_overlay() -> void:
+	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
+		self, "¡Nivel Completado!", Color("#1EC47C"),
+		Callable(), sfx, 616.0, false
+	)
+	_victory_overlay = sh["backdrop"]
+	_victory_card = sh["card"]
+	# Rotating golden celebration sunbeams + sand confetti behind the dialog card!
+	var burst_layer: Control = CozyCraftWidgets.create_victory_burst_layer()
+	_victory_overlay.add_child(burst_layer)
+	_victory_overlay.move_child(burst_layer, 0)
+
+	var vb: VBoxContainer = sh["body"]
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	# 3 Arched Golden Trophy Stars (pop in sequentially on Victory!)
+	var stars_row: HBoxContainer = HBoxContainer.new()
+	stars_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	stars_row.add_theme_constant_override("separation", 12)
+	vb.add_child(stars_row)
+	_victory_stars.clear()
+	for si: int in range(3):
+		var st_ico: TextureRect = TextureRect.new()
+		st_ico.texture = CozyIcons.get_icon("star_filled", Color("#FFD236"), Color("#9B5B08"))
+		var sz: float = 72.0 if si == 1 else 56.0
+		st_ico.custom_minimum_size = Vector2(sz, sz)
+		st_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		stars_row.add_child(st_ico)
+		_victory_stars.append(st_ico)
 
 	_victory_subtitle_lbl = Label.new()
 	_victory_subtitle_lbl.text = "Fresa de Verano • 100% arena recolectada"
@@ -1255,17 +1356,17 @@ func _build_victory_overlay() -> void:
 	art_row.add_theme_constant_override("separation", 14)
 	vb.add_child(art_row)
 
-	var cam_frame: PanelContainer = _wrap_image_card(CAMILA_VICTORY_PATH, Vector2(210, 210), AppConfig.ACCENT_ROSE)
+	var cam_frame: PanelContainer = _wrap_image_card(CAMILA_VICTORY_PATH, Vector2(204, 204), AppConfig.ACCENT_ROSE)
 	art_row.add_child(cam_frame)
 
 	var souv_frame: PanelContainer = PanelContainer.new()
-	souv_frame.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF9ED"), AppConfig.WOOD_FRAME, 16, 3, 6))
+	souv_frame.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF9ED"), AppConfig.WOOD_FRAME, 18, 3, 6))
 	var souv_vb: VBoxContainer = VBoxContainer.new()
 	souv_vb.add_theme_constant_override("separation", 4)
 	souv_frame.add_child(souv_vb)
 
 	_victory_souvenir_rect = TextureRect.new()
-	_victory_souvenir_rect.custom_minimum_size = Vector2(168, 168)
+	_victory_souvenir_rect.custom_minimum_size = Vector2(164, 164)
 	_victory_souvenir_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_victory_souvenir_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_victory_souvenir_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1295,38 +1396,36 @@ func _build_victory_overlay() -> void:
 
 	_victory_next_btn = Button.new()
 	_victory_next_btn.text = "Siguiente Nivel"
-	_victory_next_btn.custom_minimum_size = Vector2(0, 62)
-	_victory_next_btn.add_theme_font_size_override("font_size", 22)
-	AppConfig.style_juicy_button(_victory_next_btn, AppConfig.ACCENT_MINT, Color("#FFFFFF"), 18, 6)
+	_victory_next_btn.icon = CozyIcons.get_icon("play", Color("#FFFFFF"), Color("#0B5C38"))
+	_victory_next_btn.add_theme_constant_override("icon_max_width", 30)
+	_victory_next_btn.add_theme_constant_override("h_separation", 10)
+	_victory_next_btn.custom_minimum_size = Vector2(0, 68)
+	_victory_next_btn.add_theme_font_size_override("font_size", 24)
+	CozyCraftWidgets.style_candy_button(_victory_next_btn, Color("#1EC47C"), Color("#FFFFFF"), 22, 8, sfx, true)
 	_victory_next_btn.pressed.connect(_on_next_level_pressed)
 	vb.add_child(_victory_next_btn)
 
 	var menu_btn: Button = Button.new()
 	menu_btn.text = "Volver al Inicio"
-	menu_btn.custom_minimum_size = Vector2(0, 50)
-	menu_btn.add_theme_font_size_override("font_size", 17)
-	AppConfig.style_juicy_button(menu_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 16, 4)
+	menu_btn.custom_minimum_size = Vector2(0, 52)
+	menu_btn.add_theme_font_size_override("font_size", 18)
+	CozyCraftWidgets.style_candy_button(menu_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
 	menu_btn.pressed.connect(_on_go_home)
 	vb.add_child(menu_btn)
 
 
 func _build_defeat_overlay() -> void:
-	_defeat_overlay = _make_modal_backdrop(Color(0.18, 0.10, 0.08, 0.74))
-	var card: PanelContainer = _make_modal_card(_defeat_overlay, AppConfig.ACCENT_PEACH)
-	var vb: VBoxContainer = VBoxContainer.new()
+	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
+		self, "¡Estación Saturada!", Color("#EE5253"),
+		Callable(), sfx, 592.0, false
+	)
+	_defeat_overlay = sh["backdrop"]
+	_defeat_card = sh["card"]
+	var vb: VBoxContainer = sh["body"]
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 12)
-	card.add_child(vb)
-
-	var heading: Label = Label.new()
-	heading.text = "¡Estación Saturada!"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 30)
-	heading.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
-	vb.add_child(heading)
 
 	var cam_center: CenterContainer = CenterContainer.new()
-	cam_center.add_child(_wrap_image_card(CAMILA_DEFEAT_PATH, Vector2(236, 236), AppConfig.ACCENT_PEACH))
+	cam_center.add_child(_wrap_image_card(CAMILA_DEFEAT_PATH, Vector2(228, 228), AppConfig.ACCENT_PEACH))
 	vb.add_child(cam_center)
 
 	var msg: Label = Label.new()
@@ -1339,37 +1438,38 @@ func _build_defeat_overlay() -> void:
 
 	var retry_btn: Button = Button.new()
 	retry_btn.text = "Reintentar Nivel"
-	retry_btn.custom_minimum_size = Vector2(0, 62)
-	retry_btn.add_theme_font_size_override("font_size", 22)
-	AppConfig.style_juicy_button(retry_btn, AppConfig.ACCENT_ROSE, Color("#FFFFFF"), 18, 6)
+	retry_btn.icon = CozyIcons.get_icon("restart", Color("#FFFFFF"), Color("#8F1436"))
+	retry_btn.add_theme_constant_override("icon_max_width", 28)
+	retry_btn.add_theme_constant_override("h_separation", 10)
+	retry_btn.custom_minimum_size = Vector2(0, 66)
+	retry_btn.add_theme_font_size_override("font_size", 23)
+	CozyCraftWidgets.style_candy_button(retry_btn, Color("#F23B6A"), Color("#FFFFFF"), 22, 7, sfx, true)
 	retry_btn.pressed.connect(_on_restart_pressed)
 	vb.add_child(retry_btn)
 
 	var home_btn: Button = Button.new()
 	home_btn.text = "Volver al Inicio"
-	home_btn.custom_minimum_size = Vector2(0, 50)
-	home_btn.add_theme_font_size_override("font_size", 17)
-	AppConfig.style_juicy_button(home_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 16, 4)
+	home_btn.custom_minimum_size = Vector2(0, 52)
+	home_btn.add_theme_font_size_override("font_size", 18)
+	CozyCraftWidgets.style_candy_button(home_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 5, sfx, true)
 	home_btn.pressed.connect(_on_go_home)
 	vb.add_child(home_btn)
 
 
 func _build_settings_overlay() -> void:
-	_settings_overlay = _make_modal_backdrop(Color(0.08, 0.16, 0.22, 0.72))
-	var card: PanelContainer = _make_modal_card(_settings_overlay, AppConfig.OCEAN_TURQUOISE)
-	var vb: VBoxContainer = VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
-	card.add_child(vb)
-
-	var heading: Label = Label.new()
-	heading.text = "Ajustes"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 30)
-	heading.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
-	vb.add_child(heading)
+	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
+		self, "Ajustes", Color("#FFAE2B"),
+		func() -> void:
+			sfx.play("tap_ok")
+			close_settings(),
+		sfx, 608.0
+	)
+	_settings_overlay = sh["backdrop"]
+	_settings_card = sh["card"]
+	var vb: VBoxContainer = sh["body"]
 
 	var mus_lbl: Label = Label.new()
-	mus_lbl.text = "Volumen de Música (pistas originales planificadas para M6)"
+	mus_lbl.text = "Música relajante (pistas originales en M6)"
 	mus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mus_lbl.add_theme_font_size_override("font_size", 15)
 	vb.add_child(mus_lbl)
@@ -1382,7 +1482,7 @@ func _build_settings_overlay() -> void:
 	vb.add_child(_music_slider)
 
 	var sfx_lbl: Label = Label.new()
-	sfx_lbl.text = "Volumen de Efectos (SFX)"
+	sfx_lbl.text = "Efectos de sonido (SFX)"
 	sfx_lbl.add_theme_font_size_override("font_size", 16)
 	vb.add_child(sfx_lbl)
 
@@ -1395,6 +1495,8 @@ func _build_settings_overlay() -> void:
 
 	_vib_toggle = CheckButton.new()
 	_vib_toggle.text = "Vibración táctil"
+	_vib_toggle.icon = CozyIcons.get_icon("haptic", Color("#F25C7D"), Color("#5C1828"))
+	_vib_toggle.add_theme_constant_override("icon_max_width", 24)
 	_vib_toggle.add_theme_font_size_override("font_size", 17)
 	_vib_toggle.toggled.connect(_on_vibration_toggled)
 	vb.add_child(_vib_toggle)
@@ -1414,7 +1516,7 @@ func _build_settings_overlay() -> void:
 		var db: Button = Button.new()
 		db.text = str(prof["short_label"])
 		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		db.custom_minimum_size = Vector2(0, 44)
+		db.custom_minimum_size = Vector2(0, 46)
 		db.add_theme_font_size_override("font_size", 15)
 		db.pressed.connect(_on_density_selected.bind(pid))
 		dens_row.add_child(db)
@@ -1428,10 +1530,13 @@ func _build_settings_overlay() -> void:
 
 	var resume_btn: Button = Button.new()
 	resume_btn.text = "Continuar Partida"
-	resume_btn.custom_minimum_size = Vector2(0, 56)
-	resume_btn.add_theme_font_size_override("font_size", 20)
-	AppConfig.style_juicy_button(resume_btn, AppConfig.ACCENT_MINT, Color("#FFFFFF"), 16, 5)
-	resume_btn.pressed.connect(close_settings)
+	resume_btn.custom_minimum_size = Vector2(0, 58)
+	resume_btn.add_theme_font_size_override("font_size", 21)
+	CozyCraftWidgets.style_candy_button(resume_btn, Color("#1EC47C"), Color("#FFFFFF"), 18, 6, sfx, true)
+	resume_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		close_settings()
+	)
 	vb.add_child(resume_btn)
 
 	var row_btns: HBoxContainer = HBoxContainer.new()
@@ -1442,7 +1547,7 @@ func _build_settings_overlay() -> void:
 	rest_btn.text = "Reiniciar"
 	rest_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rest_btn.custom_minimum_size = Vector2(0, 50)
-	AppConfig.style_juicy_button(rest_btn, AppConfig.ACCENT_PEACH, Color("#FFFFFF"), 14, 4)
+	CozyCraftWidgets.style_candy_button(rest_btn, Color("#FF844B"), Color("#FFFFFF"), 16, 5, sfx, true)
 	rest_btn.pressed.connect(_on_restart_pressed)
 	row_btns.add_child(rest_btn)
 
@@ -1450,12 +1555,14 @@ func _build_settings_overlay() -> void:
 	home_btn.text = "Ir al Inicio"
 	home_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	home_btn.custom_minimum_size = Vector2(0, 50)
-	AppConfig.style_juicy_button(home_btn, AppConfig.OCEAN_TURQUOISE, Color("#FFFFFF"), 14, 4)
+	CozyCraftWidgets.style_candy_button(home_btn, Color("#1EA8D8"), Color("#FFFFFF"), 16, 5, sfx, true)
 	home_btn.pressed.connect(_on_go_home)
 	row_btns.add_child(home_btn)
 
 
 func _show_victory_overlay() -> void:
+	if session != null:
+		session.paused = true
 	var grants: Dictionary = save_manager.claim_level_victory(_current_level_num, LevelCatalog.LEVEL_COUNT)
 	sfx.play("victory")
 	sfx.vibrate(45)
@@ -1471,12 +1578,12 @@ func _show_victory_overlay() -> void:
 		for pc_id: Variant in new_pcs:
 			var pc_meta: Dictionary = DestinationCatalog.get_postcard_for_level(_current_level_num)
 			var pc_title: String = str(pc_meta.get("title", str(pc_id)))
-			lines.append("✉ ¡Nueva postal desbloqueada: «%s»! (Ver en Recuerdos)" % pc_title)
+			lines.append("¡Nueva postal desbloqueada: «%s»! (Ver en Diario)" % pc_title)
 		var new_badges: Array = grants.get("new_badges", [])
 		var cur_dest: Dictionary = DestinationCatalog.get_destination_for_level(_current_level_num)
 		var cur_badge_name: String = str(cur_dest.get("chapter_badge_name", "Recuerdo del Capítulo"))
 		for _b: Variant in new_badges:
-			lines.append("★ ¡Capítulo completado! Distintivo: %s" % cur_badge_name)
+			lines.append("¡Capítulo completado! Distintivo: %s" % cur_badge_name)
 		if lines.is_empty():
 			_victory_reward_banner.visible = false
 		else:
@@ -1487,17 +1594,22 @@ func _show_victory_overlay() -> void:
 		if _current_level_num < LevelCatalog.LEVEL_COUNT:
 			_victory_next_btn.text = "Siguiente: Nivel %d" % (_current_level_num + 1)
 		else:
-			_victory_next_btn.text = "¡Destino Completado! Volver al Menú"
+			_victory_next_btn.text = "¡Destino Completado! Menú"
 	if _stream_overlay != null:
 		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng)
-	_victory_overlay.visible = true
+	CozyUIAnimator.pop_in_modal(_victory_overlay, _victory_card)
+	# Sequential celebratory golden star pop-in!
+	for si: int in range(_victory_stars.size()):
+		CozyUIAnimator.bounce_pop(_victory_stars[si], 1.24, 0.14 + float(si) * 0.11)
 
 
 func _show_defeat_overlay() -> void:
+	if session != null:
+		session.paused = true
 	save_manager.record_defeat()
 	sfx.play("defeat")
 	sfx.vibrate(65)
-	_defeat_overlay.visible = true
+	CozyUIAnimator.pop_in_modal(_defeat_overlay, _defeat_card)
 
 
 func _hide_all_modals() -> void:
@@ -1505,6 +1617,8 @@ func _hide_all_modals() -> void:
 		_victory_overlay.visible = false
 	if _defeat_overlay != null:
 		_defeat_overlay.visible = false
+	if _pause_overlay != null:
+		_pause_overlay.visible = false
 	if _settings_overlay != null:
 		_settings_overlay.visible = false
 
@@ -1526,9 +1640,9 @@ func _refresh_density_buttons() -> void:
 		var b: Button = _density_buttons.get(pid, null)
 		if b != null:
 			var is_sel: bool = (pid == active_id)
-			var bg: Color = AppConfig.OCEAN_TURQUOISE if is_sel else Color("#EADCC8")
+			var bg: Color = Color("#1EA8D8") if is_sel else Color("#E9D7BC")
 			var fg: Color = Color("#FFFFFF") if is_sel else AppConfig.TEXT_DARK
-			AppConfig.style_juicy_button(b, bg, fg, 12, 4 if is_sel else 2)
+			CozyCraftWidgets.style_candy_button(b, bg, fg, 14, 5 if is_sel else 2, sfx, is_sel)
 	if _density_info_lbl != null:
 		var ap: Dictionary = GameFeelConfig.get_density_profile(active_id)
 		_density_info_lbl.text = "%s • %s" % [str(ap["grid_label"]), str(ap["description"])]
