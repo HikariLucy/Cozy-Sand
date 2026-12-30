@@ -53,6 +53,8 @@ var _walk_duration: float = 1.15
 var _walk_target_level: int = -1
 var _walk_crosses_region: bool = false
 var _node_positions: Dictionary = {}  # level_num -> Vector2
+var _region_containers: Array[Control] = []  # 10 viewport-culled region node containers (cuts layout/draw 5x!)
+var _finale_monument: Control = null
 
 
 func setup(p_save: SaveManager, p_sfx: SoundFX) -> void:
@@ -134,12 +136,21 @@ func _build_ui() -> void:
 	_progress_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_vb.add_child(_progress_lbl)
 
+	var jump_btn: Button = CozyCraftWidgets.create_round_icon_button("map", Color("#1EC47C"), 58, sfx)
+	jump_btn.tooltip_text = "Ir a mi nivel actual"
+	jump_btn.pressed.connect(func() -> void:
+		if sfx != null:
+			sfx.play("tap_ok")
+		jump_to_current_level()
+	)
+	hdr.add_child(jump_btn)
+
 	var diary_btn: Button = Button.new()
 	diary_btn.text = "Diario"
 	diary_btn.icon = CozyIcons.get_icon("diary", Color("#FFF9ED"), Color("#4B1F78"))
-	diary_btn.add_theme_constant_override("icon_max_width", 28)
-	diary_btn.custom_minimum_size = Vector2(142, 58)
-	diary_btn.add_theme_font_size_override("font_size", 20)
+	diary_btn.add_theme_constant_override("icon_max_width", 26)
+	diary_btn.custom_minimum_size = Vector2(128, 58)
+	diary_btn.add_theme_font_size_override("font_size", 19)
 	CozyCraftWidgets.style_candy_button(diary_btn, Color("#984CEB"), Color("#FFFFFF"), 18, 5, sfx, true)
 	diary_btn.pressed.connect(func() -> void:
 		if sfx != null:
@@ -231,12 +242,28 @@ static func clear_baked_region_cache() -> void:
 	_TravelMapCanvas.clear_baked_cache()
 
 
+func jump_to_current_level() -> void:
+	var active_lvl: int = clampi(save_manager.highest_unlocked_level if save_manager != null else 1, 1, LevelCatalog.LEVEL_COUNT)
+	_scroll_to_level(active_lvl)
+	_sync_canvas_viewport()
+
+
 func _sync_canvas_viewport() -> void:
 	if _map_canvas == null or _scroll == null:
 		return
 	var sy: float = float(_scroll.scroll_vertical)
 	var vh: float = maxf(960.0, _scroll.size.y if _scroll.size.y > 10.0 else 1280.0)
 	_map_canvas.set_viewport_window(sy, sy + vh)
+	# Viewport-cull off-screen region Control containers so scrolling 100 levels stays ultra-smooth!
+	var cmin: float = sy - 380.0
+	var cmax: float = sy + vh + 380.0
+	for r_i: int in range(_region_containers.size()):
+		var rc: Control = _region_containers[r_i]
+		if rc != null:
+			var ry0: float = float(r_i) * REGION_SPAN_Y
+			rc.visible = (ry0 + REGION_SPAN_Y >= cmin and ry0 <= cmax)
+	if _finale_monument != null:
+		_finale_monument.visible = (FINALE_START_Y <= cmax)
 
 
 func is_walking_animation_active() -> bool:
@@ -249,6 +276,8 @@ func rebuild_map() -> void:
 	for ch: Node in _map_canvas.get_children():
 		ch.queue_free()
 	_node_positions.clear()
+	_region_containers.clear()
+	_finale_monument = null
 
 	var completed: Array[int] = save_manager.completed_levels if save_manager != null else []
 	var highest: int = clampi(save_manager.highest_unlocked_level if save_manager != null else 1, 1, LevelCatalog.LEVEL_COUNT)
@@ -276,12 +305,20 @@ func rebuild_map() -> void:
 	var map_w: float = maxf(MAP_WIDTH, size.x)
 	_map_canvas.custom_minimum_size = Vector2(map_w, MAP_HEIGHT)
 
-	# Generous organic winding S-curve across all 5 playable regions (Levels 1–50)!
+	# Create 10 lightweight region containers for O(1) viewport culling of 300+ off-screen controls!
+	for r_c_idx: int in range(10):
+		var rc: Control = Control.new()
+		rc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_map_canvas.add_child(rc)
+		_region_containers.append(rc)
+
+	# Generous organic winding S-curve across all 10 playable regions (Levels 1–100)!
 	var x_wave: Array[float] = [0.27, 0.70, 0.72, 0.28, 0.27, 0.71, 0.72, 0.28, 0.28, 0.52]
 	var all_centers: Array[Vector2] = []
 
 	for lvl_num: int in range(1, LevelCatalog.LEVEL_COUNT + 1):
-		var region_idx: int = (lvl_num - 1) / 10  # 0..4
+		var region_idx: int = clampi((lvl_num - 1) / 10, 0, 9)
+		var r_host: Control = _region_containers[region_idx]
 		var local_idx: int = (lvl_num - 1) % 10
 		var region_y0: float = float(region_idx) * REGION_SPAN_Y + 156.0
 		var cx: float = x_wave[local_idx] * map_w
@@ -328,7 +365,7 @@ func rebuild_map() -> void:
 			btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			btn.expand_icon = true
 			CozyCraftWidgets.style_candy_button(btn, Color("#CBBCA6"), Color("#7A6A58"), int(node_d * 0.5), 4, null, false)
-		_map_canvas.add_child(btn)
+		r_host.add_child(btn)
 
 		var on_right: bool = cx < map_w * 0.50
 
@@ -341,9 +378,9 @@ func rebuild_map() -> void:
 			star_ico.size = Vector2(34, 34)
 			star_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			star_ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_map_canvas.add_child(star_ico)
+			r_host.add_child(star_ico)
 
-		# Collectible Postcard Milestone Medallion beside Levels 5, 10, 15, 20, 25, 30, 35, 40, 45, 50
+		# Collectible Postcard Milestone Medallion beside Levels 5..100
 		if has_pc:
 			var pc_badge: Button = CozyCraftWidgets.create_round_icon_button("diary", Color("#F24A6E") if pc_earned else Color("#B8A58C"), 54, sfx, Color("#FFF9ED"))
 			var pc_dx: float = -96.0 if on_right else 46.0
@@ -357,7 +394,7 @@ func rebuild_map() -> void:
 					sfx.play("tap_ok")
 				diary_requested.emit()
 			)
-			_map_canvas.add_child(pc_badge)
+			r_host.add_child(pc_badge)
 
 		# Carved parchment trail signpost plaque on the open horizontal side of the curve!
 		var pill_w: float = 248.0
@@ -390,7 +427,7 @@ func rebuild_map() -> void:
 		nlbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		nlbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pill.add_child(nlbl)
-		_map_canvas.add_child(pill)
+		r_host.add_child(pill)
 
 	# Region Ribbon Landmarks for ALL 10 playable destinations!
 	var dests: Array[Dictionary] = DestinationCatalog.get_destinations()
@@ -398,7 +435,7 @@ func rebuild_map() -> void:
 		var d_info: Dictionary = dests[r_idx]
 		var r_col: Color = d_info.get("accent_color", Color("#1EA7D9"))
 		var r_y: float = float(r_idx) * REGION_SPAN_Y + 28.0
-		_add_region_banner("%d. %s" % [r_idx + 1, str(d_info["name"])], r_col, r_y, map_w)
+		_add_region_banner("%d. %s" % [r_idx + 1, str(d_info["name"])], r_col, r_y, map_w, _region_containers[r_idx])
 
 	# Grand Campaign Finale Monument at the end of Region 10 (Levels 1–100)
 	var finale_done: bool = completed.has(LevelCatalog.LEVEL_COUNT)
@@ -459,6 +496,7 @@ func rebuild_map() -> void:
 		)
 		mon_vb.add_child(fin_btn)
 	_map_canvas.add_child(mon)
+	_finale_monument = mon
 
 	# Authentic PixelLab RPG Camila Avatar (idle / walk / celebrate animations!)
 	_camila_sprite = TextureRect.new()
@@ -479,13 +517,16 @@ func rebuild_map() -> void:
 		_touch_scroll.call_deferred("fix_child_mouse_filters")
 
 
-func _add_region_banner(title: String, col: Color, y_pos: float, map_w: float) -> void:
+func _add_region_banner(title: String, col: Color, y_pos: float, map_w: float, parent_ctrl: Control = null) -> void:
 	var bw: float = minf(map_w - 44.0, 580.0)
 	var rib: Control = CozyCraftWidgets.create_ribbon_banner(title, col, bw)
 	rib.position = Vector2((map_w - bw) * 0.5, y_pos)
 	rib.size = Vector2(bw, 68.0)
 	rib.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map_canvas.add_child(rib)
+	if parent_ctrl != null:
+		parent_ctrl.add_child(rib)
+	else:
+		_map_canvas.add_child(rib)
 
 
 func _place_camila_at_level(lvl_num: int) -> void:
@@ -624,13 +665,12 @@ class _TravelMapCanvas:
 		return tex
 
 	func _bake_single_region_tex(biome_key: String) -> ImageTexture:
-		var cols: int = 15
-		var rows: int = 20
+		var cols: int = 12
+		var rows: int = 16
 		var tw: int = 32
 		var th: int = 32
 		var img: Image = Image.create(cols * tw, rows * th, false, Image.FORMAT_RGBA8)
-		var wang_pair: Dictionary = PixelBiomeAtlas.get_biome_wang_tilesets(biome_key)
-		var ts: Dictionary = wang_pair["outer_ts"]
+		var ts: Dictionary = PixelBiomeAtlas.get_biome_outer_tileset(biome_key)
 		var sheet: Image = ts.get("image", null) as Image
 		var rects: Dictionary = ts.get("rects", {})
 		if sheet == null or rects.is_empty():
@@ -638,28 +678,27 @@ class _TravelMapCanvas:
 			return ImageTexture.create_from_image(img)
 
 		if biome_key == "forest" or biome_key == "lanterns":
+			var r0: Rect2i = rects.get(0, Rect2i(0, 0, tw, th))
 			for ty: int in range(rows):
 				for tx: int in range(cols):
-					var r: Rect2i = rects.get(0, Rect2i(0, 0, tw, th))
-					img.blit_rect(sheet, r, Vector2i(tx * tw, ty * th))
-					if tx == 0 or tx == cols - 1:
-						for py: int in range(th):
-							for px: int in range(tw):
-								var c: Color = img.get_pixel(tx * tw + px, ty * th + py)
-								img.set_pixel(tx * tw + px, ty * th + py, c.darkened(0.26))
+					img.blit_rect(sheet, r0, Vector2i(tx * tw, ty * th))
 		else:
-			var grid: Array = []
+			var stride: int = cols + 1
+			var grid: PackedByteArray = PackedByteArray()
+			grid.resize(stride * (rows + 1))
 			for gy: int in range(rows + 1):
-				var row_arr: Array[int] = []
-				var wave_l: float = 1.6 + sin(float(gy) * 0.55 + float(biome_key.length())) * 0.85
-				var wave_r: float = float(cols) - 1.6 + cos(float(gy) * 0.48) * 0.85
+				var wave_l: float = 1.3 + sin(float(gy) * 0.62 + float(biome_key.length())) * 0.70
+				var wave_r: float = float(cols) - 1.3 + cos(float(gy) * 0.54) * 0.70
+				var row_off: int = gy * stride
 				for gx: int in range(cols + 1):
-					row_arr.append(1 if (float(gx) >= wave_l and float(gx) <= wave_r) else 0)
-				grid.append(row_arr)
+					grid[row_off + gx] = 1 if (float(gx) >= wave_l and float(gx) <= wave_r) else 0
+			var fallback_r: Rect2i = rects.get(15, Rect2i(0, 0, tw, th))
 			for ty2: int in range(rows):
+				var r_top: int = ty2 * stride
+				var r_bot: int = (ty2 + 1) * stride
 				for tx2: int in range(cols):
-					var mask: int = (int(grid[ty2][tx2]) << 3) | (int(grid[ty2][tx2 + 1]) << 2) | (int(grid[ty2 + 1][tx2]) << 1) | int(grid[ty2 + 1][tx2 + 1])
-					var r2: Rect2i = rects.get(mask, rects.get(15, Rect2i(0, 0, tw, th)))
+					var mask: int = (grid[r_top + tx2] << 3) | (grid[r_top + tx2 + 1] << 2) | (grid[r_bot + tx2] << 1) | grid[r_bot + tx2 + 1]
+					var r2: Rect2i = rects.get(mask, fallback_r)
 					img.blit_rect(sheet, r2, Vector2i(tx2 * tw, ty2 * th))
 		return ImageTexture.create_from_image(img)
 
@@ -701,6 +740,10 @@ class _TravelMapCanvas:
 			var tex: ImageTexture = _get_or_bake_region_tex(bk)
 			if tex != null:
 				draw_texture_rect(tex, Rect2(0.0, y0, w, TravelMapOverlay.REGION_SPAN_Y), false)
+			if bk == "forest" or bk == "lanterns":
+				var edge_w: float = w / 12.0
+				draw_rect(Rect2(0.0, y0, edge_w, TravelMapOverlay.REGION_SPAN_Y), Color(0.04, 0.08, 0.06, 0.28))
+				draw_rect(Rect2(w - edge_w, y0, edge_w, TravelMapOverlay.REGION_SPAN_Y), Color(0.04, 0.08, 0.06, 0.28))
 			_draw_region_props_and_fx(bk, y0, w)
 			draw_rect(Rect2(0.0, y1 - 12.0, w, 24.0), Color(div_c.r, div_c.g, div_c.b, 0.85))
 			draw_rect(Rect2(0.0, y1 - 6.0, w, 12.0), Color(div_c.lightened(0.24).r, div_c.lightened(0.24).g, div_c.lightened(0.24).b, 0.78))

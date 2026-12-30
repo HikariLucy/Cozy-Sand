@@ -45,6 +45,10 @@ var active_chunks: int = 0
 var sleeping_chunks: int = 0
 var _chunk_active: PackedByteArray = PackedByteArray()
 var _chunk_next: PackedByteArray = PackedByteArray()
+var _band_active_cxs: PackedInt32Array = PackedInt32Array()
+var _band_moved: PackedByteArray = PackedByteArray()
+var _band_left: PackedByteArray = PackedByteArray()
+var _band_right: PackedByteArray = PackedByteArray()
 var _empty_bytes: PackedByteArray = PackedByteArray()
 
 # Metrics & read-only revision tracking
@@ -133,6 +137,14 @@ func _rebuild_chunks() -> void:
 	_chunk_next = PackedByteArray()
 	_chunk_next.resize(total_chunks)
 	_chunk_next.fill(0)
+	_band_active_cxs = PackedInt32Array()
+	_band_active_cxs.resize(chunks_x)
+	_band_moved = PackedByteArray()
+	_band_moved.resize(chunks_x)
+	_band_left = PackedByteArray()
+	_band_left.resize(chunks_x)
+	_band_right = PackedByteArray()
+	_band_right.resize(chunks_x)
 	active_chunks = 0
 	sleeping_chunks = total_chunks
 
@@ -766,6 +778,13 @@ func _step_gravity_chunked() -> int:
 	cn.fill(0)
 
 	var processed_chunks: int = 0
+	var left_to_right: bool = (tick_parity == 0)
+	var x_step: int = 1 if left_to_right else -1
+	var cx_start: int = 0 if left_to_right else cx_count - 1
+	var cx_end: int = cx_count if left_to_right else -1
+	var cx_step: int = 1 if left_to_right else -1
+	var guard_pad: int = 2 if enable_micro_avalanches else 1
+	var fast_no_av: bool = not enable_micro_avalanches
 
 	for cy: int in range(cy_count - 1, -1, -1):
 		var c_row_base: int = cy * cx_count
@@ -786,50 +805,46 @@ func _step_gravity_chunked() -> int:
 		for y: int in range(y_max, y_min - 1, -1):
 			var row_offset: int = y * w
 			var below_offset: int = row_offset + w
-			var left_to_right: bool = (tick_parity == 0)
 			var y_hash: int = (y * 668265263 + tick_hash) & 0x7FFFFFFF
 
-			var cx_start: int = 0 if left_to_right else cx_count - 1
-			var cx_end: int = cx_count if left_to_right else -1
-			var cx_step: int = 1 if left_to_right else -1
 			var cx: int = cx_start
-
 			while cx != cx_end:
 				if ca[c_row_base + cx] != 0:
 					var chunk_x0: int = cx * cs
 					var chunk_x1: int = mini(w - 1, chunk_x0 + cs - 1)
-					var x: int = chunk_x0 if left_to_right else chunk_x1
-					var x_end: int = (chunk_x1 + 1) if left_to_right else (chunk_x0 - 1)
-					var x_step: int = 1 if left_to_right else -1
 					var chunk_moved: bool = false
 					var touched_left: bool = false
 					var touched_right: bool = false
-					var left_guard: int = chunk_x0 + (2 if enable_micro_avalanches else 1)
-					var right_guard: int = chunk_x1 - (2 if enable_micro_avalanches else 1)
-					var is_interior_fast: bool = (not enable_micro_avalanches) and chunk_x0 > 0 and chunk_x1 < w - 1
+					var left_guard: int = chunk_x0 + guard_pad
+					var right_guard: int = chunk_x1 - guard_pad
 
-					if is_interior_fast:
+					if fast_no_av and chunk_x0 > 0 and chunk_x1 < w - 1:
 						var idx: int = row_offset + (chunk_x0 if left_to_right else chunk_x1)
 						var idx_end: int = row_offset + ((chunk_x1 + 1) if left_to_right else (chunk_x0 - 1))
-						var below_idx: int = idx + w
 						var l_guard_idx: int = row_offset + left_guard
 						var r_guard_idx: int = row_offset + right_guard
 						while idx != idx_end:
 							var color_id: int = c[idx]
-							if color_id != 0 and color_id != 255:
-								if c[below_idx] == 0:
-									c[below_idx] = color_id
-									s[below_idx] = s[idx]
-									c[idx] = 0
-									moved += 1
-									chunk_moved = true
-									if idx <= l_guard_idx:
-										touched_left = true
-									elif idx >= r_guard_idx:
-										touched_right = true
-								elif c[idx - 1] == 0 or c[idx + 1] == 0:
-									var can_left: bool = c[idx - 1] == 0 and c[below_idx - 1] == 0
-									var can_right: bool = c[idx + 1] == 0 and c[below_idx + 1] == 0
+							if color_id == 0 or color_id == 255:
+								idx += x_step
+								continue
+							var below_idx: int = idx + w
+							if c[below_idx] == 0:
+								c[below_idx] = color_id
+								s[below_idx] = s[idx]
+								c[idx] = 0
+								moved += 1
+								chunk_moved = true
+								if idx <= l_guard_idx:
+									touched_left = true
+								elif idx >= r_guard_idx:
+									touched_right = true
+							else:
+								var l_empty: bool = c[idx - 1] == 0
+								var r_empty: bool = c[idx + 1] == 0
+								if l_empty or r_empty:
+									var can_left: bool = l_empty and c[below_idx - 1] == 0
+									var can_right: bool = r_empty and c[below_idx + 1] == 0
 									if can_left and can_right:
 										var h_val: int = ((idx - row_offset) * 374761393 + y_hash) & 0x7FFFFFFF
 										h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF
@@ -867,93 +882,95 @@ func _step_gravity_chunked() -> int:
 										if idx >= r_guard_idx:
 											touched_right = true
 							idx += x_step
-							below_idx += x_step
 					else:
+						var x: int = chunk_x0 if left_to_right else chunk_x1
+						var x_end: int = (chunk_x1 + 1) if left_to_right else (chunk_x0 - 1)
 						while x != x_end:
 							var idx: int = row_offset + x
 							var color_id: int = c[idx]
-							if color_id != CELL_EMPTY and color_id != CELL_SOLID:
-								var below_idx: int = below_offset + x
-								if c[below_idx] == CELL_EMPTY:
-									c[below_idx] = color_id
-									s[below_idx] = s[idx]
+							if color_id == CELL_EMPTY or color_id == CELL_SOLID:
+								x += x_step
+								continue
+							var below_idx: int = below_offset + x
+							if c[below_idx] == CELL_EMPTY:
+								c[below_idx] = color_id
+								s[below_idx] = s[idx]
+								c[idx] = CELL_EMPTY
+								moved += 1
+								chunk_moved = true
+								if x <= left_guard:
+									touched_left = true
+								elif x >= right_guard:
+									touched_right = true
+							else:
+								var can_left: bool = x > 0 and c[idx - 1] == CELL_EMPTY and c[below_idx - 1] == CELL_EMPTY
+								var can_right: bool = x < w - 1 and c[idx + 1] == CELL_EMPTY and c[below_idx + 1] == CELL_EMPTY
+								if can_left and can_right:
+									var h_val: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
+									h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF
+									if (h_val & 65536) != 0:
+										c[below_idx - 1] = color_id
+										s[below_idx - 1] = s[idx]
+										c[idx] = CELL_EMPTY
+									else:
+										c[below_idx + 1] = color_id
+										s[below_idx + 1] = s[idx]
+										c[idx] = CELL_EMPTY
+									moved += 1
+									chunk_moved = true
+									if x <= left_guard:
+										touched_left = true
+									if x >= right_guard:
+										touched_right = true
+								elif can_left:
+									c[below_idx - 1] = color_id
+									s[below_idx - 1] = s[idx]
 									c[idx] = CELL_EMPTY
 									moved += 1
 									chunk_moved = true
 									if x <= left_guard:
 										touched_left = true
-									elif x >= right_guard:
+									if x >= right_guard:
 										touched_right = true
-								else:
-									var can_left: bool = x > 0 and c[idx - 1] == CELL_EMPTY and c[below_idx - 1] == CELL_EMPTY
-									var can_right: bool = x < w - 1 and c[idx + 1] == CELL_EMPTY and c[below_idx + 1] == CELL_EMPTY
-									if can_left and can_right:
-										var h_val: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
-										h_val = ((h_val ^ (h_val >> 13)) * 1274126177) & 0x7FFFFFFF
-										if (h_val & 65536) != 0:
-											c[below_idx - 1] = color_id
-											s[below_idx - 1] = s[idx]
-											c[idx] = CELL_EMPTY
-										else:
-											c[below_idx + 1] = color_id
-											s[below_idx + 1] = s[idx]
-											c[idx] = CELL_EMPTY
-										moved += 1
-										chunk_moved = true
-										if x <= left_guard:
-											touched_left = true
-										if x >= right_guard:
-											touched_right = true
-									elif can_left:
-										c[below_idx - 1] = color_id
-										s[below_idx - 1] = s[idx]
-										c[idx] = CELL_EMPTY
-										moved += 1
-										chunk_moved = true
-										if x <= left_guard:
-											touched_left = true
-										if x >= right_guard:
-											touched_right = true
-									elif can_right:
-										c[below_idx + 1] = color_id
-										s[below_idx + 1] = s[idx]
-										c[idx] = CELL_EMPTY
-										moved += 1
-										chunk_moved = true
-										if x <= left_guard:
-											touched_left = true
-										if x >= right_guard:
-											touched_right = true
-									elif enable_micro_avalanches:
-										var can_av_l: bool = x > 1 and c[idx - 1] == CELL_EMPTY and c[below_idx - 2] == CELL_EMPTY
-										var can_av_r: bool = x < w - 2 and c[idx + 1] == CELL_EMPTY and c[below_idx + 2] == CELL_EMPTY
-										if can_av_l or can_av_r:
-											var av_h: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
-											av_h = ((av_h ^ (av_h >> 13)) * 1274126177) & 0x7FFFFFFF
-											if (av_h & GameFeelConfig.MICRO_AVALANCHE_PROB_MASK) == 0:
-												if can_av_l and can_av_r:
-													if (av_h & 65536) != 0:
-														c[below_idx - 2] = color_id
-														s[below_idx - 2] = s[idx]
-													else:
-														c[below_idx + 2] = color_id
-														s[below_idx + 2] = s[idx]
-												elif can_av_l:
+								elif can_right:
+									c[below_idx + 1] = color_id
+									s[below_idx + 1] = s[idx]
+									c[idx] = CELL_EMPTY
+									moved += 1
+									chunk_moved = true
+									if x <= left_guard:
+										touched_left = true
+									if x >= right_guard:
+										touched_right = true
+								elif enable_micro_avalanches:
+									var can_av_l: bool = x > 1 and c[idx - 1] == CELL_EMPTY and c[below_idx - 2] == CELL_EMPTY
+									var can_av_r: bool = x < w - 2 and c[idx + 1] == CELL_EMPTY and c[below_idx + 2] == CELL_EMPTY
+									if can_av_l or can_av_r:
+										var av_h: int = (x * 374761393 + y_hash) & 0x7FFFFFFF
+										av_h = ((av_h ^ (av_h >> 13)) * 1274126177) & 0x7FFFFFFF
+										if (av_h & GameFeelConfig.MICRO_AVALANCHE_PROB_MASK) == 0:
+											if can_av_l and can_av_r:
+												if (av_h & 65536) != 0:
 													c[below_idx - 2] = color_id
 													s[below_idx - 2] = s[idx]
 												else:
 													c[below_idx + 2] = color_id
 													s[below_idx + 2] = s[idx]
-												c[idx] = CELL_EMPTY
-												moved += 1
-												chunk_moved = true
-												if x <= left_guard:
-													touched_left = true
-												if x >= right_guard:
-													touched_right = true
+											elif can_av_l:
+												c[below_idx - 2] = color_id
+												s[below_idx - 2] = s[idx]
 											else:
-												# Potential avalanche deferred by deterministic hash: keep chunk awake for next tick!
-												cn[c_row_base + cx] = 1
+												c[below_idx + 2] = color_id
+												s[below_idx + 2] = s[idx]
+											c[idx] = CELL_EMPTY
+											moved += 1
+											chunk_moved = true
+											if x <= left_guard:
+												touched_left = true
+											if x >= right_guard:
+												touched_right = true
+										else:
+											cn[c_row_base + cx] = 1
 							x += x_step
 
 					if chunk_moved:

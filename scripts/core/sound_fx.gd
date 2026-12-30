@@ -23,7 +23,7 @@ enum AudioState {
 }
 
 const SAMPLE_RATE: int = 22050
-const AMBIENT_SAMPLE_RATE: int = 11025
+const AMBIENT_SAMPLE_RATE: int = 8000
 const LOOP_GUARD_TAIL_SAMPLES: int = 128
 const MAX_CACHED_AMBIENTS: int = 3
 
@@ -232,8 +232,9 @@ func play_sand_shimmer(intensity: float = 1.0, active_collectors: int = 1) -> vo
 	var v_key: String = variants[_sand_variant_idx % variants.size()]
 	_sand_variant_idx += 1
 
-	# Soft logarithmic gain compression prevents harsh clipping even with 5 simultaneous vehicles!
-	var compressed_gain: float = clampf(sfx_volume * (0.58 + 0.34 * sqrt(_sand_flow_smooth)), 0.001, 0.92)
+	# Soft-knee logarithmic compression prevents saturation even when all 5 bays collect simultaneously!
+	var collector_headroom: float = 1.0 / (1.0 + 0.08 * float(maxi(0, active_collectors - 1)))
+	var compressed_gain: float = clampf(sfx_volume * (0.54 + 0.34 * sqrt(_sand_flow_smooth)) * collector_headroom, 0.001, 0.88)
 	var next_sand_stream: AudioStream = _streams.get(v_key, _streams["sand_grain"])
 	if sp.stream != next_sand_stream:
 		if sp.playing:
@@ -269,9 +270,9 @@ func _build_streams() -> void:
 	_streams["tap_blocked"] = _synth_tone_chord([185.0, 148.0], 0.14, 0.48, false)
 	_streams["arrived"] = _synth_tone_chord([440.0, 554.37], 0.10, 0.30, true)
 	_streams["combo_chime"] = _synth_tone_chord([659.25, 987.77], 0.14, 0.34, true)
-	_streams["last_grain_sparkle"] = _synth_arpeggio([783.99, 1046.5, 1318.5], 0.065, 0.36)
-	_streams["vehicle_full"] = _synth_arpeggio([523.25, 659.25, 783.99, 1046.5], 0.075, 0.44)
-	_streams["victory"] = _synth_arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.10, 0.54)
+	_streams["last_grain_sparkle"] = _synth_arpeggio([783.99, 1046.5, 1318.5, 1567.98], 0.062, 0.38)
+	_streams["vehicle_full"] = _synth_arpeggio([523.25, 659.25, 783.99, 1046.5], 0.068, 0.45)
+	_streams["victory"] = _synth_arpeggio([523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5], 0.095, 0.52)
 	_streams["postcard_reveal"] = _synth_arpeggio([587.33, 739.99, 880.0, 1174.66, 1479.98], 0.11, 0.48)
 	_streams["defeat"] = _synth_arpeggio([392.0, 349.23, 311.13, 261.63], 0.13, 0.44)
 	# Smooth ASMR Hann-windowed granular sand textures (115 ms, soft band-shaped rustle!)
@@ -286,7 +287,7 @@ func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 		_ambient_lru.erase(biome_key)
 		_ambient_lru.append(biome_key)
 		return _ambient_streams[biome_key] as AudioStreamWAV
-	var dur: float = 2.6
+	var dur: float = 1.65
 	var loop_len: int = int(float(AMBIENT_SAMPLE_RATE) * dur)
 	# Allocate extra zero-padded trailing guard samples AFTER loop_end so Godot 4's C++ WAV resampler
 	# can NEVER read past the PCM buffer on Android Scudo/AAudio/OpenSLES (fixes v0.7.0-m5 loop_end==n crash!).
@@ -308,18 +309,23 @@ func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 		match biome_key:
 			"beach":
 				# Slow rhythmic ocean wave swell + soft sea breeze
-				var swell: float = 0.42 + 0.58 * pow(0.5 + 0.5 * sin(TAU * u), 1.8)
+				var sw0: float = 0.5 + 0.5 * sin(TAU * u)
+				var swell: float = 0.42 + 0.58 * (sw0 * sw0)
 				lp1 += (white - lp1) * (0.07 + 0.14 * swell)
 				val = lp1 * 0.42 * swell
 			"forest":
 				# Soft nocturnal canopy breeze + delicate warm harmonic glow
 				lp1 += (white - lp1) * 0.065
-				var shimmer: float = sin(TAU * 528.0 * t) * 0.025 * pow(0.5 + 0.5 * sin(TAU * u * 2.0), 4.0)
+				var sh0: float = 0.5 + 0.5 * sin(TAU * u * 2.0)
+				var sh2: float = sh0 * sh0
+				var shimmer: float = sin(TAU * 528.0 * t) * 0.025 * (sh2 * sh2)
 				val = lp1 * 0.28 + shimmer
 			"sakura":
 				# Gentle spring breeze + subtle pentatonic garden wind-chime overtone
 				lp1 += (white - lp1) * 0.09
-				var chime_env: float = pow(0.5 + 0.5 * sin(TAU * u), 6.0)
+				var ch0: float = 0.5 + 0.5 * sin(TAU * u)
+				var ch2: float = ch0 * ch0
+				var chime_env: float = ch2 * ch2 * ch2
 				var chime: float = (sin(TAU * 587.33 * t) + 0.4 * sin(TAU * 880.0 * t)) * 0.035 * chime_env
 				val = lp1 * 0.26 + chime
 			"candy":
@@ -338,14 +344,17 @@ func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 				# Warm summer meadow breeze rustling tall grass + sunny harmonic warmth
 				var breeze: float = 0.50 + 0.50 * sin(TAU * u)
 				lp1 += (white - lp1) * (0.06 + 0.06 * breeze)
-				var buzz: float = sin(TAU * 329.63 * t) * 0.022 * pow(0.5 + 0.5 * sin(TAU * u * 2.0), 3.0)
+				var bz0: float = 0.5 + 0.5 * sin(TAU * u * 2.0)
+				var buzz: float = sin(TAU * 329.63 * t) * 0.022 * (bz0 * bz0 * bz0)
 				val = lp1 * 0.30 * breeze + buzz
 			"oasis":
 				# Silky warm desert wind over dunes + gentle bubbling oasis spring water
 				lp1 += (white - lp1) * 0.05
 				lp2 += (white - lp2) * 0.22
 				var spring_lfo: float = 0.45 + 0.55 * sin(TAU * u * 3.0)
-				var chime_o: float = sin(TAU * 440.0 * t) * 0.020 * pow(0.5 + 0.5 * sin(TAU * u), 4.0)
+				var co0: float = 0.5 + 0.5 * sin(TAU * u)
+				var co2: float = co0 * co0
+				var chime_o: float = sin(TAU * 440.0 * t) * 0.020 * (co2 * co2)
 				val = lp1 * 0.24 + lp2 * 0.12 * spring_lfo + chime_o
 			"lanterns":
 				# Gentle cozy evening rain patter + warm twilight pentatonic glow
@@ -356,7 +365,9 @@ func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 				# Airy high-altitude breeze + dreamy ethereal harp overtones
 				var drift: float = 0.52 + 0.48 * sin(TAU * u)
 				lp1 += (white - lp1) * 0.075
-				var harp: float = (sin(TAU * 523.25 * t) + 0.4 * sin(TAU * 783.99 * t)) * 0.030 * pow(0.5 + 0.5 * sin(TAU * u * 2.0), 4.0)
+				var hp0: float = 0.5 + 0.5 * sin(TAU * u * 2.0)
+				var hp2: float = hp0 * hp0
+				var harp: float = (sin(TAU * 523.25 * t) + 0.4 * sin(TAU * 783.99 * t)) * 0.030 * (hp2 * hp2)
 				val = lp1 * 0.25 * drift + harp
 			"home":
 				# Warm golden afternoon home garden breeze + comforting hearth & cozy chord

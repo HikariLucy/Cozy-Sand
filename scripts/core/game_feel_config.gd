@@ -110,3 +110,22 @@ static func compute_dash_speed_for_distance(path_length: float) -> float:
 	var effective_dur: float = maxf(0.18, target_dur * 0.85)
 	var desired: float = path_length / effective_dur
 	return clampf(desired, DASH_MIN_SPEED, DASH_MAX_SPEED)
+
+
+static func get_recommended_density_profile() -> Dictionary:
+	## Adaptive offline device recommender (FASE F): suggests an optimal density profile
+	## based on CPU core count and GPU adapter without ever overriding player manual choice.
+	var cores: int = OS.get_processor_count()
+	var adapter: String = RenderingServer.get_video_adapter_name().to_lower()
+	var is_sw: bool = adapter.find("swiftshader") != -1 or adapter.find("llvmpipe") != -1 or adapter.find("basic render") != -1
+	if is_sw or cores <= 4:
+		return {
+			"profile": DENSITY_STANDARD,
+			"label": "Estándar (1×)",
+			"reason": "Recomendado para máxima fluidez y ahorro de batería en este dispositivo (%d núcleos)." % cores,
+		}
+	return {
+		"profile": DENSITY_HIGH,
+		"label": "Alta (2×2)",
+		"reason": "Recomendado para este dispositivo (%d núcleos): 4× más granos con rendimiento fluido." % cores,
+	}

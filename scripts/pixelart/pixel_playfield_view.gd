@@ -36,6 +36,8 @@ var _vehicle_visuals: Dictionary = {}        # vehicle_id -> {root, shadow, spri
 var _vehicle_shake: Dictionary = {}
 var _vehicle_kick: Dictionary = {}
 var _vehicle_settle: Dictionary = {}
+var _vehicle_receive: Dictionary = {}
+var _vehicle_full_glint: Dictionary = {}
 var _bay_pulse_t: float = 0.0
 
 
@@ -107,6 +109,8 @@ func bind_session(p_session: PuzzleSession, p_theme: Dictionary) -> void:
 	_vehicle_shake.clear()
 	_vehicle_kick.clear()
 	_vehicle_settle.clear()
+	_vehicle_receive.clear()
+	_vehicle_full_glint.clear()
 	_recompute_projection()
 	_bake_static_world_terrain()
 	_rebuild_biome_props()
@@ -137,6 +141,16 @@ func trigger_launch_kick(vehicle_id: String) -> void:
 func trigger_dock_settle(vehicle_id: String) -> void:
 	## Gentle cozy suspension settle animation when a vehicle docks in a bay!
 	_vehicle_settle[vehicle_id] = 0.24
+
+
+func trigger_sand_receive(vehicle_id: String) -> void:
+	## Subtle cushioned micro-bounce synchronized with incoming sand grains landing in cargo bed!
+	_vehicle_receive[vehicle_id] = 0.14
+
+
+func trigger_full_glint(vehicle_id: String) -> void:
+	## Warm golden sparkle celebration pulse right as a vehicle reaches 100% cargo!
+	_vehicle_full_glint[vehicle_id] = 0.34
 
 
 func _on_view_resized() -> void:
@@ -174,6 +188,18 @@ func step_visuals(delta: float) -> void:
 			_vehicle_settle.erase(k3)
 		else:
 			_vehicle_settle[k3] = rem3
+	for k4: String in _vehicle_receive.keys():
+		var rem4: float = float(_vehicle_receive[k4]) - delta
+		if rem4 <= 0.0:
+			_vehicle_receive.erase(k4)
+		else:
+			_vehicle_receive[k4] = rem4
+	for k5: String in _vehicle_full_glint.keys():
+		var rem5: float = float(_vehicle_full_glint[k5]) - delta
+		if rem5 <= 0.0:
+			_vehicle_full_glint.erase(k5)
+		else:
+			_vehicle_full_glint[k5] = rem5
 
 	# Subtle gentle breeze sway on trees/palms & lantern glow breath (GPU transform only, zero redraw!)
 	for pd: Dictionary in _prop_nodes:
@@ -292,8 +318,39 @@ func _bake_static_world_terrain() -> void:
 	var is_f: bool = (bk == "forest")
 	var wang_pair: Dictionary = PixelBiomeAtlas.get_biome_wang_tilesets(bk)
 
+	# Precompute (cols+1)x(rows+1) vertex masks ONCE without GDScript lambda closure allocations!
+	var vx_n: int = cols + 1
+	var vy_n: int = rows + 1
+	var step_x: float = _baked_world_rect.size.x / float(cols)
+	var step_y: float = _baked_world_rect.size.y / float(rows)
+	var bx0: float = _baked_world_rect.position.x
+	var by0: float = _baked_world_rect.position.y
+
 	if not is_f:
-		# BEACH / SAKURA / CANDY / ALPS: Layer 1 Outer Water/Pond/Trim -> Ground -> Road (Wang 16-tile!)
+		var isl_grid: PackedByteArray = PackedByteArray()
+		isl_grid.resize(vx_n * vy_n)
+		var road_grid: PackedByteArray = PackedByteArray()
+		road_grid.resize(vx_n * vy_n)
+		var isl_x0: float = island_r.position.x
+		var isl_y0: float = island_r.position.y
+		var isl_x1: float = isl_x0 + island_r.size.x
+		var isl_y1: float = isl_y0 + island_r.size.y
+		for gy: int in range(vy_n):
+			var wy: float = by0 + float(gy) * step_y
+			var wave_y: float = sin(wy * 0.72) * 0.24
+			var row_v: int = gy * vx_n
+			for gx: int in range(vx_n):
+				var wx: float = bx0 + float(gx) * step_x
+				var wave: float = wave_y + cos(wx * 0.65) * 0.18
+				if wx >= isl_x0 - wave and wx <= isl_x1 + wave and wy >= isl_y0 - wave and wy <= isl_y1 + wave:
+					isl_grid[row_v + gx] = 1
+				var on_r: int = 0
+				for rr: Rect2 in road_rects:
+					if wx >= rr.position.x and wx <= rr.position.x + rr.size.x and wy >= rr.position.y and wy <= rr.position.y + rr.size.y:
+						on_r = 1
+						break
+				road_grid[row_v + gx] = on_r
+
 		var ts_outer: Dictionary = wang_pair["outer_ts"]
 		var ts_road: Dictionary = wang_pair["road_ts"]
 		var outer_sheet: Image = ts_outer.get("image", null)
@@ -302,17 +359,11 @@ func _bake_static_world_terrain() -> void:
 		var road_tile_rects: Dictionary = ts_road.get("rects", {})
 
 		for ty: int in range(rows):
+			var r0: int = ty * vx_n
+			var r1: int = r0 + vx_n
 			for tx: int in range(cols):
-				var mask_isl: int = _sample_wang_mask(tx, ty, cols, rows, func(wp: Vector2) -> bool:
-					var wave: float = sin(wp.y * 0.72) * 0.24 + cos(wp.x * 0.65) * 0.18
-					return island_r.grow(wave).has_point(wp)
-				)
-				var mask_road: int = _sample_wang_mask(tx, ty, cols, rows, func(wp: Vector2) -> bool:
-					for rr: Rect2 in road_rects:
-						if rr.has_point(wp):
-							return true
-					return false
-				)
+				var mask_isl: int = (isl_grid[r0 + tx] << 3) | (isl_grid[r0 + tx + 1] << 2) | (isl_grid[r1 + tx] << 1) | isl_grid[r1 + tx + 1]
+				var mask_road: int = (road_grid[r0 + tx] << 3) | (road_grid[r0 + tx + 1] << 2) | (road_grid[r1 + tx] << 1) | road_grid[r1 + tx + 1]
 				var dst_pt: Vector2i = Vector2i(tx * tw, ty * th)
 				if mask_road > 0 and mask_isl == 15 and road_sheet != null and road_tile_rects.has(mask_road):
 					img.blit_rect(road_sheet, road_tile_rects[mask_road], dst_pt)
@@ -321,21 +372,34 @@ func _bake_static_world_terrain() -> void:
 				else:
 					img.fill_rect(Rect2i(dst_pt, Vector2i(tw, th)), theme_data.get("world_bg_color", Color("#24B7D6")))
 	else:
-		# BOSQUE DE LAS LUCIÉRNAGAS: Deep Nocturnal Mossy Forest Floor -> Cobblestone Woodland Path (Wang 16-tile)
+		var path_grid: PackedByteArray = PackedByteArray()
+		path_grid.resize(vx_n * vy_n)
+		var lx0: float = lot_r.position.x
+		var ly0: float = lot_r.position.y
+		var lx1: float = lx0 + lot_r.size.x
+		var ly1: float = ly0 + lot_r.size.y
+		for gy: int in range(vy_n):
+			var wy: float = by0 + float(gy) * step_y
+			var row_v: int = gy * vx_n
+			for gx: int in range(vx_n):
+				var wx: float = bx0 + float(gx) * step_x
+				if wx >= lx0 and wx <= lx1 and wy >= ly0 and wy <= ly1:
+					path_grid[row_v + gx] = 1
+					continue
+				for rr: Rect2 in road_rects:
+					if wx >= rr.position.x and wx <= rr.position.x + rr.size.x and wy >= rr.position.y and wy <= rr.position.y + rr.size.y:
+						path_grid[row_v + gx] = 1
+						break
+
 		var ts_for: Dictionary = wang_pair["outer_ts"]
 		var for_sheet: Image = ts_for.get("image", null)
 		var for_rects: Dictionary = ts_for.get("rects", {})
 
 		for ty: int in range(rows):
+			var r0: int = ty * vx_n
+			var r1: int = r0 + vx_n
 			for tx: int in range(cols):
-				var mask_path: int = _sample_wang_mask(tx, ty, cols, rows, func(wp: Vector2) -> bool:
-					if lot_r.has_point(wp):
-						return true
-					for rr: Rect2 in road_rects:
-						if rr.has_point(wp):
-							return true
-					return false
-				)
+				var mask_path: int = (path_grid[r0 + tx] << 3) | (path_grid[r0 + tx + 1] << 2) | (path_grid[r1 + tx] << 1) | path_grid[r1 + tx + 1]
 				var dst_pt: Vector2i = Vector2i(tx * tw, ty * th)
 				if for_sheet != null and for_rects.has(mask_path):
 					img.blit_rect(for_sheet, for_rects[mask_path], dst_pt)
@@ -785,6 +849,12 @@ func _sync_vehicles(_delta: float) -> void:
 			sx_anim = 1.0 + 0.09 * settle_p
 			sy_anim = 1.0 - 0.08 * settle_p
 			p_center.y += 2.2 * settle_p
+		elif _vehicle_receive.has(v.id):
+			var rx_u: float = float(_vehicle_receive[v.id]) / 0.14
+			var rx_p: float = sin(rx_u * PI)
+			sx_anim = 1.0 + 0.045 * rx_p
+			sy_anim = 1.0 - 0.040 * rx_p
+			p_center.y += 1.2 * rx_p
 		elif v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT or v.state == VehicleSpec.VehicleState.EXITING_LOT or v.state == VehicleSpec.VehicleState.DEPARTING_STATION:
 			var bob: float = sin(_t * 26.0 + float(v.tap_order)) * 1.4
 			p_center.y += bob
@@ -804,13 +874,17 @@ func _sync_vehicles(_delta: float) -> void:
 			var base_sc: float = target_px / maxf(1.0, maxf(tex_sz.x, tex_sz.y))
 			sp.scale = Vector2(base_sc * sx_anim, base_sc * sy_anim)
 
+		var blk_pulse: float = clampf(float(_vehicle_shake.get(v.id, 0.0)) / 0.28, 0.0, 1.0)
+		var glint_pulse: float = clampf(float(_vehicle_full_glint.get(v.id, 0.0)) / 0.34, 0.0, 1.0)
 		ov.update_state(
 			v.direction.normalized(),
 			v.is_parked(),
 			v.get_fill_ratio(),
 			SandColorPalette.get_sand_color(v.color_id),
 			_scale_px_per_unit,
-			v.get_dimensions()
+			v.get_dimensions(),
+			blk_pulse,
+			glint_pulse
 		)
 
 
@@ -827,15 +901,19 @@ class _VehicleDetailOverlay:
 	var _sand_col: Color = Color.WHITE
 	var _scale_px: float = 36.0
 	var _dims: Vector3 = Vector3(1.1, 0.8, 1.8)
+	var _blk_pulse: float = 0.0
+	var _glint_pulse: float = 0.0
 
-	func update_state(dir: Vector2, show_arrow: bool, fill_ratio: float, sand_col: Color, scale_px: float, dims: Vector3) -> void:
-		if _dir.distance_squared_to(dir) > 0.002 or _show_arrow != show_arrow or absf(_fill_ratio - fill_ratio) > 0.02 or absf(_scale_px - scale_px) > 0.5:
+	func update_state(dir: Vector2, show_arrow: bool, fill_ratio: float, sand_col: Color, scale_px: float, dims: Vector3, blk_pulse: float = 0.0, glint_pulse: float = 0.0) -> void:
+		if _dir.distance_squared_to(dir) > 0.002 or _show_arrow != show_arrow or absf(_fill_ratio - fill_ratio) > 0.02 or absf(_scale_px - scale_px) > 0.5 or absf(_blk_pulse - blk_pulse) > 0.04 or absf(_glint_pulse - glint_pulse) > 0.04:
 			_dir = dir
 			_show_arrow = show_arrow
 			_fill_ratio = fill_ratio
 			_sand_col = sand_col
 			_scale_px = scale_px
 			_dims = dims
+			_blk_pulse = blk_pulse
+			_glint_pulse = glint_pulse
 			queue_redraw()
 
 	func _draw() -> void:
@@ -846,18 +924,23 @@ class _VehicleDetailOverlay:
 			draw_circle(back_off + Vector2(0.0, 1.5), mr + 1.5, Color("#2E1A0E", 0.72))
 			draw_circle(back_off, mr, _sand_col)
 			draw_circle(back_off - Vector2(mr * 0.25, mr * 0.28), mr * 0.48, _sand_col.lightened(0.32))
-			# Tiny sparkle grain highlights on full cargo
 			draw_rect(Rect2(back_off.x - 2.0, back_off.y - mr * 0.45, 3.0, 3.0), Color("#FFFDF0", 0.85))
+			if _glint_pulse > 0.04:
+				var gr: float = mr + 5.0 + (1.0 - _glint_pulse) * 9.0
+				draw_arc(back_off, gr, 0.0, TAU, 18, Color("#FFE26A", _glint_pulse * 0.85), 2.5)
+				draw_rect(Rect2(back_off.x - 1.5, back_off.y - mr - 6.0, 3.0, 8.0), Color("#FFF9D4", _glint_pulse))
+				draw_rect(Rect2(back_off.x - 4.0, back_off.y - mr - 3.5, 8.0, 3.0), Color("#FFF9D4", _glint_pulse))
 
 		# 2. Compact, super-legible directional arrow badge cleanly positioned near front hood
-		# (does NOT obscure the handcrafted vehicle roof or wooden cargo bed!)
 		if _show_arrow:
 			var fwd: Vector2 = _dir
 			var right: Vector2 = Vector2(-fwd.y, fwd.x)
 			var badge_c: Vector2 = fwd * (_dims.z * _scale_px * 0.24)
 			var r_bg: float = clampf(_scale_px * 0.29, 9.5, 13.0)
+			if _blk_pulse > 0.04:
+				draw_arc(badge_c, r_bg + 3.0 + (1.0 - _blk_pulse) * 7.0, 0.0, TAU, 16, Color("#F2415E", _blk_pulse * 0.90), 2.8)
 			draw_circle(badge_c + Vector2(0.0, 1.5), r_bg + 1.5, Color(0.10, 0.05, 0.02, 0.62))
-			draw_circle(badge_c, r_bg, Color("#24140D", 0.90))
+			draw_circle(badge_c, r_bg, Color("#B8253E", 0.94) if _blk_pulse > 0.15 else Color("#24140D", 0.90))
 			draw_arc(badge_c, r_bg, 0.0, TAU, 16, Color("#FFF7E4", 0.72), 1.5)
 			var tip: Vector2 = badge_c + fwd * (r_bg * 0.72)
 			var bl: Vector2 = badge_c - fwd * (r_bg * 0.44) - right * (r_bg * 0.58)

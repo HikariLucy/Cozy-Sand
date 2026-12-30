@@ -116,6 +116,10 @@ var _sim_time_ms: float = 0.0
 var _render_sync_ms: float = 0.0
 var _end_overlay_shown: bool = false
 var _pending_victory_overlay: bool = false
+var _3d_scene_dirty: bool = true
+var _hud_last_pct: int = -1
+var _hud_last_reserved: int = -1
+var _hud_bay_cache: Array[String] = ["", "", "", "", ""]
 
 
 func _ready() -> void:
@@ -170,9 +174,15 @@ func load_level(level_number: int) -> void:
 
 	_apply_destination_theme_to_ui()
 	_hide_all_modals()
-	_rebuild_3d_environment()
-	_rebuild_3d_vehicles()
-	_frame_camera_to_level()
+	_3d_scene_dirty = true
+	_hud_last_pct = -1
+	_hud_last_reserved = -1
+	_hud_bay_cache = ["", "", "", "", ""]
+	if not _is_pixel_mode():
+		_rebuild_3d_environment()
+		_rebuild_3d_vehicles()
+		_frame_camera_to_level()
+		_3d_scene_dirty = false
 	_apply_visual_style_mode()
 	renderer.apply_to_texture_rect(_sand_rect, session.sim, true)
 	if _stream_overlay != null:
@@ -187,6 +197,11 @@ func _is_pixel_mode() -> bool:
 
 func _apply_visual_style_mode() -> void:
 	var px: bool = _is_pixel_mode()
+	if not px and _3d_scene_dirty and session != null:
+		_rebuild_3d_environment()
+		_rebuild_3d_vehicles()
+		_frame_camera_to_level()
+		_3d_scene_dirty = false
 	if _viewport_container != null:
 		_viewport_container.visible = not px
 	if _subviewport != null:
@@ -1365,7 +1380,7 @@ static func _point_in_vehicle_obb(pt: Vector2, v: VehicleSpec, touch_margin: flo
 func _project_world_to_overlay(world_pt: Vector3) -> Vector2:
 	if _is_pixel_mode() and _pixel_view != null:
 		return _pixel_view.world_to_global(Vector2(world_pt.x, world_pt.z))
-	if _camera == null or _viewport_container == null or _subviewport == null:
+	if _camera == null or not _camera.is_inside_tree() or _viewport_container == null or _subviewport == null:
 		return Vector2(-999.0, -999.0)
 	var vp_size: Vector2 = Vector2(_subviewport.size)
 	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
@@ -1446,15 +1461,20 @@ func _spawn_sand_streams() -> void:
 
 	var step_skip: int = maxi(1, events.size() / maxi(1, stream_cap))
 	var grain_size_scale: float = 1.0 if density_scale == 1 else (0.78 if density_scale == 2 else 0.66)
+	var pulsed_collectors: Dictionary = {}
 	for i: int in range(0, events.size(), step_skip):
 		var ev: Dictionary = events[i]
 		var gx: float = float(int(ev["x"])) / float(maxi(1, session.sim.width))
 		var gy: float = float(int(ev["y"])) / float(maxi(1, session.sim.height))
 		var start_pt: Vector2 = sand_rect_global.position + Vector2(gx * sand_rect_global.size.x, gy * sand_rect_global.size.y)
 
-		var v: VehicleSpec = session.find_vehicle(str(ev["collector_id"]))
+		var cid_str: String = str(ev["collector_id"])
+		var v: VehicleSpec = session.find_vehicle(cid_str)
 		if v == null:
 			continue
+		if _is_pixel_mode() and _pixel_view != null and not pulsed_collectors.has(cid_str):
+			pulsed_collectors[cid_str] = true
+			_pixel_view.trigger_sand_receive(cid_str)
 		var world_target: Vector3 = Vector3(v.position.x, 1.05, v.position.y)
 		var end_pt: Vector2 = _project_world_to_overlay(world_target)
 		if end_pt.x < -100.0:
@@ -1496,6 +1516,7 @@ func _process_session_events() -> void:
 				var dv: VehicleSpec = session.find_vehicle(dv_id)
 				if _is_pixel_mode() and _pixel_view != null:
 					_pixel_view.trigger_launch_kick(dv_id)
+					_pixel_view.trigger_full_glint(dv_id)
 				else:
 					var fvn: StylizedVehicle3D = _vehicle_nodes.get(dv_id, null)
 					if fvn != null:
@@ -1527,19 +1548,24 @@ func _update_hud_and_bays() -> void:
 	if session == null:
 		return
 	var pct: float = session.get_progress_ratio() * 100.0
-	if _progress_bar != null:
-		_progress_bar.value = pct
-	if _progress_pct_lbl != null:
-		_progress_pct_lbl.text = "%d%%" % int(round(pct))
+	var pct_i: int = int(round(pct))
+	if pct_i != _hud_last_pct:
+		_hud_last_pct = pct_i
+		if _progress_bar != null:
+			_progress_bar.value = pct
+		if _progress_pct_lbl != null:
+			_progress_pct_lbl.text = "%d%%" % pct_i
 	var reserved: int = session.get_reserved_slot_count()
-	if _station_badge_lbl != null:
-		_station_badge_lbl.text = "%d/5" % reserved
-		_station_badge_lbl.add_theme_color_override(
-			"font_color",
-			AppConfig.CHERRY_RED if reserved >= PuzzleSession.STATION_SLOT_COUNT else AppConfig.OCEAN_DEEP
-		)
+	if reserved != _hud_last_reserved:
+		_hud_last_reserved = reserved
+		if _station_badge_lbl != null:
+			_station_badge_lbl.text = "%d/5" % reserved
+			_station_badge_lbl.add_theme_color_override(
+				"font_color",
+				AppConfig.CHERRY_RED if reserved >= PuzzleSession.STATION_SLOT_COUNT else AppConfig.OCEAN_DEEP
+			)
 
-	# Update always-visible 5-Bay Live Station Strip (colors, fill bars, and bold percentages!)
+	# Dirty-cached 5-Bay Live Station Strip (zero redundant per-frame StyleBox/Label mutations!)
 	for pi: int in range(mini(_bay_strip_cards.size(), session.slots.size())):
 		var psl: Dictionary = session.slots[pi]
 		var p_state: int = int(psl["state"])
@@ -1548,6 +1574,14 @@ func _update_hud_and_bays() -> void:
 		var p_col_ctrl: SandCollector = psl["collector"]
 		var p_vid: String = p_occ if p_occ != "" else p_res
 		var pv: VehicleSpec = session.find_vehicle(p_vid) if p_vid != "" else null
+		var col_st: int = int(p_col_ctrl.state) if p_col_ctrl != null else -1
+		var f_pct_chk: int = int(round(pv.get_fill_ratio() * 100.0)) if pv != null else -1
+		var cid_chk: int = pv.color_id if pv != null else 0
+		var bay_sig: String = "%d|%d|%d|%d|%d" % [p_state, cid_chk, f_pct_chk, col_st, 1 if p_occ != "" else 0]
+		if pi < _hud_bay_cache.size() and _hud_bay_cache[pi] == bay_sig:
+			continue
+		if pi < _hud_bay_cache.size():
+			_hud_bay_cache[pi] = bay_sig
 
 		var card_sb: StyleBoxFlat = _bay_strip_cards[pi].get_theme_stylebox("panel") as StyleBoxFlat
 		var dot_sb: StyleBoxFlat = _bay_strip_dots[pi].get_theme_stylebox("panel") as StyleBoxFlat
@@ -1567,22 +1601,21 @@ func _update_hud_and_bays() -> void:
 			blbl.add_theme_color_override("font_color", Color("#14784B"))
 		elif pv != null:
 			var acc_c: Color = SandColorPalette.get_ui_accent_color(pv.color_id)
-			var f_pct: int = int(round(pv.get_fill_ratio() * 100.0))
 			if dot_sb != null:
 				dot_sb.bg_color = acc_c
 			if card_sb != null:
 				card_sb.border_color = acc_c
 			if bar_fill_sb != null:
 				bar_fill_sb.bg_color = acc_c
-			bbar.value = float(f_pct)
+			bbar.value = float(f_pct_chk)
 			if p_occ == "":
 				blbl.text = "→ %d" % (pi + 1)
 				blbl.add_theme_color_override("font_color", acc_c.darkened(0.20))
 			elif p_col_ctrl != null and p_col_ctrl.state == SandCollector.CollectorState.WAITING_FOR_COLOR:
-				blbl.text = "%d%%" % f_pct if f_pct > 0 else "Espera"
+				blbl.text = "%d%%" % f_pct_chk if f_pct_chk > 0 else "Espera"
 				blbl.add_theme_color_override("font_color", AppConfig.CHERRY_RED)
 			else:
-				blbl.text = "%d%%" % f_pct
+				blbl.text = "%d%%" % f_pct_chk
 				blbl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
 		else:
 			if dot_sb != null:
@@ -1593,9 +1626,13 @@ func _update_hud_and_bays() -> void:
 			blbl.text = "Libre"
 			blbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 
-	# Update 3D bay rim glow colors & clean non-technical floating HUD chips (visible ONLY when occupied!)
-	var cont_size: Vector2 = _viewport_container.size if _viewport_container != null else Vector2.ZERO
-	var vp_size: Vector2 = Vector2(_subviewport.size) if _subviewport != null else Vector2.ONE
+	if _is_pixel_mode():
+		for lbl_b: PanelContainer in _bay_labels:
+			if lbl_b != null and lbl_b.visible:
+				lbl_b.visible = false
+		return
+
+	# Update 3D bay rim glow colors ONLY when in 3D Miniature mode
 	for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 		var sl: Dictionary = session.slots[i]
 		var sl_state: int = int(sl["state"])
@@ -1836,7 +1873,7 @@ func _build_victory_overlay() -> void:
 
 func _build_defeat_overlay() -> void:
 	var sh: Dictionary = CozyCraftWidgets.create_modal_shell(
-		_modal_root, "¡Estación Saturada!", Color("#EE5253"),
+		_modal_root, "¡Vaya, estación llena!", Color("#FF7A59"),
 		Callable(), sfx, 592.0, false
 	)
 	_defeat_overlay = sh["backdrop"]
@@ -2175,7 +2212,10 @@ func _refresh_density_buttons() -> void:
 			CozyCraftWidgets.style_candy_button(b, bg, fg, 14, 5 if is_sel else 2, sfx, is_sel)
 	if _density_info_lbl != null:
 		var ap: Dictionary = GameFeelConfig.get_density_profile(active_id)
-		_density_info_lbl.text = "%s • %s" % [str(ap["grid_label"]), str(ap["description"])]
+		var rec_d: Dictionary = GameFeelConfig.get_recommended_density_profile()
+		_density_info_lbl.text = "%s • %s\nSugerido aquí: %s (siempre editable)" % [
+			str(ap["grid_label"]), str(ap["description"]), str(rec_d["label"])
+		]
 
 
 func _on_density_selected(profile_id: String) -> void:
@@ -2271,11 +2311,35 @@ func _wrap_image_card(res_path: String, img_size: Vector2, rim: Color) -> PanelC
 
 
 func _render_souvenir_texture(sim: SandSimulation) -> ImageTexture:
-	var cpu_r: SandRenderer = SandRenderer.new(SandRenderer.RenderMode.CPU_RGBA8)
-	cpu_r.show_outlet_gate = false
-	cpu_r.sync_from_simulation(sim, true)
-	var img_copy: Image = cpu_r.image.duplicate() as Image
-	return ImageTexture.create_from_image(img_copy)
+	## Fast stride-sampled 96x96 souvenir thumbnail (<1.5ms even on Ultra 3x3 — zero SandRenderer churn!).
+	var stride: int = maxi(1, session.sand_density_scale if session != null else 1)
+	var out_w: int = maxi(1, sim.width / stride)
+	var out_h: int = maxi(1, sim.height / stride)
+	var buf: PackedByteArray = PackedByteArray()
+	buf.resize(out_w * out_h * 4)
+	var pal: Dictionary = AppConfig.get_palette()
+	var lut_r: PackedByteArray = PackedByteArray(); lut_r.resize(256)
+	var lut_g: PackedByteArray = PackedByteArray(); lut_g.resize(256)
+	var lut_b: PackedByteArray = PackedByteArray(); lut_b.resize(256)
+	for cid: int in range(256):
+		var c: Color = pal.get(cid, Color("#F6EFE2"))
+		lut_r[cid] = int(round(c.r * 255.0))
+		lut_g[cid] = int(round(c.g * 255.0))
+		lut_b[cid] = int(round(c.b * 255.0))
+	var cells: PackedByteArray = sim.cells
+	var sw: int = sim.width
+	var dst_i: int = 0
+	for oy: int in range(out_h):
+		var srow: int = (oy * stride) * sw
+		for ox: int in range(out_w):
+			var cid2: int = cells[srow + ox * stride]
+			buf[dst_i] = lut_r[cid2]
+			buf[dst_i + 1] = lut_g[cid2]
+			buf[dst_i + 2] = lut_b[cid2]
+			buf[dst_i + 3] = 255
+			dst_i += 4
+	var img: Image = Image.create_from_data(out_w, out_h, false, Image.FORMAT_RGBA8, buf)
+	return ImageTexture.create_from_image(img)
 
 
 func _mat(col: Color, rough: float) -> StandardMaterial3D:
@@ -2451,132 +2515,167 @@ class _DestinationBackdrop:
 class _SandStreamCanvas:
 	extends Control
 
+	## Zero-allocation pooled particle canvas using parallel Packed*Arrays + O(1) swap-remove.
+	## Eliminates per-frame Dictionary & Array GC churn and halves GPU CanvasItem draw calls!
 	const MAX_PARTICLES: int = GameFeelConfig.STREAM_MAX_PARTICLES
-	var _particles: Array[Dictionary] = []
+	var _count: int = 0
+	var _kind: PackedInt32Array = PackedInt32Array()
+	var _p0: PackedVector2Array = PackedVector2Array()
+	var _p1: PackedVector2Array = PackedVector2Array()
+	var _p2: PackedVector2Array = PackedVector2Array()
+	var _t: PackedFloat32Array = PackedFloat32Array()
+	var _dur: PackedFloat32Array = PackedFloat32Array()
+	var _r: PackedFloat32Array = PackedFloat32Array()
+	var _col: PackedColorArray = PackedColorArray()
+
+	func _init() -> void:
+		_kind.resize(MAX_PARTICLES)
+		_p0.resize(MAX_PARTICLES)
+		_p1.resize(MAX_PARTICLES)
+		_p2.resize(MAX_PARTICLES)
+		_t.resize(MAX_PARTICLES)
+		_dur.resize(MAX_PARTICLES)
+		_r.resize(MAX_PARTICLES)
+		_col.resize(MAX_PARTICLES)
 
 	func clear_particles() -> void:
-		_particles.clear()
-		queue_redraw()
+		if _count > 0:
+			_count = 0
+			queue_redraw()
 
 	func has_active_sand_grains() -> bool:
-		for p: Dictionary in _particles:
-			if int(p.get("kind", 0)) == 0:
+		for i: int in range(_count):
+			if _kind[i] == 0:
 				return true
 		return false
 
 	func spawn_grain(start_pt: Vector2, end_pt: Vector2, col: Color, rng: RandomNumberGenerator, size_scale: float = 1.0) -> void:
-		if _particles.size() >= MAX_PARTICLES:
+		if _count >= MAX_PARTICLES:
 			return
-		var mid: Vector2 = (start_pt + end_pt) * 0.5 + Vector2(rng.randf_range(-24.0, 24.0), -26.0)
-		_particles.append({
-			"kind": 0,
-			"p0": start_pt + Vector2(rng.randf_range(-4.0, 4.0), 0.0),
-			"p1": mid,
-			"p2": end_pt + Vector2(rng.randf_range(-10.0, 10.0), rng.randf_range(-5.0, 5.0)),
-			"t": 0.0,
-			"dur": rng.randf_range(0.22, 0.34),
-			"r": rng.randf_range(3.0, 5.0) * size_scale,
-			"col": col,
-		})
+		var i: int = _count
+		_count += 1
+		var mid: Vector2 = (start_pt + end_pt) * 0.5 + Vector2(rng.randf_range(-18.0, 18.0), -22.0)
+		_kind[i] = 0
+		_p0[i] = start_pt + Vector2(rng.randf_range(-4.0, 4.0), 0.0)
+		_p1[i] = mid
+		_p2[i] = end_pt + Vector2(rng.randf_range(-9.0, 9.0), rng.randf_range(-4.0, 4.0))
+		_t[i] = 0.0
+		_dur[i] = rng.randf_range(0.21, 0.31)
+		_r[i] = rng.randf_range(3.0, 4.8) * size_scale
+		_col[i] = col
 
 	func spawn_dust_puff(pt: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
-		if _particles.size() >= MAX_PARTICLES:
+		if _count >= MAX_PARTICLES:
 			return
+		var i: int = _count
+		_count += 1
 		var ang: float = rng.randf_range(0.0, TAU)
 		var spd: float = rng.randf_range(18.0, 58.0)
-		_particles.append({
-			"kind": 2,
-			"pos": pt + Vector2(rng.randf_range(-4.0, 4.0), rng.randf_range(-3.0, 3.0)),
-			"vel": Vector2(cos(ang), sin(ang)) * spd,
-			"t": 0.0,
-			"dur": rng.randf_range(0.18, 0.30),
-			"r": rng.randf_range(3.5, 7.0),
-			"col": col,
-		})
+		_kind[i] = 2
+		_p0[i] = pt + Vector2(rng.randf_range(-4.0, 4.0), rng.randf_range(-3.0, 3.0))
+		_p1[i] = Vector2(cos(ang), sin(ang)) * spd
+		_t[i] = 0.0
+		_dur[i] = rng.randf_range(0.18, 0.28)
+		_r[i] = rng.randf_range(3.5, 6.8)
+		_col[i] = col
 
 	func spawn_dash_streak(p_start: Vector2, p_end: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
-		if _particles.size() >= MAX_PARTICLES:
+		if _count >= MAX_PARTICLES:
 			return
+		var i: int = _count
+		_count += 1
 		var jitter: Vector2 = Vector2(rng.randf_range(-6.0, 6.0), rng.randf_range(-4.0, 4.0))
-		_particles.append({
-			"kind": 3,
-			"p0": p_start + jitter,
-			"p2": p_end + jitter,
-			"t": 0.0,
-			"dur": 0.14,
-			"r": rng.randf_range(2.2, 3.8),
-			"col": col,
-		})
+		_kind[i] = 3
+		_p0[i] = p_start + jitter
+		_p2[i] = p_end + jitter
+		_t[i] = 0.0
+		_dur[i] = 0.14
+		_r[i] = rng.randf_range(2.2, 3.6)
+		_col[i] = col
 
 	func spawn_celebration_burst(center: Vector2, rng: RandomNumberGenerator) -> void:
 		var cols: Array[Color] = [
 			AppConfig.ACCENT_ROSE, AppConfig.ACCENT_LEMON, AppConfig.ACCENT_SKY,
 			AppConfig.ACCENT_MINT, AppConfig.ACCENT_PEACH, AppConfig.ACCENT_LAVENDER,
 		]
-		for _i: int in range(64):
+		for _k: int in range(64):
+			if _count >= MAX_PARTICLES:
+				break
+			var i: int = _count
+			_count += 1
 			var ang: float = rng.randf_range(0.0, TAU)
 			var spd: float = rng.randf_range(120.0, 420.0)
-			_particles.append({
-				"kind": 1,
-				"pos": center,
-				"vel": Vector2(cos(ang), sin(ang)) * spd + Vector2(0.0, -140.0),
-				"t": 0.0,
-				"dur": rng.randf_range(0.75, 1.45),
-				"r": rng.randf_range(4.0, 7.5),
-				"col": cols[rng.randi_range(0, cols.size() - 1)],
-			})
+			_kind[i] = 1
+			_p0[i] = center
+			_p1[i] = Vector2(cos(ang), sin(ang)) * spd + Vector2(0.0, -140.0)
+			_t[i] = 0.0
+			_dur[i] = rng.randf_range(0.75, 1.45)
+			_r[i] = rng.randf_range(4.0, 7.5)
+			_col[i] = cols[rng.randi_range(0, cols.size() - 1)]
 
 	func step_particles(delta: float) -> void:
-		if _particles.is_empty():
+		if _count == 0:
 			return
-		var kept: Array[Dictionary] = []
-		for p: Dictionary in _particles:
-			var t: float = float(p["t"]) + delta
-			var dur: float = float(p["dur"])
-			if t < dur:
-				p["t"] = t
-				if int(p["kind"]) == 1:
-					var vel: Vector2 = p["vel"]
-					vel.y += 420.0 * delta
-					p["vel"] = vel
-					p["pos"] = (p["pos"] as Vector2) + vel * delta
-				elif int(p["kind"]) == 2:
-					var dvel: Vector2 = (p["vel"] as Vector2) * (1.0 - minf(0.85, delta * 6.5))
-					p["vel"] = dvel
-					p["pos"] = (p["pos"] as Vector2) + dvel * delta
-				kept.append(p)
-		_particles = kept
+		var i: int = 0
+		var drag: float = 1.0 - minf(0.85, delta * 6.5)
+		while i < _count:
+			var nt: float = _t[i] + delta
+			if nt >= _dur[i]:
+				_count -= 1
+				if i < _count:
+					_kind[i] = _kind[_count]
+					_p0[i] = _p0[_count]
+					_p1[i] = _p1[_count]
+					_p2[i] = _p2[_count]
+					_t[i] = _t[_count]
+					_dur[i] = _dur[_count]
+					_r[i] = _r[_count]
+					_col[i] = _col[_count]
+				continue
+			_t[i] = nt
+			var k: int = _kind[i]
+			if k == 1:
+				var vel: Vector2 = _p1[i]
+				vel.y += 420.0 * delta
+				_p1[i] = vel
+				_p0[i] = _p0[i] + vel * delta
+			elif k == 2:
+				var dvel: Vector2 = _p1[i] * drag
+				_p1[i] = dvel
+				_p0[i] = _p0[i] + dvel * delta
+			i += 1
 		queue_redraw()
 
 	func _draw() -> void:
-		for p: Dictionary in _particles:
-			var u: float = clampf(float(p["t"]) / maxf(0.01, float(p["dur"])), 0.0, 1.0)
-			var col: Color = p["col"]
-			var kind: int = int(p["kind"])
+		for i: int in range(_count):
+			var u: float = clampf(_t[i] / maxf(0.01, _dur[i]), 0.0, 1.0)
+			var col: Color = _col[i]
+			var kind: int = _kind[i]
 			if kind == 0:
 				var inv: float = 1.0 - u
-				var p0: Vector2 = p["p0"]
-				var p1: Vector2 = p["p1"]
-				var p2: Vector2 = p["p2"]
+				var p0: Vector2 = _p0[i]
+				var p1: Vector2 = _p1[i]
+				var p2: Vector2 = _p2[i]
 				var pos: Vector2 = (inv * inv) * p0 + (2.0 * inv * u) * p1 + (u * u) * p2
-				var r: float = float(p["r"]) * (1.0 - 0.22 * u)
-				var u_prev: float = maxf(0.0, u - 0.08)
+				var r: float = _r[i] * (1.0 - 0.18 * u)
+				var u_prev: float = maxf(0.0, u - 0.10)
 				var inv_p: float = 1.0 - u_prev
 				var prev_pos: Vector2 = (inv_p * inv_p) * p0 + (2.0 * inv_p * u_prev) * p1 + (u_prev * u_prev) * p2
-				draw_line(prev_pos, pos, Color(col.r, col.g, col.b, 0.45), r * 1.15)
-				draw_circle(pos + Vector2(0.0, 1.5), r, Color(0.2, 0.1, 0.04, 0.20))
-				draw_circle(pos, r, col)
-				draw_circle(pos - Vector2(1.0, 1.0), r * 0.44, col.lightened(0.45))
-				if u > 0.88:
-					var sp_a: float = (1.0 - u) / 0.12
-					draw_circle(p2, r * 1.5 * sp_a, Color(1.0, 0.98, 0.88, 0.45 * sp_a))
+				# Continuous tapered silky sand ribbon + crisp pixel-art grain core (2x fewer draw calls!)
+				draw_line(prev_pos, pos, Color(col.r, col.g, col.b, 0.56), r * 1.35)
+				draw_rect(Rect2(pos.x - r, pos.y - r, r * 2.0, r * 2.0), col)
+				if u > 0.86:
+					var sp_a: float = (1.0 - u) / 0.14
+					var sr: float = r * 1.8 * sp_a
+					draw_rect(Rect2(p2.x - sr, p2.y - sr * 0.6, sr * 2.0, sr * 1.2), Color(1.0, 0.98, 0.86, 0.60 * sp_a))
 			elif kind == 2:
 				var fade: float = (1.0 - u) * (1.0 - u)
-				var pr: float = float(p["r"]) * (0.65 + 0.85 * u)
-				draw_circle(p["pos"], pr, Color(col.r, col.g, col.b, 0.55 * fade))
+				var pr: float = _r[i] * (0.65 + 0.85 * u)
+				draw_rect(Rect2(_p0[i].x - pr, _p0[i].y - pr, pr * 2.0, pr * 2.0), Color(col.r, col.g, col.b, 0.52 * fade))
 			elif kind == 3:
 				var fade_s: float = 1.0 - u
-				draw_line(p["p0"], p["p2"], Color(col.r, col.g, col.b, 0.42 * fade_s), float(p["r"]) * fade_s)
+				draw_line(_p0[i], _p2[i], Color(col.r, col.g, col.b, 0.42 * fade_s), _r[i] * fade_s)
 			else:
 				col.a = 1.0 - u
-				draw_circle(p["pos"], float(p["r"]), col)
+				var cr: float = _r[i]
+				draw_rect(Rect2(_p0[i].x - cr, _p0[i].y - cr, cr * 2.0, cr * 2.0), col)

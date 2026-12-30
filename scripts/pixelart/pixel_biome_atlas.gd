@@ -244,6 +244,27 @@ static func get_biome_frame_palette(biome_key: String) -> Dictionary:
 # 1. Palette-Harmonized Wang Tilesets for Destinations 3-5 (from PixelLab base)
 # ==============================================================================
 
+static func get_biome_outer_tileset(biome_key: String) -> Dictionary:
+	## Fast path for TravelMapOverlay: returns ONLY outer_ts without remapping road_ts!
+	var bk: String = normalize_biome_key(biome_key)
+	if bk == "beach":
+		return PixelArtSprites.get_wang_tileset("beach_ocean_sand")
+	if bk == "forest":
+		return PixelArtSprites.get_wang_tileset("forest_moss_path")
+	if _wang_variant_cache.has(bk):
+		var cached: Dictionary = _wang_variant_cache[bk] as Dictionary
+		if cached.has("outer_ts"):
+			return cached["outer_ts"] as Dictionary
+	var base_outer: Dictionary = PixelArtSprites.get_wang_tileset("beach_ocean_sand")
+	var out_img: Image = _remap_wang_image(base_outer.get("image", null) as Image, bk, "outer")
+	return {
+		"image": out_img,
+		"rects": base_outer.get("rects", {}),
+		"tile_w": int(base_outer.get("tile_w", 32)),
+		"tile_h": int(base_outer.get("tile_h", 32)),
+	}
+
+
 static func get_biome_wang_tilesets(biome_key: String) -> Dictionary:
 	## Returns {"outer_ts": Dict, "road_ts": Dict} with full 16-tile Wang rects.
 	var bk: String = normalize_biome_key(biome_key)
@@ -320,117 +341,175 @@ static func _remap_wang_image(src: Image, biome_key: String, role: String) -> Im
 			match biome_key:
 				"sakura":
 					if is_water:
+						# Jade koi pond with subtle lilypad tufts & sun ripples
 						var t_w: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
-						or_f = lerpf(0.18, 0.55, t_w); og_f = lerpf(0.56, 0.84, t_w); ob_f = lerpf(0.58, 0.82, t_w)
+						var lp: int = ((x + 3) % 16) * ((x + 3) % 16) + ((y + 5) % 16) * ((y + 5) % 16)
+						if lp < 7 and ((x / 16 + y / 16) % 3 == 0):
+							or_f = 0.28; og_f = 0.66; ob_f = 0.42
+						else:
+							or_f = lerpf(0.18, 0.55, t_w); og_f = lerpf(0.56, 0.84, t_w); ob_f = lerpf(0.58, 0.82, t_w)
 					elif is_road:
+						# Japanese stepping flagstones with crisp mortar seams
 						var t_r: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
-						or_f = lerpf(0.36, 0.64, t_r); og_f = lerpf(0.34, 0.60, t_r); ob_f = lerpf(0.39, 0.64, t_r)
+						var seam_s: float = 0.84 if ((y % 8 == 0) or ((x + (y / 8) * 5) % 10 == 0)) else 1.0
+						or_f = lerpf(0.36, 0.64, t_r) * seam_s; og_f = lerpf(0.34, 0.60, t_r) * seam_s; ob_f = lerpf(0.39, 0.64, t_r) * seam_s
 					else:
-						if (x * 17 + y * 31) % 53 == 0 and lum > 0.72:
+						if (x * 17 + y * 31) % 41 == 0 and lum > 0.68:
 							or_f = 1.0; og_f = 0.722; ob_f = 0.824
 						else:
 							var t_g: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
 							or_f = lerpf(0.46, 0.76, t_g); og_f = lerpf(0.72, 0.90, t_g); ob_f = lerpf(0.44, 0.62, t_g)
 				"candy":
 					if is_water:
+						# Strawberry-milk frosting canal with white sugar glints
 						var t_w2: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
-						or_f = lerpf(0.86, 0.99, t_w2); og_f = lerpf(0.46, 0.78, t_w2); ob_f = lerpf(0.60, 0.84, t_w2)
+						if (x * 11 + y * 29) % 47 == 0:
+							or_f = 1.0; og_f = 0.96; ob_f = 0.94
+						else:
+							or_f = lerpf(0.86, 0.99, t_w2); og_f = lerpf(0.46, 0.78, t_w2); ob_f = lerpf(0.60, 0.84, t_w2)
 					elif is_road:
+						# Wafer-cocoa patisserie cobble brick
 						var t_r2: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
-						or_f = lerpf(0.44, 0.74, t_r2); og_f = lerpf(0.30, 0.56, t_r2); ob_f = lerpf(0.26, 0.48, t_r2)
+						var waf: float = 0.88 if ((x % 6 == 0) or (y % 6 == 0)) else 1.04
+						or_f = minf(1.0, lerpf(0.44, 0.74, t_r2) * waf); og_f = minf(1.0, lerpf(0.30, 0.56, t_r2) * waf); ob_f = minf(1.0, lerpf(0.26, 0.48, t_r2) * waf)
 					else:
-						var spr_h: int = (x * 23 + y * 41) % 79
-						if spr_h == 0 and lum > 0.74:
-							or_f = 1.0; og_f = 0.580; ob_f = 0.714
-						elif spr_h == 37 and lum > 0.74:
-							or_f = 0.549; og_f = 0.902; ob_f = 0.816
+						# Soft patisserie checkerboard vanilla-cream courtyard tiles + colorful sprinkles!
+						var chk: bool = (((x >> 3) + (y >> 3)) & 1) == 0
+						var spr_h: int = (x * 23 + y * 41) % 71
+						if spr_h == 0 and lum > 0.70:
+							or_f = 1.0; og_f = 0.54; ob_f = 0.70
+						elif spr_h == 37 and lum > 0.70:
+							or_f = 0.48; og_f = 0.90; ob_f = 0.80
 						else:
 							var t_g2: float = clampf((lum - 0.55) * 2.2, 0.0, 1.0)
-							or_f = lerpf(0.93, 1.0, t_g2); og_f = lerpf(0.82, 0.95, t_g2); ob_f = lerpf(0.68, 0.85, t_g2)
+							var tint_c: float = 1.0 if chk else 0.95
+							or_f = lerpf(0.93, 1.0, t_g2) * tint_c; og_f = lerpf(0.82, 0.95, t_g2) * tint_c; ob_f = lerpf(0.68, 0.85, t_g2) * tint_c
 				"alps":
 					if is_water:
+						# Glacial creek with diagonal frost-ice facets
 						var t_w3: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
-						or_f = lerpf(0.24, 0.72, t_w3); og_f = lerpf(0.52, 0.91, t_w3); ob_f = lerpf(0.78, 1.0, t_w3)
+						var ice_gl: float = 1.12 if ((x + y) % 11 == 0) else 1.0
+						or_f = minf(1.0, lerpf(0.24, 0.72, t_w3) * ice_gl); og_f = minf(1.0, lerpf(0.52, 0.91, t_w3) * ice_gl); ob_f = minf(1.0, lerpf(0.78, 1.0, t_w3) * ice_gl)
 					elif is_road:
+						# Frosted alpine slate pavers
 						var t_r3: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
-						or_f = lerpf(0.26, 0.55, t_r3); og_f = lerpf(0.31, 0.62, t_r3); ob_f = lerpf(0.40, 0.72, t_r3)
+						var fr: float = 1.12 if ((x * 7 + y * 13) % 19 == 0) else 1.0
+						or_f = minf(1.0, lerpf(0.26, 0.55, t_r3) * fr); og_f = minf(1.0, lerpf(0.31, 0.62, t_r3) * fr); ob_f = minf(1.0, lerpf(0.40, 0.72, t_r3) * fr)
 					else:
+						# Wind-swept snow drifts with cool blue shadow troughs
 						var t_g3: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
-						or_f = lerpf(0.78, 0.97, t_g3); og_f = lerpf(0.89, 0.99, t_g3); ob_f = lerpf(0.97, 1.0, t_g3)
+						var drift: float = 0.94 if (((x + y * 2) % 16) < 3) else 1.0
+						or_f = lerpf(0.78, 0.97, t_g3) * drift; og_f = lerpf(0.89, 0.99, t_g3) * drift; ob_f = lerpf(0.97, 1.0, t_g3)
 				"sunflower":
 					if is_water:
-						# Sunlit emerald-gold clover field border with golden sunflower glints
+						# Furrowed emerald-gold clover & wild sunflower field rows!
 						var t_ws: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
-						if (x * 19 + y * 37) % 61 == 0:
-							or_f = 0.99; og_f = 0.82; ob_f = 0.18
+						var furrow: float = 0.88 if (y % 6 < 2) else 1.04
+						if (x * 19 + y * 37) % 43 == 0:
+							or_f = 1.0; og_f = 0.84; ob_f = 0.16
+						elif (x * 19 + y * 37) % 43 == 1:
+							or_f = 0.44; og_f = 0.24; ob_f = 0.08
 						else:
-							or_f = lerpf(0.32, 0.58, t_ws); og_f = lerpf(0.60, 0.80, t_ws); ob_f = lerpf(0.20, 0.34, t_ws)
+							or_f = minf(1.0, lerpf(0.30, 0.56, t_ws) * furrow); og_f = minf(1.0, lerpf(0.58, 0.80, t_ws) * furrow); ob_f = minf(1.0, lerpf(0.18, 0.34, t_ws) * furrow)
 					elif is_road:
-						# Warm golden countryside dirt lane
+						# Sun-baked rustic countryside gravel lane with warm pebble flecks
 						var t_rs: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
-						or_f = lerpf(0.56, 0.80, t_rs); og_f = lerpf(0.40, 0.64, t_rs); ob_f = lerpf(0.22, 0.40, t_rs)
+						var peb: float = 1.10 if ((x * 13 + y * 23) % 17 == 0) else 0.96
+						or_f = minf(1.0, lerpf(0.58, 0.82, t_rs) * peb); og_f = minf(1.0, lerpf(0.42, 0.66, t_rs) * peb); ob_f = minf(1.0, lerpf(0.22, 0.40, t_rs) * peb)
 					else:
-						# Warm sunlit hay-gold & meadow grass courtyard
+						# Sun-dappled golden hay-meadow courtyard with subtle grass blades
 						var t_gs: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
-						or_f = lerpf(0.72, 0.92, t_gs); og_f = lerpf(0.82, 0.94, t_gs); ob_f = lerpf(0.38, 0.56, t_gs)
+						var blade: float = 0.92 if ((x * 7 + y * 11) % 23 == 0) else 1.0
+						or_f = lerpf(0.74, 0.94, t_gs) * blade; og_f = lerpf(0.83, 0.95, t_gs); ob_f = lerpf(0.38, 0.56, t_gs) * blade
 				"oasis":
 					if is_water:
-						# Deep jewel-turquoise desert oasis lagoon
+						# Shimmering jewel-turquoise desert lagoon with horizontal ripple crests
 						var t_wo: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
-						or_f = lerpf(0.08, 0.36, t_wo); og_f = lerpf(0.56, 0.86, t_wo); ob_f = lerpf(0.66, 0.90, t_wo)
+						var rip: bool = (y % 7 == 0) and (((x + y * 3) % 13) < 4)
+						if rip:
+							or_f = 0.64; og_f = 0.96; ob_f = 0.98
+						else:
+							or_f = lerpf(0.08, 0.36, t_wo); og_f = lerpf(0.56, 0.86, t_wo); ob_f = lerpf(0.66, 0.90, t_wo)
 					elif is_road:
-						# Sun-baked desert sandstone flagstones
+						# Carved desert sandstone mosaic flagstones with warm amber joints
 						var t_ro: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
-						or_f = lerpf(0.54, 0.78, t_ro); og_f = lerpf(0.38, 0.60, t_ro); ob_f = lerpf(0.26, 0.44, t_ro)
+						var joint: float = 0.82 if ((x % 8 == 0) or (y % 8 == 0)) else 1.04
+						or_f = minf(1.0, lerpf(0.58, 0.82, t_ro) * joint); og_f = minf(1.0, lerpf(0.40, 0.62, t_ro) * joint); ob_f = minf(1.0, lerpf(0.24, 0.42, t_ro) * joint)
 					else:
-						# Rich warm apricot-gold desert dune sand
+						# Wind-rippled apricot-gold desert dune ridges!
 						var t_go: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
-						or_f = lerpf(0.89, 0.99, t_go); og_f = lerpf(0.68, 0.86, t_go); ob_f = lerpf(0.38, 0.58, t_go)
+						var dune_wave: float = 0.94 if (((y + (x >> 2)) % 8) < 2) else 1.02
+						or_f = minf(1.0, lerpf(0.89, 0.99, t_go) * dune_wave); og_f = minf(1.0, lerpf(0.68, 0.86, t_go) * dune_wave); ob_f = minf(1.0, lerpf(0.38, 0.58, t_go) * dune_wave)
 				"lanterns":
 					if is_water:
-						# Deep twilight indigo canal reflecting warm lantern sparks
+						# Deep twilight indigo canal with gentle ripples & sparse warm golden lantern sparkles
 						var t_wl: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
-						if (x * 29 + y * 43) % 73 == 0:
-							or_f = 1.0; og_f = 0.78; ob_f = 0.36
+						var star_glint: bool = ((x * 19 + y * 37) % 197 == 0)
+						if star_glint:
+							or_f = 0.96; og_f = 0.78; ob_f = 0.42
 						else:
-							or_f = lerpf(0.14, 0.30, t_wl); og_f = lerpf(0.14, 0.28, t_wl); ob_f = lerpf(0.34, 0.56, t_wl)
+							var rip_l: float = 0.90 if (((y + (x >> 2)) % 8) == 0) else 1.04
+							or_f = minf(1.0, lerpf(0.11, 0.23, t_wl) * rip_l); og_f = minf(1.0, lerpf(0.11, 0.22, t_wl) * rip_l); ob_f = minf(1.0, lerpf(0.28, 0.48, t_wl) * rip_l)
 					elif is_road:
-						# Rain-kissed plum-slate tram cobblestones
+						# Rain-kissed staggered plum-slate tram cobblestones with subtle lantern specular
 						var t_rl: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
-						or_f = lerpf(0.24, 0.48, t_rl); og_f = lerpf(0.21, 0.42, t_rl); ob_f = lerpf(0.33, 0.56, t_rl)
+						var cob: float = 0.80 if ((y % 6 == 0) or ((x + (y / 6) * 4) % 8 == 0)) else 1.05
+						or_f = minf(1.0, lerpf(0.24, 0.48, t_rl) * cob); og_f = minf(1.0, lerpf(0.21, 0.42, t_rl) * cob); ob_f = minf(1.0, lerpf(0.34, 0.58, t_rl) * cob)
 					else:
-						# Warm lantern-lit hillside stone terrace
+						# Warm lantern-lit twilight hillside stone courtyard with subtle flagstone grid
 						var t_gl: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
-						or_f = lerpf(0.40, 0.62, t_gl); og_f = lerpf(0.32, 0.52, t_gl); ob_f = lerpf(0.50, 0.66, t_gl)
+						var fg: float = 0.92 if ((x % 10 == 0) or (y % 10 == 0)) else 1.0
+						or_f = lerpf(0.42, 0.64, t_gl) * fg; og_f = lerpf(0.33, 0.53, t_gl) * fg; ob_f = lerpf(0.50, 0.68, t_gl) * fg
 				"clouds":
 					if is_water:
-						# Radiant sky-blue cloud sea surrounding the floating island
+						# Luminous azure sky-sea with drifting pearl wisp streaks
 						var t_wc: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
-						or_f = lerpf(0.34, 0.78, t_wc); og_f = lerpf(0.72, 0.94, t_wc); ob_f = lerpf(0.95, 1.0, t_wc)
+						var wisp: bool = ((y % 12) == 3) and (((x + y * 2) % 18) < 6)
+						if wisp:
+							or_f = 0.88; og_f = 0.97; ob_f = 1.0
+						else:
+							or_f = lerpf(0.32, 0.76, t_wc); og_f = lerpf(0.70, 0.93, t_wc); ob_f = lerpf(0.95, 1.0, t_wc)
 					elif is_road:
-						# Crisp ivory-silver sky-harbor timber boardwalk
+						# Ivory-silver sky-harbor boardwalk planks with tiny gold star rivets
 						var t_rc: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
-						or_f = lerpf(0.54, 0.80, t_rc); og_f = lerpf(0.58, 0.84, t_rc); ob_f = lerpf(0.66, 0.90, t_rc)
+						if (x % 16 == 8) and (y % 16 == 8):
+							or_f = 1.0; og_f = 0.86; ob_f = 0.44
+						else:
+							var plk: float = 0.90 if (y % 5 == 0) else 1.02
+							or_f = minf(1.0, lerpf(0.56, 0.82, t_rc) * plk); og_f = minf(1.0, lerpf(0.60, 0.86, t_rc) * plk); ob_f = minf(1.0, lerpf(0.68, 0.92, t_rc) * plk)
 					else:
-						# Fluffy sunlit cloud-deck white & pastel pearl terrace
+						# Fluffy sunlit cloud-deck pearl terrace with gentle scalloped lavender-blue hollows
 						var t_gc: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
-						or_f = lerpf(0.86, 1.0, t_gc); og_f = lerpf(0.94, 1.0, t_gc); ob_f = lerpf(0.98, 1.0, t_gc)
+						var puff: bool = (((x % 12) - 6) * ((x % 12) - 6) + ((y % 12) - 6) * ((y % 12) - 6)) > 26
+						if puff:
+							or_f = lerpf(0.80, 0.94, t_gc); og_f = lerpf(0.89, 0.97, t_gc); ob_f = lerpf(0.96, 1.0, t_gc)
+						else:
+							or_f = lerpf(0.90, 1.0, t_gc); og_f = lerpf(0.96, 1.0, t_gc); ob_f = 1.0
 				"home":
 					if is_water:
-						# Cozy cottage hedge & blooming flowerbed border
+						# Cozy cottage hedge & blooming cherry/daisy garden border
 						var t_wh: float = clampf((lum - 0.25) * 1.4, 0.0, 1.0)
-						if (x * 17 + y * 23) % 59 == 0:
-							or_f = 0.94; og_f = 0.34; ob_f = 0.44
+						var fl: int = (x * 17 + y * 23) % 47
+						if fl == 0:
+							or_f = 0.96; og_f = 0.30; ob_f = 0.44
+						elif fl == 21:
+							or_f = 1.0; og_f = 0.90; ob_f = 0.48
 						else:
-							or_f = lerpf(0.24, 0.46, t_wh); og_f = lerpf(0.54, 0.76, t_wh); ob_f = lerpf(0.28, 0.46, t_wh)
+							var leaf: float = 0.90 if (((x + y) % 5) == 0) else 1.02
+							or_f = minf(1.0, lerpf(0.24, 0.46, t_wh) * leaf); og_f = minf(1.0, lerpf(0.54, 0.76, t_wh) * leaf); ob_f = minf(1.0, lerpf(0.28, 0.46, t_wh) * leaf)
 					elif is_road:
-						# Warm terracotta garden brick driveway
+						# Warm herringbone terracotta garden brick driveway!
 						var t_rh: float = clampf((lum - 0.18) * 1.8, 0.0, 1.0)
-						or_f = lerpf(0.56, 0.80, t_rh); og_f = lerpf(0.36, 0.58, t_rh); ob_f = lerpf(0.30, 0.48, t_rh)
+						var brk: float = 0.84 if ((y % 6 == 0) or ((x + (y / 6) * 4) % 8 == 0)) else 1.04
+						or_f = minf(1.0, lerpf(0.58, 0.82, t_rh) * brk); og_f = minf(1.0, lerpf(0.36, 0.58, t_rh) * brk); ob_f = minf(1.0, lerpf(0.28, 0.48, t_rh) * brk)
 					else:
-						# Sunlit warm honey-stone garden lawn
+						# Warm welcoming limestone & sunlit garden patio with subtle petal flecks
 						var t_gh: float = clampf((lum - 0.52) * 2.1, 0.0, 1.0)
-						or_f = lerpf(0.76, 0.94, t_gh); og_f = lerpf(0.84, 0.95, t_gh); ob_f = lerpf(0.62, 0.80, t_gh)
+						if (x * 29 + y * 13) % 67 == 0:
+							or_f = 1.0; og_f = 0.68; ob_f = 0.76
+						else:
+							var pat: float = 0.95 if ((x % 12 == 0) or (y % 12 == 0)) else 1.0
+							or_f = lerpf(0.84, 0.97, t_gh) * pat; og_f = lerpf(0.88, 0.96, t_gh) * pat; ob_f = lerpf(0.68, 0.82, t_gh) * pat
 			raw[idx] = clampi(int(round(or_f * 255.0)), 0, 255)
 			raw[idx + 1] = clampi(int(round(og_f * 255.0)), 0, 255)
 			raw[idx + 2] = clampi(int(round(ob_f * 255.0)), 0, 255)
@@ -1046,122 +1125,217 @@ static func _paint_alps_vista(img: Image, w: int, h: int) -> void:
 
 
 static func _paint_sunflower_vista(img: Image, w: int, h: int) -> void:
-	# Radiant golden-blue countryside summer sky -> rolling sunflower hills -> rustic windmill -> emerald-gold meadow!
-	_paint_dither_band_sky(img, w, 0, 76, [Color("#36B2EE"), Color("#70D4F8"), Color("#DDF6FA"), Color("#FFF6CC")])
-	_draw_pixel_disc(img, 154, 22, 11, Color("#FFF49C"))
-	_draw_pixel_disc(img, 154, 22, 8, Color("#FFD634"))
-	for cl: Array in [[24, 18, 8], [34, 16, 9], [122, 24, 7], [132, 22, 8]]:
+	# Radiant golden-blue summer sky -> layered distant lavender hills -> handcrafted wooden windmill -> blooming sunflower rows!
+	_paint_dither_band_sky(img, w, 0, 72, [Color("#2CA8EA"), Color("#68CCF6"), Color("#D2F4FA"), Color("#FFF4C2")])
+	_draw_pixel_disc(img, 156, 20, 12, Color("#FFF49C"))
+	_draw_pixel_disc(img, 156, 20, 8, Color("#FFD634"))
+	for cl: Array in [[22, 16, 8], [32, 14, 10], [42, 17, 7], [116, 22, 7], [126, 20, 9]]:
 		_draw_pixel_disc(img, int(cl[0]), int(cl[1]), int(cl[2]), Color("#FFFFFF"))
-	# Rolling golden-green sunflower hills
+		_draw_pixel_disc(img, int(cl[0]), int(cl[1]) + 3, int(cl[2]) - 2, Color("#DCF2FC"))
+	# Distant sunlit hills + foreground terraced sunflower ridge
 	for x: int in range(w):
-		var hill: int = int(18.0 + sin(float(x) * 0.05) * 9.0 + cos(float(x) * 0.09) * 4.0)
-		for dy: int in range(hill):
-			img.set_pixel(x, 96 - dy, Color("#5AA038") if dy < hill - 3 else Color("#8AC84C"))
-	# Rustic windmill silhouette on left shoulder
-	img.fill_rect(Rect2i(14, 56, 14, 34), Color("#B86E34"))
-	img.fill_rect(Rect2i(12, 52, 18, 5), Color("#DF564A"))
-	for d: int in range(-12, 13):
-		img.set_pixel(clampi(21 + d, 0, w - 1), clampi(58 + d, 0, h - 1), Color("#FFF3C4"))
-		img.set_pixel(clampi(21 + d, 0, w - 1), clampi(58 - d, 0, h - 1), Color("#FFF3C4"))
-	# Sunlit blooming sunflower rows joining the lower meadow seamlessly!
-	_paint_dither_band_sky(img, w, 96, h, [Color("#66A636"), Color("#7EBA40"), Color("#90C848")])
-	for sx: int in range(6, w - 6, 14):
+		var far_h: int = int(26.0 + sin(float(x) * 0.035 + 0.8) * 8.0)
+		for dy0: int in range(far_h):
+			img.set_pixel(x, 86 - dy0, Color("#76B864") if dy0 < far_h - 2 else Color("#A2D87C"))
+		var near_h: int = int(17.0 + sin(float(x) * 0.055) * 7.0 + cos(float(x) * 0.11) * 3.0)
+		for dy: int in range(near_h):
+			img.set_pixel(x, 96 - dy, Color("#4E9230") if dy < near_h - 3 else Color("#7EC246"))
+	# Handcrafted wooden countryside windmill with dark outline, arched door, shingled roof & lattice sails!
+	img.fill_rect(Rect2i(13, 55, 16, 36), Color("#462410"))
+	img.fill_rect(Rect2i(14, 56, 14, 34), Color("#C47A3C"))
+	img.fill_rect(Rect2i(14, 56, 4, 34), Color("#DC9854"))
+	img.fill_rect(Rect2i(24, 56, 4, 34), Color("#9E5B28"))
+	img.fill_rect(Rect2i(18, 76, 6, 14), Color("#5E3218"))
+	img.fill_rect(Rect2i(19, 64, 4, 5), Color("#FFE484"))
+	for ry: int in range(8):
+		img.fill_rect(Rect2i(11 + ry, 55 - ry, 20 - ry * 2, 1), Color("#D8483E") if (ry % 2 == 0) else Color("#B8362E"))
+	# Lattice wooden windmill sails with crisp beams
+	for d: int in range(-15, 16):
+		var sx1: int = clampi(21 + d, 0, w - 1)
+		var sy1: int = clampi(58 + d, 0, h - 1)
+		var sy2: int = clampi(58 - d, 0, h - 1)
+		img.fill_rect(Rect2i(sx1, sy1, 2, 2), Color("#4A2A14"))
+		img.fill_rect(Rect2i(sx1, sy2, 2, 2), Color("#4A2A14"))
+		if abs(d) >= 4:
+			img.fill_rect(Rect2i(clampi(sx1 + 2, 0, w - 1), sy1, 3, 1), Color("#FFF6D4"))
+			img.fill_rect(Rect2i(clampi(sx1 + 2, 0, w - 1), sy2, 3, 1), Color("#FFF6D4"))
+	_draw_pixel_disc(img, 21, 58, 3, Color("#6E3A18"))
+	# Rustic barn & wooden fence posts on right shoulder
+	img.fill_rect(Rect2i(148, 68, 24, 22), Color("#5A2218"))
+	img.fill_rect(Rect2i(149, 69, 22, 20), Color("#D64A3E"))
+	for ry2: int in range(9):
+		img.fill_rect(Rect2i(146 + ry2, 68 - ry2, 28 - ry2 * 2, 1), Color("#7D3426"))
+	img.fill_rect(Rect2i(156, 77, 8, 12), Color("#FFF2D4"))
+	img.fill_rect(Rect2i(157, 78, 6, 10), Color("#9E382C"))
+	# Sunlit blooming meadow & golden sunflower rows framing both shoulders
+	_paint_dither_band_sky(img, w, 96, h, [Color("#5C9E32"), Color("#78B840"), Color("#8EC84A")])
+	for fx: int in range(4, 42, 8):
+		img.fill_rect(Rect2i(fx, 98, 2, 8), Color("#6E4220"))
+	img.fill_rect(Rect2i(0, 100, 44, 2), Color("#9E6434"))
+	for sx: int in range(7, w - 7, 13):
 		if sx > 44 and sx < 136:
 			continue
-		_draw_pixel_disc(img, sx, 108 + (sx % 7), 4, Color("#FFD428"))
-		_draw_pixel_disc(img, sx, 108 + (sx % 7), 2, Color("#6E3A14"))
+		var sy_f: int = 112 + (sx % 7)
+		img.fill_rect(Rect2i(sx, sy_f + 3, 2, 9), Color("#387822"))
+		_draw_pixel_disc(img, sx, sy_f, 5, Color("#5A3010"))
+		_draw_pixel_disc(img, sx, sy_f, 4, Color("#FFD628"))
+		_draw_pixel_disc(img, sx, sy_f, 2, Color("#6C3612"))
 
 
 static func _paint_oasis_vista(img: Image, w: int, h: int) -> void:
-	# Warm desert amber-azure horizon -> sweeping golden dunes -> oasis palms -> turquoise lagoon!
-	_paint_dither_band_sky(img, w, 0, 74, [Color("#2CA0DC"), Color("#68CCF2"), Color("#FFE0A8"), Color("#FFF2C8")])
-	_draw_pixel_disc(img, 152, 24, 12, Color("#FFF3A6"))
-	_draw_pixel_disc(img, 152, 24, 9, Color("#FFBA42"))
-	# Sweeping distant desert dunes
+	# Warm desert amber-azure horizon -> sculpted sunlit dunes -> sandstone temple arch & palms -> sparkling oasis lagoon!
+	_paint_dither_band_sky(img, w, 0, 72, [Color("#2498D8"), Color("#5CC4EE"), Color("#FFDC9E"), Color("#FFF0C4")])
+	_draw_pixel_disc(img, 154, 22, 13, Color("#FFF4A8"))
+	_draw_pixel_disc(img, 154, 22, 9, Color("#FFB83C"))
+	# Distant desert pyramid silhouette on right horizon
+	for py: int in range(28):
+		var half_p: int = py
+		img.fill_rect(Rect2i(clampi(154 - half_p, 0, w - 1), 62 + py, mini(half_p, w - clampi(154 - half_p, 0, w - 1)), 1), Color("#F0B462"))
+		img.fill_rect(Rect2i(154, 62 + py, mini(half_p, w - 154), 1), Color("#C47A38"))
+	# Sweeping multi-layer sunlit & shadowed desert dunes
 	for x: int in range(w):
 		var d1: int = int(20.0 + sin(float(x) * 0.045) * 10.0)
-		var d2: int = int(12.0 + cos(float(x) * 0.065 + 1.2) * 7.0)
+		var d2: int = int(13.0 + cos(float(x) * 0.068 + 1.1) * 7.0)
 		for dy: int in range(d1):
-			img.set_pixel(x, 96 - dy, Color("#DF9648") if dy < d1 - 3 else Color("#F5BC6C"))
+			img.set_pixel(x, 96 - dy, Color("#D88C40") if dy < d1 - 3 else Color("#F6C070"))
 		for dy2: int in range(d2):
-			img.set_pixel(x, 106 - dy2, Color("#EEAB56") if dy2 < d2 - 2 else Color("#FFD684"))
-	# Desert nomad pavilion on left shoulder
-	img.fill_rect(Rect2i(10, 82, 22, 16), Color("#E86638"))
-	for ry: int in range(10):
-		img.fill_rect(Rect2i(10 + ry, 82 - ry, 22 - ry * 2, 1), Color("#FFE288") if (ry % 2 == 0) else Color("#E86638"))
-	# Shimmering oasis turquoise water & warm golden shoreline
-	_paint_dither_band_sky(img, w, 106, 124, [Color("#188EA4"), Color("#32B8C8"), Color("#7EEAF0")])
-	_paint_dither_band_sky(img, w, 124, h, [Color("#E4AC58"), Color("#F2C474")])
+			img.set_pixel(x, 106 - dy2, Color("#EA9F4E") if dy2 < d2 - 2 else Color("#FFD886"))
+	# Striped silk nomad bazaar pavilion with gold finials on left shoulder
+	img.fill_rect(Rect2i(8, 79, 26, 20), Color("#5E2414"))
+	img.fill_rect(Rect2i(9, 80, 24, 18), Color("#F4D4A0"))
+	img.fill_rect(Rect2i(16, 86, 10, 12), Color("#3E1A18"))
+	for ry: int in range(11):
+		var row_c: Color = Color("#FFF0A6") if (ry % 2 == 0) else Color("#E65A34")
+		img.fill_rect(Rect2i(8 + ry, 79 - ry, 26 - ry * 2, 1), row_c)
+	img.fill_rect(Rect2i(20, 65, 2, 4), Color("#FFD84A"))
+	# Shimmering oasis turquoise lagoon with crisp pixel wave glints & warm golden shore
+	_paint_dither_band_sky(img, w, 106, 124, [Color("#12849C"), Color("#28B0C2"), Color("#78E6EE")])
+	for wy: int in range(109, 122, 4):
+		for wx: int in range((wy * 5) % 14, w - 10, 20):
+			img.fill_rect(Rect2i(wx, wy, 7, 1), Color("#E6FEFF"))
+	_paint_dither_band_sky(img, w, 124, h, [Color("#E2A854"), Color("#F2C272")])
 
 
 static func _paint_lanterns_vista(img: Image, w: int, h: int) -> void:
-	# Velvety violet-indigo night sky -> tiered glowing lantern rooftops -> golden reflections!
-	_paint_dither_band_sky(img, w, 0, 86, [Color("#161036"), Color("#241B52"), Color("#3A2B6E"), Color("#563E84")])
-	for s: int in range(26):
-		img.set_pixel((s * 37 + 7) % (w - 4) + 2, (s * 17 + 5) % 48 + 2, Color("#FFF4B8"))
-	_draw_pixel_disc(img, 156, 20, 9, Color("#FFF0A6"))
-	# Tiered lantern hillside town silhouettes on left & right shoulders
-	for bld: Array in [[4, 62, 28, 44], [22, 74, 24, 34], [148, 58, 28, 48], [134, 72, 24, 36]]:
-		img.fill_rect(Rect2i(int(bld[0]), int(bld[1]), int(bld[2]), int(bld[3])), Color("#261B44"))
-		img.fill_rect(Rect2i(int(bld[0]) - 2, int(bld[1]) - 3, int(bld[2]) + 4, 4), Color("#7D2E4C"))
-		img.fill_rect(Rect2i(int(bld[0]) + 6, int(bld[1]) + 10, 5, 6), Color("#FFD266"))
-		img.fill_rect(Rect2i(int(bld[0]) + 16, int(bld[1]) + 10, 5, 6), Color("#FFD266"))
-	# Festive glowing string lanterns across shoulders
-	for lx: int in [12, 26, 40, 140, 154, 168]:
-		var ly: int = 50 + int(sin(float(lx) * 0.08) * 6.0)
-		_draw_pixel_disc(img, lx, ly, 5, Color(1.0, 0.72, 0.28, 0.35))
-		_draw_pixel_disc(img, lx, ly, 3, Color("#FF6A6A") if (lx % 2 == 0) else Color("#FFD86B"))
-	_paint_dither_band_sky(img, w, 102, h, [Color("#2B2150"), Color("#3A2C60"), Color("#4B3B6E")])
+	# Velvety starry twilight indigo -> layered pagoda rooftops -> glowing paper lantern garlands -> canal reflections!
+	_paint_dither_band_sky(img, w, 0, 84, [Color("#120D2E"), Color("#1E1648"), Color("#342566"), Color("#523980")])
+	for s: int in range(30):
+		var sx: int = (s * 37 + 7) % (w - 4) + 2
+		var sy: int = (s * 17 + 5) % 46 + 2
+		img.set_pixel(sx, sy, Color("#FFF4B8") if (s % 2 == 0) else Color("#B8D4FF"))
+	# Glowing full harvest moon with soft halo
+	_draw_pixel_disc(img, 156, 20, 13, Color(1.0, 0.90, 0.62, 0.28))
+	_draw_pixel_disc(img, 156, 20, 9, Color("#FFF2B0"))
+	# Handcrafted multi-story timber lantern townhouses with curved tile eaves on both shoulders
+	for bld: Array in [[2, 58, 30, 46], [22, 72, 22, 34], [148, 54, 30, 50], [134, 70, 22, 36]]:
+		var bx: int = int(bld[0]); var by: int = int(bld[1]); var bw: int = int(bld[2]); var bh: int = int(bld[3])
+		img.fill_rect(Rect2i(bx, by, bw, bh), Color("#1A1230"))
+		img.fill_rect(Rect2i(bx + 1, by + 1, bw - 2, bh - 2), Color("#2E214E"))
+		# Curved crimson-lacquer tiled roof overhang
+		img.fill_rect(Rect2i(maxi(0, bx - 3), by - 3, mini(w - maxi(0, bx - 3), bw + 6), 4), Color("#8C2C46"))
+		img.fill_rect(Rect2i(maxi(0, bx - 1), by - 5, mini(w - maxi(0, bx - 1), bw + 2), 2), Color("#B83E58"))
+		# Warm glowing shoji lattice windows
+		img.fill_rect(Rect2i(bx + 5, by + 8, 7, 8), Color("#FFD86C"))
+		img.fill_rect(Rect2i(bx + 8, by + 8, 1, 8), Color("#6A3A24"))
+		img.fill_rect(Rect2i(bx + 5, by + 12, 7, 1), Color("#6A3A24"))
+		if bw >= 26:
+			img.fill_rect(Rect2i(bx + 16, by + 8, 7, 8), Color("#FFD86C"))
+			img.fill_rect(Rect2i(bx + 19, by + 8, 1, 8), Color("#6A3A24"))
+	# Draped festive paper lantern garlands with warm halos & tassels
+	for lx: int in [10, 24, 38, 142, 156, 170]:
+		var ly: int = 48 + int(sin(float(lx) * 0.08) * 6.0)
+		_draw_pixel_disc(img, lx, ly, 6, Color(1.0, 0.72, 0.28, 0.34))
+		img.fill_rect(Rect2i(lx - 2, ly - 3, 5, 6), Color("#FF565E") if (lx % 2 == 0) else Color("#FFC84A"))
+		img.fill_rect(Rect2i(lx - 1, ly - 2, 3, 4), Color("#FFF4B8"))
+		img.fill_rect(Rect2i(lx, ly + 3, 1, 3), Color("#FFD866"))
+	_paint_dither_band_sky(img, w, 102, h, [Color("#241B46"), Color("#34275A"), Color("#48386C")])
+	for rx: int in [10, 24, 156, 170]:
+		for ry_r: int in range(110, h - 4, 5):
+			img.fill_rect(Rect2i(rx - 2, ry_r, 5, 2), Color(1.0, 0.76, 0.32, 0.45))
 
 
 static func _paint_clouds_vista(img: Image, w: int, h: int) -> void:
-	# Radiant heavenly sky -> pastel rainbow arc -> floating green cloud islets -> fluffy cloud sea!
-	_paint_dither_band_sky(img, w, 0, 94, [Color("#2EA8EA"), Color("#68CCF6"), Color("#AEE8FC"), Color("#E6F8FF")])
-	# Subtle distant pastel rainbow arc on upper right
-	for y: int in range(10, 82):
-		for x: int in range(110, w):
-			var dr: float = Vector2(float(x - 165), float(y - 82)).length()
-			if dr >= 42.0 and dr < 45.0:
-				img.set_pixel(x, y, Color("#FFB0C8"))
+	# Radiant heavenly sky -> crisp pastel rainbow -> floating islands with tiny waterfalls & hot-air balloons -> billowy cloud sea!
+	_paint_dither_band_sky(img, w, 0, 92, [Color("#249EE6"), Color("#5EC6F6"), Color("#A8E6FC"), Color("#E8F8FF")])
+	# Crisp pastel 4-band rainbow arc on upper right
+	for y: int in range(8, 86):
+		for x: int in range(106, w):
+			var dr: float = Vector2(float(x - 168), float(y - 86)).length()
+			if dr >= 45.0 and dr < 48.0:
+				img.set_pixel(x, y, Color("#FFA2C2"))
+			elif dr >= 42.0 and dr < 45.0:
+				img.set_pixel(x, y, Color("#FFE278"))
 			elif dr >= 39.0 and dr < 42.0:
-				img.set_pixel(x, y, Color("#FFE68A"))
+				img.set_pixel(x, y, Color("#8EEEC0"))
 			elif dr >= 36.0 and dr < 39.0:
-				img.set_pixel(x, y, Color("#A4F0C8"))
-	# Floating distant cloud islands with miniature trees
-	_draw_pixel_disc(img, 24, 68, 12, Color("#60C482"))
-	img.fill_rect(Rect2i(14, 70, 20, 8), Color("#C48A5A"))
-	_draw_pixel_disc(img, 156, 66, 10, Color("#60C482"))
-	# Billowy white cloud deck seamlessly joining the floating sky harbor below!
-	_paint_dither_band_sky(img, w, 94, h, [Color("#8ED8F8"), Color("#D6F2FC"), Color("#FFFFFF")])
-	for cx: int in range(10, w, 24):
-		_draw_pixel_disc(img, cx, 104 + (cx % 7), 13, Color("#FFFFFF"))
-		_draw_pixel_disc(img, cx, 114 + (cx % 5), 11, Color("#E4F4FC"))
+				img.set_pixel(x, y, Color("#98D8FF"))
+	# Charming striped pastel hot-air balloon drifting on upper left!
+	_draw_pixel_disc(img, 24, 24, 10, Color("#5A3044"))
+	_draw_pixel_disc(img, 24, 24, 9, Color("#FF7CA4"))
+	img.fill_rect(Rect2i(21, 16, 6, 16), Color("#FFF3B8"))
+	img.fill_rect(Rect2i(23, 15, 2, 18), Color("#6ED4F8"))
+	img.fill_rect(Rect2i(21, 36, 6, 4), Color("#9E6434"))
+	img.set_pixel(22, 34, Color("#6E4624")); img.set_pixel(25, 34, Color("#6E4624"))
+	# Floating grassy sky islands with rocky undersides & tumbling cloud-waterfalls!
+	for isl: Array in [[24, 68, 12], [156, 66, 11]]:
+		var ix: int = int(isl[0]); var iy: int = int(isl[1]); var ir: int = int(isl[2])
+		for dy: int in range(10):
+			var hw: int = maxi(2, ir - dy)
+			img.fill_rect(Rect2i(ix - hw, iy + 2 + dy, hw * 2, 1), Color("#B87E4E") if dy < 5 else Color("#8A5A34"))
+		_draw_pixel_disc(img, ix, iy, ir, Color("#4AB272"))
+		_draw_pixel_disc(img, ix, iy - 2, ir - 3, Color("#7AE096"))
+		# Shimmering sky waterfall spilling into the clouds
+		img.fill_rect(Rect2i(ix + 2, iy + 4, 3, 24), Color("#9EE8FF"))
+		img.fill_rect(Rect2i(ix + 3, iy + 4, 1, 24), Color("#FFFFFF"))
+	# Layered billowy white & pearl cloud deck joining the floating harbor below!
+	_paint_dither_band_sky(img, w, 92, h, [Color("#86D4F8"), Color("#D2F0FC"), Color("#FFFFFF")])
+	for cx: int in range(8, w, 20):
+		_draw_pixel_disc(img, cx, 102 + (cx % 7), 14, Color("#FFFFFF"))
+		_draw_pixel_disc(img, cx, 114 + (cx % 5), 12, Color("#DDF2FC"))
 
 
 static func _paint_home_vista(img: Image, w: int, h: int) -> void:
-	# Warm heartwarming golden-rose homecoming afternoon -> Camila's cozy cottage -> cherry garden lawn!
-	_paint_dither_band_sky(img, w, 0, 78, [Color("#54B8EC"), Color("#A6DCF6"), Color("#FFE0C2"), Color("#FFF2D6")])
-	_draw_pixel_disc(img, 152, 24, 11, Color("#FFF4AA"))
-	_draw_pixel_disc(img, 152, 24, 8, Color("#FFD85C"))
-	# Soft garden hills
+	# Heartwarming golden homecoming afternoon -> Camila's detailed stone-and-timber cherry cottage -> blossoming cherry tree & picket garden!
+	_paint_dither_band_sky(img, w, 0, 76, [Color("#4AB2EA"), Color("#9AD8F6"), Color("#FFDAB8"), Color("#FFF0D2")])
+	_draw_pixel_disc(img, 152, 22, 12, Color("#FFF4AA"))
+	_draw_pixel_disc(img, 152, 22, 8, Color("#FFD654"))
+	for cl: Array in [[24, 16, 7], [34, 15, 9], [118, 20, 7]]:
+		_draw_pixel_disc(img, int(cl[0]), int(cl[1]), int(cl[2]), Color("#FFFFFF"))
+	# Soft warm hillside meadows
 	for x: int in range(w):
-		var hh: int = int(16.0 + sin(float(x) * 0.05) * 6.0)
+		var hh: int = int(18.0 + sin(float(x) * 0.05) * 6.0)
 		for dy: int in range(hh):
-			img.set_pixel(x, 96 - dy, Color("#569A52") if dy < hh - 3 else Color("#7EC46C"))
-	# Camila's welcoming cozy cottage with glowing golden windows & cherry-red roof on left shoulder!
+			img.set_pixel(x, 96 - dy, Color("#4E924A") if dy < hh - 3 else Color("#7EC46C"))
+	# Camila's welcoming storybook cottage (outlined walls, stone chimney with gentle smoke, cherry-red shingle roof, glowing windows & arched door!)
+	img.fill_rect(Rect2i(30, 50, 5, 16), Color("#8E7A6A"))
+	_draw_pixel_disc(img, 33, 45, 3, Color(1.0, 1.0, 1.0, 0.72))
+	_draw_pixel_disc(img, 36, 40, 4, Color(1.0, 1.0, 1.0, 0.50))
+	img.fill_rect(Rect2i(7, 65, 30, 28), Color("#4A2616"))
 	img.fill_rect(Rect2i(8, 66, 28, 26), Color("#FFF3DE"))
-	for ry: int in range(12):
-		img.fill_rect(Rect2i(6 + ry, 66 - ry, 32 - ry * 2, 1), Color("#D84A58"))
-	img.fill_rect(Rect2i(14, 74, 6, 7), Color("#FFD868"))
-	img.fill_rect(Rect2i(24, 74, 6, 7), Color("#FFD868"))
-	# Blooming cherry tree on right shoulder
-	img.fill_rect(Rect2i(158, 72, 4, 22), Color("#6E3E22"))
-	_draw_pixel_disc(img, 160, 66, 13, Color("#3E9852"))
-	for ch: Array in [[154, 64], [164, 62], [160, 70], [156, 71], [166, 68]]:
-		_draw_pixel_disc(img, int(ch[0]), int(ch[1]), 2, Color("#EC3452"))
-	# Warm garden lawn & cobblestone welcome terrace joining lower playfield!
-	_paint_dither_band_sky(img, w, 96, h, [Color("#5C9E54"), Color("#78BA68"), Color("#94CE7C")])
-	for fx: int in range(8, w - 8, 16):
+	img.fill_rect(Rect2i(8, 86, 28, 6), Color("#D2B89A"))
+	for ry: int in range(13):
+		img.fill_rect(Rect2i(5 + ry, 65 - ry, 34 - ry * 2, 1), Color("#D84454") if (ry % 2 == 0) else Color("#B83244"))
+	img.fill_rect(Rect2i(19, 76, 6, 16), Color("#7D4420"))
+	img.fill_rect(Rect2i(11, 72, 6, 7), Color("#FFE074"))
+	img.fill_rect(Rect2i(27, 72, 6, 7), Color("#FFE074"))
+	# Handcrafted lush cherry tree with shaded foliage layers & bright cherries on right shoulder!
+	img.fill_rect(Rect2i(156, 70, 6, 24), Color("#4A2614"))
+	img.fill_rect(Rect2i(157, 71, 4, 22), Color("#7D4826"))
+	_draw_pixel_disc(img, 159, 64, 15, Color("#245C34"))
+	_draw_pixel_disc(img, 159, 63, 13, Color("#3E9A54"))
+	_draw_pixel_disc(img, 155, 58, 8, Color("#68C272"))
+	for ch: Array in [[152, 62], [164, 60], [159, 68], [154, 70], [166, 67], [158, 56]]:
+		_draw_pixel_disc(img, int(ch[0]), int(ch[1]), 2, Color("#EC2E4E"))
+		img.set_pixel(int(ch[0]) - 1, int(ch[1]) - 1, Color("#FF9EB0"))
+	# White garden picket fence & flowerbed lawn joining the terracotta driveway below!
+	_paint_dither_band_sky(img, w, 96, h, [Color("#54984E"), Color("#72B664"), Color("#8EC878")])
+	for px: int in range(3, w - 3, 7):
+		if px > 42 and px < 138:
+			continue
+		img.fill_rect(Rect2i(px, 95, 3, 9), Color("#FFF8EC"))
+	img.fill_rect(Rect2i(0, 99, 43, 2), Color("#F0DEC4"))
+	img.fill_rect(Rect2i(137, 99, 43, 2), Color("#F0DEC4"))
+	for fx: int in range(8, w - 8, 14):
 		if fx > 44 and fx < 136:
 			continue
-		img.fill_rect(Rect2i(fx, 114 + (fx % 9), 3, 3), Color("#FF748C") if (fx % 32 == 0) else Color("#FFE67A"))
+		img.fill_rect(Rect2i(fx, 114 + (fx % 9), 3, 3), Color("#FF6482") if (fx % 28 == 0) else Color("#FFE67A"))
