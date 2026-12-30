@@ -11,14 +11,14 @@ extends RefCounted
 
 const DEFAULT_SAVE_PATH: String = "user://cozy_sand_save.json"
 const DEFAULT_MANUAL_BACKUP_PATH: String = "user://cozy_sand_manual_backup.json"
-const FORMAT_VERSION: int = 2
+const FORMAT_VERSION: int = 3
 
 var save_path: String = DEFAULT_SAVE_PATH
 var format_version: int = FORMAT_VERSION
 var migrated_from_version: int = 0
 var last_recovery_source: String = "default"  # "primary" | "tmp" | "backup" | "default"
 
-# Arcade progression (preserved 100% compatible with M2)
+# Arcade progression (preserved 100% compatible with M2–M7.1)
 var highest_unlocked_level: int = 1
 var completed_levels: Array[int] = []
 var unlocked_destinations: Array[String] = ["dest_01_cherry_beach"]
@@ -29,9 +29,33 @@ var unlocked_postcards: Array[String] = []
 var earned_badges: Array[String] = []
 var claimed_rewards: Array[String] = []
 
-# Basic player statistics
+# M8 Ethical Progression: Player XP (50 Levels), Achievements (44) & Free Cosmetics (55)
+var player_xp: int = 0
+var unlocked_achievements: Array[String] = []
+var achievement_unlocked_at: Dictionary = {}  # ach_id -> unix_timestamp
+var unlocked_cosmetics: Array[String] = []
+var unseen_cosmetics: Array[String] = []
+var equipped_cosmetics: Dictionary = {}
+var retroactive_migration_applied: bool = false
+var pending_retroactive_summary: Dictionary = {}
+
+# Lifetime player statistics (M8 Phase I — logical sand normalized!)
+var games_played: int = 0
 var total_victories: int = 0
 var total_defeats: int = 0
+var vehicles_filled_total: int = 0
+var long_buses_filled_total: int = 0
+var logical_sand_collected_total: int = 0
+var current_win_streak: int = 0
+var best_win_streak: int = 0
+var clean_clears_total: int = 0
+var four_bay_clears_total: int = 0
+var comeback_wins_total: int = 0
+var replayed_victories_total: int = 0
+var simultaneous_fill_combos_total: int = 0
+var equipped_cosmetic_actions: int = 0
+var postcards_zoomed_total: int = 0
+var visited_visual_styles: Array[String] = []
 
 # Player preferences
 var music_volume: float = 0.70
@@ -50,6 +74,7 @@ var garage_challenge_data: Dictionary = {
 
 func _init(p_path: String = DEFAULT_SAVE_PATH) -> void:
 	save_path = p_path
+	CosmeticInventory.ensure_defaults(self)
 
 
 func _backup_path() -> String:
@@ -70,8 +95,30 @@ func _reset_to_defaults_in_memory() -> void:
 	unlocked_postcards.clear()
 	earned_badges.clear()
 	claimed_rewards.clear()
+	player_xp = 0
+	unlocked_achievements.clear()
+	achievement_unlocked_at.clear()
+	unlocked_cosmetics.clear()
+	unseen_cosmetics.clear()
+	equipped_cosmetics.clear()
+	retroactive_migration_applied = false
+	pending_retroactive_summary.clear()
+	games_played = 0
 	total_victories = 0
 	total_defeats = 0
+	vehicles_filled_total = 0
+	long_buses_filled_total = 0
+	logical_sand_collected_total = 0
+	current_win_streak = 0
+	best_win_streak = 0
+	clean_clears_total = 0
+	four_bay_clears_total = 0
+	comeback_wins_total = 0
+	replayed_victories_total = 0
+	simultaneous_fill_combos_total = 0
+	equipped_cosmetic_actions = 0
+	postcards_zoomed_total = 0
+	visited_visual_styles.clear()
 	music_volume = 0.70
 	sfx_volume = 0.85
 	vibration_enabled = true
@@ -82,6 +129,7 @@ func _reset_to_defaults_in_memory() -> void:
 		"best_moves": {},
 		"medals": {},
 	}
+	CosmeticInventory.ensure_defaults(self)
 
 
 func load_data() -> bool:
@@ -105,13 +153,20 @@ func load_data() -> bool:
 	var data: Dictionary = parsed
 	var src_ver: int = int(data.get("version", 1))
 
-	if src_ver < FORMAT_VERSION:
+	if src_ver < 2:
 		_apply_v1_and_migrate(data, src_ver)
-		# Persist upgraded v2 save cleanly (keeping backup of v1 first!)
+		RewardManager.apply_retroactive_migration(self)
 		save_data()
 		return true
 
-	_apply_v2_data(data)
+	if src_ver == 2:
+		_apply_v2_data(data)
+		migrated_from_version = 2
+		RewardManager.apply_retroactive_migration(self)
+		save_data()
+		return true
+
+	_apply_v3_data(data)
 	# If recovered from .tmp or .bak, immediately heal primary save file atomically!
 	if last_recovery_source != "primary":
 		save_data()
@@ -223,6 +278,59 @@ func _apply_v2_data(data: Dictionary) -> void:
 
 	if data.get("garage_challenge") is Dictionary:
 		garage_challenge_data = (data["garage_challenge"] as Dictionary).duplicate(true)
+	CosmeticInventory.ensure_defaults(self)
+
+
+func _apply_v3_data(data: Dictionary) -> void:
+	_apply_v2_data(data)
+	var prog: Dictionary = data.get("progression", {}) if (data.get("progression") is Dictionary) else {}
+	player_xp = maxi(0, int(prog.get("player_xp", 0)))
+	retroactive_migration_applied = bool(prog.get("retroactive_migration_applied", true))
+	if prog.get("pending_retroactive_summary") is Dictionary:
+		pending_retroactive_summary = (prog["pending_retroactive_summary"] as Dictionary).duplicate(true)
+	else:
+		pending_retroactive_summary.clear()
+
+	var ach_d: Dictionary = data.get("achievements", {}) if (data.get("achievements") is Dictionary) else {}
+	unlocked_achievements = _read_str_array(ach_d.get("unlocked_ids", []))
+	achievement_unlocked_at.clear()
+	if ach_d.get("unlocked_at_unix") is Dictionary:
+		for k: Variant in (ach_d["unlocked_at_unix"] as Dictionary).keys():
+			achievement_unlocked_at[str(k)] = int((ach_d["unlocked_at_unix"] as Dictionary)[k])
+
+	var cos_d: Dictionary = data.get("cosmetics", {}) if (data.get("cosmetics") is Dictionary) else {}
+	unlocked_cosmetics.clear()
+	for cid: String in _read_str_array(cos_d.get("unlocked_ids", [])):
+		if CosmeticCatalog.has_item(cid):
+			unlocked_cosmetics.append(cid)
+	unseen_cosmetics.clear()
+	for ucid: String in _read_str_array(cos_d.get("unseen_ids", [])):
+		if CosmeticCatalog.has_item(ucid) and unlocked_cosmetics.has(ucid):
+			unseen_cosmetics.append(ucid)
+	equipped_cosmetics.clear()
+	if cos_d.get("equipped") is Dictionary:
+		for ck: Variant in (cos_d["equipped"] as Dictionary).keys():
+			equipped_cosmetics[str(ck)] = str((cos_d["equipped"] as Dictionary)[ck])
+
+	var st: Dictionary = data.get("stats", {}) if (data.get("stats") is Dictionary) else {}
+	games_played = maxi(total_victories + total_defeats, int(st.get("games_played", total_victories + total_defeats)))
+	vehicles_filled_total = maxi(0, int(st.get("vehicles_filled_total", 0)))
+	long_buses_filled_total = maxi(0, int(st.get("long_buses_filled_total", 0)))
+	logical_sand_collected_total = maxi(0, int(st.get("logical_sand_collected_total", 0)))
+	current_win_streak = maxi(0, int(st.get("current_win_streak", 0)))
+	best_win_streak = maxi(current_win_streak, int(st.get("best_win_streak", 0)))
+	clean_clears_total = maxi(0, int(st.get("clean_clears_total", 0)))
+	four_bay_clears_total = maxi(0, int(st.get("four_bay_clears_total", 0)))
+	comeback_wins_total = maxi(0, int(st.get("comeback_wins_total", 0)))
+	replayed_victories_total = maxi(0, int(st.get("replayed_victories_total", 0)))
+	simultaneous_fill_combos_total = maxi(0, int(st.get("simultaneous_fill_combos_total", 0)))
+	equipped_cosmetic_actions = maxi(0, int(st.get("equipped_cosmetic_actions", 0)))
+	postcards_zoomed_total = maxi(0, int(st.get("postcards_zoomed_total", 0)))
+	visited_visual_styles = _read_str_array(st.get("visited_visual_styles", []))
+	if visual_style != "" and not visited_visual_styles.has(visual_style):
+		visited_visual_styles.append(visual_style)
+
+	CosmeticInventory.ensure_defaults(self)
 
 
 func _read_str_array(raw: Variant) -> Array[String]:
@@ -253,8 +361,36 @@ func _build_payload() -> Dictionary:
 			"claimed_rewards": claimed_rewards,
 		},
 		"stats": {
+			"games_played": games_played,
 			"total_victories": total_victories,
 			"total_defeats": total_defeats,
+			"vehicles_filled_total": vehicles_filled_total,
+			"long_buses_filled_total": long_buses_filled_total,
+			"logical_sand_collected_total": logical_sand_collected_total,
+			"current_win_streak": current_win_streak,
+			"best_win_streak": best_win_streak,
+			"clean_clears_total": clean_clears_total,
+			"four_bay_clears_total": four_bay_clears_total,
+			"comeback_wins_total": comeback_wins_total,
+			"replayed_victories_total": replayed_victories_total,
+			"simultaneous_fill_combos_total": simultaneous_fill_combos_total,
+			"equipped_cosmetic_actions": equipped_cosmetic_actions,
+			"postcards_zoomed_total": postcards_zoomed_total,
+			"visited_visual_styles": visited_visual_styles,
+		},
+		"progression": {
+			"player_xp": player_xp,
+			"retroactive_migration_applied": retroactive_migration_applied,
+			"pending_retroactive_summary": pending_retroactive_summary,
+		},
+		"achievements": {
+			"unlocked_ids": unlocked_achievements,
+			"unlocked_at_unix": achievement_unlocked_at,
+		},
+		"cosmetics": {
+			"unlocked_ids": unlocked_cosmetics,
+			"unseen_ids": unseen_cosmetics,
+			"equipped": equipped_cosmetics,
 		},
 		"settings": {
 			"music_volume": music_volume,
@@ -385,10 +521,15 @@ func import_backup_json(raw_json: String) -> Dictionary:
 
 	var src_ver: int = int(inner.get("version", 1))
 	_reset_to_defaults_in_memory()
-	if src_ver < FORMAT_VERSION:
+	if src_ver < 2:
 		_apply_v1_and_migrate(inner, src_ver)
-	else:
+		RewardManager.apply_retroactive_migration(self)
+	elif src_ver == 2:
 		_apply_v2_data(inner)
+		migrated_from_version = 2
+		RewardManager.apply_retroactive_migration(self)
+	else:
+		_apply_v3_data(inner)
 	var saved: bool = save_data()
 	return {
 		"ok": saved,
@@ -517,6 +658,15 @@ func has_badge(badge_id: String) -> bool:
 	return earned_badges.has(badge_id)
 
 
+func has_pending_retroactive_ceremony() -> bool:
+	return not pending_retroactive_summary.is_empty()
+
+
+func dismiss_retroactive_ceremony() -> void:
+	pending_retroactive_summary.clear()
+	save_data()
+
+
 func reset_progress() -> void:
 	highest_unlocked_level = 1
 	completed_levels.clear()
@@ -525,6 +675,31 @@ func reset_progress() -> void:
 	unlocked_postcards.clear()
 	earned_badges.clear()
 	claimed_rewards.clear()
+	player_xp = 0
+	unlocked_achievements.clear()
+	achievement_unlocked_at.clear()
+	unlocked_cosmetics.clear()
+	unseen_cosmetics.clear()
+	equipped_cosmetics.clear()
+	retroactive_migration_applied = true
+	pending_retroactive_summary.clear()
+	games_played = 0
 	total_victories = 0
 	total_defeats = 0
+	vehicles_filled_total = 0
+	long_buses_filled_total = 0
+	logical_sand_collected_total = 0
+	current_win_streak = 0
+	best_win_streak = 0
+	clean_clears_total = 0
+	four_bay_clears_total = 0
+	comeback_wins_total = 0
+	replayed_victories_total = 0
+	simultaneous_fill_combos_total = 0
+	equipped_cosmetic_actions = 0
+	postcards_zoomed_total = 0
+	visited_visual_styles.clear()
+	if visual_style != "":
+		visited_visual_styles.append(visual_style)
+	CosmeticInventory.ensure_defaults(self)
 	save_data()

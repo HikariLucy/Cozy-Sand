@@ -281,3 +281,30 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m5-living-worlds-debug.apk
 ```
+
+
+---
+
+## 15. Compilación Android en M8 — Rewards, Memories & Progression (`0.9.0-m8`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m8-rewards-progression-v0.9.0-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand` (misma firma debug; actualización directa sin pérdida de progreso sobre `0.8.1-m7` (`versionCode=17`), `0.8.0-m7` (`versionCode=16`) y versiones previas, con migración automática e idempotente `SaveManager` v2 → v3)
+- **Versión:** `0.9.0-m8` (`versionCode=18`)
+- **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100 % offline) • Orientación vertical (`handheld/orientation=1`) • `gl_compatibility`
+- **Exclusión de herramientas internas (`exclude_filter`):** `tests/*,tools/*,docs/*,*.md,scenes/tools/*,scripts/tools/*,scenes/playground/*,scripts/solver/*`
+- **Firma verificada (`apksigner` / `build-tools/36.0.0`):** `Verifies` (`v2=true`, `v3=true`, `1` firmante)
+- **Tamaño:** `51,66 MiB` (`54.168.102 bytes`)
+- **SHA256:** `738578bf25d9c20cae1986cc2fc4016724b82b4e1803e9c37c2dac0228dc8a5b`
+- **GitHub Pre-release:** https://github.com/HikariLucy/Cozy-Sand/releases/tag/v0.9.0-m8
+- **Validación física:** **Pendiente** (`adb devices -l` sin dispositivo conectado al compilar).
+
+### Comando de exportación `0.9.0-m8` (PowerShell)
+```powershell
+New-Item -ItemType Directory -Force -Path build\android | Out-Null
+& "C:\Users\FGS\Tools\godot-4.8-stable\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m8-rewards-progression-v0.9.0-debug.apk"
+```
+
+### Actualización directa por ADB conservando progreso y activando migración v2 → v3
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m8-rewards-progression-v0.9.0-debug.apk
+```

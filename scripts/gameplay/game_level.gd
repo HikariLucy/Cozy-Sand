@@ -104,6 +104,7 @@ var _density_info_lbl: Label = null
 var _style_buttons: Dictionary = {}
 var _travel_map_overlay: TravelMapOverlay = null
 var _travel_diary_view: TravelDiaryView = null
+var _wardrobe_overlay: WardrobeOverlay = null
 var _postcard_reveal_modal: PostcardRevealModal = null
 var _campaign_finale_modal: CampaignFinaleModal = null
 var _dash_trail_accum: float = 0.0
@@ -120,6 +121,11 @@ var _3d_scene_dirty: bool = true
 var _hud_last_pct: int = -1
 var _hud_last_reserved: int = -1
 var _hud_bay_cache: Array[String] = ["", "", "", "", ""]
+var _progression_observer: ProgressionObserver = ProgressionObserver.new()
+var _frame_deco_overlay: _SandFrameDecoOverlay = null
+var _reward_toast_panel: PanelContainer = null
+var _reward_toast_lbl: Label = null
+var _last_reward_bundle: Dictionary = {}
 
 
 func _ready() -> void:
@@ -163,6 +169,8 @@ func load_level(level_number: int) -> void:
 	session = PuzzleSession.new()
 	var active_density: String = save_manager.sand_density_profile if save_manager != null else GameFeelConfig.DEFAULT_DENSITY_PROFILE
 	session.setup_level(_current_level_data, active_density)
+	_progression_observer.on_level_loaded(_current_level_num, session.sand_density_scale, save_manager)
+	_last_reward_bundle.clear()
 	_end_overlay_shown = false
 	_pending_victory_overlay = false
 
@@ -209,17 +217,27 @@ func _apply_visual_style_mode() -> void:
 	if _pixel_view != null:
 		_pixel_view.visible = px
 		if px and session != null:
+			_pixel_view.set_vehicle_skin(CosmeticInventory.get_equipped_id(save_manager, CosmeticCatalog.CAT_VEHICLE))
 			_pixel_view.bind_session(session, _current_theme)
 	if _backdrop != null:
 		_backdrop.set_pixel_art_mode(px, str(_current_theme.get("prop_style", "beach")))
 	if not _current_theme.is_empty():
 		var bk: String = PixelBiomeAtlas.normalize_biome_key(str(_current_theme.get("prop_style", "beach")))
 		var bp: Dictionary = PixelBiomeAtlas.get_biome_frame_palette(bk)
+		var eq_frame_id: String = CosmeticInventory.get_equipped_id(save_manager, CosmeticCatalog.CAT_FRAME)
+		var eq_frame: Dictionary = CosmeticCatalog.get_item(eq_frame_id)
+		var custom_frame: bool = (eq_frame_id != "frame_classic_wood" and not eq_frame.is_empty())
 		if _sand_frame_panel != null:
 			var fs: StyleBoxFlat = _sand_frame_panel.get_theme_stylebox("panel") as StyleBoxFlat
 			if fs != null:
-				fs.bg_color = bp["sand_outer"] if px else _current_theme["frame_outer"]
-				fs.border_color = bp["sand_border"] if px else _current_theme["frame_border"]
+				if custom_frame:
+					fs.bg_color = eq_frame["outer_color"]
+					fs.border_color = eq_frame["border_color"]
+				else:
+					fs.bg_color = bp["sand_outer"] if px else _current_theme["frame_outer"]
+					fs.border_color = bp["sand_border"] if px else _current_theme["frame_border"]
+		if _frame_deco_overlay != null:
+			_frame_deco_overlay.set_frame_style(eq_frame_id)
 		if _playfield_frame != null:
 			var ps: StyleBoxFlat = _playfield_frame.get_theme_stylebox("panel") as StyleBoxFlat
 			if ps != null:
@@ -232,7 +250,7 @@ func set_visual_style(style_id: String) -> void:
 		return
 	var norm: String = "pixel_art_prototype" if style_id == "pixel_art_prototype" else "3d_miniature"
 	save_manager.visual_style = norm
-	save_manager.save_data()
+	ProgressionObserver.record_visual_style_used(save_manager, norm)
 	_apply_visual_style_mode()
 	_refresh_style_buttons()
 
@@ -299,6 +317,8 @@ func is_any_modal_active() -> bool:
 	if _travel_map_overlay != null and _travel_map_overlay.visible:
 		return true
 	if _travel_diary_view != null and _travel_diary_view.visible:
+		return true
+	if _wardrobe_overlay != null and _wardrobe_overlay.visible:
 		return true
 	if _postcard_reveal_modal != null and _postcard_reveal_modal.visible:
 		return true
@@ -573,7 +593,14 @@ func _build_ui() -> void:
 	CozyCraftWidgets.style_sand_frame_wood(_sand_frame_panel, Color("#BA7B3E"), Color("#7A461C"))
 	sand_center.add_child(_sand_frame_panel)
 
+	var frame_stack: Control = Control.new()
+	frame_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame_stack.custom_minimum_size = Vector2(406, 406)
+	_sand_frame_panel.add_child(frame_stack)
+
 	var inner_tray: PanelContainer = PanelContainer.new()
+	inner_tray.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var inner_style: StyleBoxFlat = StyleBoxFlat.new()
 	inner_style.bg_color = Color("#FFF9ED")
 	inner_style.border_color = Color("#8D5627")
@@ -584,7 +611,7 @@ func _build_ui() -> void:
 	inner_style.content_margin_top = 2
 	inner_style.content_margin_bottom = 2
 	inner_tray.add_theme_stylebox_override("panel", inner_style)
-	_sand_frame_panel.add_child(inner_tray)
+	frame_stack.add_child(inner_tray)
 
 	_sand_rect = TextureRect.new()
 	_sand_rect.custom_minimum_size = Vector2(396, 396)
@@ -592,6 +619,12 @@ func _build_ui() -> void:
 	_sand_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_sand_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	inner_tray.add_child(_sand_rect)
+
+	# Non-obstructive corner ornament overlay for the 12 M8 Sand Artwork Frames (0 px loss to sand!)
+	_frame_deco_overlay = _SandFrameDecoOverlay.new()
+	_frame_deco_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_frame_deco_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame_stack.add_child(_frame_deco_overlay)
 
 	# --- ALWAYS-VISIBLE 5-BAY LIVE STATION STATUS STRIP (Colors, Fill Bars & Percentages!) ---
 	var bay_strip: HBoxContainer = HBoxContainer.new()
@@ -772,7 +805,21 @@ func _build_ui() -> void:
 	_travel_diary_view = TravelDiaryView.new()
 	_travel_diary_view.setup(save_manager, sfx)
 	_travel_diary_view.z_index = 0
+	_travel_diary_view.wardrobe_requested.connect(func() -> void:
+		if _wardrobe_overlay != null:
+			_wardrobe_overlay.save_manager = save_manager
+			_wardrobe_overlay.open_wardrobe()
+	)
 	_nav_root.add_child(_travel_diary_view)
+
+	_wardrobe_overlay = WardrobeOverlay.new()
+	_wardrobe_overlay.setup(save_manager, sfx)
+	_wardrobe_overlay.z_index = 0
+	_wardrobe_overlay.cosmetics_changed.connect(func() -> void:
+		_3d_scene_dirty = true
+		_apply_visual_style_mode()
+	)
+	_nav_root.add_child(_wardrobe_overlay)
 
 	# Grand Postcard Reveal Ceremony & Level 100 Campaign Finale on Layer 40 (highest in-game layer!)
 	_postcard_reveal_modal = PostcardRevealModal.new()
@@ -1235,10 +1282,11 @@ func _rebuild_3d_vehicles() -> void:
 		ch.queue_free()
 	_vehicle_nodes.clear()
 
+	var veh_skin: String = CosmeticInventory.get_equipped_id(save_manager, CosmeticCatalog.CAT_VEHICLE)
 	for sp: VehicleSpec in session.vehicles:
 		var node: StylizedVehicle3D = StylizedVehicle3D.new()
 		_vehicles_root.add_child(node)
-		node.setup(sp)
+		node.setup(sp, veh_skin)
 		_vehicle_nodes[sp.id] = node
 
 
@@ -1305,6 +1353,7 @@ func _on_playfield_input(event: InputEvent) -> void:
 	var res: Dictionary = session.tap_vehicle(picked.id)
 	var v_node: StylizedVehicle3D = _vehicle_nodes.get(picked.id, null)
 	if bool(res["ok"]):
+		_progression_observer.stats.record_station_usage(session.get_reserved_slot_count())
 		if _is_pixel_mode() and _pixel_view != null:
 			_pixel_view.trigger_launch_kick(picked.id)
 		elif v_node != null:
@@ -1320,6 +1369,7 @@ func _on_playfield_input(event: InputEvent) -> void:
 		elif v_node != null:
 			v_node.trigger_blocked_feedback()
 		if reason == "blocked":
+			_progression_observer.stats.record_blocked_tap()
 			var b_id: String = str(res.get("blocker_id", ""))
 			if _is_pixel_mode() and _pixel_view != null:
 				_pixel_view.trigger_launch_kick(b_id)
@@ -1412,6 +1462,9 @@ func _emit_vehicle_dash_trails(delta: float) -> void:
 	if _dash_trail_accum < 0.028:
 		return
 	_dash_trail_accum = 0.0
+	var eq_trail: Dictionary = CosmeticInventory.get_equipped_item(save_manager, CosmeticCatalog.CAT_TRAIL)
+	var trail_cols: Array = eq_trail.get("colors", [])
+	var trail_shape_str: String = str(eq_trail.get("shape", "dust"))
 	var dust_col: Color = _current_theme.get("lot_surface", Color("#EAD8B4")).lightened(0.35)
 	for v: VehicleSpec in session.vehicles:
 		if not v.is_in_transit() or v.is_waiting_traffic:
@@ -1426,9 +1479,12 @@ func _emit_vehicle_dash_trails(delta: float) -> void:
 		if p_start.x < -100.0 or p_end.x < -100.0:
 			continue
 		var tint: Color = SandColorPalette.get_stream_color(v.color_id).lightened(0.45)
+		if trail_shape_str != "dust" and not trail_cols.is_empty():
+			tint = trail_cols[_rng.randi_range(0, trail_cols.size() - 1)]
 		_stream_overlay.spawn_dash_streak(p_start, p_end, tint, _rng)
 		if _rng.randf() < 0.65:
-			_stream_overlay.spawn_dust_puff(p_start, dust_col, _rng)
+			var puff_c: Color = tint if trail_shape_str != "dust" else dust_col
+			_stream_overlay.spawn_dust_puff(p_start, puff_c, _rng, trail_shape_str)
 
 
 func _spawn_sand_streams() -> void:
@@ -1486,6 +1542,8 @@ func _spawn_sand_streams() -> void:
 func _process_session_events() -> void:
 	var evs: Array[Dictionary] = session.consume_events()
 	for ev: Dictionary in evs:
+		# Passive M8 observation of ALREADY-consumed session events (ZERO double-consumption!)
+		_progression_observer.observe_session_event(ev, session)
 		var ev_type: String = str(ev.get("type", ""))
 		match ev_type:
 			"arrived_station":
@@ -2075,6 +2133,7 @@ func _show_victory_overlay() -> void:
 		sfx.set_audio_state(SoundFX.AudioState.VICTORY)
 	_just_won_level_num = _current_level_num
 	var grants: Dictionary = save_manager.claim_level_victory(_current_level_num, LevelCatalog.LEVEL_COUNT)
+	_last_reward_bundle = _progression_observer.on_match_victory(save_manager, grants, session, _current_level_data)
 	sfx.play("victory")
 	sfx.vibrate(45)
 
@@ -2110,7 +2169,9 @@ func _show_victory_overlay() -> void:
 		else:
 			_victory_next_btn.text = "¡Destino Completado! Mapa"
 	if _stream_overlay != null:
-		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng)
+		var eq_cel: Dictionary = CosmeticInventory.get_equipped_item(save_manager, CosmeticCatalog.CAT_CELEBRATION)
+		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng, eq_cel)
+	_show_grouped_reward_toast(_last_reward_bundle)
 
 	# Always transition to the Travel Map upon beating a level (with Grand Finale Ceremony on Level 100!):
 	# - If a milestone postcard was newly unlocked, present the Postcard Reveal Ceremony first;
@@ -2154,6 +2215,7 @@ func _show_defeat_overlay() -> void:
 	if sfx != null:
 		sfx.set_audio_state(SoundFX.AudioState.DEFEAT)
 	save_manager.record_defeat()
+	_progression_observer.on_match_defeat(save_manager)
 	sfx.play("defeat")
 	sfx.vibrate(65)
 	CozyUIAnimator.pop_in_modal(_defeat_overlay, _defeat_card)
@@ -2172,6 +2234,8 @@ func _hide_all_modals() -> void:
 		_travel_map_overlay.visible = false
 	if _travel_diary_view != null:
 		_travel_diary_view.visible = false
+	if _wardrobe_overlay != null:
+		_wardrobe_overlay.visible = false
 	if _postcard_reveal_modal != null:
 		_postcard_reveal_modal.visible = false
 	if _campaign_finale_modal != null:
@@ -2527,6 +2591,7 @@ class _SandStreamCanvas:
 	var _dur: PackedFloat32Array = PackedFloat32Array()
 	var _r: PackedFloat32Array = PackedFloat32Array()
 	var _col: PackedColorArray = PackedColorArray()
+	var _shape: PackedInt32Array = PackedInt32Array()
 
 	func _init() -> void:
 		_kind.resize(MAX_PARTICLES)
@@ -2537,6 +2602,20 @@ class _SandStreamCanvas:
 		_dur.resize(MAX_PARTICLES)
 		_r.resize(MAX_PARTICLES)
 		_col.resize(MAX_PARTICLES)
+		_shape.resize(MAX_PARTICLES)
+
+	static func _shape_code(shape_name: String) -> int:
+		match shape_name:
+			"petals", "leaves":
+				return 1
+			"stars", "gold_sparkles":
+				return 2
+			"bubbles", "fireflies":
+				return 3
+			"snowflakes":
+				return 4
+			_:
+				return 0
 
 	func clear_particles() -> void:
 		if _count > 0:
@@ -2564,7 +2643,7 @@ class _SandStreamCanvas:
 		_r[i] = rng.randf_range(3.0, 4.8) * size_scale
 		_col[i] = col
 
-	func spawn_dust_puff(pt: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
+	func spawn_dust_puff(pt: Vector2, col: Color, rng: RandomNumberGenerator, shape_name: String = "dust") -> void:
 		if _count >= MAX_PARTICLES:
 			return
 		var i: int = _count
@@ -2575,9 +2654,10 @@ class _SandStreamCanvas:
 		_p0[i] = pt + Vector2(rng.randf_range(-4.0, 4.0), rng.randf_range(-3.0, 3.0))
 		_p1[i] = Vector2(cos(ang), sin(ang)) * spd
 		_t[i] = 0.0
-		_dur[i] = rng.randf_range(0.18, 0.28)
+		_dur[i] = rng.randf_range(0.18, 0.30)
 		_r[i] = rng.randf_range(3.5, 6.8)
 		_col[i] = col
+		_shape[i] = _shape_code(shape_name)
 
 	func spawn_dash_streak(p_start: Vector2, p_end: Vector2, col: Color, rng: RandomNumberGenerator) -> void:
 		if _count >= MAX_PARTICLES:
@@ -2593,11 +2673,14 @@ class _SandStreamCanvas:
 		_r[i] = rng.randf_range(2.2, 3.6)
 		_col[i] = col
 
-	func spawn_celebration_burst(center: Vector2, rng: RandomNumberGenerator) -> void:
-		var cols: Array[Color] = [
+	func spawn_celebration_burst(center: Vector2, rng: RandomNumberGenerator, cel_meta: Dictionary = {}) -> void:
+		var cols: Array = cel_meta.get("colors", [
 			AppConfig.ACCENT_ROSE, AppConfig.ACCENT_LEMON, AppConfig.ACCENT_SKY,
 			AppConfig.ACCENT_MINT, AppConfig.ACCENT_PEACH, AppConfig.ACCENT_LAVENDER,
-		]
+		])
+		if cols.is_empty():
+			cols = [AppConfig.ACCENT_ROSE, AppConfig.ACCENT_LEMON, AppConfig.ACCENT_SKY]
+		var scode: int = _shape_code(str(cel_meta.get("shape", "confetti")))
 		for _k: int in range(64):
 			if _count >= MAX_PARTICLES:
 				break
@@ -2612,6 +2695,7 @@ class _SandStreamCanvas:
 			_dur[i] = rng.randf_range(0.75, 1.45)
 			_r[i] = rng.randf_range(4.0, 7.5)
 			_col[i] = cols[rng.randi_range(0, cols.size() - 1)]
+			_shape[i] = scode
 
 	func step_particles(delta: float) -> void:
 		if _count == 0:
@@ -2631,6 +2715,7 @@ class _SandStreamCanvas:
 					_dur[i] = _dur[_count]
 					_r[i] = _r[_count]
 					_col[i] = _col[_count]
+					_shape[i] = _shape[_count]
 				continue
 			_t[i] = nt
 			var k: int = _kind[i]
@@ -2671,11 +2756,120 @@ class _SandStreamCanvas:
 			elif kind == 2:
 				var fade: float = (1.0 - u) * (1.0 - u)
 				var pr: float = _r[i] * (0.65 + 0.85 * u)
-				draw_rect(Rect2(_p0[i].x - pr, _p0[i].y - pr, pr * 2.0, pr * 2.0), Color(col.r, col.g, col.b, 0.52 * fade))
+				_draw_shaped_fx(_p0[i], pr, Color(col.r, col.g, col.b, 0.72 * fade), _shape[i])
 			elif kind == 3:
 				var fade_s: float = 1.0 - u
 				draw_line(_p0[i], _p2[i], Color(col.r, col.g, col.b, 0.42 * fade_s), _r[i] * fade_s)
 			else:
 				col.a = 1.0 - u
-				var cr: float = _r[i]
-				draw_rect(Rect2(_p0[i].x - cr, _p0[i].y - cr, cr * 2.0, cr * 2.0), col)
+				_draw_shaped_fx(_p0[i], _r[i], col, _shape[i])
+
+	func _draw_shaped_fx(pt: Vector2, rad: float, c: Color, scode: int) -> void:
+		match scode:
+			1:
+				# Petal / Leaf silhouette
+				draw_rect(Rect2(pt.x - rad * 1.15, pt.y - rad * 0.60, rad * 2.30, rad * 1.20), c)
+				draw_rect(Rect2(pt.x - rad * 0.55, pt.y - rad * 0.90, rad * 1.10, rad * 0.55), c.lightened(0.22))
+			2:
+				# 4-point star / golden sparkle
+				draw_rect(Rect2(pt.x - rad * 0.35, pt.y - rad * 1.25, rad * 0.70, rad * 2.50), c)
+				draw_rect(Rect2(pt.x - rad * 1.25, pt.y - rad * 0.35, rad * 2.50, rad * 0.70), c)
+			3:
+				# Bubble / Firefly glowing orb
+				draw_circle(pt, rad * 0.95, Color(c.r, c.g, c.b, c.a * 0.45))
+				draw_arc(pt, rad * 0.95, 0.0, TAU, 10, c, 1.4)
+			4:
+				# Snowflake crystal cross
+				draw_line(pt - Vector2(rad, 0.0), pt + Vector2(rad, 0.0), c, 1.6)
+				draw_line(pt - Vector2(0.0, rad), pt + Vector2(0.0, rad), c, 1.6)
+				draw_line(pt - Vector2(rad * 0.7, rad * 0.7), pt + Vector2(rad * 0.7, rad * 0.7), c, 1.2)
+			_:
+				draw_rect(Rect2(pt.x - rad, pt.y - rad, rad * 2.0, rad * 2.0), c)
+
+
+func _show_grouped_reward_toast(bundle: Dictionary) -> void:
+	## Discrete, non-blocking grouped reward celebration banner on CeremonyLayer (M8 Phase E)!
+	if bundle.is_empty() or _ceremony_root == null:
+		return
+	var xp_g: int = int(bundle.get("xp_gained", 0))
+	var new_achs: Array = bundle.get("new_achievements", [])
+	var new_cos: Array = bundle.get("new_cosmetics", [])
+	var lvl_up: bool = bool(bundle.get("leveled_up", false))
+	if xp_g <= 0 and new_achs.is_empty() and new_cos.is_empty():
+		return
+	var parts: Array[String] = []
+	if xp_g > 0:
+		parts.append("+%d XP" % xp_g)
+	if lvl_up:
+		parts.append("¡Nivel %d!" % int(bundle.get("new_level", 1)))
+	if not new_achs.is_empty():
+		parts.append("%d logro%s" % [new_achs.size(), "" if new_achs.size() == 1 else "s"])
+	if not new_cos.is_empty():
+		parts.append("%d cosmético%s nuevo%s" % [new_cos.size(), "" if new_cos.size() == 1 else "s", "" if new_cos.size() == 1 else "s"])
+	if _reward_toast_panel == null:
+		_reward_toast_panel = PanelContainer.new()
+		_reward_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_reward_toast_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_reward_toast_panel.offset_left = -260
+		_reward_toast_panel.offset_right = 260
+		_reward_toast_panel.offset_top = 18
+		_reward_toast_panel.offset_bottom = 76
+		_reward_toast_panel.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF8E6", 0.96), Color("#FFAE2B"), 20, 3, 10))
+		_reward_toast_lbl = Label.new()
+		_reward_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_reward_toast_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_reward_toast_lbl.add_theme_font_size_override("font_size", 17)
+		var df: Font = AppConfig.get_display_font()
+		if df != null:
+			_reward_toast_lbl.add_theme_font_override("font", df)
+		_reward_toast_lbl.add_theme_color_override("font_color", Color("#6B3712"))
+		_reward_toast_panel.add_child(_reward_toast_lbl)
+		_ceremony_root.add_child(_reward_toast_panel)
+	_reward_toast_lbl.text = "★ " + " • ".join(parts)
+	_reward_toast_panel.visible = true
+	if is_inside_tree() and DisplayServer.get_name() != "headless":
+		_reward_toast_panel.modulate.a = 0.0
+		var tw: Tween = create_tween()
+		tw.tween_property(_reward_toast_panel, "modulate:a", 1.0, 0.18)
+		tw.tween_interval(2.6)
+		tw.tween_property(_reward_toast_panel, "modulate:a", 0.0, 0.35)
+		tw.tween_callback(func() -> void:
+			if _reward_toast_panel != null:
+				_reward_toast_panel.visible = false
+		)
+
+
+class _SandFrameDecoOverlay:
+	extends Control
+
+	var _frame_id: String = "frame_classic_wood"
+
+	func set_frame_style(frame_id: String) -> void:
+		if _frame_id != frame_id:
+			_frame_id = frame_id
+			queue_redraw()
+
+	func _draw() -> void:
+		if _frame_id == "" or _frame_id == "frame_classic_wood":
+			return
+		var meta: Dictionary = CosmeticCatalog.get_item(_frame_id)
+		if meta.is_empty():
+			return
+		var ac: Color = meta.get("accent_color", Color("#FFD54A"))
+		var oc: Color = meta.get("outer_color", Color("#B5743E"))
+		var motif: String = str(meta.get("motif", "wood"))
+		var w: float = size.x
+		var h: float = size.y
+		if w < 20.0 or h < 20.0:
+			return
+		var corners: Array[Vector2] = [Vector2(8, 8), Vector2(w - 8, 8), Vector2(8, h - 8), Vector2(w - 8, h - 8)]
+		for cp: Vector2 in corners:
+			draw_circle(cp, 7.5, oc.darkened(0.35))
+			draw_circle(cp, 5.5, ac)
+			if motif == "cherries":
+				draw_circle(cp + Vector2(-2.2, 1.0), 3.0, Color("#E82246"))
+				draw_circle(cp + Vector2(2.2, 1.0), 3.0, Color("#E82246"))
+			elif motif == "sakura":
+				draw_circle(cp, 3.0, Color("#FF88B4"))
+			elif motif == "album" or motif == "oasis" or motif == "lantern":
+				draw_rect(Rect2(cp.x - 2.5, cp.y - 2.5, 5.0, 5.0), Color("#FFF7CC"))
