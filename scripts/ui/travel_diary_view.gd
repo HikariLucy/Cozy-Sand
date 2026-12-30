@@ -639,17 +639,36 @@ func _build_stats_section(xp_snap: Dictionary) -> void:
 	_content_vb.add_child(grid)
 
 	var s: SaveManager = save_manager
+	var g_comp: int = s.get_garage_completed_count() if s != null else 0
+	var g_med: Dictionary = s.get_garage_medal_counts() if s != null else {"gold": 0, "silver": 0, "bronze": 0}
+	var g_st: Dictionary = s.get_garage_stats() if s != null else {}
+	var g_ch: int = s.get_garage_completed_chapters().size() if s != null else 0
+	var g_cars: int = 0
+	if s != null:
+		for cid: String in s.unlocked_cosmetics:
+			if cid.begins_with("gcar_ch"):
+				g_cars += 1
+	var total_200: int = (s.completed_levels.size() if s != null else 0) + g_comp
+
 	var entries: Array[Array] = [
-		["Partidas jugadas", str(s.games_played if s != null else 0), Color("#1EA8D8")],
-		["Victorias totales", str(s.total_victories if s != null else 0), Color("#1EC47C")],
-		["Reintentos aprendidos", str(s.total_defeats if s != null else 0), Color("#FF844B")],
-		["Niveles únicos", "%d / 100" % (s.completed_levels.size() if s != null else 0), Color("#984CEB")],
-		["Destinos completados", "%d / 10" % (s.completed_destinations.size() if s != null else 0), Color("#F23B6A")],
-		["Vehículos llenados", str(s.vehicles_filled_total if s != null else 0), Color("#FFAE2B")],
-		["Arena lógica recogida", str(s.logical_sand_collected_total if s != null else 0), Color("#E68B2E")],
-		["Mejor racha serena", "%d seguidas" % (s.best_win_streak if s != null else 0), Color("#2DB86A")],
-		["Partidas sin bloqueos", str(s.clean_clears_total if s != null else 0), Color("#38A4E0")],
+		["Progreso Global", "%d / 200 niveles" % total_200, Color("#E52B50")],
 		["Nivel de experiencia", "Nv. %d (%d XP)" % [int(xp_snap["level"]), int(xp_snap["total_xp"])], Color("#8E5CE6")],
+		["Arena · Niveles", "%d / 100" % (s.completed_levels.size() if s != null else 0), Color("#1EA8D8")],
+		["Arena · Destinos", "%d / 10" % (s.completed_destinations.size() if s != null else 0), Color("#F23B6A")],
+		["Arena · Vehículos", str(s.vehicles_filled_total if s != null else 0), Color("#FFAE2B")],
+		["Arena · Granos lógicos", str(s.logical_sand_collected_total if s != null else 0), Color("#E68B2E")],
+		["Arena · Racha serena", "%d seguidas" % (s.best_win_streak if s != null else 0), Color("#2DB86A")],
+		["Arena · Sin bloqueos", str(s.clean_clears_total if s != null else 0), Color("#38A4E0")],
+		["Garaje · Desafíos", "%d / 100" % g_comp, Color("#E52B50")],
+		["Garaje · Capítulos", "%d / 10" % g_ch, Color("#D96B27")],
+		["Garaje · Medallas Oro", str(int(g_med.get("gold", 0))), Color("#E6A817")],
+		["Garaje · Plata / Bronce", "%d / %d" % [int(g_med.get("silver", 0)), int(g_med.get("bronze", 0))], Color("#6E88A8")],
+		["Garaje · Movimientos", str(int(g_st.get("total_moves", 0))), Color("#5B7CE6")],
+		["Garaje · Récords batidos", str(int(g_st.get("records_beaten", 0))), Color("#1EC47C")],
+		["Garaje · Sin pistas", str(int(g_st.get("no_hint_clears", 0))), Color("#2DB86A")],
+		["Garaje · Pistas usadas", str(int(g_st.get("total_hints_used", 0))), Color("#A67C52")],
+		["Autos de Camila", "%d / 10 especiales" % g_cars, Color("#C21C40")],
+		["Victorias totales", str((s.total_victories if s != null else 0) + g_comp), Color("#1EC47C")],
 	]
 	for e: Array in entries:
 		grid.add_child(_make_cozy_metric_card(str(e[0]), str(e[1]), e[2] as Color))
