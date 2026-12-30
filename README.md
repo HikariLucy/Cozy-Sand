@@ -4,7 +4,7 @@
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M7 + M7.1 — Campaign Polish & Android Excellence** completo en Draft PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.8.1-m7`**, `versionCode=17`) con **100 niveles jugables y verificados**, **10 destinos temáticos elevados** en **Pixel Art Premium** unificado (con **Miniatura 3D** preservada en Ajustes), **20 postales ilustradas de Camila**, **10 distintivos de destino**, **Ceremonia Gran Final del Nivel 100**, **Game Feel 2.0**, **guardado atómico + respaldo local offline**, **optimización Android/GPU (+47–57 % FPS, 69,5 MB)**, **`1.663/1.663` aserciones headless PASS** (16 suites) y **`0` colisiones en los 100 niveles** (`50.852` ticks en auditoría 30 Hz + `222.424` ticks en auditoría de dificultad).
+> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M7 + M7.1** completo en Draft PR #6 (`feat/m5-visual-travel-experience`, `v0.8.1-m7`); **M8 — Rewards, Memories & Progression** completo en Draft PR #7 (`feat/m8-rewards-memories-progression`, Pre-release **`v0.9.0-m8`**, `versionCode=18`) con **100 niveles jugables**, **10 destinos**, **20 postales**, **50 niveles de XP**, **44 logros originales**, **55 cosméticos 100 % gratuitos (2D Pixel Art + Miniatura 3D)**, **Vestidor Interactivo**, **Álbum de 5 pestañas**, **migración retroactiva `SaveManager` v2→v3**, **`1.893/1.893` aserciones headless PASS** (17 suites) y **`0` colisiones en los 100 niveles** (`50.852` ticks).
 
 ---
 
@@ -21,6 +21,12 @@
 | Mapa con Botón "Mi Nivel" | Ajustes + Respaldo Offline | Pantalla 20:9 Android | Derrota Cálida (Modal Aislado) |
 | :---: | :---: | :---: | :---: |
 | ![Mapa](docs/evidence/m71/m71_travel_map_jump_button.png) | ![Ajustes](docs/evidence/m71/m71_settings_backup_and_hint.png) | ![20:9](docs/evidence/m71/m71_android_20x9_dest10_home.png) | ![Derrota](docs/evidence/m71/m71_defeat_modal_clean.png) |
+
+## Capturas Reales — M8: Progresión, Vestidor y Recuerdos (`v0.9.0-m8`)
+
+| Perfil "Mi Viaje" (50 Niveles XP) | Vestidor Interactivo (Diorama) | Ceremonia Retroactiva v2 → v3 | Partida con Cosméticos 2D |
+| :---: | :---: | :---: | :---: |
+| ![Perfil](docs/evidence/m8/m8_profile_mi_viaje.png) | ![Vestidor](docs/evidence/m8/m8_wardrobe_vehicles_preview.png) | ![Recuerdos](docs/evidence/m8/m8_retroactive_memories_ceremony.png) | ![Cosméticos](docs/evidence/m8/m8_gameplay_pixel_cosmetics.png) |
 
 ---
 
@@ -41,7 +47,7 @@
 ## Principios No Negociables
 
 - Sin publicidad, sin micropagos, sin monetización agresiva ni vidas o temporizadores artificiales.
-- Funcionamiento **100% offline** (`permissions/internet=false`) con guardado local seguro (`SaveManager` v2 con migración automática y respaldo `.bak`).
+- Funcionamiento **100% offline** (`permissions/internet=false`) con guardado local seguro (`SaveManager` v3 atómico con migración retroactiva automática v1/v2 → v3, recuperación triple `.json → .tmp → .bak` y respaldo offline).
 - Orientación vertical (`720 × 1280` lógico con adaptación responsive hasta `20:9` / Xiaomi `1220×2712` y *safe areas*) y controles táctiles con inercia (`CozyTouchScroll`).
 - Rompecabezas estratégicos verificados como archivos fijos y versionados con soluciones reales comprobadas en `PuzzleSession` (sin generación procedural en partida ni botones de desarrollo visibles para el jugador).
 - Código, arte, tipografía, efectos de sonido y niveles originales o con licencias compatibles documentadas.
@@ -64,7 +70,7 @@
 # Abrir juego / editor
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --path .
 
-# Suite completa de pruebas headless (1.562/1.562 aserciones en 15 suites)
+# Suite completa de pruebas headless (1.893/1.893 aserciones en 17 suites)
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
 
 # Auditoría continua de colisiones sobre los 100 niveles (0 colisiones)
@@ -85,11 +91,11 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 
 ## Instalación en Android
 
-### Opción 1 — Descargar la GitHub Pre-release (`v0.8.0-m7`)
-1. Descarga `cozy-sand-m7-complete-campaign-v0.8.0-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `versionCode=16`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
-2. Instala actualizando sin borrar datos (conserva todo el progreso, ajustes y postales existentes):
+### Opción 1 — Descargar la GitHub Pre-release (`v0.9.0-m8`)
+1. Descarga `cozy-sand-m8-rewards-progression-v0.9.0-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `versionCode=18`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
+2. Instala actualizando sin borrar datos (conserva todo el progreso, ajustes y postales existentes y otorga recompensas retroactivas automáticamente):
    ```powershell
-   adb install -r cozy-sand-m7-complete-campaign-v0.8.0-debug.apk
+   adb install -r cozy-sand-m8-rewards-progression-v0.9.0-debug.apk
    ```
    *(O ábrelo directamente desde la app **Archivos** del teléfono.)*
 
@@ -97,7 +103,7 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 Consulta [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md):
 ```powershell
 New-Item -ItemType Directory -Force -Path build\android | Out-Null
-& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m7-complete-campaign-v0.8.0-debug.apk"
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m8-rewards-progression-v0.9.0-debug.apk"
 ```
 
 ---
@@ -113,8 +119,8 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M4** | Level Intelligence, Editor & Solver | **Integrado en `main`** (PR #5 • `eb87509` • Release `v0.5.0-m4`) |
 | **M5** | Visual Experience, Game Feel, Pixel Art Premium & Mobile UX | **Completado en PR #6** (`v0.6.0-m5` → `v0.7.2-m5`) |
 | **M6** | ASMR & Audio | **Integrado en PR #6** (`v0.7.0-m5` / `v0.8.0-m7`) |
-| **M7** | Complete Arcade Campaign — 100 niveles / 10 destinos / 20 postales | **Completado en PR #6** (Pre-release `v0.8.0-m7` — En auditoría) |
-| **M8** | Rewards, Memories & Progression | Planificado |
+| **M7** | Complete Arcade Campaign — 100 niveles / 10 destinos / 20 postales | **Completado en PR #6** (Pre-release `v0.8.1-m7` — En auditoría) |
+| **M8** | Rewards, Memories & Progression (50 XP / 44 logros / 55 cosméticos) | **Completado en PR #7** (Pre-release `v0.9.0-m8` — Apilado sobre PR #6) |
 | **M9** | Garage Challenge | Planificado (`docs/GARAGE-CHALLENGE.md`) |
 | **M10** | Android Release | Planificado |
 
@@ -128,6 +134,11 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 - [docs/LEVEL-CATALOG-100.md](docs/LEVEL-CATALOG-100.md) — Catálogo oficial verificado de los 100 niveles y sus soluciones.
 - [docs/DIFFICULTY-REPORT.md](docs/DIFFICULTY-REPORT.md) — Análisis cuantitativo de curva de dificultad y auditoría de atípicos (100 niveles).
 - [docs/reports/M7.md](docs/reports/M7.md) — Informe técnico completo de M7 (`v0.8.0-m7`).
+- [docs/reports/M7.1.md](docs/reports/M7.1.md) — Informe técnico completo de M7.1 (`v0.8.1-m7`).
+- [docs/reports/M8.md](docs/reports/M8.md) — Informe técnico completo de M8 (`v0.9.0-m8`).
+- [docs/M8-XP-PROGRESSION.md](docs/M8-XP-PROGRESSION.md) — Tabla de 50 niveles de XP y simulación de campaña.
+- [docs/M8-ACHIEVEMENTS-CATALOG.md](docs/M8-ACHIEVEMENTS-CATALOG.md) — Catálogo de 44 logros originales.
+- [docs/M8-COSMETICS-CATALOG.md](docs/M8-COSMETICS-CATALOG.md) — Catálogo de 55 cosméticos gratuitos y 5 colecciones.
 - [docs/GAME-DESIGN.md](docs/GAME-DESIGN.md) — Diseño de juego, bucle principal y reglas estratégicas.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arquitectura modular y separación de capas.
 - [docs/PHYSICS-DESIGN.md](docs/PHYSICS-DESIGN.md) — Simulación granular 2D, *dirty chunks* y render GPU.
