@@ -1,33 +1,38 @@
 # Cozy Sand
 
-**Cozy Sand** es un videojuego móvil original de rompecabezas para Android desarrollado en **Godot 4.8-stable**, creado especialmente para Camila, que combina estacionamientos congestionados de vehículos direccionales en 3D, una estación *drive-through* de 5 espacios e ilustraciones construidas con miles de granos de arena de colores con física granular progresiva.
+**Cozy Sand** es un videojuego móvil original de rompecabezas para Android desarrollado en **Godot 4.8-stable**, creado especialmente para Camila, que combina estacionamientos congestionados de vehículos direccionales, una estación *drive-through* de 5 espacios e ilustraciones construidas con miles de granos de arena de colores con física granular progresiva.
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M5 — Premium Pixel Art Prototype & Mobile UX Overhaul** completo en PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.6.4-m5`**) con **arte pixel art original de PixelLab** (24 sprites direccionales de vehículos + shader GPU de 6 colores, Camila RPG con animaciones `idle`/`walk`/`celebrate`, tilesets Wang 32×32 de Playa y Bosque, y muelle *drive-through* de 5 bahías abiertas), **optimización a 175 FPS en escritorio (Alta `2×2`) / 85 FPS (Ultra `3×3`)**, **scroll táctil vertical con arrastre e inercia (`CozyTouchScroll`)**, **Mapa del Viaje y Diario a pantalla completa**, **Postal #2 corregida**, **`858/858` aserciones headless PASS** (13 suites) y **`0` colisiones en los 20 niveles**. Detenido para aprobación artística explícita de Jesús y Camila entre **Pixel Art Premium** y **Miniatura 3D**.
+> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M7 — Complete Arcade Campaign** completo en Draft PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.8.0-m7`**, `versionCode=16`) con **100 niveles jugables y verificados**, **10 destinos temáticos completos** en **Pixel Art Premium** unificado (con **Miniatura 3D** preservada como opción en Ajustes), **20 postales ilustradas de Camila**, **10 distintivos de destino**, **Ceremonia Gran Final del Nivel 100**, **cachés LRU escalables** (`75–86 MB`), **`1.562/1.562` aserciones headless PASS** (15 suites) y **`0` colisiones en los 100 niveles** (`50.852` ticks en auditoría 30 Hz + `222.424` ticks en auditoría de dificultad).
 
 ---
 
-## Capturas Reales (M5 Premium Pixel Art & Mobile UX — `v0.6.4-m5`)
+## Capturas Reales — Campaña Completa de 10 Destinos (`v0.8.0-m7`)
 
-| Playa de las Cerezas (Pixel Art L01) | Recolección Activa (Muelle Drive-Through) | Bosque de las Luciérnagas (L13) | Comparativa Pixel Art vs 3D (L20) |
-| :---: | :---: | :---: | :---: |
-| ![Playa Premium Pixel](docs/evidence/m5_premium_pixel_beach_l01.png) | ![Playa Activa](docs/evidence/m5_premium_pixel_beach_l01_active.png) | ![Bosque L13](docs/evidence/m5_premium_pixel_forest_l13.png) | ![Comparativa Bosque](docs/evidence/m5_pixel_forest_comparison.png) |
+| 1. Playa de las Cerezas | 2. Bosque de Luciérnagas | 3. Jardín de Sakura | 4. Pueblo de los Dulces | 5. Alpes Nevados |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Playa](docs/evidence/m7/m7_dest01_beach.png) | ![Bosque](docs/evidence/m7/m7_dest02_forest.png) | ![Sakura](docs/evidence/m7/m7_dest03_sakura.png) | ![Dulces](docs/evidence/m7/m7_dest04_candy.png) | ![Alpes](docs/evidence/m7/m7_dest05_alps.png) |
 
-| Mapa a Pantalla Completa (Playa) | Mapa + Camila Celebrando (Bosque) | Diario a Pantalla Completa | Hoja de Vehículos (8 Dirs + 6 Colores) |
+| 6. Valle de los Girasoles | 7. Oasis Dorado | 8. Ciudad de los Faroles | 9. Islas de las Nubes | 10. Hogar, dulce hogar (L100) |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Girasoles](docs/evidence/m7/m7_dest06_sunflower.png) | ![Oasis](docs/evidence/m7/m7_dest07_oasis.png) | ![Faroles](docs/evidence/m7/m7_dest08_lanterns.png) | ![Nubes](docs/evidence/m7/m7_dest09_clouds.png) | ![Hogar](docs/evidence/m7/m7_dest10_home.png) |
+
+| Mapa de 100 Niveles (Hogar + Final) | Diario Completo (20/20 Postales) | Revelación Postal #20 | Ceremonia Gran Final (L100) |
 | :---: | :---: | :---: | :---: |
-| ![Mapa Playa](docs/evidence/m5_mobile_ux_map_beach.png) | ![Mapa Bosque](docs/evidence/m5_mobile_ux_map_forest.png) | ![Diario](docs/evidence/m5_mobile_ux_diary_scrolled.png) | ![Vehículos](docs/evidence/m5_pixel_vehicles_sheet.png) |
+| ![Mapa Final](docs/evidence/m7/m7_map_dest10_home_finale.png) | ![Diario](docs/evidence/m7/m7_diary_20_postcards.png) | ![Postal 20](docs/evidence/m7/m7_postcard_20_reveal.png) | ![Gran Final](docs/evidence/m7/m7_campaign_finale_ceremony.png) |
 
 ---
 
 ## Qué es Cozy Sand (y qué NO es)
 
 - **Es** un videojuego de rompecabezas estratégico que combina:
-  - Estacionamientos irregulares con miniaturas 3D coleccionables (autos compactos, minibuses retro y buses turísticos de 6 ruedas) en 8 orientaciones con flechas direccionales y bloqueos físicos reales.
+  - **100 niveles fijos y verificados** a lo largo de **10 destinos temáticos** (*Playa de las Cerezas*, *Bosque de las Luciérnagas*, *Jardín de Sakura*, *Pueblo de los Dulces*, *Alpes Nevados*, *Valle de los Girasoles*, *Oasis Dorado*, *Ciudad de los Faroles*, *Islas de las Nubes* y *Hogar, dulce hogar*).
+  - Vehículos direccionales en 3 clases (autos compactos, minibuses y buses largos) y 8 orientaciones con bloqueos físicos reales.
   - Una estación *drive-through* con **5 espacios de espera** y control de tráfico determinista sin colisiones ni interbloqueos.
-  - Ilustraciones formadas por miles de partículas individuales de arena que caen por gravedad con textura granular en GPU y revelan nuevos colores al ser recolectadas desde la base accesible.
-  - Condición auténtica de derrota al saturar los 5 espacios con vehículos cuyos colores no son accesibles (estrictamente separada de fallos técnicos de tráfico).
-  - Un viaje visual protagonizado por **Camila** a través de 10 destinos temáticos con postales coleccionables desbloqueables exclusivamente jugando.
+  - Ilustraciones formadas por miles de partículas individuales de arena (densidades Estándar `1×1`, Alta `2×2` y Ultra `3×3`) con física granular progresiva en GPU.
+  - Condición auténtica de derrota al saturar los 5 espacios con colores inaccesibles en la base de extracción (`is_extraction_floor_sealed()`).
+  - Un viaje narrativo protagonizado por **Camila** con **20 postales ilustradas coleccionables**, **10 distintivos de destino** y una **Ceremonia Gran Final** al completar el Nivel 100.
   - Un futuro modo secundario independiente **Garage Challenge** (documentado en `docs/GARAGE-CHALLENGE.md`, planificado para M9).
 - **NO es** un sandbox libre de dibujo, un simulador genérico de partículas ni un modo creativo de usuario.
 
@@ -37,7 +42,7 @@
 
 - Sin publicidad, sin micropagos, sin monetización agresiva ni vidas o temporizadores artificiales.
 - Funcionamiento **100% offline** (`permissions/internet=false`) con guardado local seguro (`SaveManager` v2 con migración automática y respaldo `.bak`).
-- Orientación vertical (`720 × 1280` lógico con adaptación responsive hasta `20:9` / Xiaomi `1220×2712` y *safe areas*) y controles táctiles.
+- Orientación vertical (`720 × 1280` lógico con adaptación responsive hasta `20:9` / Xiaomi `1220×2712` y *safe areas*) y controles táctiles con inercia (`CozyTouchScroll`).
 - Rompecabezas estratégicos verificados como archivos fijos y versionados con soluciones reales comprobadas en `PuzzleSession` (sin generación procedural en partida ni botones de desarrollo visibles para el jugador).
 - Código, arte, tipografía, efectos de sonido y niveles originales o con licencias compatibles documentadas.
 
@@ -49,7 +54,7 @@
 - **Renderizador:** `gl_compatibility` (OpenGL ES 3.0 en Android / OpenGL 3.3 en escritorio).
 - **Tipografía:** `Fredoka-Variable.ttf` (SIL Open Font License 1.1, ver `assets/fonts/OFL-Fredoka.txt`).
 - **Simulación granular:** Autómata celular 2D sobre `PackedByteArray` con *dirty chunks* `16×16`, shader GPU Dual-R8 con micro-bisel por grano y brillos de cuarzo deterministas, y extracción selectiva desacoplada de la capa visual.
-- **Motor de puzzles y tráfico 3D:** Vehículos estilizados consolidados en `ArrayMesh` multi-superficie en caché, cámara ortográfica (`SubViewport`), detección SAT OBB barrida, prioridad monótona 1D en anillo perimetral y exclusión mutua en bulevar de salida.
+- **Arte y escalabilidad:** Dirección artística **Pixel Art Premium** unificada con `PixelBiomeAtlas` (caché LRU acotada a 3 biomas Wang y 4 vistas 16-bit), Mapa de 100 niveles con *viewport culling* (`<= 4` regiones residentes), Diario de 20 postales con caché de miniaturas `440 px`, paisajes sonoros procedurales ASMR (`<= 3` ambientes en RAM) y alternativa **Miniatura 3D** preservada en Ajustes.
 - **Pruebas automatizadas:** Runner headless propio (`godot --headless`) sin dependencias externas.
 
 ### Abrir y probar localmente
@@ -59,15 +64,14 @@
 # Abrir juego / editor
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --path .
 
-# Suite completa de pruebas headless (858/858 aserciones en 13 suites)
+# Suite completa de pruebas headless (1.562/1.562 aserciones en 15 suites)
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tests/run_tests.gd
 
-# Auditoría continua de colisiones sobre los 20 niveles (0 colisiones)
+# Auditoría continua de colisiones sobre los 100 niveles (0 colisiones)
 & "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/audit_traffic_collisions.gd
 
-# Verificador de soluciones y auditoría de estrés de tráfico
-& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/verify_levels.gd
-& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/stress_test_traffic.gd
+# Catálogo completo y auditoría de dificultad de los 100 niveles
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://tools/export_m7_100_level_catalog.gd
 ```
 
 **Linux:**
@@ -81,11 +85,11 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 
 ## Instalación en Android
 
-### Opción 1 — Descargar la GitHub Pre-release (`v0.6.4-m5`)
-1. Descarga `cozy-sand-m5-premium-pixel-ux-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
-2. Instala actualizando sin borrar datos (conserva todo el progreso y las postales existentes):
+### Opción 1 — Descargar la GitHub Pre-release (`v0.8.0-m7`)
+1. Descarga `cozy-sand-m7-complete-campaign-v0.8.0-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `versionCode=16`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
+2. Instala actualizando sin borrar datos (conserva todo el progreso, ajustes y postales existentes):
    ```powershell
-   adb install -r cozy-sand-m5-premium-pixel-ux-debug.apk
+   adb install -r cozy-sand-m7-complete-campaign-v0.8.0-debug.apk
    ```
    *(O ábrelo directamente desde la app **Archivos** del teléfono.)*
 
@@ -93,7 +97,7 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 Consulta [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md):
 ```powershell
 New-Item -ItemType Directory -Force -Path build\android | Out-Null
-& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m5-living-worlds-debug.apk"
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m7-complete-campaign-v0.8.0-debug.apk"
 ```
 
 ---
@@ -107,9 +111,9 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M2** | Vehicle Puzzle & Vertical Slice | **Integrado en `main`** (PR #3 • Release `v0.3.0-m2`) |
 | **M3** | Gameplay Refinement & Journey Foundations + Hotfix Tráfico | **Integrado en `main`** (PR #4 • Release `v0.4.1-m3`) |
 | **M4** | Level Intelligence, Editor & Solver | **Integrado en `main`** (PR #5 • `eb87509` • Release `v0.5.0-m4`) |
-| **M5** | Visual Experience, Game Feel, UI Identity, Premium Pixel Art & Mobile UX | **Completado en PR #6** (Pre-release `v0.6.4-m5` — En espera de aprobación artística) |
-| **M6** | ASMR & Audio | Planificado |
-| **M7** | Arcade Campaign — 100 niveles | Planificado |
+| **M5** | Visual Experience, Game Feel, Pixel Art Premium & Mobile UX | **Completado en PR #6** (`v0.6.0-m5` → `v0.7.2-m5`) |
+| **M6** | ASMR & Audio | **Integrado en PR #6** (`v0.7.0-m5` / `v0.8.0-m7`) |
+| **M7** | Complete Arcade Campaign — 100 niveles / 10 destinos / 20 postales | **Completado en PR #6** (Pre-release `v0.8.0-m7` — En auditoría) |
 | **M8** | Rewards, Memories & Progression | Planificado |
 | **M9** | Garage Challenge | Planificado (`docs/GARAGE-CHALLENGE.md`) |
 | **M10** | Android Release | Planificado |
@@ -121,14 +125,11 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 - [AGENTS.md](AGENTS.md) — Reglas permanentes de ingeniería, autoría interna de niveles, flujo de ramas y releases.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — Roadmap oficial detallado M0–M10.
 - [docs/STATUS.md](docs/STATUS.md) — Estado vivo del repositorio, PRs, pruebas y bloqueos.
+- [docs/LEVEL-CATALOG-100.md](docs/LEVEL-CATALOG-100.md) — Catálogo oficial verificado de los 100 niveles y sus soluciones.
+- [docs/DIFFICULTY-REPORT.md](docs/DIFFICULTY-REPORT.md) — Análisis cuantitativo de curva de dificultad y auditoría de atípicos (100 niveles).
+- [docs/reports/M7.md](docs/reports/M7.md) — Informe técnico completo de M7 (`v0.8.0-m7`).
 - [docs/GAME-DESIGN.md](docs/GAME-DESIGN.md) — Diseño de juego, bucle principal y reglas estratégicas.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arquitectura modular y separación de capas.
 - [docs/PHYSICS-DESIGN.md](docs/PHYSICS-DESIGN.md) — Simulación granular 2D, *dirty chunks* y render GPU.
 - [docs/SOLVER.md](docs/SOLVER.md) — Solucionador automatizado real (`PuzzleSolver`) y solidez matemática.
-- [docs/LEVEL-EDITOR.md](docs/LEVEL-EDITOR.md) — Manual del editor interno de desarrollo (M4).
 - [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md) — Guía de compilación, exclusiones y registro de APKs Android.
-- [docs/reports/M5.md](docs/reports/M5.md) — Informe técnico y visual de auditoría M5 (`v0.6.0-m5`).
-- [docs/reports/M5-GAME-FEEL-DENSITY.md](docs/reports/M5-GAME-FEEL-DENSITY.md) — Informe de iteración Game Feel & Sand Density (`v0.6.1-m5`).
-- [docs/reports/M5-MOBILE-UI-IDENTITY.md](docs/reports/M5-MOBILE-UI-IDENTITY.md) — Informe de iteración Mobile Game UI & Artistic Identity (`v0.6.2-m5`).
-- [docs/reports/M5-LIVING-WORLDS-JOURNEY.md](docs/reports/M5-LIVING-WORLDS-JOURNEY.md) — Informe de Living Worlds & Travel Journey (`v0.6.3-m5`).
-- [docs/reports/M5-PREMIUM-PIXEL-ART-AND-MOBILE-UX.md](docs/reports/M5-PREMIUM-PIXEL-ART-AND-MOBILE-UX.md) — Informe de Premium Pixel Art Prototype (PixelLab MCP), optimización FPS y Mobile UX (`v0.6.4-m5`).

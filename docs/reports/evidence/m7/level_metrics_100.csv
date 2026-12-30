@@ -1,0 +1,101 @@
+level_index,level_id,display_name,destination_id,valid,solver_status,solver_nodes,solver_ms,real_collisions,difficulty_tier,difficulty_score,vehicle_count,orientation_count,diagonal_ratio,dependency_edges,max_dependency_depth,peak_station_pressure,avg_station_pressure,color_anticipation_ratio,avg_legal_branching,random_win_rate,heuristic_win_rate,trap_gap
+1,level_01_summer_strawberry,Fresa de Verano,dest_01_cherry_beach,true,,,,0,Relajante,43.8,10,4,0.0,4,2,4,2.1,0.1,4.2,0.33,1.0,0.67
+2,level_02_rainbow_icecream,Helado Arcoíris,dest_01_cherry_beach,true,,,,0,Estratégico,52.0,14,4,0.0,5,3,4,2.64,0.07,5.29,0.17,1.0,0.83
+3,level_03_beach_kitty,Gatito Playero,dest_01_cherry_beach,true,,,,0,Relajante,34.0,18,8,0.22,7,2,3,1.94,0.0,6.56,0.67,1.0,0.33
+4,level_04_sandcastle,Castillo de Arena,dest_01_cherry_beach,true,,,,0,Estratégico,56.0,24,8,0.17,11,2,4,2.96,0.08,8.71,0.17,1.0,0.83
+5,level_05_camilas_cherries,Cerezas de Camila,dest_01_cherry_beach,true,,,,0,Difícil,58.3,30,8,0.13,14,3,3,1.53,0.03,10.17,0.0,1.0,1.0
+6,level_06_sunny_palm,Palmera al Sol,dest_01_cherry_beach,true,,,,0,Estratégico,52.2,16,7,0.25,5,2,4,2.81,0.13,7.13,0.17,1.0,0.83
+7,level_07_starfish_cove,Estrella de Mar,dest_01_cherry_beach,true,,,,0,Estratégico,53.1,18,8,0.22,5,1,5,2.72,0.0,8.11,0.0,1.0,1.0
+8,level_08_tropical_sailboat,Velero Tropical,dest_01_cherry_beach,true,,,,0,Estratégico,47.5,20,8,0.2,8,2,4,2.4,0.05,5.75,0.33,1.0,0.67
+9,level_09_pineapple_juice,Piña Colada,dest_01_cherry_beach,true,,,,0,Estratégico,55.8,22,8,0.18,9,2,4,1.95,0.05,7.82,0.0,1.0,1.0
+10,level_10_sunset_farewell,Atardecer de Despedida,dest_01_cherry_beach,true,,,,0,Difícil,58.5,26,8,0.15,11,2,4,2.19,0.08,11.19,0.0,1.0,1.0
+11,level_11_magic_mushroom,Hongo Mágico,dest_02_firefly_forest,true,,,,0,Relajante,44.9,14,4,0.0,3,2,4,2.71,0.14,5.93,0.33,1.0,0.67
+12,level_12_butterfly,Mariposa,dest_02_firefly_forest,true,,,,0,Experto,70.4,15,7,0.27,8,3,5,2.67,0.83,6.33,0.33,1.0,0.67
+13,level_13_owl,Búho,dest_02_firefly_forest,true,,,,0,Estratégico,49.1,15,5,0.07,7,2,4,2.2,0.2,4.8,0.33,1.0,0.67
+14,level_14_wildflowers,Flores Silvestres,dest_02_firefly_forest,true,,,,0,Difícil,58.0,16,7,0.25,7,3,4,2.25,0.06,5.06,0.0,1.0,1.0
+15,level_15_autumn_leaves,Hojas Otoñales,dest_02_firefly_forest,true,,,,0,Estratégico,51.7,17,5,0.12,7,2,3,2.29,0.0,5.59,0.0,1.0,1.0
+16,level_16_forest_cabin,Cabaña del Bosque,dest_02_firefly_forest,true,,,,0,Relajante,27.4,15,5,0.07,7,3,3,2.0,0.0,5.2,1.0,1.0,0.0
+17,level_17_fireflies,Luciérnagas,dest_02_firefly_forest,true,,,,0,Estratégico,57.3,18,7,0.22,9,2,4,2.44,0.06,5.83,0.0,1.0,1.0
+18,level_18_fox,Zorro,dest_02_firefly_forest,true,,,,0,Difícil,62.8,17,7,0.18,12,3,5,2.59,0.18,3.82,0.17,1.0,0.83
+19,level_19_forest_teapot,Tetera del Bosque,dest_02_firefly_forest,true,,,,0,Estratégico,48.1,15,4,0.07,9,3,4,2.4,0.13,3.6,0.5,1.0,0.5
+20,level_20_moon_trees,Luna entre Árboles,dest_02_firefly_forest,true,,,,0,Difícil,63.1,16,4,0.0,11,3,4,2.75,0.13,4.75,0.0,1.0,1.0
+21,level_21_sakura_blossom,Flor de Cerezo,dest_03_sakura_garden,true,,,,0,Relajante,45.0,15,4,0.0,7,2,3,1.47,0.0,5.53,0.17,1.0,0.83
+22,level_22_sakura_koi,Pez Koi,dest_03_sakura_garden,true,,,,0,Difícil,58.0,17,6,0.12,8,3,4,2.71,0.0,5.41,0.0,1.0,1.0
+23,level_23_sakura_fan,Abanico de Seda,dest_03_sakura_garden,true,,,,0,Estratégico,57.3,16,6,0.31,9,4,4,2.44,0.0,3.38,0.17,1.0,0.83
+24,level_24_sakura_lantern,Farol de Piedra,dest_03_sakura_garden,true,,,,0,Estratégico,53.2,16,4,0.0,9,3,4,2.31,0.0,4.38,0.17,1.0,0.83
+25,level_25_sakura_bridge,Puente Japonés,dest_03_sakura_garden,true,,,,0,Estratégico,57.5,15,4,0.0,7,3,4,2.4,0.07,5.47,0.0,1.0,1.0
+26,level_26_sakura_parasol,Sombrilla Wagasa,dest_03_sakura_garden,true,,,,0,Difícil,65.2,15,5,0.07,7,2,5,3.87,0.27,4.8,0.0,1.0,1.0
+27,level_27_sakura_teacup,Taza de Té Matcha,dest_03_sakura_garden,true,,,,0,Relajante,31.9,16,4,0.0,10,6,3,1.88,0.0,2.88,1.0,1.0,0.0
+28,level_28_sakura_bird,Pájaro de Primavera,dest_03_sakura_garden,true,,,,0,Difícil,59.5,18,5,0.06,10,2,5,2.5,0.06,5.17,0.0,1.0,1.0
+29,level_29_sakura_tree,Árbol de Sakura,dest_03_sakura_garden,true,,,,0,Difícil,61.0,16,4,0.0,7,3,5,2.5,0.13,4.5,0.0,1.0,1.0
+30,level_30_sakura_sunset,Jardín al Atardecer,dest_03_sakura_garden,true,,,,0,Relajante,33.5,13,4,0.0,5,2,4,2.0,0.0,4.69,0.67,1.0,0.33
+31,level_31_candy_cupcake,Cupcake de Cereza,dest_04_candy_village,true,,,,0,Difícil,58.7,16,4,0.0,6,3,4,2.19,0.19,6.31,0.0,1.0,1.0
+32,level_32_candy_cookie,Galleta de Chispas,dest_04_candy_village,true,,,,0,Difícil,62.4,19,4,0.0,9,2,5,3.11,0.17,5.89,0.0,1.0,1.0
+33,level_33_candy_gelato,Copa de Helado,dest_04_candy_village,true,,,,0,Estratégico,52.2,17,7,0.18,7,2,4,2.29,0.12,5.53,0.17,1.0,0.83
+34,level_34_candy_donut,Dona Glaseada,dest_04_candy_village,true,,,,0,Difícil,59.9,16,4,0.0,7,2,5,3.0,0.13,5.6,0.0,1.0,1.0
+35,level_35_candy_lollipop,Caramelo Espiral,dest_04_candy_village,true,,,,0,Difícil,62.6,15,5,0.07,9,3,5,2.8,0.07,4.07,0.0,1.0,1.0
+36,level_36_candy_cocoa,Taza de Chocolate,dest_04_candy_village,true,,,,0,Difícil,58.1,17,5,0.12,6,3,4,2.35,0.12,7.35,0.0,1.0,1.0
+37,level_37_candy_cake_slice,Porción de Pastel,dest_04_candy_village,true,,,,0,Estratégico,46.2,18,6,0.17,10,3,3,1.5,0.0,4.89,0.33,1.0,0.67
+38,level_38_candy_macarons,Torre de Macarons,dest_04_candy_village,true,,,,0,Estratégico,55.3,17,4,0.0,7,3,4,2.12,0.0,6.12,0.0,1.0,1.0
+39,level_39_candy_house,Casita de Dulces,dest_04_candy_village,true,,,,0,Relajante,26.5,15,4,0.0,7,2,4,1.93,0.0,4.33,1.0,1.0,0.0
+40,level_40_candy_grand_cake,Gran Pastel Festivo,dest_04_candy_village,true,,,,0,Estratégico,50.0,16,5,0.06,7,2,4,2.63,0.0,4.5,0.17,1.0,0.83
+41,level_41_alps_snowflake,Copo de Nieve,dest_05_snowy_alps,true,,,,0,Relajante,42.7,18,5,0.06,7,1,3,1.5,0.0,7.61,0.17,1.0,0.83
+42,level_42_alps_snowman,Muñeco de Nieve,dest_05_snowy_alps,true,,,,0,Estratégico,55.9,17,7,0.18,7,2,5,2.29,0.0,6.06,0.0,1.0,1.0
+43,level_43_alps_scarf,Bufanda Tejida,dest_05_snowy_alps,true,,,,0,Difícil,63.9,14,5,0.07,8,4,4,2.71,0.14,5.79,0.0,1.0,1.0
+44,level_44_alps_penguin,Pingüino Invernal,dest_05_snowy_alps,true,,,,0,Estratégico,49.3,18,4,0.0,9,3,3,1.61,0.0,4.33,0.17,1.0,0.83
+45,level_45_alps_hot_choco,Chocolate Caliente,dest_05_snowy_alps,true,,,,0,Difícil,58.1,17,5,0.06,9,3,4,1.94,0.06,5.53,0.0,1.0,1.0
+46,level_46_alps_snow_pine,Pino Nevado,dest_05_snowy_alps,true,,,,0,Estratégico,50.0,16,5,0.13,5,2,5,2.44,0.0,6.69,0.17,1.0,0.83
+47,level_47_alps_chalet,Cabaña Alpina,dest_05_snowy_alps,true,,,,0,Estratégico,55.1,18,5,0.06,9,3,5,2.28,0.0,4.94,0.17,1.0,0.83
+48,level_48_alps_arctic_fox,Zorro Ártico,dest_05_snowy_alps,true,,,,0,Estratégico,46.5,19,4,0.0,7,2,5,2.26,0.0,6.21,0.33,1.0,0.67
+49,level_49_alps_mountain,Cumbre Nevada,dest_05_snowy_alps,true,,,,0,Difícil,61.9,17,7,0.18,11,3,4,2.12,0.12,3.94,0.0,1.0,1.0
+50,level_50_alps_aurora,Aurora sobre los Alpes,dest_05_snowy_alps,true,,,,0,Difícil,63.1,14,6,0.21,7,3,5,3.43,0.07,4.43,0.0,1.0,1.0
+51,level_51_sun_giant_flower,Girasol Gigante,dest_06_sunflower_valley,true,,,,0,Estratégico,50.0,16,4,0.0,5,2,3,1.94,0.06,5.81,0.0,1.0,1.0
+52,level_52_sun_windmill,Molino de Viento,dest_06_sunflower_valley,true,,,,0,Estratégico,50.9,17,5,0.06,6,2,5,2.53,0.0,5.94,0.17,1.0,0.83
+53,level_53_sun_straw_hat,Sombrero de Paja,dest_06_sunflower_valley,true,,,,0,Relajante,44.4,19,6,0.11,8,1,4,2.26,0.05,7.68,0.33,1.0,0.67
+54,level_54_sun_honey_bee,Abeja Melera,dest_06_sunflower_valley,true,,,,0,Estratégico,53.6,15,4,0.0,5,3,4,2.13,0.0,5.07,0.0,1.0,1.0
+55,level_55_sun_picnic_basket,Canasta de Campo,dest_06_sunflower_valley,true,,,,0,Difícil,63.8,14,7,0.29,8,3,4,2.71,0.21,3.79,0.0,1.0,1.0
+56,level_56_sun_tractor,Tractor Vintage,dest_06_sunflower_valley,true,,,,0,Relajante,43.0,15,7,0.4,3,1,4,1.73,0.0,5.6,0.17,1.0,0.83
+57,level_57_sun_scarecrow,Espantapájaros,dest_06_sunflower_valley,true,,,,0,Difícil,62.5,16,5,0.06,8,3,5,3.14,0.07,5.57,0.0,1.0,1.0
+58,level_58_sun_honey_jar,Tarro de Miel,dest_06_sunflower_valley,true,,,,0,Estratégico,50.7,16,5,0.06,5,1,5,3.31,0.06,5.69,0.17,1.0,0.83
+59,level_59_sun_flower_cart,Carreta de Flores,dest_06_sunflower_valley,true,,,,0,Difícil,59.5,17,4,0.0,8,3,5,2.69,0.0,5.56,0.0,1.0,1.0
+60,level_60_sun_valley_sunset,Valle al Atardecer,dest_06_sunflower_valley,true,,,,0,Estratégico,52.1,13,7,0.54,5,2,3,1.77,0.08,4.54,0.0,1.0,1.0
+61,level_61_oasis_palm,Palmera del Oasis,dest_07_golden_oasis,true,,,,0,Relajante,44.7,17,4,0.0,7,2,4,2.35,0.0,5.41,0.33,1.0,0.67
+62,level_62_oasis_camel,Dromedario Viajero,dest_07_golden_oasis,true,,,,0,Estratégico,51.0,19,5,0.05,10,3,3,1.95,0.0,5.0,0.17,1.0,0.83
+63,level_63_oasis_lamp,Lámpara Mágica,dest_07_golden_oasis,true,,,,0,Estratégico,57.9,20,7,0.2,8,2,5,2.75,0.0,7.15,0.0,1.0,1.0
+64,level_64_oasis_tent,Tienda del Desierto,dest_07_golden_oasis,true,,,,0,Relajante,45.7,15,4,0.0,5,2,3,1.93,0.07,5.73,0.17,1.0,0.83
+65,level_65_oasis_spring,Manantial Turquesa,dest_07_golden_oasis,true,,,,0,Difícil,62.2,18,4,0.0,10,4,4,2.44,0.06,5.17,0.0,1.0,1.0
+66,level_66_oasis_cactus,Cactus en Flor,dest_07_golden_oasis,true,,,,0,Relajante,40.1,17,5,0.06,7,2,3,1.18,0.0,6.65,0.33,1.0,0.67
+67,level_67_oasis_compass,Brújula Dorada,dest_07_golden_oasis,true,,,,0,Experto,69.1,18,5,0.06,11,5,5,3.06,0.17,5.22,0.0,1.0,1.0
+68,level_68_oasis_pyramid,Pirámide Solar,dest_07_golden_oasis,true,,,,0,Relajante,45.7,16,6,0.13,3,2,4,1.63,0.06,7.63,0.17,1.0,0.83
+69,level_69_oasis_crescent,Duna Creciente,dest_07_golden_oasis,true,,,,0,Difícil,58.6,15,7,0.2,8,2,4,2.53,0.13,4.53,0.0,1.0,1.0
+70,level_70_oasis_starlight,Noche en el Oasis,dest_07_golden_oasis,true,,,,0,Estratégico,54.4,21,5,0.05,13,5,4,2.48,0.0,4.38,0.33,1.0,0.67
+71,level_71_lantern_paper,Farol de Papel,dest_08_lantern_city,true,,,,0,Difícil,64.3,18,4,0.0,11,4,4,3.0,0.06,4.11,0.0,1.0,1.0
+72,level_72_lantern_tram,Tranvía Nocturno,dest_08_lantern_city,true,,,,0,Difícil,62.0,15,6,0.13,8,2,4,2.87,0.27,5.07,0.0,1.0,1.0
+73,level_73_lantern_roof_cat,Gato en el Tejado,dest_08_lantern_city,true,,,,0,Estratégico,53.7,15,5,0.13,7,3,3,2.0,0.0,5.07,0.0,1.0,1.0
+74,level_74_lantern_clock,Reloj de Torre,dest_08_lantern_city,true,,,,0,Estratégico,52.2,15,4,0.0,6,2,4,2.2,0.2,5.13,0.17,1.0,0.83
+75,level_75_lantern_street,Calle Iluminada,dest_08_lantern_city,true,,,,0,Estratégico,49.5,18,5,0.06,11,2,3,2.0,0.0,5.17,0.17,1.0,0.83
+76,level_76_lantern_umbrella,Paraguas bajo Lluvia,dest_08_lantern_city,true,,,,0,Difícil,60.9,17,5,0.06,6,2,5,3.29,0.18,5.88,0.0,1.0,1.0
+77,level_77_lantern_ramen,Taza de Ramen,dest_08_lantern_city,true,,,,0,Difícil,58.0,22,6,0.09,8,3,4,2.68,0.0,7.45,0.0,1.0,1.0
+78,level_78_lantern_sky_float,Linterna Flotante,dest_08_lantern_city,true,,,,0,Relajante,44.0,16,5,0.13,7,3,3,1.63,0.0,4.81,0.33,1.0,0.67
+79,level_79_lantern_overlook,Mirador de la Ciudad,dest_08_lantern_city,true,,,,0,Estratégico,52.0,14,6,0.21,6,2,5,2.71,0.0,5.21,0.17,1.0,0.83
+80,level_80_lantern_festival,Festival de Faroles,dest_08_lantern_city,true,,,,0,Difícil,63.1,18,6,0.11,9,3,5,2.67,0.11,6.0,0.0,1.0,1.0
+81,level_81_cloud_balloon,Globo Aerostático,dest_09_cloud_islands,true,,,,0,Difícil,59.8,19,4,0.0,13,3,4,2.11,0.0,4.37,0.0,1.0,1.0
+82,level_82_cloud_island,Isla Flotante,dest_09_cloud_islands,true,,,,0,Estratégico,54.6,15,6,0.13,9,3,3,2.2,0.13,4.67,0.17,1.0,0.83
+83,level_83_cloud_rainbow,Arcoíris Celeste,dest_09_cloud_islands,true,,,,0,Relajante,43.8,18,6,0.11,6,3,3,1.89,0.0,6.67,0.33,1.0,0.67
+84,level_84_cloud_kite,Cometa de Papel,dest_09_cloud_islands,true,,,,0,Relajante,42.4,15,4,0.0,4,1,5,2.73,0.0,6.2,0.33,1.0,0.67
+85,level_85_cloud_harbor,Puerto de Nubes,dest_09_cloud_islands,true,,,,0,Estratégico,51.4,19,5,0.05,8,2,3,1.47,0.05,6.68,0.0,1.0,1.0
+86,level_86_cloud_airship,Barco Volador,dest_09_cloud_islands,true,,,,0,Estratégico,50.9,20,6,0.1,7,2,3,1.95,0.0,7.8,0.0,1.0,1.0
+87,level_87_cloud_star,Estrella Fugaz,dest_09_cloud_islands,true,,,,0,Estratégico,53.9,15,5,0.07,7,2,5,2.8,0.07,4.4,0.17,1.0,0.83
+88,level_88_cloud_sky_mill,Molino Aéreo,dest_09_cloud_islands,true,,,,0,Estratégico,51.9,16,5,0.06,8,5,3,1.25,0.06,4.5,0.17,1.0,0.83
+89,level_89_cloud_bridge,Puente Colgante,dest_09_cloud_islands,true,,,,0,Estratégico,53.4,17,5,0.06,8,3,3,1.71,0.0,6.71,0.0,1.0,1.0
+90,level_90_cloud_lighthouse,Faro del Cielo,dest_09_cloud_islands,true,,,,0,Difícil,67.2,17,4,0.0,10,5,5,3.12,0.12,4.88,0.0,1.0,1.0
+91,level_91_home_key,Llave de Casa,dest_10_home_sweet_home,true,,,,0,Estratégico,51.2,18,4,0.0,6,3,4,2.0,0.06,7.0,0.17,1.0,0.83
+92,level_92_home_mailbox,Buzón de Postales,dest_10_home_sweet_home,true,,,,0,Difícil,62.6,16,5,0.19,8,3,5,2.5,0.13,5.81,0.0,1.0,1.0
+93,level_93_home_cherry_pot,Maceta de Cerezas,dest_10_home_sweet_home,true,,,,0,Relajante,44.4,17,6,0.12,6,2,3,1.41,0.0,6.06,0.17,1.0,0.83
+94,level_94_home_teapot,Tetera Caliente,dest_10_home_sweet_home,true,,,,0,Difícil,60.3,14,4,0.0,8,3,5,2.86,0.0,3.43,0.0,1.0,1.0
+95,level_95_home_garden,Jardín de Camila,dest_10_home_sweet_home,true,,,,0,Difícil,58.4,20,7,0.25,11,2,4,2.35,0.05,6.3,0.0,1.0,1.0
+96,level_96_home_window,Ventana Acogedora,dest_10_home_sweet_home,true,,,,0,Difícil,60.3,16,5,0.06,10,3,5,2.54,0.15,3.38,0.17,1.0,0.83
+97,level_97_home_armchair_cat,Gato en el Sillón,dest_10_home_sweet_home,true,,,,0,Relajante,43.2,16,6,0.44,6,2,2,1.19,0.0,6.0,0.17,1.0,0.83
+98,level_98_home_pie,Pastel de Cerezas,dest_10_home_sweet_home,true,,,,0,Estratégico,56.5,16,6,0.13,9,3,4,2.31,0.13,4.5,0.17,1.0,0.83
+99,level_99_home_garland,Guirnalda de Viajes,dest_10_home_sweet_home,true,,,,0,Difícil,67.3,21,4,0.0,15,4,4,2.9,0.1,3.9,0.0,1.0,1.0
+100,level_100_home_full_album,Álbum de los 10 Viajes,dest_10_home_sweet_home,true,,,,0,Estratégico,53.8,16,7,0.19,4,1,5,2.75,0.08,8.17,0.0,1.0,1.0
