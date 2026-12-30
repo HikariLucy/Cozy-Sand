@@ -268,7 +268,7 @@ func _test_save_v2_migration_backup_recovery_postcards_and_idempotent_rewards() 
 	# 2. Load with SaveManager v2 -> verify non-destructive migration + Postcard #1 backfill!
 	var sm: SaveManager = SaveManager.new(tmp)
 	_assert(sm.load_data(), "SaveManager v2 loads legacy M2 v1 save")
-	_assert(sm.migrated_from_version == 1 and sm.format_version == 2, "Explicit migration v1 -> v2 recorded")
+	_assert(sm.migrated_from_version == 1 and sm.format_version == SaveManager.FORMAT_VERSION, "Explicit migration v1 -> current format recorded")
 	_assert(sm.completed_levels == [1, 2, 3, 4, 5], "All 5 M2 completed levels preserved intact")
 	_assert(absf(sm.music_volume - 0.55) < 0.01 and sm.vibration_enabled == false, "M2 user settings preserved")
 	_assert(sm.is_postcard_unlocked("pc_01_sunset"), "Postcard #1 automatically unlocked during migration for Level 5 clear")
