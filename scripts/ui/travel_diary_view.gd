@@ -65,9 +65,12 @@ func open_diary() -> void:
 	visible = true
 	if _touch_scroll != null:
 		_touch_scroll.scroll_to_y(0.0, true)
-	modulate.a = 0.0
-	var tw: Tween = create_tween()
-	tw.tween_property(self, "modulate:a", 1.0, 0.18)
+	if is_inside_tree() and DisplayServer.get_name() != "headless":
+		modulate.a = 0.0
+		var tw: Tween = create_tween()
+		tw.tween_property(self, "modulate:a", 1.0, 0.18)
+	else:
+		modulate.a = 1.0
 
 
 func close_diary() -> void:
@@ -88,6 +91,17 @@ func get_touch_scroll() -> CozyTouchScroll:
 	return _touch_scroll
 
 
+func get_thumbnail_cache_count() -> int:
+	return _thumb_cache.size()
+
+
+func close_postcard_zoom() -> void:
+	if _zoom_overlay != null:
+		_zoom_overlay.visible = false
+	if _zoom_img != null:
+		_zoom_img.texture = null
+
+
 func open_postcard_zoom(pc: Dictionary) -> void:
 	if _zoom_overlay == null:
 		return
@@ -96,9 +110,12 @@ func open_postcard_zoom(pc: Dictionary) -> void:
 	var tex: Texture2D = load(str(pc.get("image_path", ""))) as Texture2D
 	_zoom_img.texture = tex
 	_zoom_overlay.visible = true
-	_zoom_overlay.modulate.a = 0.0
-	var tw: Tween = create_tween()
-	tw.tween_property(_zoom_overlay, "modulate:a", 1.0, 0.20)
+	if is_inside_tree() and DisplayServer.get_name() != "headless":
+		_zoom_overlay.modulate.a = 0.0
+		var tw: Tween = create_tween()
+		tw.tween_property(_zoom_overlay, "modulate:a", 1.0, 0.20)
+	else:
+		_zoom_overlay.modulate.a = 1.0
 
 
 func _build_ui() -> void:
@@ -241,9 +258,7 @@ func _build_zoom_overlay() -> void:
 	close_z.pressed.connect(func() -> void:
 		if sfx != null:
 			sfx.play("tap_ok")
-		_zoom_overlay.visible = false
-		if _zoom_img != null:
-			_zoom_img.texture = null
+		close_postcard_zoom()
 	)
 	zvb.add_child(close_z)
 

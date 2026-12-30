@@ -770,43 +770,43 @@ class _TravelMapCanvas:
 				]
 			"sunflower":
 				props = [
-					["sunflower_bloom", Vector2(72, y0 + 220), 96.0], ["sunflower_hay", Vector2(w - 76, y0 + 190), 72.0],
-					["sunflower_mill", Vector2(w - 80, y0 + 445), 96.0], ["sunflower_bloom", Vector2(72, y0 + 600), 98.0],
-					["sunflower_hay", Vector2(84, y0 + 810), 72.0], ["sunflower_bloom", Vector2(w - 74, y0 + 785), 96.0],
-					["sunflower_mill", Vector2(82, y0 + 1035), 94.0], ["sunflower_bloom", Vector2(w - 76, y0 + 1050), 94.0],
+					["sunflower_tree", Vector2(72, y0 + 220), 106.0], ["sunflower_bloom", Vector2(w - 76, y0 + 190), 74.0],
+					["sunflower_mill", Vector2(w - 80, y0 + 445), 96.0], ["sunflower_tree", Vector2(72, y0 + 600), 108.0],
+					["sunflower_bloom", Vector2(84, y0 + 810), 74.0], ["sunflower_tree", Vector2(w - 74, y0 + 785), 106.0],
+					["sunflower_mill", Vector2(82, y0 + 1035), 94.0], ["sunflower_bloom", Vector2(w - 76, y0 + 1050), 76.0],
 				]
 			"oasis":
 				props = [
 					["oasis_palm", Vector2(72, y0 + 220), 108.0], ["oasis_tent", Vector2(w - 78, y0 + 195), 78.0],
-					["oasis_urn", Vector2(w - 76, y0 + 445), 72.0], ["oasis_palm", Vector2(72, y0 + 600), 108.0],
+					["oasis_lantern", Vector2(w - 76, y0 + 445), 74.0], ["oasis_palm", Vector2(72, y0 + 600), 108.0],
 					["oasis_lantern", Vector2(82, y0 + 810), 74.0], ["oasis_tent", Vector2(w - 78, y0 + 795), 78.0],
-					["oasis_urn", Vector2(84, y0 + 1040), 72.0], ["oasis_palm", Vector2(w - 74, y0 + 1045), 104.0],
+					["oasis_lantern", Vector2(84, y0 + 1040), 74.0], ["oasis_palm", Vector2(w - 74, y0 + 1045), 104.0],
 				]
 			"lanterns":
 				props = [
-					["lanterns_arch", Vector2(76, y0 + 220), 100.0], ["lanterns_lamp", Vector2(w - 74, y0 + 190), 76.0],
-					["lanterns_stall", Vector2(w - 80, y0 + 445), 82.0], ["lanterns_lamp", Vector2(74, y0 + 600), 76.0],
-					["lanterns_arch", Vector2(82, y0 + 810), 100.0], ["lanterns_lamp", Vector2(w - 74, y0 + 785), 76.0],
-					["lanterns_stall", Vector2(84, y0 + 1040), 82.0], ["lanterns_lamp", Vector2(w - 74, y0 + 1055), 76.0],
+					["lantern_tree", Vector2(76, y0 + 220), 106.0], ["lantern_paper", Vector2(w - 74, y0 + 190), 72.0],
+					["lantern_stall", Vector2(w - 80, y0 + 445), 82.0], ["lantern_paper", Vector2(74, y0 + 600), 72.0],
+					["lantern_tree", Vector2(82, y0 + 810), 106.0], ["lantern_paper", Vector2(w - 74, y0 + 785), 72.0],
+					["lantern_stall", Vector2(84, y0 + 1040), 82.0], ["lantern_paper", Vector2(w - 74, y0 + 1055), 72.0],
 				]
 			"clouds":
 				props = [
-					["clouds_balloon", Vector2(74, y0 + 220), 104.0], ["clouds_pillar", Vector2(w - 76, y0 + 195), 78.0],
-					["clouds_star", Vector2(w - 76, y0 + 445), 68.0], ["clouds_balloon", Vector2(74, y0 + 600), 104.0],
-					["clouds_pillar", Vector2(82, y0 + 810), 78.0], ["clouds_balloon", Vector2(w - 74, y0 + 785), 102.0],
-					["clouds_star", Vector2(84, y0 + 1040), 68.0], ["clouds_pillar", Vector2(w - 76, y0 + 1055), 78.0],
+					["cloud_balloon", Vector2(74, y0 + 220), 92.0], ["cloud_lighthouse", Vector2(w - 76, y0 + 195), 96.0],
+					["cloud_tree", Vector2(w - 76, y0 + 445), 100.0], ["cloud_balloon", Vector2(74, y0 + 600), 92.0],
+					["cloud_lighthouse", Vector2(82, y0 + 810), 96.0], ["cloud_balloon", Vector2(w - 74, y0 + 785), 90.0],
+					["cloud_tree", Vector2(84, y0 + 1040), 100.0], ["cloud_lighthouse", Vector2(w - 76, y0 + 1055), 96.0],
 				]
 			"home":
 				props = [
-					["home_tree", Vector2(72, y0 + 220), 110.0], ["home_cottage", Vector2(w - 80, y0 + 195), 84.0],
-					["home_flowerbed", Vector2(w - 78, y0 + 445), 68.0], ["home_tree", Vector2(72, y0 + 600), 110.0],
+					["home_cherry_tree", Vector2(72, y0 + 220), 110.0], ["home_cottage", Vector2(w - 80, y0 + 195), 84.0],
+					["home_flower", Vector2(w - 78, y0 + 445), 62.0], ["home_cherry_tree", Vector2(72, y0 + 600), 110.0],
 					["home_lantern", Vector2(82, y0 + 810), 76.0], ["home_cottage", Vector2(w - 80, y0 + 795), 84.0],
-					["home_flowerbed", Vector2(86, y0 + 1040), 68.0], ["home_tree", Vector2(w - 74, y0 + 1050), 108.0],
+					["home_flower", Vector2(86, y0 + 1040), 62.0], ["home_cherry_tree", Vector2(w - 74, y0 + 1050), 108.0],
 				]
 
 		for p_e: Array in props:
 			var pname: String = str(p_e[0])
-			if pname.ends_with("_lantern") or pname.ends_with("_lamp") or pname == "clouds_star":
+			if pname.ends_with("_lantern") or pname == "lantern_paper":
 				var glow_a: float = 0.24 + 0.10 * sin(_t * 3.1)
 				draw_circle(p_e[1] as Vector2, 52.0, Color(1.0, 0.84, 0.36, glow_a))
 			_draw_tex(pname, p_e[1] as Vector2, float(p_e[2]))

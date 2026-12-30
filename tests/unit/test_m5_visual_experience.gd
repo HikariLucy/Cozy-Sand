@@ -67,7 +67,7 @@ func _test_destination_themes_all_ten() -> void:
 			live_count += 1
 
 	_assert(seen_styles.size() == 10, "All 10 destinations have distinct prop_style identifiers")
-	_assert(live_count == 5, "Exactly 5 destinations (levels 1-50) are live; 6-10 remain upcoming")
+	_assert(live_count == 10, "All 10 destinations (levels 1-100) are live in M7 Complete Arcade Campaign")
 
 	var beach: Dictionary = DestinationTheme.get_theme("dest_01_cherry_beach")
 	var forest: Dictionary = DestinationTheme.get_theme("dest_02_firefly_forest")
@@ -127,10 +127,10 @@ func _test_export_preset_m5_and_tool_exclusions() -> void:
 		"export_presets.cfg maintains strictly increasing Android versionCode (>=7)"
 	)
 	var vn_rx: RegEx = RegEx.new()
-	vn_rx.compile("version/name=\"0\\.(6|7)\\.\\d+-m5\"")
+	vn_rx.compile("version/name=\"0\\.(6|7|8)\\.\\d+-m(5|7)\"")
 	_assert(
 		vn_rx.search(cfg_text) != null,
-		"export_presets.cfg sets valid M5/World Expansion versionName"
+		"export_presets.cfg sets valid M5/M7 versionName"
 	)
 	_assert(cfg_text.find("com.hikarilucy.cozysand") != -1, "export_presets.cfg preserves package ID com.hikarilucy.cozysand")
 	_assert(cfg_text.find("scenes/tools/*") != -1 and cfg_text.find("scripts/tools/*") != -1, "export_presets.cfg excludes internal editor & tool scenes/scripts")

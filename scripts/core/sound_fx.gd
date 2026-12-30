@@ -99,6 +99,14 @@ func set_destination_ambient(prop_style: String) -> void:
 	_sync_ambient_playback()
 
 
+func get_ambient_cache_stats() -> Dictionary:
+	return {
+		"cached_ambients": _ambient_streams.size(),
+		"max_cached_ambients": MAX_CACHED_AMBIENTS,
+		"active_biome": _active_ambient_biome,
+	}
+
+
 func _sync_ambient_playback() -> void:
 	if _ambient_player == null or not is_instance_valid(_ambient_player):
 		return

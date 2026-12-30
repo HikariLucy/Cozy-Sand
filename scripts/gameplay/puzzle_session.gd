@@ -858,6 +858,19 @@ func _would_collide_in_traffic(v: VehicleSpec, cand_pos: Vector2, cand_dir: Vect
 	return false
 
 
+func _all_corners_inside_rect(rect: Rect2, v: VehicleSpec, pos: Vector2, dir: Vector2) -> bool:
+	var half_l: float = v.get_length() * 0.5
+	var half_w: float = v.get_width() * 0.5
+	var fwd: Vector2 = dir * half_l
+	var side: Vector2 = Vector2(-dir.y, dir.x) * half_w
+	return (
+		rect.has_point(pos + fwd + side)
+		and rect.has_point(pos + fwd - side)
+		and rect.has_point(pos - fwd + side)
+		and rect.has_point(pos - fwd - side)
+	)
+
+
 func _update_vehicle_transits(delta: float) -> void:
 	_frame_active_vehicles.clear()
 	_frame_prio_map.clear()
@@ -943,11 +956,13 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float
 		var cand_pos: Vector2 = v.position + cand_dir * step_len
 
 		# Merge-box reservation BEFORE crossing from lot into perimeter road lane:
-		# Holds vehicle cleanly inside the lot so passing perimeter traffic & turning buses are NEVER obstructed!
+		# Checks ALL 4 OBB corners (critical for 45-degree diagonal minibuses/buses whose corners
+		# project +0.43u further than the centerline nose) so passing perimeter traffic & turning
+		# LONG_BUS tails are NEVER obstructed!
 		if v.state == VehicleSpec.VehicleState.EXITING_LOT:
-			var cur_nose: Vector2 = v.position + cand_dir * (v.get_length() * 0.5)
-			var next_nose: Vector2 = cand_pos + cand_dir * (v.get_length() * 0.5)
-			if road_inner_rect.has_point(cur_nose) and not road_inner_rect.has_point(next_nose):
+			var cur_inside: bool = _all_corners_inside_rect(road_inner_rect, v, v.position, cand_dir)
+			var next_inside: bool = _all_corners_inside_rect(road_inner_rect, v, cand_pos, cand_dir)
+			if cur_inside and not next_inside:
 				if _is_merge_box_blocked(v, v.merge_point, false):
 					blocked_now = true
 					v.current_speed = 0.0
@@ -956,7 +971,7 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float
 				v.state = VehicleSpec.VehicleState.TRAVELING_TO_SLOT
 				my_prio = _priority_key(v)
 				_frame_prio_map[v.id] = my_prio
-			elif not road_inner_rect.has_point(cur_nose):
+			elif not cur_inside:
 				# Vehicle spawned right near lot edge: verify merge box before advancing into road
 				if _is_merge_box_blocked(v, v.merge_point, false):
 					blocked_now = true

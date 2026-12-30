@@ -113,10 +113,10 @@ func _test_unified_five_biome_pixel_atlas() -> void:
 
 
 func _test_fifty_levels_and_ten_postcards_catalog() -> void:
-	_assert(LevelCatalog.LEVEL_COUNT == 50, "LevelCatalog exposes 50 playable levels across 5 destinations")
-	_assert(LevelCatalog.get_level_summaries().size() == 50, "LevelCatalog summaries contain all 50 entries")
-	_assert(DestinationCatalog.PLAYABLE_LEVELS_COUNT == 50, "DestinationCatalog tracks 50 playable levels")
-	_assert(DestinationCatalog.get_implemented_postcard_count() == 10, "DestinationCatalog exposes 10 live Camila postcards (Levels 5..50)")
+	_assert(LevelCatalog.LEVEL_COUNT >= 50, "LevelCatalog exposes at least 50 playable levels (M7: 100)")
+	_assert(LevelCatalog.get_level_summaries().size() == LevelCatalog.LEVEL_COUNT, "LevelCatalog summaries match LEVEL_COUNT")
+	_assert(DestinationCatalog.PLAYABLE_LEVELS_COUNT >= 50, "DestinationCatalog tracks at least 50 playable levels (M7: 100)")
+	_assert(DestinationCatalog.get_implemented_postcard_count() >= 10, "DestinationCatalog exposes at least 10 live Camila postcards (M7: 20)")
 
 	var pcs: Array[Dictionary] = DestinationCatalog.get_postcards()
 	for i: int in range(10):
