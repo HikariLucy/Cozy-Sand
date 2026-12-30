@@ -622,7 +622,7 @@ static func verify_solution_on_real_session(
 						tap_ticks += 1
 					else:
 						wait_for_move += 1
-						if wait_for_move > 1500:
+						if wait_for_move > 2400:
 							break
 			else:
 				move_idx += 1

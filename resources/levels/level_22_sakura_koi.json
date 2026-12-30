@@ -1,0 +1,269 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sakura_koi",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l22_c6_12",
+			"l22_c2_09",
+			"l22_c5_04",
+			"l22_c2_10",
+			"l22_c2_02"
+		]
+	],
+	"destination_id": "dest_03_sakura_garden",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.41,
+			"avg_station_pressure": 2.71,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.118,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.471,
+			"max_dependency_depth": 3,
+			"orientation_count": 6,
+			"peak_station_pressure": 4,
+			"planning_depth": 1,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 58.0,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 17
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Pez Koi",
+	"level_id": "level_22_sakura_koi",
+	"level_index": 22,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026422,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_22"
+	},
+	"schema_version": 2,
+	"subtitle": "Sakura • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 714,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l22_c4_01",
+			"pos": [
+				-3.45,
+				1.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 770,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l22_c2_02",
+			"pos": [
+				2.4,
+				-2.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 464,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l22_c4_03",
+			"pos": [
+				-4.75,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 278,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l22_c5_04",
+			"pos": [
+				-2.25,
+				-2.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l22_c2_05",
+			"pos": [
+				3.15,
+				6.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l22_c2_06",
+			"pos": [
+				-5.0,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l22_c2_07",
+			"pos": [
+				2.55,
+				2.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l22_c2_08",
+			"pos": [
+				-0.1,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l22_c2_09",
+			"pos": [
+				0.15,
+				6.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l22_c2_10",
+			"pos": [
+				-1.05,
+				3.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 647,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l22_c1_11",
+			"pos": [
+				5.0,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 473,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l22_c6_12",
+			"pos": [
+				4.6,
+				4.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 251,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l22_c4_13",
+			"pos": [
+				0.4,
+				2.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 250,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l22_c4_14",
+			"pos": [
+				-3.3,
+				6.95
+			],
+			"type": 0
+		},
+		{
+			"capacity": 488,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l22_c3_15",
+			"pos": [
+				2.4,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 270,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l22_c2_16",
+			"pos": [
+				4.9,
+				2.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 268,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l22_c2_17",
+			"pos": [
+				-2.35,
+				4.8
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l22_c4_14",
+			"l22_c4_03",
+			"l22_c5_04",
+			"l22_c4_01",
+			"l22_c2_02",
+			"l22_c2_05",
+			"l22_c1_11",
+			"l22_c2_06",
+			"l22_c3_15",
+			"l22_c2_08",
+			"l22_c2_09",
+			"l22_c2_10",
+			"l22_c2_17",
+			"l22_c6_12",
+			"l22_c2_16",
+			"l22_c2_07",
+			"l22_c4_13"
+		]
+	]
+}

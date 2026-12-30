@@ -39,6 +39,8 @@ const MAX_SUBSTEP_DIST: float = 0.16
 const ACCEL_RATE: float = 34.0
 const DECEL_RATE: float = 52.0
 const DEADLOCK_QUIET_TICKS: int = 12
+const SEALED_FLOOR_DEADLOCK_TICKS: int = 36
+const IDLE_COLLECTION_DEADLOCK_TICKS: int = 160
 const DEFAULT_COLLECTOR_FLOW: int = 10
 
 var lot_bounds: Rect2 = Rect2(Vector2(-6.0, -2.9), Vector2(12.0, 9.0))
@@ -52,36 +54,77 @@ var state: SessionState = SessionState.PLAYING
 var sim: SandSimulation = null
 var vehicles: Array[VehicleSpec] = []
 var initial_total_particles: int = 0
+var initial_logical_particles: int = 0
 var initial_by_color: Dictionary = {}
+var sand_density_profile: String = GameFeelConfig.DENSITY_STANDARD
+var sand_density_scale: int = 1
+var _border_thickness: int = 2
+var _elapsed_session_sec: float = 0.0
+var _trip_start_sec: Dictionary = {}
+var _trip_motion_sec: Dictionary = {}
+var completed_trip_durations_ms: Array[float] = []
+var completed_motion_durations_ms: Array[float] = []
+var _profile_max_sim_steps: int = 2
 
 # 5 station slots: explicit SlotState (AVAILABLE / RESERVED / OCCUPIED / RELEASING)
 var slots: Array[Dictionary] = []
 
 var moves_made: int = 0
 var _quiet_deadlock_ticks: int = 0
+var _sealed_deadlock_ticks: int = 0
+var _idle_deadlock_ticks: int = 0
+var _last_floor_hash: int = -1
 var _last_events: Array[Dictionary] = []
 var _sim_fixed_dt: float = 1.0 / 60.0
 var _sim_accum: float = 0.0
 var _collector_flow: int = DEFAULT_COLLECTOR_FLOW
 var paused: bool = false
+var is_finishing_victory: bool = false
+var _victory_transfer_timer: float = 0.0
+var _victory_finish_elapsed: float = 0.0
+var _victory_departures_triggered: bool = false
+const VICTORY_TRANSFER_SETTLE_SEC: float = 0.30
+const VICTORY_FINISH_TIMEOUT_SEC: float = 3.50
 var last_traffic_time_ms: float = 0.0
 var technical_stall_count: int = 0
 var max_vehicle_wait_ticks: int = 0
 const TECHNICAL_STALL_THRESHOLD_TICKS: int = 180
 
 
-func setup_level(level_data: Dictionary) -> void:
+func setup_level(level_data: Dictionary, density_profile_override: String = "") -> void:
 	level_id = str(level_data.get("level_id", "lvl"))
 	level_name = str(level_data.get("display_name", "Nivel"))
 	level_index = int(level_data.get("level_index", 0))
 	var grid_w: int = int(level_data.get("sim_width", 96))
 	var grid_h: int = int(level_data.get("sim_height", 96))
-	var seed_val: int = int(level_data.get("rng_seed", 2026200))
-	_collector_flow = clampi(int(level_data.get("collector_flow", DEFAULT_COLLECTOR_FLOW)), 1, 64)
+	var seed_val: int = int(level_data.get("rng_seed", 2026001))
+	var base_flow: int = clampi(int(level_data.get("collector_flow", DEFAULT_COLLECTOR_FLOW)), 1, 64)
 
-	sim = SandSimulation.new(grid_w, grid_h, seed_val)
-	sim.use_dirty_chunks = true
-	LevelSchema.populate_sim_from_level_data(sim, level_data)
+	var requested_profile: String = density_profile_override if density_profile_override != "" else str(level_data.get("sand_density_profile", GameFeelConfig.DENSITY_STANDARD))
+	var d_prof: Dictionary = GameFeelConfig.get_density_profile(requested_profile)
+	sand_density_profile = str(d_prof["id"])
+	sand_density_scale = int(d_prof["scale"])
+	var scale_sq: int = sand_density_scale * sand_density_scale
+	_border_thickness = 2 * sand_density_scale
+	_collector_flow = clampi(int(round(float(base_flow) * float(d_prof["flow_multiplier"]))), 1, 1024)
+	_sim_fixed_dt = 1.0 / maxf(15.0, float(d_prof.get("sim_hz", 60.0)))
+	_profile_max_sim_steps = clampi(int(d_prof.get("max_sim_steps", 2)), 1, 4)
+
+	var base_sim: SandSimulation = SandSimulation.new(grid_w, grid_h, seed_val)
+	base_sim.use_dirty_chunks = true
+	LevelSchema.populate_sim_from_level_data(base_sim, level_data)
+	initial_logical_particles = base_sim.count_particles_exact()
+
+	if sand_density_scale > 1:
+		sim = SandSimulation.new(grid_w * sand_density_scale, grid_h * sand_density_scale, seed_val)
+		sim.use_dirty_chunks = true
+		sim.load_subdivided_from(base_sim, sand_density_scale, seed_val)
+		var base_grav: float = float(level_data.get("gravity_rate", 1.0))
+		sim.set_gravity_rate(base_grav * float(d_prof["gravity_multiplier"]))
+		sim.enable_micro_avalanches = GameFeelConfig.ENABLE_MICRO_AVALANCHES
+	else:
+		sim = base_sim
+		sim.enable_micro_avalanches = false
 
 	initial_total_particles = sim.count_particles_exact()
 	initial_by_color.clear()
@@ -100,15 +143,28 @@ func setup_level(level_data: Dictionary) -> void:
 			str(entry.get("name", "")),
 			int(entry.get("capacity", 0))
 		)
-		sp.speed = float(entry.get("speed", 11.5))
+		sp.speed = float(entry.get("speed", GameFeelConfig.BASE_VEHICLE_SPEED))
+		sp.physical_capacity = sp.get_capacity() * scale_sq
 		vehicles.append(sp)
 
 	_compute_lot_bounds()
 	_init_slots()
 	state = SessionState.PLAYING
+	is_finishing_victory = false
+	_victory_transfer_timer = 0.0
+	_victory_finish_elapsed = 0.0
+	_victory_departures_triggered = false
 	moves_made = 0
 	_quiet_deadlock_ticks = 0
+	_sealed_deadlock_ticks = 0
+	_idle_deadlock_ticks = 0
+	_last_floor_hash = -1
 	_sim_accum = 0.0
+	_elapsed_session_sec = 0.0
+	_trip_start_sec.clear()
+	_trip_motion_sec.clear()
+	completed_trip_durations_ms.clear()
+	completed_motion_durations_ms.clear()
 	paused = false
 	technical_stall_count = 0
 	max_vehicle_wait_ticks = 0
@@ -194,7 +250,7 @@ func _find_best_available_slot(exit_pt: Vector2) -> int:
 func tap_vehicle(vehicle_id: String) -> Dictionary:
 	## Validates trajectory & atomically reserves one strictly AVAILABLE station slot.
 	## Never teleports, never double-books a slot, and never assigns a slot still RELEASING.
-	if state != SessionState.PLAYING or paused:
+	if state != SessionState.PLAYING or paused or is_finishing_victory:
 		return {"ok": false, "reason": "not_playing"}
 
 	var v: VehicleSpec = find_vehicle(vehicle_id)
@@ -239,6 +295,8 @@ func tap_vehicle(vehicle_id: String) -> Dictionary:
 	_build_route_to_slot(v, slot_idx, exit_pt)
 	v.waypoint_index = 0
 	_quiet_deadlock_ticks = 0
+	_sealed_deadlock_ticks = 0
+	_idle_deadlock_ticks = 0
 
 	_last_events.append({
 		"type": "dispatched",
@@ -332,6 +390,11 @@ func _build_route_to_slot(v: VehicleSpec, slot_idx: int, exit_pt: Vector2) -> vo
 	# Keep lot-exit turn compact (0.45) so even LONG_BUS clears lot_bounds completely before rotating onto road
 	var smoothed: Array[Vector2] = _smooth_polyline_corners(raw_pts, TURN_RADIUS, 0.45)
 	v.waypoints = smoothed
+	var path_len: float = _compute_polyline_length(v.position, smoothed)
+	v.dash_cruise_speed = GameFeelConfig.compute_dash_speed_for_distance(path_len)
+	v.current_speed = GameFeelConfig.DASH_LAUNCH_SPEED
+	_trip_start_sec[v.id] = _elapsed_session_sec
+	_trip_motion_sec[v.id] = 0.0
 	# Store exact merge entry point for clean merge-box reservation before entering perimeter road
 	v.lot_exit_waypoint_index = 1
 	for k: int in range(smoothed.size()):
@@ -418,19 +481,19 @@ func _activate_station_collector(v: VehicleSpec) -> void:
 	slots[slot_idx]["occupant_id"] = v.id
 	slots[slot_idx]["reserved_by"] = v.id
 
-	var inner_lo: int = 2
-	var inner_hi: int = sim.width - 3
+	var inner_lo: int = _border_thickness
+	var inner_hi: int = sim.width - _border_thickness - 1
 	var inner_w: float = float(inner_hi - inner_lo)
 	var pref_x: int = inner_lo + int(round(((float(slot_idx) + 0.5) / float(STATION_SLOT_COUNT)) * inner_w))
 
 	var col: SandCollector = SandCollector.new(
 		v.id,
 		v.color_id,
-		v.get_capacity(),
+		v.get_physical_capacity(),
 		_collector_flow,
 		inner_lo,
 		inner_hi,
-		sim.height - 3,
+		sim.height - _border_thickness - 1,
 		pref_x
 	)
 	col.active = true
@@ -468,7 +531,7 @@ func _start_vehicle_departure(v: VehicleSpec) -> void:
 		_sync_sim_collectors()
 
 	v.state = VehicleSpec.VehicleState.DEPARTING_STATION
-	v.current_speed = 2.0
+	v.current_speed = GameFeelConfig.DASH_LAUNCH_SPEED
 	v.is_waiting_traffic = false
 	# Drive-through forward exit: pull straight North out of bay onto DEPART_ROAD_Z, then turn East off-screen!
 	var dep_raw: Array[Vector2] = [
@@ -477,8 +540,11 @@ func _start_vehicle_departure(v: VehicleSpec) -> void:
 		Vector2(exit_road_x, DEPART_ROAD_Z),
 	]
 	v.waypoints = _smooth_polyline_corners(dep_raw, TURN_RADIUS)
+	v.dash_cruise_speed = GameFeelConfig.compute_dash_speed_for_distance(_compute_polyline_length(v.position, v.waypoints))
 	v.waypoint_index = 0
 	_quiet_deadlock_ticks = 0
+	_sealed_deadlock_ticks = 0
+	_idle_deadlock_ticks = 0
 	_last_events.append({
 		"type": "vehicle_full_departing",
 		"vehicle_id": v.id,
@@ -533,21 +599,27 @@ func consume_events() -> Array[Dictionary]:
 	return copy
 
 
-func update(delta: float, max_sim_steps: int = 3) -> void:
+func update(delta: float, max_sim_steps: int = -1) -> void:
 	if paused or state != SessionState.PLAYING or delta <= 0.0:
 		return
+	_elapsed_session_sec += delta
 
 	var t_tr: int = Time.get_ticks_usec()
 	_update_vehicle_transits(delta)
 	_check_releasing_slots_physical_clearance()
 	last_traffic_time_ms = float(Time.get_ticks_usec() - t_tr) / 1000.0
 
+	if is_finishing_victory:
+		_step_victory_wrapup(delta)
+		return
+
+	var eff_max_steps: int = _profile_max_sim_steps if max_sim_steps < 0 else mini(max_sim_steps, _profile_max_sim_steps)
 	_sim_accum += delta
-	var max_accum: float = _sim_fixed_dt * float(maxi(1, max_sim_steps))
+	var max_accum: float = _sim_fixed_dt * float(maxi(1, eff_max_steps))
 	if _sim_accum > max_accum:
 		_sim_accum = max_accum
 	var steps: int = 0
-	while _sim_accum >= _sim_fixed_dt and steps < max_sim_steps:
+	while _sim_accum >= _sim_fixed_dt and steps < eff_max_steps:
 		_sim_accum -= _sim_fixed_dt
 		step_logic_tick()
 		steps += 1
@@ -557,10 +629,14 @@ func step_fixed(dt: float = 1.0 / 60.0) -> void:
 	## Deterministic single-tick update for headless verification and unit tests.
 	if paused or state != SessionState.PLAYING:
 		return
+	_elapsed_session_sec += dt
 	var t_tr: int = Time.get_ticks_usec()
 	_update_vehicle_transits(dt)
 	_check_releasing_slots_physical_clearance()
 	last_traffic_time_ms = float(Time.get_ticks_usec() - t_tr) / 1000.0
+	if is_finishing_victory:
+		_step_victory_wrapup(dt)
+		return
 	step_logic_tick()
 
 
@@ -603,8 +679,10 @@ func _priority_key(v: VehicleSpec) -> float:
 	var tie: float = float(v.tap_order) * 0.0001
 	match v.state:
 		VehicleSpec.VehicleState.DEPARTING_STATION:
-			# Vehicles already turning/cruising on DEPART_ROAD_Z ALWAYS outrank vehicles still waiting in bays!
-			if v.position.y <= DEPART_ROAD_Z + 1.20:
+			# Vehicles ALREADY committed past their bay_hold_z strictly outrank uncommitted bay waiters,
+			# ordered strictly East-to-West so no mutual yield cycle is mathematically possible!
+			var hold_z: float = DEPART_ROAD_Z + 1.35 + v.get_length() * 0.5
+			if v.position.y < hold_z - 0.02:
 				return 0.0 - v.position.x * 0.05 + tie
 			return 50.0 - v.position.x * 0.05 + tie
 		VehicleSpec.VehicleState.TRAVELING_TO_SLOT:
@@ -675,7 +753,7 @@ func _is_merge_box_blocked(v: VehicleSpec, merge_pt: Vector2, is_departure_merge
 			var other_committed: bool = other.position.y < other_hold_z - 0.02
 			var dx: float = other.position.x - merge_pt.x
 			if other_committed:
-				if dx > -(other.get_length() * 0.5 + v.get_turning_radius() + 3.8) and dx < (other.get_length() * 0.5 + v.get_turning_radius() + 2.2):
+				if dx > -(other.get_length() * 0.5 + v.get_turning_radius() + 4.4) and dx < (other.get_length() * 0.5 + v.get_turning_radius() + 3.4):
 					return true
 			elif other.position.x > merge_pt.x + 0.5 and dx < (other.get_length() * 0.5 + v.get_turning_radius() + 2.2):
 				return true
@@ -780,6 +858,19 @@ func _would_collide_in_traffic(v: VehicleSpec, cand_pos: Vector2, cand_dir: Vect
 	return false
 
 
+func _all_corners_inside_rect(rect: Rect2, v: VehicleSpec, pos: Vector2, dir: Vector2) -> bool:
+	var half_l: float = v.get_length() * 0.5
+	var half_w: float = v.get_width() * 0.5
+	var fwd: Vector2 = dir * half_l
+	var side: Vector2 = Vector2(-dir.y, dir.x) * half_w
+	return (
+		rect.has_point(pos + fwd + side)
+		and rect.has_point(pos + fwd - side)
+		and rect.has_point(pos - fwd + side)
+		and rect.has_point(pos - fwd - side)
+	)
+
+
 func _update_vehicle_transits(delta: float) -> void:
 	_frame_active_vehicles.clear()
 	_frame_prio_map.clear()
@@ -829,17 +920,19 @@ func _update_vehicle_transits(delta: float) -> void:
 
 
 func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float) -> void:
-	# Smooth acceleration toward target speed; gentle deceleration near final bay stop
-	var target_spd: float = v.speed
+	# Snappy adaptive dash acceleration + smooth ease-out deceleration into the station bay
+	var cruise_spd: float = v.get_effective_cruise_speed()
+	var target_spd: float = cruise_spd
 	var dist_to_end: float = _remaining_path_distance(v)
-	if v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT and dist_to_end < 1.8:
-		target_spd = lerpf(2.8, v.speed, clampf(dist_to_end / 1.8, 0.0, 1.0))
+	if v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT and dist_to_end < GameFeelConfig.BAY_BRAKE_DISTANCE:
+		var brake_u: float = clampf(dist_to_end / GameFeelConfig.BAY_BRAKE_DISTANCE, 0.0, 1.0)
+		target_spd = lerpf(GameFeelConfig.BAY_ARRIVAL_SPEED, cruise_spd, pow(brake_u, 0.65))
 
 	if not v.is_waiting_traffic:
-		v.current_speed = minf(target_spd, v.current_speed + ACCEL_RATE * delta)
+		v.current_speed = minf(target_spd, v.current_speed + GameFeelConfig.DASH_ACCEL_RATE * delta)
 	else:
-		# Probe with gentle creep speed when waiting to see if road ahead cleared
-		v.current_speed = maxf(2.6, v.current_speed - DECEL_RATE * delta)
+		# Responsive probe speed so waiting vehicles launch back to dash speed the instant road clears
+		v.current_speed = maxf(GameFeelConfig.DASH_WAIT_PROBE_SPEED, v.current_speed - GameFeelConfig.DASH_DECEL_RATE * delta)
 
 	var move_budget: float = v.current_speed * delta
 	var blocked_now: bool = false
@@ -863,11 +956,13 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float
 		var cand_pos: Vector2 = v.position + cand_dir * step_len
 
 		# Merge-box reservation BEFORE crossing from lot into perimeter road lane:
-		# Holds vehicle cleanly inside the lot so passing perimeter traffic & turning buses are NEVER obstructed!
+		# Checks ALL 4 OBB corners (critical for 45-degree diagonal minibuses/buses whose corners
+		# project +0.43u further than the centerline nose) so passing perimeter traffic & turning
+		# LONG_BUS tails are NEVER obstructed!
 		if v.state == VehicleSpec.VehicleState.EXITING_LOT:
-			var cur_nose: Vector2 = v.position + cand_dir * (v.get_length() * 0.5)
-			var next_nose: Vector2 = cand_pos + cand_dir * (v.get_length() * 0.5)
-			if road_inner_rect.has_point(cur_nose) and not road_inner_rect.has_point(next_nose):
+			var cur_inside: bool = _all_corners_inside_rect(road_inner_rect, v, v.position, cand_dir)
+			var next_inside: bool = _all_corners_inside_rect(road_inner_rect, v, cand_pos, cand_dir)
+			if cur_inside and not next_inside:
 				if _is_merge_box_blocked(v, v.merge_point, false):
 					blocked_now = true
 					v.current_speed = 0.0
@@ -876,7 +971,7 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float
 				v.state = VehicleSpec.VehicleState.TRAVELING_TO_SLOT
 				my_prio = _priority_key(v)
 				_frame_prio_map[v.id] = my_prio
-			elif not road_inner_rect.has_point(cur_nose):
+			elif not cur_inside:
 				# Vehicle spawned right near lot edge: verify merge box before advancing into road
 				if _is_merge_box_blocked(v, v.merge_point, false):
 					blocked_now = true
@@ -914,9 +1009,18 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float
 				_frame_prio_map[v.id] = my_prio
 
 	v.is_waiting_traffic = blocked_now
+	if not blocked_now and _trip_motion_sec.has(v.id):
+		_trip_motion_sec[v.id] = float(_trip_motion_sec[v.id]) + delta
 
 	if v.waypoint_index >= v.waypoints.size():
 		if v.state == VehicleSpec.VehicleState.EXITING_LOT or v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT:
+			if _trip_start_sec.has(v.id):
+				var dur_ms: float = maxf(0.0, (_elapsed_session_sec - float(_trip_start_sec[v.id])) * 1000.0)
+				completed_trip_durations_ms.append(dur_ms)
+				_trip_start_sec.erase(v.id)
+			if _trip_motion_sec.has(v.id):
+				completed_motion_durations_ms.append(maxf(0.0, float(_trip_motion_sec[v.id]) * 1000.0))
+				_trip_motion_sec.erase(v.id)
 			v.state = VehicleSpec.VehicleState.IN_STATION
 			v.direction = VehicleSpec.DIR_N
 			v.current_speed = 0.0
@@ -982,6 +1086,15 @@ func _count_in_transit() -> int:
 	return n
 
 
+func _compute_polyline_length(start_pos: Vector2, pts: Array[Vector2]) -> float:
+	if pts.is_empty():
+		return 0.0
+	var total: float = start_pos.distance_to(pts[0])
+	for i: int in range(pts.size() - 1):
+		total += pts[i].distance_to(pts[i + 1])
+	return total
+
+
 func _remaining_path_distance(v: VehicleSpec) -> float:
 	if v.waypoint_index >= v.waypoints.size():
 		return 0.0
@@ -1012,27 +1125,63 @@ func step_logic_tick() -> void:
 				_start_vehicle_departure(v)
 				any_collecting = true
 
-	# Check exact Victory (all grains collected, exact conservation)
+	# Check exact Victory (all grains extracted, exact conservation):
+	# Wait for final sand transfer particles to land and station vehicles to finish departing!
 	if sim.total_particles == 0 and sim.total_collected_particles == initial_total_particles:
-		state = SessionState.VICTORY
-		_last_events.append({"type": "victory"})
+		is_finishing_victory = true
+		_victory_transfer_timer = VICTORY_TRANSFER_SETTLE_SEC
+		_victory_finish_elapsed = 0.0
+		_victory_departures_triggered = false
+		for sl: Dictionary in slots:
+			var col_stop: SandCollector = sl["collector"]
+			if col_stop != null:
+				col_stop.active = false
+		_sync_sim_collectors()
+		_last_events.append({"type": "sand_depleted"})
 		return
 
-	# Check genuine Defeat (NEVER premature while vehicles are moving, departing/releasing, collecting, or sand is falling!)
-	if _has_vehicle_in_transit() or get_releasing_slot_count() > 0 or any_collecting or sim.active_particles > 0 or sim.active_chunks > 0:
+	# Check genuine Defeat (NEVER premature while vehicles are moving, departing/releasing, or collecting!)
+	if _has_vehicle_in_transit() or get_releasing_slot_count() > 0 or any_collecting:
 		_quiet_deadlock_ticks = 0
+		_sealed_deadlock_ticks = 0
+		_idle_deadlock_ticks = 0
 		return
 
 	var station_full: bool = get_reserved_slot_count() >= STATION_SLOT_COUNT
 	var has_legal_lot_move: bool = (not station_full) and _has_any_unblocked_parked_vehicle()
+	if has_legal_lot_move:
+		_quiet_deadlock_ticks = 0
+		_sealed_deadlock_ticks = 0
+		_idle_deadlock_ticks = 0
+		return
 
-	if not has_legal_lot_move:
+	# All 5 bays are stationary & waiting with zero legal moves left:
+	# 1) Completely still sand -> immediate defeat after DEADLOCK_QUIET_TICKS (~0.25s).
+	# 2) Sealed 2-row non-matching bottom floor -> upper-surface 2x2/3x3 micro-avalanches can NEVER
+	#    penetrate a packed non-matching floor, so defeat triggers cleanly in ~0.8s instead of stalling 30s+!
+	# 3) Residual trickle fallback -> if zero grains collected for IDLE_COLLECTION_DEADLOCK_TICKS (~3.2s)
+	#    and no matching grain is anywhere near the extraction floor, trigger defeat cleanly.
+	if sim.active_particles == 0 and sim.active_chunks == 0:
 		_quiet_deadlock_ticks += 1
 		if _quiet_deadlock_ticks >= DEADLOCK_QUIET_TICKS:
 			state = SessionState.DEFEAT
 			_last_events.append({"type": "defeat", "reason": "deadlock"})
+		return
+
+	_quiet_deadlock_ticks = 0
+	if sim.is_extraction_floor_sealed(_border_thickness):
+		_sealed_deadlock_ticks += 1
+		if _sealed_deadlock_ticks >= SEALED_FLOOR_DEADLOCK_TICKS:
+			state = SessionState.DEFEAT
+			_last_events.append({"type": "defeat", "reason": "deadlock_sealed_floor"})
+		return
 	else:
-		_quiet_deadlock_ticks = 0
+		_sealed_deadlock_ticks = 0
+
+	_idle_deadlock_ticks += 1
+	if _idle_deadlock_ticks >= IDLE_COLLECTION_DEADLOCK_TICKS:
+		state = SessionState.DEFEAT
+		_last_events.append({"type": "defeat", "reason": "deadlock_no_collection"})
 
 
 func _has_vehicle_in_transit() -> bool:
@@ -1048,6 +1197,29 @@ func _has_any_unblocked_parked_vehicle() -> bool:
 			if VehicleBlocker.can_exit(v, vehicles, 18.0, 0.0):
 				return true
 	return false
+
+
+func _step_victory_wrapup(dt: float) -> void:
+	## Ensures the complete extraction -> sand-transfer -> vehicle-departure lifecycle finishes
+	## before declaring Victory (never freezes vehicles mid-bay or cuts off in-flight grains).
+	_victory_finish_elapsed += dt
+	if _victory_transfer_timer > 0.0:
+		_victory_transfer_timer = maxf(0.0, _victory_transfer_timer - dt)
+		return
+
+	if not _victory_departures_triggered:
+		_victory_departures_triggered = true
+		for sl: Dictionary in slots:
+			if int(sl["state"]) == SlotState.OCCUPIED:
+				var occ_v: VehicleSpec = find_vehicle(str(sl["occupant_id"]))
+				if occ_v != null:
+					_start_vehicle_departure(occ_v)
+
+	var any_active_motion: bool = _has_vehicle_in_transit() or get_releasing_slot_count() > 0
+	if (not any_active_motion) or _victory_finish_elapsed >= VICTORY_FINISH_TIMEOUT_SEC:
+		is_finishing_victory = false
+		state = SessionState.VICTORY
+		_last_events.append({"type": "victory"})
 
 
 func get_progress_ratio() -> float:

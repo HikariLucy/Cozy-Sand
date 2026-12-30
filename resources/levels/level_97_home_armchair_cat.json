@@ -1,0 +1,257 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_armchair_cat",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l97_c2_16",
+			"l97_c3_03",
+			"l97_c5_04",
+			"l97_c2_07",
+			"l97_c3_09"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.0,
+			"avg_station_pressure": 1.19,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 6,
+			"diagonal_ratio": 0.438,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 6,
+			"initially_blocked_ratio": 0.375,
+			"max_dependency_depth": 2,
+			"orientation_count": 6,
+			"peak_station_pressure": 2,
+			"planning_depth": 1,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 44.2,
+			"tier": "Relajante",
+			"trap_gap": 0.875,
+			"vehicle_count": 16
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Gato en el Sillón",
+	"level_id": "level_97_home_armchair_cat",
+	"level_index": 97,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026497,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_97"
+	},
+	"schema_version": 2,
+	"subtitle": "Hogar • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 690,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l97_c4_01",
+			"pos": [
+				-4.2,
+				7.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 383,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l97_c3_02",
+			"pos": [
+				0.15,
+				-2.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 383,
+			"color": 3,
+			"dir_key": "SW",
+			"id": "l97_c3_03",
+			"pos": [
+				-2.45,
+				3.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 645,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l97_c5_04",
+			"pos": [
+				4.0,
+				7.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 369,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l97_c6_05",
+			"pos": [
+				1.25,
+				2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 369,
+			"color": 6,
+			"dir_key": "SW",
+			"id": "l97_c6_06",
+			"pos": [
+				-5.3,
+				3.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1078,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l97_c2_07",
+			"pos": [
+				5.2,
+				3.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 448,
+			"color": 4,
+			"dir_key": "NE",
+			"id": "l97_c4_08",
+			"pos": [
+				3.35,
+				-1.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 249,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l97_c3_09",
+			"pos": [
+				-0.1,
+				8.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 419,
+			"color": 5,
+			"dir_key": "NW",
+			"id": "l97_c5_10",
+			"pos": [
+				-2.5,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 418,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l97_c5_11",
+			"pos": [
+				-0.15,
+				4.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 700,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l97_c2_12",
+			"pos": [
+				5.1,
+				1.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 700,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l97_c2_13",
+			"pos": [
+				3.75,
+				5.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 242,
+			"color": 4,
+			"dir_key": "NE",
+			"id": "l97_c4_14",
+			"pos": [
+				4.75,
+				-1.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 402,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l97_c1_15",
+			"pos": [
+				2.6,
+				3.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 378,
+			"color": 2,
+			"dir_key": "NW",
+			"id": "l97_c2_16",
+			"pos": [
+				-4.8,
+				-1.25
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l97_c4_01",
+			"l97_c4_08",
+			"l97_c4_14",
+			"l97_c5_04",
+			"l97_c1_15",
+			"l97_c6_06",
+			"l97_c3_02",
+			"l97_c3_03",
+			"l97_c3_09",
+			"l97_c2_07",
+			"l97_c2_12",
+			"l97_c2_13",
+			"l97_c5_11",
+			"l97_c2_16",
+			"l97_c5_10",
+			"l97_c6_05"
+		]
+	]
+}

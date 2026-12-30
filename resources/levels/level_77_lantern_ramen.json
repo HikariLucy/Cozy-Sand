@@ -1,0 +1,329 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "lantern_ramen",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l77_c3_06",
+			"l77_c5_21",
+			"l77_c5_07",
+			"l77_c5_19",
+			"l77_c1_09"
+		]
+	],
+	"destination_id": "dest_08_lantern_city",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 7.45,
+			"avg_station_pressure": 2.68,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.091,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.364,
+			"max_dependency_depth": 3,
+			"orientation_count": 6,
+			"peak_station_pressure": 4,
+			"planning_depth": 1,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 58.0,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 22
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Taza de Ramen",
+	"level_id": "level_77_lantern_ramen",
+	"level_index": 77,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026477,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_77"
+	},
+	"schema_version": 2,
+	"subtitle": "Faroles • 22 vehículos",
+	"vehicles": [
+		{
+			"capacity": 470,
+			"color": 6,
+			"dir_key": "NE",
+			"id": "l77_c6_01",
+			"pos": [
+				4.95,
+				0.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 470,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l77_c6_02",
+			"pos": [
+				2.75,
+				-2.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 562,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l77_c1_03",
+			"pos": [
+				-5.35,
+				2.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 499,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l77_c2_04",
+			"pos": [
+				-2.65,
+				-2.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 324,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l77_c3_05",
+			"pos": [
+				1.0,
+				7.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 323,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l77_c3_06",
+			"pos": [
+				-5.75,
+				5.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 836,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l77_c5_07",
+			"pos": [
+				-1.8,
+				7.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 305,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l77_c6_08",
+			"pos": [
+				-2.95,
+				0.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 365,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l77_c1_09",
+			"pos": [
+				5.75,
+				2.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 324,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l77_c2_10",
+			"pos": [
+				-0.5,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 324,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l77_c2_11",
+			"pos": [
+				4.7,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 80,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l77_c4_12",
+			"pos": [
+				3.65,
+				7.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 543,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l77_c5_13",
+			"pos": [
+				1.75,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 543,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l77_c5_14",
+			"pos": [
+				-5.4,
+				9.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 165,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l77_c6_15",
+			"pos": [
+				1.65,
+				9.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 197,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l77_c1_16",
+			"pos": [
+				-0.45,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 197,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l77_c1_17",
+			"pos": [
+				-1.45,
+				2.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 174,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l77_c2_18",
+			"pos": [
+				1.9,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 293,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l77_c5_19",
+			"pos": [
+				5.15,
+				9.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 293,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l77_c5_20",
+			"pos": [
+				-4.1,
+				6.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 293,
+			"color": 5,
+			"dir_key": "NW",
+			"id": "l77_c5_21",
+			"pos": [
+				-5.65,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 293,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l77_c5_22",
+			"pos": [
+				2.45,
+				2.75
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l77_c6_01",
+			"l77_c6_02",
+			"l77_c6_15",
+			"l77_c2_04",
+			"l77_c6_08",
+			"l77_c1_03",
+			"l77_c1_09",
+			"l77_c3_06",
+			"l77_c5_07",
+			"l77_c2_10",
+			"l77_c5_13",
+			"l77_c2_11",
+			"l77_c5_14",
+			"l77_c5_19",
+			"l77_c5_20",
+			"l77_c5_22",
+			"l77_c1_17",
+			"l77_c1_16",
+			"l77_c4_12",
+			"l77_c3_05",
+			"l77_c5_21",
+			"l77_c2_18"
+		]
+	]
+}

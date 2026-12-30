@@ -1,0 +1,258 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_full_album",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l100_c2_16",
+			"l100_c6_04",
+			"l100_c1_05",
+			"l100_c3_10",
+			"l100_c2_15"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 8.17,
+			"avg_station_pressure": 2.75,
+			"color_anticipation_ratio": 0.083,
+			"dependency_edges": 4,
+			"diagonal_ratio": 0.188,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 4,
+			"initially_blocked_ratio": 0.25,
+			"max_dependency_depth": 1,
+			"orientation_count": 7,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 53.8,
+			"tier": "Estratégico",
+			"trap_gap": 1.0,
+			"vehicle_count": 16
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Álbum de los 10 Viajes",
+	"level_id": "level_100_home_full_album",
+	"level_index": 100,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026500,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_100",
+		"postcard_id": "pc_20_full_album"
+	},
+	"schema_version": 2,
+	"subtitle": "Gran Final • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 661,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l100_c4_01",
+			"pos": [
+				-4.5,
+				7.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 634,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l100_c5_02",
+			"pos": [
+				1.75,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1110,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l100_c3_03",
+			"pos": [
+				3.55,
+				6.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 335,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l100_c6_04",
+			"pos": [
+				-0.6,
+				0.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 326,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l100_c1_05",
+			"pos": [
+				-0.6,
+				4.9
+			],
+			"type": 2
+		},
+		{
+			"capacity": 737,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l100_c2_06",
+			"pos": [
+				1.95,
+				5.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 429,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l100_c4_07",
+			"pos": [
+				-3.05,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 428,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l100_c4_08",
+			"pos": [
+				-1.95,
+				9.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 411,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l100_c5_09",
+			"pos": [
+				5.45,
+				2.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 720,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l100_c3_10",
+			"pos": [
+				-5.55,
+				4.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 217,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l100_c6_11",
+			"pos": [
+				5.4,
+				9.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 218,
+			"color": 6,
+			"dir_key": "NE",
+			"id": "l100_c6_12",
+			"pos": [
+				4.8,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 211,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l100_c1_13",
+			"pos": [
+				-5.25,
+				2.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 479,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l100_c2_14",
+			"pos": [
+				-2.9,
+				-2.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 479,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l100_c2_15",
+			"pos": [
+				1.85,
+				9.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 478,
+			"color": 2,
+			"dir_key": "NW",
+			"id": "l100_c2_16",
+			"pos": [
+				-5.55,
+				0.3
+			],
+			"type": 1
+		}
+	],
+	"verified_solutions": [
+		[
+			"l100_c4_01",
+			"l100_c4_08",
+			"l100_c3_10",
+			"l100_c5_02",
+			"l100_c6_04",
+			"l100_c2_14",
+			"l100_c4_07",
+			"l100_c6_12",
+			"l100_c2_15",
+			"l100_c5_09",
+			"l100_c1_05",
+			"l100_c6_11",
+			"l100_c3_03",
+			"l100_c2_06",
+			"l100_c2_16",
+			"l100_c1_13"
+		]
+	]
+}

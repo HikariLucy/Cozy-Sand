@@ -1,0 +1,305 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "oasis_lamp",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l63_c5_18",
+			"l63_c5_11",
+			"l63_c2_02",
+			"l63_c5_03",
+			"l63_c5_17"
+		]
+	],
+	"destination_id": "dest_07_golden_oasis",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 7.15,
+			"avg_station_pressure": 2.75,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.2,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.4,
+			"max_dependency_depth": 2,
+			"orientation_count": 7,
+			"peak_station_pressure": 5,
+			"planning_depth": 1,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 57.9,
+			"tier": "Estratégico",
+			"trap_gap": 1.0,
+			"vehicle_count": 20
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Lámpara Mágica",
+	"level_id": "level_63_oasis_lamp",
+	"level_index": 63,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026463,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_63"
+	},
+	"schema_version": 2,
+	"subtitle": "Oasis • 20 vehículos",
+	"vehicles": [
+		{
+			"capacity": 618,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l63_c6_01",
+			"pos": [
+				5.75,
+				2.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 684,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l63_c2_02",
+			"pos": [
+				3.75,
+				7.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 688,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l63_c5_03",
+			"pos": [
+				-0.65,
+				5.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 401,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l63_c6_04",
+			"pos": [
+				4.7,
+				0.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 401,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l63_c6_05",
+			"pos": [
+				-3.15,
+				4.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 444,
+			"color": 2,
+			"dir_key": "NW",
+			"id": "l63_c2_06",
+			"pos": [
+				-5.7,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 423,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l63_c3_07",
+			"pos": [
+				-2.1,
+				9.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 423,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l63_c3_08",
+			"pos": [
+				-1.8,
+				7.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 447,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l63_c5_09",
+			"pos": [
+				-3.0,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 447,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l63_c5_10",
+			"pos": [
+				4.75,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 447,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l63_c5_11",
+			"pos": [
+				-0.45,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 447,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l63_c5_12",
+			"pos": [
+				-4.45,
+				7.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 217,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l63_c6_13",
+			"pos": [
+				2.85,
+				-2.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 217,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l63_c6_14",
+			"pos": [
+				1.7,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 240,
+			"color": 2,
+			"dir_key": "SW",
+			"id": "l63_c2_15",
+			"pos": [
+				-5.7,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 312,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l63_c1_16",
+			"pos": [
+				1.9,
+				0.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 242,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l63_c5_17",
+			"pos": [
+				-2.95,
+				-2.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 242,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l63_c5_18",
+			"pos": [
+				1.0,
+				7.55
+			],
+			"type": 0
+		},
+		{
+			"capacity": 240,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l63_c5_19",
+			"pos": [
+				2.25,
+				2.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 293,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l63_c4_20",
+			"pos": [
+				-5.25,
+				2.75
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l63_c6_01",
+			"l63_c6_04",
+			"l63_c6_13",
+			"l63_c2_02",
+			"l63_c5_10",
+			"l63_c5_11",
+			"l63_c5_03",
+			"l63_c5_12",
+			"l63_c3_07",
+			"l63_c4_20",
+			"l63_c5_18",
+			"l63_c6_14",
+			"l63_c1_16",
+			"l63_c5_17",
+			"l63_c2_06",
+			"l63_c5_09",
+			"l63_c6_05",
+			"l63_c3_08",
+			"l63_c5_19",
+			"l63_c2_15"
+		]
+	]
+}

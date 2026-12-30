@@ -1,0 +1,222 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sakura_sunset",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l30_c3_02",
+			"l30_c6_04",
+			"l30_c3_11",
+			"l30_c5_05",
+			"l30_c5_13"
+		]
+	],
+	"destination_id": "dest_03_sakura_garden",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.69,
+			"avg_station_pressure": 2.0,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 5,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 5,
+			"initially_blocked_ratio": 0.385,
+			"max_dependency_depth": 2,
+			"orientation_count": 4,
+			"peak_station_pressure": 4,
+			"planning_depth": 1,
+			"random_defeats": 2,
+			"random_trials": 8,
+			"random_win_rate": 0.75,
+			"random_wins": 6,
+			"score": 31.3,
+			"tier": "Relajante",
+			"trap_gap": 0.25,
+			"vehicle_count": 13
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Jardín al Atardecer",
+	"level_id": "level_30_sakura_sunset",
+	"level_index": 30,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026430,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_30",
+		"postcard_id": "pc_06_sakura_picnic"
+	},
+	"schema_version": 2,
+	"subtitle": "Postal Nivel 30 • 13 vehículos",
+	"vehicles": [
+		{
+			"capacity": 657,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l30_c4_01",
+			"pos": [
+				2.5,
+				2.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 836,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l30_c3_02",
+			"pos": [
+				-2.4,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 924,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l30_c1_03",
+			"pos": [
+				-1.25,
+				3.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1266,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l30_c6_04",
+			"pos": [
+				2.25,
+				4.75
+			],
+			"type": 2
+		},
+		{
+			"capacity": 773,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l30_c5_05",
+			"pos": [
+				5.15,
+				-1.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 773,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l30_c5_06",
+			"pos": [
+				0.15,
+				6.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 427,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l30_c4_07",
+			"pos": [
+				-3.7,
+				3.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 427,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l30_c4_08",
+			"pos": [
+				-3.15,
+				6.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 426,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l30_c4_09",
+			"pos": [
+				2.3,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 274,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l30_c2_10",
+			"pos": [
+				-2.45,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 293,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l30_c3_11",
+			"pos": [
+				3.2,
+				6.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 294,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l30_c3_12",
+			"pos": [
+				0.0,
+				0.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 503,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l30_c5_13",
+			"pos": [
+				-5.05,
+				0.0
+			],
+			"type": 1
+		}
+	],
+	"verified_solutions": [
+		[
+			"l30_c4_01",
+			"l30_c4_08",
+			"l30_c4_07",
+			"l30_c3_02",
+			"l30_c4_09",
+			"l30_c3_12",
+			"l30_c3_11",
+			"l30_c6_04",
+			"l30_c5_05",
+			"l30_c5_06",
+			"l30_c1_03",
+			"l30_c5_13",
+			"l30_c2_10"
+		]
+	]
+}

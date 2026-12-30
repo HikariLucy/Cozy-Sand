@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "lantern_tram",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l72_c2_11",
+			"l72_c2_12",
+			"l72_c5_04",
+			"l72_c5_03",
+			"l72_c4_13"
+		]
+	],
+	"destination_id": "dest_08_lantern_city",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.07,
+			"avg_station_pressure": 2.87,
+			"color_anticipation_ratio": 0.267,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.133,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.533,
+			"max_dependency_depth": 2,
+			"orientation_count": 6,
+			"peak_station_pressure": 4,
+			"planning_depth": 3,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 62.0,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 15
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Tranvía Nocturno",
+	"level_id": "level_72_lantern_tram",
+	"level_index": 72,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2034391,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_72"
+	},
+	"schema_version": 2,
+	"subtitle": "Faroles • 15 vehículos",
+	"vehicles": [
+		{
+			"capacity": 516,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l72_c6_01",
+			"pos": [
+				-4.7,
+				2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 751,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l72_c4_02",
+			"pos": [
+				-1.2,
+				3.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1066,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l72_c5_03",
+			"pos": [
+				2.5,
+				2.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1066,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l72_c5_04",
+			"pos": [
+				4.8,
+				4.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 422,
+			"color": 1,
+			"dir_key": "NE",
+			"id": "l72_c1_05",
+			"pos": [
+				4.95,
+				-1.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 422,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l72_c1_06",
+			"pos": [
+				-2.4,
+				-2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 594,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l72_c3_07",
+			"pos": [
+				0.15,
+				7.0
+			],
+			"type": 2
+		},
+		{
+			"capacity": 335,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l72_c6_08",
+			"pos": [
+				-3.05,
+				6.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 335,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l72_c6_09",
+			"pos": [
+				2.5,
+				-2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 334,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l72_c6_10",
+			"pos": [
+				-2.3,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 564,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l72_c2_11",
+			"pos": [
+				0.15,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 305,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l72_c2_12",
+			"pos": [
+				3.2,
+				6.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 264,
+			"color": 4,
+			"dir_key": "NW",
+			"id": "l72_c4_13",
+			"pos": [
+				-5.0,
+				-1.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 691,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l72_c5_14",
+			"pos": [
+				2.2,
+				4.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 208,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l72_c3_15",
+			"pos": [
+				2.4,
+				0.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l72_c6_08",
+			"l72_c1_05",
+			"l72_c6_09",
+			"l72_c4_13",
+			"l72_c1_06",
+			"l72_c6_01",
+			"l72_c6_10",
+			"l72_c2_11",
+			"l72_c5_03",
+			"l72_c2_12",
+			"l72_c5_04",
+			"l72_c3_07",
+			"l72_c4_02",
+			"l72_c5_14",
+			"l72_c3_15"
+		]
+	]
+}

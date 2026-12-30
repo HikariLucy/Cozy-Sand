@@ -1,0 +1,270 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "cloud_lighthouse",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l90_c5_10",
+			"l90_c5_04",
+			"l90_c1_12",
+			"l90_c4_09",
+			"l90_c3_16"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.88,
+			"avg_station_pressure": 3.12,
+			"color_anticipation_ratio": 0.118,
+			"dependency_edges": 10,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 10,
+			"initially_blocked_ratio": 0.588,
+			"max_dependency_depth": 5,
+			"orientation_count": 4,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 67.2,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 17
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Faro del Cielo",
+	"level_id": "level_90_cloud_lighthouse",
+	"level_index": 90,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026490,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_90",
+		"postcard_id": "pc_18_sky_lighthouse"
+	},
+	"schema_version": 2,
+	"subtitle": "Final Nubes • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 502,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l90_c6_01",
+			"pos": [
+				-3.05,
+				5.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 502,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l90_c6_02",
+			"pos": [
+				-1.65,
+				8.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 360,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l90_c4_03",
+			"pos": [
+				-1.65,
+				-0.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1093,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l90_c5_04",
+			"pos": [
+				3.35,
+				2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 639,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l90_c2_05",
+			"pos": [
+				3.25,
+				6.9
+			],
+			"type": 2
+		},
+		{
+			"capacity": 947,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l90_c3_06",
+			"pos": [
+				-4.7,
+				8.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 326,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l90_c6_07",
+			"pos": [
+				0.1,
+				2.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 234,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l90_c4_08",
+			"pos": [
+				-4.65,
+				-0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 234,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l90_c4_09",
+			"pos": [
+				-3.1,
+				-2.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 709,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l90_c5_10",
+			"pos": [
+				4.7,
+				4.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 289,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l90_c1_11",
+			"pos": [
+				4.9,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 288,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l90_c1_12",
+			"pos": [
+				3.35,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 414,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l90_c2_13",
+			"pos": [
+				0.0,
+				5.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 414,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l90_c2_14",
+			"pos": [
+				1.6,
+				4.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 415,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l90_c2_15",
+			"pos": [
+				-3.25,
+				2.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 332,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l90_c3_16",
+			"pos": [
+				1.6,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 175,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l90_c6_17",
+			"pos": [
+				1.7,
+				8.5
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l90_c6_01",
+			"l90_c6_17",
+			"l90_c3_06",
+			"l90_c6_02",
+			"l90_c1_12",
+			"l90_c4_09",
+			"l90_c4_08",
+			"l90_c4_03",
+			"l90_c5_04",
+			"l90_c5_10",
+			"l90_c2_05",
+			"l90_c3_16",
+			"l90_c2_13",
+			"l90_c2_14",
+			"l90_c6_07",
+			"l90_c2_15",
+			"l90_c1_11"
+		]
+	]
+}

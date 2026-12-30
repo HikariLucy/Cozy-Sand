@@ -1,0 +1,293 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sun_straw_hat",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l53_c2_16",
+			"l53_c2_09",
+			"l53_c3_02",
+			"l53_c5_19",
+			"l53_c2_12"
+		]
+	],
+	"destination_id": "dest_06_sunflower_valley",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 7.68,
+			"avg_station_pressure": 2.26,
+			"color_anticipation_ratio": 0.053,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.105,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.421,
+			"max_dependency_depth": 1,
+			"orientation_count": 6,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 6,
+			"random_trials": 8,
+			"random_win_rate": 0.25,
+			"random_wins": 2,
+			"score": 46.5,
+			"tier": "Estratégico",
+			"trap_gap": 0.75,
+			"vehicle_count": 19
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Sombrero de Paja",
+	"level_id": "level_53_sun_straw_hat",
+	"level_index": 53,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026453,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_53"
+	},
+	"schema_version": 2,
+	"subtitle": "Girasoles • 19 vehículos",
+	"vehicles": [
+		{
+			"capacity": 660,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l53_c4_01",
+			"pos": [
+				-4.65,
+				8.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 626,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l53_c3_02",
+			"pos": [
+				-1.55,
+				8.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 739,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l53_c2_03",
+			"pos": [
+				-1.5,
+				4.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 428,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l53_c4_04",
+			"pos": [
+				1.55,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 428,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l53_c4_05",
+			"pos": [
+				4.85,
+				8.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 406,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l53_c3_06",
+			"pos": [
+				0.15,
+				6.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 407,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l53_c3_07",
+			"pos": [
+				-3.1,
+				1.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 441,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l53_c1_08",
+			"pos": [
+				3.05,
+				5.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 480,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l53_c2_09",
+			"pos": [
+				-3.1,
+				-2.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 480,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l53_c2_10",
+			"pos": [
+				-3.15,
+				5.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 480,
+			"color": 2,
+			"dir_key": "NE",
+			"id": "l53_c2_11",
+			"pos": [
+				4.9,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 480,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l53_c2_12",
+			"pos": [
+				-1.5,
+				-0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 232,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l53_c4_13",
+			"pos": [
+				0.1,
+				2.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 445,
+			"color": 6,
+			"dir_key": "SE",
+			"id": "l53_c6_14",
+			"pos": [
+				4.9,
+				4.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 259,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l53_c2_15",
+			"pos": [
+				3.25,
+				-2.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 259,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l53_c2_16",
+			"pos": [
+				1.75,
+				8.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 259,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l53_c2_17",
+			"pos": [
+				-4.9,
+				4.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 261,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l53_c2_18",
+			"pos": [
+				-4.7,
+				-0.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 103,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l53_c5_19",
+			"pos": [
+				3.4,
+				2.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l53_c4_01",
+			"l53_c4_05",
+			"l53_c3_06",
+			"l53_c4_13",
+			"l53_c2_09",
+			"l53_c6_14",
+			"l53_c2_10",
+			"l53_c2_11",
+			"l53_c4_04",
+			"l53_c2_12",
+			"l53_c3_02",
+			"l53_c2_03",
+			"l53_c1_08",
+			"l53_c3_07",
+			"l53_c2_18",
+			"l53_c2_15",
+			"l53_c2_16",
+			"l53_c2_17",
+			"l53_c5_19"
+		]
+	]
+}

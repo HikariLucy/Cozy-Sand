@@ -55,7 +55,7 @@
 		"first_clear_id": "reward_first_clear_lvl_18"
 	},
 	"schema_version": 2,
-	"subtitle": "Bosque • 20 vehículos",
+	"subtitle": "Bosque • 17 vehículos",
 	"vehicles": [
 		{
 			"capacity": 645,
@@ -248,22 +248,22 @@
 	"verified_solutions": [
 		[
 			"l18_c4_01",
-			"l18_c6_08",
-			"l18_c4_04",
+			"l18_c2_03",
 			"l18_c2_10",
 			"l18_c4_14",
-			"l18_c6_07",
-			"l18_c2_03",
-			"l18_c2_17",
 			"l18_c2_16",
+			"l18_c2_17",
+			"l18_c6_07",
 			"l18_c4_05",
+			"l18_c6_15",
+			"l18_c2_09",
 			"l18_c2_12",
-			"l18_c6_02",
-			"l18_c3_06",
 			"l18_c1_13",
 			"l18_c2_11",
-			"l18_c6_15",
-			"l18_c2_09"
+			"l18_c6_02",
+			"l18_c3_06",
+			"l18_c6_08",
+			"l18_c4_04"
 		]
 	]
 }

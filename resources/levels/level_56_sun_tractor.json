@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sun_tractor",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l56_c5_07",
+			"l56_c2_03",
+			"l56_c5_08",
+			"l56_c1_09",
+			"l56_c2_15"
+		]
+	],
+	"destination_id": "dest_06_sunflower_valley",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.6,
+			"avg_station_pressure": 1.73,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 3,
+			"diagonal_ratio": 0.4,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 3,
+			"initially_blocked_ratio": 0.2,
+			"max_dependency_depth": 1,
+			"orientation_count": 7,
+			"peak_station_pressure": 4,
+			"planning_depth": 1,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 44.1,
+			"tier": "Relajante",
+			"trap_gap": 0.875,
+			"vehicle_count": 15
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Tractor Vintage",
+	"level_id": "level_56_sun_tractor",
+	"level_index": 56,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026456,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_56"
+	},
+	"schema_version": 2,
+	"subtitle": "Girasoles • 15 vehículos",
+	"vehicles": [
+		{
+			"capacity": 557,
+			"color": 6,
+			"dir_key": "SE",
+			"id": "l56_c6_01",
+			"pos": [
+				2.55,
+				3.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 604,
+			"color": 1,
+			"dir_key": "SW",
+			"id": "l56_c1_02",
+			"pos": [
+				-2.25,
+				6.85
+			],
+			"type": 2
+		},
+		{
+			"capacity": 923,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l56_c2_03",
+			"pos": [
+				-4.85,
+				4.85
+			],
+			"type": 2
+		},
+		{
+			"capacity": 923,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l56_c2_04",
+			"pos": [
+				-1.2,
+				2.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 361,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l56_c6_05",
+			"pos": [
+				-5.0,
+				1.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 361,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l56_c6_06",
+			"pos": [
+				5.1,
+				1.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 364,
+			"color": 5,
+			"dir_key": "NW",
+			"id": "l56_c5_07",
+			"pos": [
+				-4.6,
+				-1.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 363,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l56_c5_08",
+			"pos": [
+				4.1,
+				7.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 392,
+			"color": 1,
+			"dir_key": "NW",
+			"id": "l56_c1_09",
+			"pos": [
+				-3.25,
+				-1.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 599,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l56_c2_10",
+			"pos": [
+				4.55,
+				-1.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 599,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l56_c2_11",
+			"pos": [
+				-2.55,
+				3.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 599,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l56_c2_12",
+			"pos": [
+				0.15,
+				8.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 515,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l56_c4_13",
+			"pos": [
+				2.45,
+				0.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 389,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l56_c3_14",
+			"pos": [
+				-0.1,
+				-2.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 324,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l56_c2_15",
+			"pos": [
+				5.15,
+				3.55
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l56_c6_01",
+			"l56_c6_05",
+			"l56_c6_06",
+			"l56_c4_13",
+			"l56_c2_03",
+			"l56_c5_07",
+			"l56_c2_10",
+			"l56_c2_12",
+			"l56_c2_15",
+			"l56_c1_02",
+			"l56_c2_04",
+			"l56_c5_08",
+			"l56_c1_09",
+			"l56_c3_14",
+			"l56_c2_11"
+		]
+	]
+}

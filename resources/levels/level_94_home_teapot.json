@@ -1,0 +1,233 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_teapot",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l94_c2_12",
+			"l94_c2_03",
+			"l94_c2_13",
+			"l94_c1_10",
+			"l94_c4_09"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 3.43,
+			"avg_station_pressure": 2.86,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.571,
+			"max_dependency_depth": 3,
+			"orientation_count": 4,
+			"peak_station_pressure": 5,
+			"planning_depth": 1,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 57.1,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 14
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Tetera Caliente",
+	"level_id": "level_94_home_teapot",
+	"level_index": 94,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2042332,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_94"
+	},
+	"schema_version": 2,
+	"subtitle": "Hogar • 14 vehículos",
+	"vehicles": [
+		{
+			"capacity": 681,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l94_c6_01",
+			"pos": [
+				-2.4,
+				4.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 570,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l94_c5_02",
+			"pos": [
+				2.45,
+				2.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1159,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l94_c2_03",
+			"pos": [
+				5.1,
+				0.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 442,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l94_c6_04",
+			"pos": [
+				-2.2,
+				-2.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 441,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l94_c6_05",
+			"pos": [
+				3.1,
+				6.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 370,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l94_c5_06",
+			"pos": [
+				1.05,
+				3.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 567,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l94_c3_07",
+			"pos": [
+				-0.1,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 567,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l94_c3_08",
+			"pos": [
+				-2.35,
+				2.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 386,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l94_c4_09",
+			"pos": [
+				4.6,
+				4.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 372,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l94_c1_10",
+			"pos": [
+				0.15,
+				6.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 752,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l94_c2_11",
+			"pos": [
+				-3.75,
+				1.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 752,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l94_c2_12",
+			"pos": [
+				-3.2,
+				7.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 407,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l94_c2_13",
+			"pos": [
+				-5.05,
+				-1.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 407,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l94_c2_14",
+			"pos": [
+				2.25,
+				-2.15
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l94_c6_01",
+			"l94_c6_05",
+			"l94_c5_02",
+			"l94_c2_03",
+			"l94_c2_12",
+			"l94_c4_09",
+			"l94_c3_07",
+			"l94_c1_10",
+			"l94_c2_13",
+			"l94_c6_04",
+			"l94_c3_08",
+			"l94_c2_11",
+			"l94_c2_14",
+			"l94_c5_06"
+		]
+	]
+}

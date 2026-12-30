@@ -1,0 +1,281 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "oasis_compass",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l67_c6_03",
+			"l67_c6_17",
+			"l67_c5_07",
+			"l67_c2_16",
+			"l67_c6_02"
+		]
+	],
+	"destination_id": "dest_07_golden_oasis",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.22,
+			"avg_station_pressure": 3.06,
+			"color_anticipation_ratio": 0.167,
+			"dependency_edges": 11,
+			"diagonal_ratio": 0.056,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 11,
+			"initially_blocked_ratio": 0.611,
+			"max_dependency_depth": 5,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 3,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 69.1,
+			"tier": "Experto",
+			"trap_gap": 1.0,
+			"vehicle_count": 18
+		},
+		"tier": "Experto"
+	},
+	"display_name": "Brújula Dorada",
+	"level_id": "level_67_oasis_compass",
+	"level_index": 67,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026467,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_67"
+	},
+	"schema_version": 2,
+	"subtitle": "Oasis • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 429,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l67_c4_01",
+			"pos": [
+				-1.7,
+				0.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 499,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l67_c6_02",
+			"pos": [
+				4.7,
+				8.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 499,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l67_c6_03",
+			"pos": [
+				-3.3,
+				5.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 584,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l67_c3_04",
+			"pos": [
+				1.45,
+				8.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 583,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l67_c3_05",
+			"pos": [
+				3.35,
+				2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 561,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l67_c5_06",
+			"pos": [
+				3.25,
+				5.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 561,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l67_c5_07",
+			"pos": [
+				-3.35,
+				-2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 877,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l67_c2_08",
+			"pos": [
+				3.35,
+				-2.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 877,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l67_c2_09",
+			"pos": [
+				0.0,
+				5.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 279,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l67_c4_10",
+			"pos": [
+				-3.25,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 279,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l67_c4_11",
+			"pos": [
+				1.65,
+				4.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 278,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l67_c4_12",
+			"pos": [
+				-4.95,
+				8.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 365,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l67_c5_13",
+			"pos": [
+				-4.65,
+				-0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 238,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l67_c1_14",
+			"pos": [
+				4.8,
+				4.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 308,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l67_c2_15",
+			"pos": [
+				0.0,
+				2.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 307,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l67_c2_16",
+			"pos": [
+				-1.6,
+				8.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 175,
+			"color": 6,
+			"dir_key": "NE",
+			"id": "l67_c6_17",
+			"pos": [
+				4.7,
+				-0.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 174,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l67_c6_18",
+			"pos": [
+				1.5,
+				-0.05
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l67_c4_10",
+			"l67_c4_12",
+			"l67_c5_07",
+			"l67_c5_13",
+			"l67_c4_01",
+			"l67_c6_02",
+			"l67_c3_04",
+			"l67_c6_03",
+			"l67_c2_08",
+			"l67_c6_17",
+			"l67_c2_15",
+			"l67_c2_09",
+			"l67_c3_05",
+			"l67_c2_16",
+			"l67_c1_14",
+			"l67_c6_18",
+			"l67_c4_11",
+			"l67_c5_06"
+		]
+	]
+}

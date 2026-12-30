@@ -1,0 +1,293 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "oasis_camel",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l62_c2_13",
+			"l62_c6_06",
+			"l62_c2_03",
+			"l62_c3_02",
+			"l62_c6_01"
+		]
+	],
+	"destination_id": "dest_07_golden_oasis",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.0,
+			"avg_station_pressure": 1.95,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 10,
+			"diagonal_ratio": 0.053,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 10,
+			"initially_blocked_ratio": 0.526,
+			"max_dependency_depth": 3,
+			"orientation_count": 5,
+			"peak_station_pressure": 3,
+			"planning_depth": 1,
+			"random_defeats": 6,
+			"random_trials": 8,
+			"random_win_rate": 0.25,
+			"random_wins": 2,
+			"score": 48.9,
+			"tier": "Estratégico",
+			"trap_gap": 0.75,
+			"vehicle_count": 19
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Dromedario Viajero",
+	"level_id": "level_62_oasis_camel",
+	"level_index": 62,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026462,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_62"
+	},
+	"schema_version": 2,
+	"subtitle": "Oasis • 19 vehículos",
+	"vehicles": [
+		{
+			"capacity": 616,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l62_c6_01",
+			"pos": [
+				3.25,
+				6.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 415,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l62_c3_02",
+			"pos": [
+				-4.8,
+				0.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 819,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l62_c2_03",
+			"pos": [
+				-4.7,
+				8.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 414,
+			"color": 4,
+			"dir_key": "NE",
+			"id": "l62_c4_04",
+			"pos": [
+				4.65,
+				-0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 414,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l62_c4_05",
+			"pos": [
+				1.5,
+				8.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 400,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l62_c6_06",
+			"pos": [
+				1.45,
+				-0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 400,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l62_c6_07",
+			"pos": [
+				-1.65,
+				4.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 400,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l62_c6_08",
+			"pos": [
+				3.5,
+				2.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 270,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l62_c3_09",
+			"pos": [
+				-3.1,
+				5.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 532,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l62_c2_10",
+			"pos": [
+				-0.05,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 532,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l62_c2_11",
+			"pos": [
+				-1.7,
+				8.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 532,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l62_c2_12",
+			"pos": [
+				-1.7,
+				-0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 532,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l62_c2_13",
+			"pos": [
+				3.2,
+				-2.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 532,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l62_c2_14",
+			"pos": [
+				4.9,
+				4.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 217,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l62_c6_15",
+			"pos": [
+				-0.1,
+				6.75
+			],
+			"type": 0
+		},
+		{
+			"capacity": 287,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l62_c2_16",
+			"pos": [
+				1.55,
+				4.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 286,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l62_c2_17",
+			"pos": [
+				-3.1,
+				-2.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 147,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l62_c5_18",
+			"pos": [
+				-3.35,
+				1.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 128,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l62_c1_19",
+			"pos": [
+				-4.8,
+				4.4
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l62_c4_04",
+			"l62_c4_05",
+			"l62_c6_01",
+			"l62_c3_02",
+			"l62_c2_03",
+			"l62_c6_08",
+			"l62_c2_10",
+			"l62_c2_11",
+			"l62_c6_07",
+			"l62_c3_09",
+			"l62_c6_15",
+			"l62_c2_13",
+			"l62_c6_06",
+			"l62_c2_14",
+			"l62_c2_16",
+			"l62_c2_17",
+			"l62_c2_12",
+			"l62_c1_19",
+			"l62_c5_18"
+		]
+	]
+}

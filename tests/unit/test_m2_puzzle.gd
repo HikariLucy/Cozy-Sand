@@ -161,16 +161,22 @@ func _test_waiting_selective_extraction_exact_capacity_and_slot_release() -> voi
 	_assert(bool(r_lem["ok"]) and bool(r_pch["ok"]) and bool(r_sky["ok"]), "Lemon, Peach, and Sky vehicles dispatched alongside waiting Mint")
 	var v_lem: VehicleSpec = s.find_vehicle("v1_lem_bus")
 	var v_str: VehicleSpec = s.find_vehicle("v4_str_mini")
+	var v_str2: VehicleSpec = s.find_vehicle("v6_str_bus")
 	var str_slot: int = -1
 	var str_dispatched: bool = false
+	var str2_dispatched: bool = false
 	var departed: bool = false
 	var slot_released_on_depart: bool = false
-	for _i: int in range(900):
+	for _i: int in range(1100):
 		if not str_dispatched and VehicleBlocker.can_exit(v_str, s.vehicles, 16.0, 0.08):
 			var r_str: Dictionary = s.tap_vehicle("v4_str_mini")
 			if bool(r_str["ok"]):
 				str_dispatched = true
 				str_slot = int(r_str["slot"])
+		if departed and not str2_dispatched and v_str2 != null and VehicleBlocker.can_exit(v_str2, s.vehicles, 16.0, 0.08):
+			var r_str2: Dictionary = s.tap_vehicle("v6_str_bus")
+			if bool(r_str2["ok"]):
+				str2_dispatched = true
 		s.step_fixed(1.0 / 30.0)
 		if str_dispatched and not departed and (v_str.state == VehicleSpec.VehicleState.DEPARTING_STATION or v_str.state == VehicleSpec.VehicleState.COMPLETED):
 			departed = true

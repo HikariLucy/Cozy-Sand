@@ -1,0 +1,281 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sakura_bird",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l28_c5_16",
+			"l28_c2_09",
+			"l28_c2_17",
+			"l28_c3_02",
+			"l28_c4_13"
+		]
+	],
+	"destination_id": "dest_03_sakura_garden",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.17,
+			"avg_station_pressure": 2.5,
+			"color_anticipation_ratio": 0.056,
+			"dependency_edges": 10,
+			"diagonal_ratio": 0.056,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 10,
+			"initially_blocked_ratio": 0.556,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 59.5,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 18
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Pájaro de Primavera",
+	"level_id": "level_28_sakura_bird",
+	"level_index": 28,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026428,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_28"
+	},
+	"schema_version": 2,
+	"subtitle": "Sakura • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 652,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l28_c1_01",
+			"pos": [
+				3.7,
+				1.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 455,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l28_c3_02",
+			"pos": [
+				5.0,
+				0.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 903,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l28_c2_03",
+			"pos": [
+				-1.2,
+				3.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 423,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l28_c1_04",
+			"pos": [
+				-2.25,
+				-2.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 423,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l28_c1_05",
+			"pos": [
+				0.15,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 296,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l28_c3_06",
+			"pos": [
+				0.15,
+				4.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 463,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l28_c6_07",
+			"pos": [
+				-3.55,
+				1.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 586,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l28_c2_08",
+			"pos": [
+				2.45,
+				4.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 586,
+			"color": 2,
+			"dir_key": "NW",
+			"id": "l28_c2_09",
+			"pos": [
+				-5.2,
+				-1.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 586,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l28_c2_10",
+			"pos": [
+				2.35,
+				-2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 586,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l28_c2_11",
+			"pos": [
+				-4.85,
+				4.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 314,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l28_c4_12",
+			"pos": [
+				-4.85,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 313,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l28_c4_13",
+			"pos": [
+				4.65,
+				4.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 229,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l28_c1_14",
+			"pos": [
+				5.0,
+				-1.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 230,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l28_c1_15",
+			"pos": [
+				0.0,
+				6.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 193,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l28_c5_16",
+			"pos": [
+				-3.05,
+				6.85
+			],
+			"type": 0
+		},
+		{
+			"capacity": 317,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l28_c2_17",
+			"pos": [
+				3.2,
+				6.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 318,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l28_c2_18",
+			"pos": [
+				0.55,
+				2.3
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l28_c1_01",
+			"l28_c1_05",
+			"l28_c1_14",
+			"l28_c3_02",
+			"l28_c2_09",
+			"l28_c1_04",
+			"l28_c6_07",
+			"l28_c2_03",
+			"l28_c2_10",
+			"l28_c2_08",
+			"l28_c5_16",
+			"l28_c1_15",
+			"l28_c3_06",
+			"l28_c2_11",
+			"l28_c4_12",
+			"l28_c2_18",
+			"l28_c2_17",
+			"l28_c4_13"
+		]
+	]
+}

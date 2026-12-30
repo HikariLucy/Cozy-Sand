@@ -1,0 +1,257 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sun_giant_flower",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l51_c3_03",
+			"l51_c3_12",
+			"l51_c2_07",
+			"l51_c2_08",
+			"l51_c2_04"
+		]
+	],
+	"destination_id": "dest_06_sunflower_valley",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.81,
+			"avg_station_pressure": 1.94,
+			"color_anticipation_ratio": 0.063,
+			"dependency_edges": 5,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 5,
+			"initially_blocked_ratio": 0.313,
+			"max_dependency_depth": 2,
+			"orientation_count": 4,
+			"peak_station_pressure": 3,
+			"planning_depth": 2,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 46.8,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 16
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Girasol Gigante",
+	"level_id": "level_51_sun_giant_flower",
+	"level_index": 51,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2050208,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_51"
+	},
+	"schema_version": 2,
+	"subtitle": "Girasoles • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 725,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l51_c4_01",
+			"pos": [
+				-4.15,
+				6.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 725,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l51_c4_02",
+			"pos": [
+				4.8,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 717,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l51_c3_03",
+			"pos": [
+				0.8,
+				7.75
+			],
+			"type": 2
+		},
+		{
+			"capacity": 903,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l51_c2_04",
+			"pos": [
+				5.3,
+				9.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 471,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l51_c4_05",
+			"pos": [
+				3.5,
+				6.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 465,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l51_c3_06",
+			"pos": [
+				-2.95,
+				-2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 586,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l51_c2_07",
+			"pos": [
+				2.45,
+				2.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 586,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l51_c2_08",
+			"pos": [
+				4.9,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 586,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l51_c2_09",
+			"pos": [
+				-5.5,
+				9.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 225,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l51_c5_10",
+			"pos": [
+				1.9,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 255,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l51_c4_11",
+			"pos": [
+				2.7,
+				-2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 251,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l51_c3_12",
+			"pos": [
+				-1.95,
+				9.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 317,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l51_c2_13",
+			"pos": [
+				-1.8,
+				7.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 317,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l51_c2_14",
+			"pos": [
+				-0.6,
+				0.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 317,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l51_c2_15",
+			"pos": [
+				-4.05,
+				1.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 427,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l51_c6_16",
+			"pos": [
+				-0.55,
+				5.05
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l51_c4_01",
+			"l51_c4_02",
+			"l51_c3_03",
+			"l51_c4_05",
+			"l51_c2_04",
+			"l51_c2_07",
+			"l51_c2_08",
+			"l51_c2_09",
+			"l51_c4_11",
+			"l51_c2_13",
+			"l51_c3_06",
+			"l51_c2_15",
+			"l51_c6_16",
+			"l51_c2_14",
+			"l51_c3_12",
+			"l51_c5_10"
+		]
+	]
+}

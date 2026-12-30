@@ -1,0 +1,257 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "oasis_pyramid",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l68_c2_09",
+			"l68_c3_03",
+			"l68_c2_08",
+			"l68_c2_14",
+			"l68_c6_06"
+		]
+	],
+	"destination_id": "dest_07_golden_oasis",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 7.63,
+			"avg_station_pressure": 1.63,
+			"color_anticipation_ratio": 0.063,
+			"dependency_edges": 3,
+			"diagonal_ratio": 0.125,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 3,
+			"initially_blocked_ratio": 0.188,
+			"max_dependency_depth": 2,
+			"orientation_count": 6,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 46.8,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 16
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Pirámide Solar",
+	"level_id": "level_68_oasis_pyramid",
+	"level_index": 68,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026468,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_68"
+	},
+	"schema_version": 2,
+	"subtitle": "Oasis • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 762,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l68_c6_01",
+			"pos": [
+				1.9,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 576,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l68_c3_02",
+			"pos": [
+				-4.1,
+				1.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 576,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l68_c3_03",
+			"pos": [
+				1.15,
+				7.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 987,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l68_c2_04",
+			"pos": [
+				4.8,
+				4.95
+			],
+			"type": 2
+		},
+		{
+			"capacity": 410,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l68_c5_05",
+			"pos": [
+				-1.75,
+				2.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 494,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l68_c6_06",
+			"pos": [
+				4.85,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 494,
+			"color": 6,
+			"dir_key": "SW",
+			"id": "l68_c6_07",
+			"pos": [
+				-5.55,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 641,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l68_c2_08",
+			"pos": [
+				-5.45,
+				9.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 641,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l68_c2_09",
+			"pos": [
+				-0.45,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 510,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l68_c4_10",
+			"pos": [
+				-4.3,
+				6.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 267,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l68_c6_11",
+			"pos": [
+				5.15,
+				9.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 268,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l68_c6_12",
+			"pos": [
+				-1.95,
+				7.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 346,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l68_c2_13",
+			"pos": [
+				5.75,
+				2.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 346,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l68_c2_14",
+			"pos": [
+				3.85,
+				7.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 346,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l68_c2_15",
+			"pos": [
+				-2.15,
+				9.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 209,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l68_c1_16",
+			"pos": [
+				-0.75,
+				5.0
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l68_c4_10",
+			"l68_c6_01",
+			"l68_c3_02",
+			"l68_c5_05",
+			"l68_c6_06",
+			"l68_c6_07",
+			"l68_c2_04",
+			"l68_c6_12",
+			"l68_c2_08",
+			"l68_c2_09",
+			"l68_c3_03",
+			"l68_c2_13",
+			"l68_c2_14",
+			"l68_c6_11",
+			"l68_c2_15",
+			"l68_c1_16"
+		]
+	]
+}

@@ -1,0 +1,281 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "lantern_paper",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l71_c5_18",
+			"l71_c6_08",
+			"l71_c5_14",
+			"l71_c1_11",
+			"l71_c2_16"
+		]
+	],
+	"destination_id": "dest_08_lantern_city",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.11,
+			"avg_station_pressure": 3.0,
+			"color_anticipation_ratio": 0.056,
+			"dependency_edges": 11,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 11,
+			"initially_blocked_ratio": 0.611,
+			"max_dependency_depth": 4,
+			"orientation_count": 4,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 64.3,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 18
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Farol de Papel",
+	"level_id": "level_71_lantern_paper",
+	"level_index": 71,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026471,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_71"
+	},
+	"schema_version": 2,
+	"subtitle": "Faroles • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 503,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l71_c4_01",
+			"pos": [
+				-0.05,
+				5.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 503,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l71_c4_02",
+			"pos": [
+				3.05,
+				-2.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 753,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l71_c2_03",
+			"pos": [
+				-1.5,
+				-0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 632,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l71_c1_04",
+			"pos": [
+				3.25,
+				2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 650,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l71_c5_05",
+			"pos": [
+				-1.65,
+				4.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 650,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l71_c5_06",
+			"pos": [
+				-4.75,
+				8.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 488,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l71_c2_07",
+			"pos": [
+				-1.7,
+				8.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 327,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l71_c6_08",
+			"pos": [
+				4.75,
+				4.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 397,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l71_c3_09",
+			"pos": [
+				-4.7,
+				4.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 396,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l71_c3_10",
+			"pos": [
+				1.75,
+				8.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 410,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l71_c1_11",
+			"pos": [
+				-4.9,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 422,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l71_c5_12",
+			"pos": [
+				-0.05,
+				2.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 422,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l71_c5_13",
+			"pos": [
+				-3.15,
+				5.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 422,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l71_c5_14",
+			"pos": [
+				3.05,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 176,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l71_c4_15",
+			"pos": [
+				1.7,
+				-0.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 264,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l71_c2_16",
+			"pos": [
+				4.8,
+				8.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 228,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l71_c5_17",
+			"pos": [
+				1.55,
+				4.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 230,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l71_c5_18",
+			"pos": [
+				4.9,
+				-0.05
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l71_c4_02",
+			"l71_c1_11",
+			"l71_c2_03",
+			"l71_c5_12",
+			"l71_c4_01",
+			"l71_c5_06",
+			"l71_c6_08",
+			"l71_c5_14",
+			"l71_c3_09",
+			"l71_c5_18",
+			"l71_c4_15",
+			"l71_c2_07",
+			"l71_c2_16",
+			"l71_c5_05",
+			"l71_c1_04",
+			"l71_c5_13",
+			"l71_c3_10",
+			"l71_c5_17"
+		]
+	]
+}

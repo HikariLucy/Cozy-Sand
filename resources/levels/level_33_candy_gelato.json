@@ -1,0 +1,269 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "candy_gelato",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l33_c2_05",
+			"l33_c3_17",
+			"l33_c3_03",
+			"l33_c2_06",
+			"l33_c3_09"
+		]
+	],
+	"destination_id": "dest_04_candy_village",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.53,
+			"avg_station_pressure": 2.29,
+			"color_anticipation_ratio": 0.118,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.176,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.412,
+			"max_dependency_depth": 2,
+			"orientation_count": 7,
+			"peak_station_pressure": 4,
+			"planning_depth": 3,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 53.3,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 17
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Copa de Helado",
+	"level_id": "level_33_candy_gelato",
+	"level_index": 33,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026533,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_33"
+	},
+	"schema_version": 2,
+	"subtitle": "Dulces • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 823,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l33_c6_01",
+			"pos": [
+				4.75,
+				0.0
+			],
+			"type": 2
+		},
+		{
+			"capacity": 598,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l33_c2_02",
+			"pos": [
+				-2.3,
+				0.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 825,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l33_c3_03",
+			"pos": [
+				2.3,
+				4.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 534,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l33_c6_04",
+			"pos": [
+				2.75,
+				2.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 388,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l33_c2_05",
+			"pos": [
+				3.35,
+				7.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 388,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l33_c2_06",
+			"pos": [
+				-0.05,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 388,
+			"color": 2,
+			"dir_key": "NW",
+			"id": "l33_c2_07",
+			"pos": [
+				-5.1,
+				-1.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 536,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l33_c3_08",
+			"pos": [
+				0.1,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 536,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l33_c3_09",
+			"pos": [
+				4.95,
+				2.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 289,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l33_c6_10",
+			"pos": [
+				-2.3,
+				4.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 288,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l33_c6_11",
+			"pos": [
+				4.9,
+				-1.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 643,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l33_c5_12",
+			"pos": [
+				2.25,
+				-2.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 211,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l33_c2_13",
+			"pos": [
+				-3.65,
+				1.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 357,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l33_c4_14",
+			"pos": [
+				-4.7,
+				4.85
+			],
+			"type": 0
+		},
+		{
+			"capacity": 491,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l33_c1_15",
+			"pos": [
+				-4.95,
+				2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 289,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l33_c3_16",
+			"pos": [
+				0.6,
+				2.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 289,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l33_c3_17",
+			"pos": [
+				-3.2,
+				6.9
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l33_c6_01",
+			"l33_c6_11",
+			"l33_c2_02",
+			"l33_c3_03",
+			"l33_c3_17",
+			"l33_c6_10",
+			"l33_c5_12",
+			"l33_c2_05",
+			"l33_c6_04",
+			"l33_c2_06",
+			"l33_c3_08",
+			"l33_c2_07",
+			"l33_c4_14",
+			"l33_c1_15",
+			"l33_c3_09",
+			"l33_c2_13",
+			"l33_c3_16"
+		]
+	]
+}

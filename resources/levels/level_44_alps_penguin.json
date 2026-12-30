@@ -1,0 +1,281 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "alps_penguin",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l44_c6_11",
+			"l44_c5_07",
+			"l44_c2_17",
+			"l44_c2_03",
+			"l44_c1_18"
+		]
+	],
+	"destination_id": "dest_05_snowy_alps",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.33,
+			"avg_station_pressure": 1.61,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 9,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 9,
+			"initially_blocked_ratio": 0.5,
+			"max_dependency_depth": 3,
+			"orientation_count": 4,
+			"peak_station_pressure": 3,
+			"planning_depth": 1,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 50.4,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 18
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Pingüino Invernal",
+	"level_id": "level_44_alps_penguin",
+	"level_index": 44,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026444,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_44"
+	},
+	"schema_version": 2,
+	"subtitle": "Alpes • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 489,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l44_c4_01",
+			"pos": [
+				2.35,
+				-2.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 489,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l44_c4_02",
+			"pos": [
+				-4.9,
+				2.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 897,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l44_c2_03",
+			"pos": [
+				4.75,
+				4.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 318,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l44_c4_04",
+			"pos": [
+				-2.35,
+				-2.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 318,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l44_c4_05",
+			"pos": [
+				5.05,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l44_c5_06",
+			"pos": [
+				5.05,
+				2.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l44_c5_07",
+			"pos": [
+				-5.05,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 582,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l44_c2_08",
+			"pos": [
+				-2.1,
+				2.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 582,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l44_c2_09",
+			"pos": [
+				0.1,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 582,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l44_c2_10",
+			"pos": [
+				2.55,
+				2.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 222,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l44_c6_11",
+			"pos": [
+				-4.6,
+				4.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 634,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l44_c3_12",
+			"pos": [
+				0.0,
+				6.95
+			],
+			"type": 0
+		},
+		{
+			"capacity": 315,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l44_c2_13",
+			"pos": [
+				0.1,
+				4.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 315,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l44_c2_14",
+			"pos": [
+				-2.55,
+				0.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 315,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l44_c2_15",
+			"pos": [
+				-2.4,
+				4.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 315,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l44_c2_16",
+			"pos": [
+				0.45,
+				2.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 314,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l44_c2_17",
+			"pos": [
+				-3.25,
+				7.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 186,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l44_c1_18",
+			"pos": [
+				3.4,
+				6.8
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l44_c4_02",
+			"l44_c4_04",
+			"l44_c4_01",
+			"l44_c4_05",
+			"l44_c2_03",
+			"l44_c2_10",
+			"l44_c2_13",
+			"l44_c2_17",
+			"l44_c5_06",
+			"l44_c6_11",
+			"l44_c2_15",
+			"l44_c1_18",
+			"l44_c3_12",
+			"l44_c5_07",
+			"l44_c2_14",
+			"l44_c2_08",
+			"l44_c2_09",
+			"l44_c2_16"
+		]
+	]
+}

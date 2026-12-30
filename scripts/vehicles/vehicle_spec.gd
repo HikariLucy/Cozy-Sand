@@ -39,7 +39,8 @@ var direction: Vector2 = Vector2.RIGHT
 var spawn_position: Vector2 = Vector2.ZERO
 var spawn_direction: Vector2 = Vector2.RIGHT
 
-var speed: float = 11.5
+var speed: float = GameFeelConfig.BASE_VEHICLE_SPEED
+var dash_cruise_speed: float = 0.0
 var current_speed: float = 0.0
 var is_waiting_traffic: bool = false
 var wait_ticks: int = 0
@@ -49,6 +50,7 @@ var last_progress_pos: Vector2 = Vector2.ZERO
 var tap_order: int = 0
 var merge_point: Vector2 = Vector2.ZERO
 var capacity: int = 0
+var physical_capacity: int = 0
 var collected_sand: int = 0
 var assigned_slot: int = -1
 var state: VehicleState = VehicleState.PARKED
@@ -84,6 +86,7 @@ func reset_to_spawn() -> void:
 	position = spawn_position
 	direction = spawn_direction
 	current_speed = 0.0
+	dash_cruise_speed = 0.0
 	is_waiting_traffic = false
 	wait_ticks = 0
 	max_wait_ticks = 0
@@ -191,8 +194,20 @@ func get_capacity_weight() -> float:
 			return 1.0
 
 
+func get_physical_capacity() -> int:
+	if physical_capacity > 0:
+		return physical_capacity
+	return get_capacity()
+
+
+func get_effective_cruise_speed() -> float:
+	if dash_cruise_speed > 0.0:
+		return dash_cruise_speed
+	return speed
+
+
 func get_fill_ratio() -> float:
-	var cap: int = get_capacity()
+	var cap: int = get_physical_capacity()
 	if cap <= 0:
 		return 1.0
 	return clampf(float(collected_sand) / float(cap), 0.0, 1.0)

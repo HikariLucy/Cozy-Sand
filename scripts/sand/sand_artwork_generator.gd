@@ -91,7 +91,9 @@ static func populate_by_key(sim: SandSimulation, key: String, p_seed: int = 2026
 		ARTWORK_MOON_TREES:
 			populate_moon_trees(sim, p_seed)
 		_:
-			populate_pastel_sundae(sim, p_seed)
+			if not SandArtworkExpansion.populate_expansion_artwork(sim, key, p_seed):
+				if not SandArtworkM7.populate_m7_artwork(sim, key, p_seed):
+					populate_pastel_sundae(sim, p_seed)
 
 
 static func populate_summer_strawberry(sim: SandSimulation, p_seed: int = 2026401) -> void:

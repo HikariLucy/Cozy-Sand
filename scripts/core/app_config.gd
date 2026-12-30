@@ -43,6 +43,83 @@ const ACCENT_PEACH: Color = Color("#FF8A54")
 const ACCENT_LAVENDER: Color = Color("#B574EB")
 
 static var _palette_cache: Dictionary = {}
+static var _ui_font_cache: Font = null
+static var _display_font_cache: Font = null
+
+const FREDOKA_FONT_PATH: String = "res://assets/fonts/Fredoka-Variable.ttf"
+
+
+static func get_ui_font() -> Font:
+	if _ui_font_cache != null:
+		return _ui_font_cache
+	var base: FontFile = load(FREDOKA_FONT_PATH) as FontFile
+	if base != null:
+		var fv: FontVariation = FontVariation.new()
+		fv.base_font = base
+		fv.variation_opentype = {"wght": 600}
+		fv.variation_embolden = 0.24
+		_ui_font_cache = fv
+	return _ui_font_cache
+
+
+static func get_display_font() -> Font:
+	if _display_font_cache != null:
+		return _display_font_cache
+	var base: FontFile = load(FREDOKA_FONT_PATH) as FontFile
+	if base != null:
+		var fv: FontVariation = FontVariation.new()
+		fv.base_font = base
+		fv.variation_opentype = {"wght": 700}
+		fv.variation_embolden = 0.55
+		_display_font_cache = fv
+	return _display_font_cache
+
+
+static func transition_to_scene(caller: Node, scene_path: String) -> void:
+	## Playful tactile sand-curtain scene transition with floating Cozy Sand medallion (~300ms total).
+	if caller == null or not caller.is_inside_tree():
+		return
+	var tree: SceneTree = caller.get_tree()
+	if tree == null or DisplayServer.get_name() == "headless":
+		if tree != null:
+			tree.change_scene_to_file(scene_path)
+		return
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 120
+
+	var veil: ColorRect = ColorRect.new()
+	veil.color = Color("#FCE8BE")
+	veil.modulate.a = 0.0
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(veil)
+
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.add_child(center)
+
+	var badge: PanelContainer = PanelContainer.new()
+	badge.add_theme_stylebox_override("panel", make_panel_style(Color("#FFF9ED"), Color("#C67D3B"), 40, 5, 16))
+	var icon_tr: TextureRect = TextureRect.new()
+	icon_tr.texture = CozyIcons.get_icon("cherry", Color("#F23B6A"), Color("#5C1828"))
+	icon_tr.custom_minimum_size = Vector2(56, 56)
+	icon_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	badge.add_child(icon_tr)
+	badge.pivot_offset = Vector2(44, 44)
+	badge.scale = Vector2(0.55, 0.55)
+	center.add_child(badge)
+
+	tree.root.add_child(layer)
+	var tw: Tween = tree.create_tween()
+	tw.tween_property(veil, "modulate:a", 1.0, 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(badge, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void:
+		tree.change_scene_to_file(scene_path)
+	)
+	tw.tween_interval(0.03)
+	tw.tween_property(veil, "modulate:a", 0.0, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(badge, "scale", Vector2(1.18, 1.18), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(layer.queue_free)
 
 
 static func get_palette() -> Dictionary:
@@ -121,6 +198,9 @@ static func style_juicy_button(btn: Button, bg: Color, text_col: Color = Color("
 static func build_cozy_theme() -> Theme:
 	var theme: Theme = Theme.new()
 	theme.default_font_size = 18
+	var ui_font: Font = get_ui_font()
+	if ui_font != null:
+		theme.default_font = ui_font
 
 	theme.set_color("font_color", "Label", TEXT_DARK)
 	theme.set_color("font_color", "Button", TEXT_DARK)
@@ -167,8 +247,10 @@ static func apply_safe_area_margins(margin_container: MarginContainer, base_padd
 		var safe: Rect2i = DisplayServer.get_display_safe_area()
 		var win_size: Vector2i = DisplayServer.window_get_size()
 		if win_size.x > 0 and win_size.y > 0 and safe.size.x > 0 and safe.size.y > 0:
-			var scale_y: float = float(LOGICAL_HEIGHT) / float(win_size.y)
-			var scale_x: float = float(LOGICAL_WIDTH) / float(win_size.x)
+			# With stretch/mode="canvas_items" + stretch/aspect="expand", canvas scale is uniform!
+			var vp_sz: Vector2 = margin_container.get_viewport_rect().size if margin_container.is_inside_tree() else Vector2(LOGICAL_WIDTH, LOGICAL_HEIGHT)
+			var scale_x: float = (vp_sz.x if vp_sz.x > 10.0 else float(LOGICAL_WIDTH)) / float(win_size.x)
+			var scale_y: float = (vp_sz.y if vp_sz.y > 10.0 else float(LOGICAL_HEIGHT)) / float(win_size.y)
 			top_extra = int(round(float(safe.position.y) * scale_y))
 			left_extra = int(round(float(safe.position.x) * scale_x))
 			right_extra = int(round(float(win_size.x - (safe.position.x + safe.size.x)) * scale_x))

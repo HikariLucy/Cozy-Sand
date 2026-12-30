@@ -1,0 +1,270 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "alps_hot_choco",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l45_c1_07",
+			"l45_c2_04",
+			"l45_c1_02",
+			"l45_c5_17",
+			"l45_c5_05"
+		]
+	],
+	"destination_id": "dest_05_snowy_alps",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.53,
+			"avg_station_pressure": 1.94,
+			"color_anticipation_ratio": 0.059,
+			"dependency_edges": 9,
+			"diagonal_ratio": 0.059,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 9,
+			"initially_blocked_ratio": 0.529,
+			"max_dependency_depth": 3,
+			"orientation_count": 5,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 58.1,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 17
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Chocolate Caliente",
+	"level_id": "level_45_alps_hot_choco",
+	"level_index": 45,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026445,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_45",
+		"postcard_id": "pc_09_chalet"
+	},
+	"schema_version": 2,
+	"subtitle": "Postal Nivel 45 • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 665,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l45_c6_01",
+			"pos": [
+				-2.4,
+				-2.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 498,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l45_c1_02",
+			"pos": [
+				4.9,
+				-1.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 337,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l45_c2_03",
+			"pos": [
+				-4.85,
+				0.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 337,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l45_c2_04",
+			"pos": [
+				4.85,
+				4.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1087,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l45_c5_05",
+			"pos": [
+				3.55,
+				1.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 432,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l45_c6_06",
+			"pos": [
+				-0.1,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 323,
+			"color": 1,
+			"dir_key": "SW",
+			"id": "l45_c1_07",
+			"pos": [
+				-4.85,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 264,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l45_c4_08",
+			"pos": [
+				-2.05,
+				2.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 408,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l45_c3_09",
+			"pos": [
+				2.4,
+				4.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 706,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l45_c5_10",
+			"pos": [
+				0.05,
+				4.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 706,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l45_c5_11",
+			"pos": [
+				-2.3,
+				4.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 706,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l45_c5_12",
+			"pos": [
+				0.1,
+				6.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 233,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l45_c6_13",
+			"pos": [
+				-3.25,
+				6.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 234,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l45_c6_14",
+			"pos": [
+				0.25,
+				2.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 175,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l45_c1_15",
+			"pos": [
+				-4.75,
+				2.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 381,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l45_c5_16",
+			"pos": [
+				-2.3,
+				0.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 381,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l45_c5_17",
+			"pos": [
+				3.05,
+				6.8
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l45_c6_01",
+			"l45_c6_13",
+			"l45_c5_05",
+			"l45_c6_06",
+			"l45_c6_14",
+			"l45_c1_02",
+			"l45_c2_03",
+			"l45_c5_11",
+			"l45_c5_12",
+			"l45_c5_16",
+			"l45_c3_09",
+			"l45_c1_07",
+			"l45_c2_04",
+			"l45_c5_10",
+			"l45_c5_17",
+			"l45_c1_15",
+			"l45_c4_08"
+		]
+	]
+}

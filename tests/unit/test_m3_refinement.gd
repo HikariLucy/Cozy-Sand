@@ -232,17 +232,17 @@ func _test_destination_catalog_and_100_level_foundations() -> void:
 	_assert(dests.size() == 10, "DestinationCatalog defines exactly 10 themed Arcade destinations")
 	_assert(int(dests[0]["level_start"]) == 1 and int(dests[9]["level_end"]) == 100, "Destinations span levels 1 to 100")
 	_assert(bool(dests[0]["available"]) == true, "Destination 1 (Playa de las Cerezas) is available")
-	var upcoming_locked: bool = true
-	for i: int in range(2, dests.size()):
-		if bool(dests[i]["available"]):
-			upcoming_locked = false
-	_assert(upcoming_locked, "Unbuilt destinations (levels 21-100) are honestly marked unavailable/upcoming")
+	var all_live: bool = true
+	for i: int in range(dests.size()):
+		if not bool(dests[i]["available"]):
+			all_live = false
+	_assert(all_live, "All 10 destinations (levels 1-100) are live in M7 Complete Arcade Campaign")
 
 	var pcs: Array[Dictionary] = DestinationCatalog.get_postcards()
-	_assert(pcs.size() == 20, "Camila Journey catalog plans 20 narrative postcards")
+	_assert(pcs.size() == 20, "Camila Journey catalog defines 20 narrative postcards")
 	_assert(bool(pcs[0]["implemented"]) and FileAccess.file_exists(str(pcs[0]["image_path"])), "Postcard #1 (Level 5 Sunset) artwork exists")
 	_assert(bool(pcs[1]["implemented"]) and FileAccess.file_exists(str(pcs[1]["image_path"])), "Postcard #2 (Level 10 Farewell) artwork exists")
-	_assert(not bool(pcs[4]["implemented"]), "Unbuilt postcards (#5-#20) remain honestly unimplemented")
+	_assert(bool(pcs[19]["implemented"]) and FileAccess.file_exists(str(pcs[19]["image_path"])), "Postcard #20 (Level 100 Grand Finale) artwork exists")
 
 
 func _test_save_v2_migration_backup_recovery_postcards_and_idempotent_rewards() -> void:

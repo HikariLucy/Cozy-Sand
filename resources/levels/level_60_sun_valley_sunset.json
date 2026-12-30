@@ -1,0 +1,222 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sun_valley_sunset",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l60_c5_07",
+			"l60_c3_03",
+			"l60_c3_04",
+			"l60_c4_02",
+			"l60_c6_11"
+		]
+	],
+	"destination_id": "dest_06_sunflower_valley",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.54,
+			"avg_station_pressure": 1.77,
+			"color_anticipation_ratio": 0.077,
+			"dependency_edges": 5,
+			"diagonal_ratio": 0.538,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 5,
+			"initially_blocked_ratio": 0.385,
+			"max_dependency_depth": 2,
+			"orientation_count": 7,
+			"peak_station_pressure": 3,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 52.1,
+			"tier": "Estratégico",
+			"trap_gap": 1.0,
+			"vehicle_count": 13
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Valle al Atardecer",
+	"level_id": "level_60_sun_valley_sunset",
+	"level_index": 60,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2034379,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_60",
+		"postcard_id": "pc_12_golden_hill"
+	},
+	"schema_version": 2,
+	"subtitle": "Final Girasoles • 13 vehículos",
+	"vehicles": [
+		{
+			"capacity": 614,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l60_c2_01",
+			"pos": [
+				3.7,
+				5.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 845,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l60_c4_02",
+			"pos": [
+				-4.35,
+				7.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 544,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l60_c3_03",
+			"pos": [
+				0.0,
+				8.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 544,
+			"color": 3,
+			"dir_key": "NW",
+			"id": "l60_c3_04",
+			"pos": [
+				-2.4,
+				0.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 752,
+			"color": 6,
+			"dir_key": "NW",
+			"id": "l60_c6_05",
+			"pos": [
+				-5.15,
+				1.9
+			],
+			"type": 2
+		},
+		{
+			"capacity": 954,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l60_c1_06",
+			"pos": [
+				0.15,
+				1.9
+			],
+			"type": 2
+		},
+		{
+			"capacity": 925,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l60_c5_07",
+			"pos": [
+				5.15,
+				3.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 398,
+			"color": 2,
+			"dir_key": "SW",
+			"id": "l60_c2_08",
+			"pos": [
+				-2.6,
+				3.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 549,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l60_c4_09",
+			"pos": [
+				-0.15,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 549,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l60_c4_10",
+			"pos": [
+				4.55,
+				-1.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 264,
+			"color": 6,
+			"dir_key": "SW",
+			"id": "l60_c6_11",
+			"pos": [
+				-4.9,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 335,
+			"color": 1,
+			"dir_key": "NE",
+			"id": "l60_c1_12",
+			"pos": [
+				2.4,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 600,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l60_c5_13",
+			"pos": [
+				0.0,
+				4.75
+			],
+			"type": 1
+		}
+	],
+	"verified_solutions": [
+		[
+			"l60_c2_01",
+			"l60_c6_11",
+			"l60_c2_08",
+			"l60_c4_02",
+			"l60_c3_03",
+			"l60_c4_10",
+			"l60_c4_09",
+			"l60_c6_05",
+			"l60_c1_06",
+			"l60_c1_12",
+			"l60_c5_07",
+			"l60_c5_13",
+			"l60_c3_04"
+		]
+	]
+}

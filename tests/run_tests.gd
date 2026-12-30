@@ -18,6 +18,14 @@ func _init() -> void:
 		{"name": "TestM2Puzzle", "instance": TestM2Puzzle.new()},
 		{"name": "TestM3Refinement", "instance": TestM3Refinement.new()},
 		{"name": "TestM4Intelligence", "instance": TestM4Intelligence.new()},
+		{"name": "TestM5VisualExperience", "instance": TestM5VisualExperience.new()},
+		{"name": "TestM5GameFeelDensity", "instance": TestM5GameFeelDensity.new()},
+		{"name": "TestM5MobileUICraft", "instance": TestM5MobileUICraft.new()},
+		{"name": "TestM5LivingWorlds", "instance": TestM5LivingWorlds.new()},
+		{"name": "TestM5PremiumPixelAndUX", "instance": TestM5PremiumPixelAndUX.new()},
+		{"name": "TestM5WorldExpansion", "instance": TestM5WorldExpansion.new()},
+		{"name": "TestM7CompleteCampaign", "instance": TestM7CompleteCampaign.new()},
+		{"name": "TestM71PolishAndStability", "instance": TestM71PolishAndStability.new()},
 	]
 
 	var total_passed: int = 0

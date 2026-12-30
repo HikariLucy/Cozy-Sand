@@ -1,0 +1,306 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_garden",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l95_c1_03",
+			"l95_c5_19",
+			"l95_c2_02",
+			"l95_c2_12",
+			"l95_c2_15"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.3,
+			"avg_station_pressure": 2.35,
+			"color_anticipation_ratio": 0.05,
+			"dependency_edges": 11,
+			"diagonal_ratio": 0.25,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 11,
+			"initially_blocked_ratio": 0.55,
+			"max_dependency_depth": 2,
+			"orientation_count": 7,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 58.4,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 20
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Jardín de Camila",
+	"level_id": "level_95_home_garden",
+	"level_index": 95,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026495,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_95",
+		"postcard_id": "pc_19_home_garden"
+	},
+	"schema_version": 2,
+	"subtitle": "Postal Nivel 95 • 20 vehículos",
+	"vehicles": [
+		{
+			"capacity": 544,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l95_c4_01",
+			"pos": [
+				-4.55,
+				7.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 641,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l95_c2_02",
+			"pos": [
+				-5.5,
+				2.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 554,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l95_c1_03",
+			"pos": [
+				-2.65,
+				-2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 553,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l95_c1_04",
+			"pos": [
+				3.75,
+				1.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 353,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l95_c4_05",
+			"pos": [
+				-0.5,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 353,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l95_c4_06",
+			"pos": [
+				2.8,
+				-2.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 353,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l95_c4_07",
+			"pos": [
+				1.9,
+				9.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 353,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l95_c4_08",
+			"pos": [
+				-0.55,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 396,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l95_c6_09",
+			"pos": [
+				-1.85,
+				9.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 396,
+			"color": 6,
+			"dir_key": "SE",
+			"id": "l95_c6_10",
+			"pos": [
+				3.9,
+				7.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 240,
+			"color": 3,
+			"dir_key": "SE",
+			"id": "l95_c3_11",
+			"pos": [
+				4.95,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 416,
+			"color": 2,
+			"dir_key": "SW",
+			"id": "l95_c2_12",
+			"pos": [
+				-5.45,
+				4.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 416,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l95_c2_13",
+			"pos": [
+				1.95,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 416,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l95_c2_14",
+			"pos": [
+				-1.55,
+				2.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 416,
+			"color": 2,
+			"dir_key": "NW",
+			"id": "l95_c2_15",
+			"pos": [
+				-5.5,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 416,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l95_c2_16",
+			"pos": [
+				-3.05,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 416,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l95_c2_17",
+			"pos": [
+				1.75,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 193,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l95_c4_18",
+			"pos": [
+				-1.65,
+				7.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 221,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l95_c5_19",
+			"pos": [
+				5.65,
+				2.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 227,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l95_c2_20",
+			"pos": [
+				1.1,
+				7.45
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l95_c4_01",
+			"l95_c4_06",
+			"l95_c4_18",
+			"l95_c2_02",
+			"l95_c6_09",
+			"l95_c4_08",
+			"l95_c5_19",
+			"l95_c1_03",
+			"l95_c2_12",
+			"l95_c2_14",
+			"l95_c2_15",
+			"l95_c2_16",
+			"l95_c4_05",
+			"l95_c2_17",
+			"l95_c1_04",
+			"l95_c2_13",
+			"l95_c6_10",
+			"l95_c4_07",
+			"l95_c2_20",
+			"l95_c3_11"
+		]
+	]
+}

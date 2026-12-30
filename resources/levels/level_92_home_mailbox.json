@@ -1,0 +1,257 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_mailbox",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l92_c1_12",
+			"l92_c2_04",
+			"l92_c3_15",
+			"l92_c2_09",
+			"l92_c2_11"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.81,
+			"avg_station_pressure": 2.5,
+			"color_anticipation_ratio": 0.125,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.188,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.5,
+			"max_dependency_depth": 3,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 6,
+			"random_trials": 8,
+			"random_win_rate": 0.25,
+			"random_wins": 2,
+			"score": 56.1,
+			"tier": "Estratégico",
+			"trap_gap": 0.75,
+			"vehicle_count": 16
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Buzón de Postales",
+	"level_id": "level_92_home_mailbox",
+	"level_index": 92,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026492,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_92"
+	},
+	"schema_version": 2,
+	"subtitle": "Hogar • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 697,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l92_c4_01",
+			"pos": [
+				-0.05,
+				1.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 697,
+			"color": 4,
+			"dir_key": "SE",
+			"id": "l92_c4_02",
+			"pos": [
+				2.65,
+				3.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 850,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l92_c2_03",
+			"pos": [
+				-0.15,
+				-2.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 850,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l92_c2_04",
+			"pos": [
+				4.4,
+				-1.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 358,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l92_c1_05",
+			"pos": [
+				-4.15,
+				7.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 297,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l92_c6_06",
+			"pos": [
+				-2.25,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 552,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l92_c2_07",
+			"pos": [
+				0.15,
+				8.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 552,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l92_c2_08",
+			"pos": [
+				-4.95,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 552,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l92_c2_09",
+			"pos": [
+				-4.85,
+				1.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 552,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l92_c2_10",
+			"pos": [
+				2.35,
+				6.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 552,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l92_c2_11",
+			"pos": [
+				5.3,
+				3.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 233,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l92_c1_12",
+			"pos": [
+				-4.55,
+				-1.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 366,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l92_c5_13",
+			"pos": [
+				-2.5,
+				3.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 198,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l92_c5_14",
+			"pos": [
+				0.0,
+				4.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 323,
+			"color": 3,
+			"dir_key": "SE",
+			"id": "l92_c3_15",
+			"pos": [
+				4.2,
+				7.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 244,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l92_c4_16",
+			"pos": [
+				-3.45,
+				5.9
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l92_c4_02",
+			"l92_c1_05",
+			"l92_c4_16",
+			"l92_c1_12",
+			"l92_c2_03",
+			"l92_c4_01",
+			"l92_c2_04",
+			"l92_c2_07",
+			"l92_c2_08",
+			"l92_c2_09",
+			"l92_c2_10",
+			"l92_c2_11",
+			"l92_c5_14",
+			"l92_c3_15",
+			"l92_c6_06",
+			"l92_c5_13"
+		]
+	]
+}

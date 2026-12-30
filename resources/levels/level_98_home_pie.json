@@ -1,0 +1,257 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_pie",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l98_c2_15",
+			"l98_c2_11",
+			"l98_c6_06",
+			"l98_c2_10",
+			"l98_c2_02"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.5,
+			"avg_station_pressure": 2.31,
+			"color_anticipation_ratio": 0.125,
+			"dependency_edges": 9,
+			"diagonal_ratio": 0.125,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 9,
+			"initially_blocked_ratio": 0.563,
+			"max_dependency_depth": 3,
+			"orientation_count": 6,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 6,
+			"random_trials": 8,
+			"random_win_rate": 0.25,
+			"random_wins": 2,
+			"score": 54.3,
+			"tier": "Estratégico",
+			"trap_gap": 0.75,
+			"vehicle_count": 16
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Pastel de Cerezas",
+	"level_id": "level_98_home_pie",
+	"level_index": 98,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026498,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_98"
+	},
+	"schema_version": 2,
+	"subtitle": "Hogar • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 706,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l98_c4_01",
+			"pos": [
+				-2.75,
+				7.0
+			],
+			"type": 2
+		},
+		{
+			"capacity": 722,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l98_c2_02",
+			"pos": [
+				2.4,
+				2.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 722,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l98_c2_03",
+			"pos": [
+				2.4,
+				0.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 458,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "l98_c4_04",
+			"pos": [
+				-5.05,
+				6.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 458,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l98_c4_05",
+			"pos": [
+				2.45,
+				4.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 599,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l98_c6_06",
+			"pos": [
+				-2.5,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 599,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l98_c6_07",
+			"pos": [
+				0.1,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 358,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l98_c1_08",
+			"pos": [
+				-0.15,
+				7.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l98_c2_09",
+			"pos": [
+				-2.55,
+				2.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l98_c2_10",
+			"pos": [
+				5.05,
+				3.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l98_c2_11",
+			"pos": [
+				5.35,
+				6.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l98_c2_12",
+			"pos": [
+				3.85,
+				-1.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 539,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l98_c5_13",
+			"pos": [
+				-5.05,
+				0.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 253,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l98_c2_14",
+			"pos": [
+				-5.3,
+				3.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 252,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l98_c2_15",
+			"pos": [
+				-2.7,
+				-2.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 331,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l98_c3_16",
+			"pos": [
+				2.6,
+				7.0
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l98_c4_01",
+			"l98_c4_04",
+			"l98_c5_13",
+			"l98_c2_03",
+			"l98_c2_11",
+			"l98_c3_16",
+			"l98_c4_05",
+			"l98_c2_10",
+			"l98_c2_02",
+			"l98_c2_09",
+			"l98_c2_12",
+			"l98_c1_08",
+			"l98_c6_07",
+			"l98_c2_14",
+			"l98_c2_15",
+			"l98_c6_06"
+		]
+	]
+}

@@ -1,0 +1,269 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_cherry_pot",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l93_c6_03",
+			"l93_c4_17",
+			"l93_c2_13",
+			"l93_c6_08",
+			"l93_c4_10"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.06,
+			"avg_station_pressure": 1.41,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 6,
+			"diagonal_ratio": 0.118,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 6,
+			"initially_blocked_ratio": 0.353,
+			"max_dependency_depth": 2,
+			"orientation_count": 6,
+			"peak_station_pressure": 3,
+			"planning_depth": 1,
+			"random_defeats": 6,
+			"random_trials": 8,
+			"random_win_rate": 0.25,
+			"random_wins": 2,
+			"score": 42.3,
+			"tier": "Relajante",
+			"trap_gap": 0.75,
+			"vehicle_count": 17
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Maceta de Cerezas",
+	"level_id": "level_93_home_cherry_pot",
+	"level_index": 93,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026493,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_93"
+	},
+	"schema_version": 2,
+	"subtitle": "Hogar • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 442,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l93_c5_01",
+			"pos": [
+				5.25,
+				0.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 442,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l93_c5_02",
+			"pos": [
+				-5.05,
+				3.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 388,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l93_c6_03",
+			"pos": [
+				-3.9,
+				-1.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 476,
+			"color": 3,
+			"dir_key": "SE",
+			"id": "l93_c3_04",
+			"pos": [
+				5.15,
+				6.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 476,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l93_c4_05",
+			"pos": [
+				-1.2,
+				1.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1302,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l93_c2_06",
+			"pos": [
+				2.35,
+				2.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 287,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l93_c5_07",
+			"pos": [
+				2.55,
+				7.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 252,
+			"color": 6,
+			"dir_key": "SW",
+			"id": "l93_c6_08",
+			"pos": [
+				-5.3,
+				6.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 309,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l93_c3_09",
+			"pos": [
+				2.6,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 309,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l93_c4_10",
+			"pos": [
+				0.05,
+				7.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 309,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l93_c4_11",
+			"pos": [
+				-2.4,
+				4.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 845,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l93_c2_12",
+			"pos": [
+				2.65,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 845,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l93_c2_13",
+			"pos": [
+				-5.05,
+				0.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 456,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l93_c2_14",
+			"pos": [
+				-2.6,
+				7.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 414,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l93_c1_15",
+			"pos": [
+				0.0,
+				4.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 155,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l93_c5_16",
+			"pos": [
+				5.35,
+				3.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 166,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l93_c4_17",
+			"pos": [
+				0.1,
+				0.25
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l93_c5_01",
+			"l93_c5_02",
+			"l93_c5_07",
+			"l93_c3_04",
+			"l93_c2_12",
+			"l93_c5_16",
+			"l93_c2_06",
+			"l93_c3_09",
+			"l93_c2_13",
+			"l93_c6_03",
+			"l93_c4_05",
+			"l93_c6_08",
+			"l93_c2_14",
+			"l93_c4_10",
+			"l93_c4_11",
+			"l93_c1_15",
+			"l93_c4_17"
+		]
+	]
+}

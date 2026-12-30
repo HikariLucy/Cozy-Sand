@@ -1,0 +1,269 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "candy_cocoa",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l36_c3_05",
+			"l36_c3_06",
+			"l36_c5_11",
+			"l36_c2_04",
+			"l36_c2_03"
+		]
+	],
+	"destination_id": "dest_04_candy_village",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 7.35,
+			"avg_station_pressure": 2.35,
+			"color_anticipation_ratio": 0.118,
+			"dependency_edges": 6,
+			"diagonal_ratio": 0.118,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 6,
+			"initially_blocked_ratio": 0.353,
+			"max_dependency_depth": 3,
+			"orientation_count": 5,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 58.1,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 17
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Taza de Chocolate",
+	"level_id": "level_36_candy_cocoa",
+	"level_index": 36,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026436,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_36"
+	},
+	"schema_version": 2,
+	"subtitle": "Dulces • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 665,
+			"color": 6,
+			"dir_key": "SE",
+			"id": "l36_c6_01",
+			"pos": [
+				4.65,
+				4.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 603,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l36_c4_02",
+			"pos": [
+				2.5,
+				-2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 450,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l36_c2_03",
+			"pos": [
+				-3.65,
+				1.4
+			],
+			"type": 2
+		},
+		{
+			"capacity": 450,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l36_c2_04",
+			"pos": [
+				-3.35,
+				6.9
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1093,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l36_c3_05",
+			"pos": [
+				4.95,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1093,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l36_c3_06",
+			"pos": [
+				-3.75,
+				3.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 432,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l36_c6_07",
+			"pos": [
+				0.55,
+				2.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 391,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l36_c4_08",
+			"pos": [
+				-5.1,
+				-1.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 320,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l36_c1_09",
+			"pos": [
+				-0.1,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 320,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l36_c1_10",
+			"pos": [
+				-0.15,
+				6.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 454,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l36_c5_11",
+			"pos": [
+				-4.85,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 233,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l36_c6_12",
+			"pos": [
+				2.65,
+				2.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 234,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l36_c6_13",
+			"pos": [
+				-2.45,
+				-2.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 211,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l36_c4_14",
+			"pos": [
+				-0.05,
+				4.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 158,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l36_c2_15",
+			"pos": [
+				3.35,
+				7.05
+			],
+			"type": 0
+		},
+		{
+			"capacity": 383,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l36_c3_16",
+			"pos": [
+				4.8,
+				2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 383,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l36_c3_17",
+			"pos": [
+				2.4,
+				0.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l36_c6_01",
+			"l36_c4_02",
+			"l36_c6_13",
+			"l36_c3_17",
+			"l36_c3_05",
+			"l36_c6_12",
+			"l36_c5_11",
+			"l36_c1_09",
+			"l36_c2_03",
+			"l36_c3_06",
+			"l36_c3_16",
+			"l36_c6_07",
+			"l36_c2_04",
+			"l36_c1_10",
+			"l36_c4_08",
+			"l36_c2_15",
+			"l36_c4_14"
+		]
+	]
+}

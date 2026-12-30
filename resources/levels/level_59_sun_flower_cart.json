@@ -1,0 +1,269 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sun_flower_cart",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l59_c5_07",
+			"l59_c2_05",
+			"l59_c6_09",
+			"l59_c5_02",
+			"l59_c6_04"
+		]
+	],
+	"destination_id": "dest_06_sunflower_valley",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.56,
+			"avg_station_pressure": 2.69,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.471,
+			"max_dependency_depth": 3,
+			"orientation_count": 4,
+			"peak_station_pressure": 5,
+			"planning_depth": 1,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 59.5,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 17
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Carreta de Flores",
+	"level_id": "level_59_sun_flower_cart",
+	"level_index": 59,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2034378,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_59"
+	},
+	"schema_version": 2,
+	"subtitle": "Girasoles • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 729,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l59_c4_01",
+			"pos": [
+				-3.5,
+				3.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 383,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l59_c5_02",
+			"pos": [
+				4.9,
+				2.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 433,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l59_c3_03",
+			"pos": [
+				0.55,
+				2.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 454,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l59_c6_04",
+			"pos": [
+				3.1,
+				6.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1025,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l59_c2_05",
+			"pos": [
+				-5.05,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 473,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l59_c4_06",
+			"pos": [
+				2.25,
+				-2.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 249,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l59_c5_07",
+			"pos": [
+				-0.05,
+				6.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 281,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l59_c3_08",
+			"pos": [
+				5.2,
+				-1.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 295,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l59_c6_09",
+			"pos": [
+				-3.3,
+				6.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 666,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l59_c2_10",
+			"pos": [
+				2.25,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 666,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l59_c2_11",
+			"pos": [
+				-0.1,
+				-0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 360,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l59_c2_12",
+			"pos": [
+				-2.4,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 666,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l59_c2_13",
+			"pos": [
+				-0.1,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 219,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l59_c1_14",
+			"pos": [
+				-2.4,
+				-2.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 256,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l59_c4_15",
+			"pos": [
+				-5.1,
+				-1.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 360,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l59_c2_16",
+			"pos": [
+				3.6,
+				1.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 358,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l59_c2_17",
+			"pos": [
+				3.6,
+				3.7
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l59_c4_01",
+			"l59_c4_15",
+			"l59_c2_05",
+			"l59_c2_11",
+			"l59_c5_02",
+			"l59_c3_03",
+			"l59_c6_04",
+			"l59_c2_17",
+			"l59_c2_13",
+			"l59_c1_14",
+			"l59_c4_06",
+			"l59_c2_10",
+			"l59_c2_12",
+			"l59_c5_07",
+			"l59_c3_08",
+			"l59_c6_09",
+			"l59_c2_16"
+		]
+	]
+}

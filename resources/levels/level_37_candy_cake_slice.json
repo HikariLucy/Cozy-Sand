@@ -1,0 +1,281 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "candy_cake_slice",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l37_c2_15",
+			"l37_c3_10",
+			"l37_c2_16",
+			"l37_c4_06",
+			"l37_c2_08"
+		]
+	],
+	"destination_id": "dest_04_candy_village",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.89,
+			"avg_station_pressure": 1.5,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 10,
+			"diagonal_ratio": 0.167,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 10,
+			"initially_blocked_ratio": 0.556,
+			"max_dependency_depth": 3,
+			"orientation_count": 6,
+			"peak_station_pressure": 3,
+			"planning_depth": 1,
+			"random_defeats": 5,
+			"random_trials": 8,
+			"random_win_rate": 0.375,
+			"random_wins": 3,
+			"score": 45.1,
+			"tier": "Relajante",
+			"trap_gap": 0.625,
+			"vehicle_count": 18
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Porción de Pastel",
+	"level_id": "level_37_candy_cake_slice",
+	"level_index": 37,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026437,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_37"
+	},
+	"schema_version": 2,
+	"subtitle": "Dulces • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 583,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l37_c5_01",
+			"pos": [
+				4.85,
+				4.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1009,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l37_c2_02",
+			"pos": [
+				-2.3,
+				2.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 593,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l37_c1_03",
+			"pos": [
+				-0.15,
+				7.0
+			],
+			"type": 2
+		},
+		{
+			"capacity": 378,
+			"color": 5,
+			"dir_key": "NW",
+			"id": "l37_c5_04",
+			"pos": [
+				-4.85,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 378,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l37_c5_05",
+			"pos": [
+				2.35,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 285,
+			"color": 4,
+			"dir_key": "SE",
+			"id": "l37_c4_06",
+			"pos": [
+				5.05,
+				2.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 655,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l37_c2_07",
+			"pos": [
+				1.35,
+				3.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 655,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l37_c2_08",
+			"pos": [
+				-3.15,
+				6.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 385,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l37_c1_09",
+			"pos": [
+				-2.5,
+				-2.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 317,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l37_c3_10",
+			"pos": [
+				-4.8,
+				2.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 204,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l37_c5_11",
+			"pos": [
+				-0.1,
+				4.85
+			],
+			"type": 0
+		},
+		{
+			"capacity": 205,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l37_c5_12",
+			"pos": [
+				-4.75,
+				4.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 456,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l37_c6_13",
+			"pos": [
+				3.1,
+				6.85
+			],
+			"type": 0
+		},
+		{
+			"capacity": 354,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l37_c2_14",
+			"pos": [
+				2.7,
+				2.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 354,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l37_c2_15",
+			"pos": [
+				4.9,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 354,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l37_c2_16",
+			"pos": [
+				4.85,
+				-1.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 354,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l37_c2_17",
+			"pos": [
+				-0.15,
+				0.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 354,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l37_c2_18",
+			"pos": [
+				2.4,
+				-2.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l37_c5_01",
+			"l37_c5_04",
+			"l37_c5_12",
+			"l37_c2_08",
+			"l37_c2_15",
+			"l37_c5_05",
+			"l37_c2_16",
+			"l37_c2_17",
+			"l37_c2_18",
+			"l37_c2_07",
+			"l37_c1_03",
+			"l37_c5_11",
+			"l37_c4_06",
+			"l37_c6_13",
+			"l37_c3_10",
+			"l37_c2_14",
+			"l37_c1_09",
+			"l37_c2_02"
+		]
+	]
+}

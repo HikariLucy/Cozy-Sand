@@ -1,0 +1,305 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "cloud_airship",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l86_c3_03",
+			"l86_c5_13",
+			"l86_c3_04",
+			"l86_c2_18",
+			"l86_c5_02"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 7.8,
+			"avg_station_pressure": 1.95,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.1,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.35,
+			"max_dependency_depth": 2,
+			"orientation_count": 6,
+			"peak_station_pressure": 3,
+			"planning_depth": 1,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 50.9,
+			"tier": "Estratégico",
+			"trap_gap": 1.0,
+			"vehicle_count": 20
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Barco Volador",
+	"level_id": "level_86_cloud_airship",
+	"level_index": 86,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026486,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_86"
+	},
+	"schema_version": 2,
+	"subtitle": "Nubes • 20 vehículos",
+	"vehicles": [
+		{
+			"capacity": 468,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l86_c4_01",
+			"pos": [
+				-5.55,
+				2.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 504,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l86_c5_02",
+			"pos": [
+				-0.75,
+				4.95
+			],
+			"type": 2
+		},
+		{
+			"capacity": 419,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l86_c3_03",
+			"pos": [
+				4.8,
+				4.9
+			],
+			"type": 2
+		},
+		{
+			"capacity": 419,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l86_c3_04",
+			"pos": [
+				2.65,
+				-2.05
+			],
+			"type": 2
+		},
+		{
+			"capacity": 909,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l86_c2_05",
+			"pos": [
+				1.95,
+				4.9
+			],
+			"type": 2
+		},
+		{
+			"capacity": 909,
+			"color": 2,
+			"dir_key": "SW",
+			"id": "l86_c2_06",
+			"pos": [
+				-4.65,
+				7.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 302,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l86_c1_07",
+			"pos": [
+				5.7,
+				2.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 301,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l86_c1_08",
+			"pos": [
+				-5.55,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 304,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l86_c4_09",
+			"pos": [
+				0.95,
+				7.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 304,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l86_c4_10",
+			"pos": [
+				1.8,
+				0.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 304,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l86_c4_11",
+			"pos": [
+				-2.85,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 327,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l86_c5_12",
+			"pos": [
+				3.75,
+				7.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 327,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l86_c5_13",
+			"pos": [
+				-0.5,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 327,
+			"color": 5,
+			"dir_key": "NE",
+			"id": "l86_c5_14",
+			"pos": [
+				4.9,
+				0.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 177,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l86_c5_15",
+			"pos": [
+				-1.9,
+				7.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 467,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l86_c6_16",
+			"pos": [
+				-2.1,
+				9.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 148,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l86_c3_17",
+			"pos": [
+				-2.75,
+				-2.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 319,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l86_c2_18",
+			"pos": [
+				-5.7,
+				5.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 319,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l86_c2_19",
+			"pos": [
+				1.6,
+				9.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 319,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l86_c2_20",
+			"pos": [
+				5.35,
+				9.3
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l86_c4_01",
+			"l86_c5_12",
+			"l86_c4_09",
+			"l86_c5_14",
+			"l86_c4_10",
+			"l86_c2_06",
+			"l86_c2_18",
+			"l86_c3_03",
+			"l86_c1_07",
+			"l86_c2_19",
+			"l86_c2_05",
+			"l86_c3_17",
+			"l86_c4_11",
+			"l86_c5_13",
+			"l86_c5_02",
+			"l86_c5_15",
+			"l86_c6_16",
+			"l86_c2_20",
+			"l86_c3_04",
+			"l86_c1_08"
+		]
+	]
+}
