@@ -1,0 +1,282 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "lantern_street",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l75_c5_15",
+			"l75_c5_14",
+			"l75_c3_03",
+			"l75_c2_11",
+			"l75_c3_02"
+		]
+	],
+	"destination_id": "dest_08_lantern_city",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.17,
+			"avg_station_pressure": 2.0,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 11,
+			"diagonal_ratio": 0.056,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 11,
+			"initially_blocked_ratio": 0.611,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 3,
+			"planning_depth": 1,
+			"random_defeats": 6,
+			"random_trials": 8,
+			"random_win_rate": 0.25,
+			"random_wins": 2,
+			"score": 47.4,
+			"tier": "Estratégico",
+			"trap_gap": 0.75,
+			"vehicle_count": 18
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Calle Iluminada",
+	"level_id": "level_75_lantern_street",
+	"level_index": 75,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026475,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_75",
+		"postcard_id": "pc_15_lantern_street"
+	},
+	"schema_version": 2,
+	"subtitle": "Postal Nivel 75 • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 623,
+			"color": 6,
+			"dir_key": "SE",
+			"id": "l75_c6_01",
+			"pos": [
+				5.3,
+				6.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 411,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l75_c3_02",
+			"pos": [
+				5.4,
+				3.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 411,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l75_c3_03",
+			"pos": [
+				1.25,
+				1.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 748,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l75_c5_04",
+			"pos": [
+				-2.65,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 748,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l75_c5_05",
+			"pos": [
+				-5.25,
+				0.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 368,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l75_c4_06",
+			"pos": [
+				-1.2,
+				1.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 367,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l75_c4_07",
+			"pos": [
+				0.0,
+				4.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 404,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l75_c6_08",
+			"pos": [
+				2.4,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 404,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l75_c6_09",
+			"pos": [
+				-2.65,
+				7.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 404,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l75_c6_10",
+			"pos": [
+				-5.1,
+				6.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 417,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l75_c2_11",
+			"pos": [
+				5.15,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 416,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l75_c2_12",
+			"pos": [
+				-2.5,
+				4.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 486,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l75_c5_13",
+			"pos": [
+				-5.3,
+				3.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 486,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l75_c5_14",
+			"pos": [
+				2.7,
+				-2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 486,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l75_c5_15",
+			"pos": [
+				-2.55,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 329,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l75_c1_16",
+			"pos": [
+				2.45,
+				6.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 220,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l75_c6_17",
+			"pos": [
+				-0.05,
+				7.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 145,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l75_c3_18",
+			"pos": [
+				2.6,
+				0.15
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l75_c6_01",
+			"l75_c6_10",
+			"l75_c3_02",
+			"l75_c6_09",
+			"l75_c5_05",
+			"l75_c4_06",
+			"l75_c4_07",
+			"l75_c2_11",
+			"l75_c2_12",
+			"l75_c5_13",
+			"l75_c1_16",
+			"l75_c5_04",
+			"l75_c5_14",
+			"l75_c3_03",
+			"l75_c6_08",
+			"l75_c5_15",
+			"l75_c3_18",
+			"l75_c6_17"
+		]
+	]
+}

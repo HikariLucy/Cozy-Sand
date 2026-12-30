@@ -1,0 +1,269 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "lantern_umbrella",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l76_c5_03",
+			"l76_c3_07",
+			"l76_c1_16",
+			"l76_c1_06",
+			"l76_c2_05"
+		]
+	],
+	"destination_id": "dest_08_lantern_city",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.88,
+			"avg_station_pressure": 3.29,
+			"color_anticipation_ratio": 0.176,
+			"dependency_edges": 6,
+			"diagonal_ratio": 0.059,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 6,
+			"initially_blocked_ratio": 0.353,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 60.9,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 17
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Paraguas bajo Lluvia",
+	"level_id": "level_76_lantern_umbrella",
+	"level_index": 76,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026476,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_76"
+	},
+	"schema_version": 2,
+	"subtitle": "Faroles • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 441,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l76_c4_01",
+			"pos": [
+				3.35,
+				1.0
+			],
+			"type": 2
+		},
+		{
+			"capacity": 410,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l76_c6_02",
+			"pos": [
+				1.6,
+				4.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 496,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l76_c5_03",
+			"pos": [
+				4.85,
+				4.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1019,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l76_c2_04",
+			"pos": [
+				3.35,
+				6.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1019,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l76_c2_05",
+			"pos": [
+				-3.25,
+				1.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 540,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l76_c1_06",
+			"pos": [
+				-4.8,
+				8.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 380,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l76_c3_07",
+			"pos": [
+				-3.05,
+				-2.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 379,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l76_c3_08",
+			"pos": [
+				-3.2,
+				5.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 286,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l76_c4_09",
+			"pos": [
+				-0.05,
+				2.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 266,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l76_c6_10",
+			"pos": [
+				3.2,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 266,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l76_c6_11",
+			"pos": [
+				-4.75,
+				4.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 322,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l76_c5_12",
+			"pos": [
+				-1.65,
+				4.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 323,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l76_c5_13",
+			"pos": [
+				-1.55,
+				8.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 357,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l76_c2_14",
+			"pos": [
+				1.6,
+				8.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 661,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l76_c2_15",
+			"pos": [
+				0.05,
+				5.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 351,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l76_c1_16",
+			"pos": [
+				4.8,
+				8.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 357,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l76_c2_17",
+			"pos": [
+				-0.05,
+				-1.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l76_c4_01",
+			"l76_c1_06",
+			"l76_c6_11",
+			"l76_c2_15",
+			"l76_c4_09",
+			"l76_c5_03",
+			"l76_c2_04",
+			"l76_c2_05",
+			"l76_c3_07",
+			"l76_c2_14",
+			"l76_c3_08",
+			"l76_c1_16",
+			"l76_c5_13",
+			"l76_c2_17",
+			"l76_c6_10",
+			"l76_c6_02",
+			"l76_c5_12"
+		]
+	]
+}

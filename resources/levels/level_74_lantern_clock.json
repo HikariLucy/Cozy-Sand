@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "lantern_clock",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l74_c5_09",
+			"l74_c5_04",
+			"l74_c2_02",
+			"l74_c6_07",
+			"l74_c5_08"
+		]
+	],
+	"destination_id": "dest_08_lantern_city",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.13,
+			"avg_station_pressure": 2.2,
+			"color_anticipation_ratio": 0.2,
+			"dependency_edges": 6,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 6,
+			"initially_blocked_ratio": 0.4,
+			"max_dependency_depth": 2,
+			"orientation_count": 4,
+			"peak_station_pressure": 4,
+			"planning_depth": 3,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 53.3,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 15
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Reloj de Torre",
+	"level_id": "level_74_lantern_clock",
+	"level_index": 74,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026474,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_74"
+	},
+	"schema_version": 2,
+	"subtitle": "Faroles • 15 vehículos",
+	"vehicles": [
+		{
+			"capacity": 794,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l74_c4_01",
+			"pos": [
+				1.05,
+				2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 770,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l74_c2_02",
+			"pos": [
+				-3.15,
+				-1.85
+			],
+			"type": 2
+		},
+		{
+			"capacity": 681,
+			"color": 6,
+			"dir_key": "N",
+			"id": "l74_c6_03",
+			"pos": [
+				-1.15,
+				2.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 905,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l74_c5_04",
+			"pos": [
+				0.15,
+				8.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 516,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l74_c4_05",
+			"pos": [
+				5.0,
+				1.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 500,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l74_c2_06",
+			"pos": [
+				-2.3,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 442,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l74_c6_07",
+			"pos": [
+				3.1,
+				-1.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 587,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l74_c5_08",
+			"pos": [
+				-5.0,
+				4.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 587,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l74_c5_09",
+			"pos": [
+				-4.85,
+				1.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 269,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l74_c2_10",
+			"pos": [
+				-2.75,
+				3.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 470,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l74_c3_11",
+			"pos": [
+				-0.15,
+				-2.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 317,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l74_c5_12",
+			"pos": [
+				5.3,
+				3.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 317,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l74_c5_13",
+			"pos": [
+				-2.45,
+				0.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 318,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l74_c5_14",
+			"pos": [
+				2.45,
+				6.85
+			],
+			"type": 0
+		},
+		{
+			"capacity": 400,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l74_c1_15",
+			"pos": [
+				2.5,
+				0.3
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l74_c4_05",
+			"l74_c5_14",
+			"l74_c5_04",
+			"l74_c4_01",
+			"l74_c2_02",
+			"l74_c2_06",
+			"l74_c6_07",
+			"l74_c3_11",
+			"l74_c6_03",
+			"l74_c1_15",
+			"l74_c5_08",
+			"l74_c5_12",
+			"l74_c5_13",
+			"l74_c2_10",
+			"l74_c5_09"
+		]
+	]
+}
