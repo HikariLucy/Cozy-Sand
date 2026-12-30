@@ -698,6 +698,8 @@ func reset_progress() -> void:
 	simultaneous_fill_combos_total = 0
 	equipped_cosmetic_actions = 0
 	postcards_zoomed_total = 0
-	visited_visual_styles = [visual_style] if visual_style != "" else []
+	visited_visual_styles.clear()
+	if visual_style != "":
+		visited_visual_styles.append(visual_style)
 	CosmeticInventory.ensure_defaults(self)
 	save_data()

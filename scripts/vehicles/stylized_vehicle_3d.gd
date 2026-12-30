@@ -32,10 +32,12 @@ var _yaw_initialized: bool = false
 var _prev_speed: float = 0.0
 var _body_pitch: float = 0.0
 var _body_roll: float = 0.0
+var cosmetic_skin_id: String = "veh_classic"
 
 
-func setup(p_spec: VehicleSpec) -> void:
+func setup(p_spec: VehicleSpec, p_skin_id: String = "veh_classic") -> void:
 	spec = p_spec
+	cosmetic_skin_id = p_skin_id if CosmeticCatalog.has_item(p_skin_id) else "veh_classic"
 	name = "Vehicle_%s" % spec.id
 	_last_fill_ratio = -1.0
 	_display_fill_ratio = spec.get_fill_ratio()
@@ -415,6 +417,7 @@ func _rebuild_mesh() -> void:
 	body_mi.mesh = _get_or_build_body_mesh(spec.vehicle_type, spec.color_id, dims)
 	body_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_visual_root.add_child(body_mi)
+	_attach_cosmetic_3d_accent(dims)
 
 	# 3) Cached roof directional arrow (hidden cleanly when parked in collection station)
 	_arrow_root = Node3D.new()
@@ -477,3 +480,86 @@ func _rebuild_mesh() -> void:
 	_sand_mound.scale = Vector3(_sand_mound_scale_xz.x, 0.08, _sand_mound_scale_xz.y)
 	_sand_mound.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_sand_cargo_root.add_child(_sand_mound)
+
+
+static var _cosmetic_mat_cache: Dictionary = {}
+
+
+static func _get_cosmetic_mat(col: Color) -> StandardMaterial3D:
+	var k: String = col.to_html(false)
+	if _cosmetic_mat_cache.has(k):
+		return _cosmetic_mat_cache[k] as StandardMaterial3D
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = 0.38
+	_cosmetic_mat_cache[k] = m
+	return m
+
+
+func _attach_cosmetic_3d_accent(dims: Vector3) -> void:
+	## Lightweight 3D miniature equivalent for M8 vehicle cosmetics (ZERO OBB or functional-color changes!).
+	if cosmetic_skin_id == "" or cosmetic_skin_id == "veh_classic":
+		return
+	var meta: Dictionary = CosmeticCatalog.get_item(cosmetic_skin_id)
+	if meta.is_empty():
+		return
+	var ac: Color = meta.get("accent_color", Color.WHITE)
+	var sc: Color = meta.get("secondary_color", Color("#FFD54A"))
+	var pat: String = str(meta.get("pattern", "classic"))
+	var w: float = dims.x
+	var h: float = dims.y
+	var l: float = dims.z
+	var roof_y: float = 0.20 + h * 0.46 + h * 0.45 + 0.02
+	var mat_a: StandardMaterial3D = _get_cosmetic_mat(ac)
+	var mat_b: StandardMaterial3D = _get_cosmetic_mat(sc)
+
+	if pat == "traveler":
+		# Cute miniature leather suitcase strapped on rear bumper rack
+		var bm: BoxMesh = BoxMesh.new()
+		bm.size = Vector3(w * 0.48, 0.20, 0.28)
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = bm
+		mi.material_override = mat_a
+		mi.position = Vector3(0.0, roof_y + 0.06, -l * 0.36)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_visual_root.add_child(mi)
+	elif pat == "camila_edition":
+		# Pair of ruby cherries on rear roof edge + subtle golden rails
+		var sp: SphereMesh = SphereMesh.new()
+		sp.radius = 0.11
+		sp.height = 0.22
+		for sx: float in [-0.12, 0.12]:
+			var ci: MeshInstance3D = MeshInstance3D.new()
+			ci.mesh = sp
+			ci.material_override = mat_a
+			ci.position = Vector3(sx, roof_y + 0.08, -l * 0.35)
+			ci.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_visual_root.add_child(ci)
+		var rm: BoxMesh = BoxMesh.new()
+		rm.size = Vector3(0.055, 0.055, l * 0.65)
+		for rx: float in [-w * 0.40, w * 0.40]:
+			var ri: MeshInstance3D = MeshInstance3D.new()
+			ri.mesh = rm
+			ri.material_override = _get_cosmetic_mat(Color("#FFD54A"))
+			ri.position = Vector3(rx, roof_y + 0.04, 0.0)
+			ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_visual_root.add_child(ri)
+	else:
+		# Clean side accent roof rails + rear emblem gem in the cosmetic's palette!
+		var rm2: BoxMesh = BoxMesh.new()
+		rm2.size = Vector3(0.06, 0.055, l * 0.62)
+		for rx2: float in [-w * 0.40, w * 0.40]:
+			var ri2: MeshInstance3D = MeshInstance3D.new()
+			ri2.mesh = rm2
+			ri2.material_override = mat_a
+			ri2.position = Vector3(rx2, roof_y + 0.04, -l * 0.04)
+			ri2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_visual_root.add_child(ri2)
+		var gem: BoxMesh = BoxMesh.new()
+		gem.size = Vector3(w * 0.42, 0.06, 0.16)
+		var gi: MeshInstance3D = MeshInstance3D.new()
+		gi.mesh = gem
+		gi.material_override = mat_b
+		gi.position = Vector3(0.0, roof_y + 0.05, -l * 0.36)
+		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_visual_root.add_child(gi)

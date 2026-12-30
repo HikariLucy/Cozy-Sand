@@ -20,17 +20,19 @@ func observe_session_event(ev: Dictionary, session: PuzzleSession) -> void:
 	match etype:
 		"vehicle_blocked":
 			stats.record_blocked_tap()
-		"vehicle_tapped", "vehicle_arrived":
+		"vehicle_tapped", "vehicle_arrived", "arrived_station":
 			if session != null:
 				stats.record_station_usage(session.get_reserved_slot_count())
-		"vehicle_full":
+		"vehicle_full", "vehicle_full_departing":
 			var vid: String = str(ev.get("vehicle_id", ""))
 			var vtype: int = VehicleSpec.VehicleType.SMALL_CAR
+			var raw_col: int = int(ev.get("collected", 0))
 			if session != null and vid != "":
 				var v: VehicleSpec = session.find_vehicle(vid)
 				if v != null:
 					vtype = v.vehicle_type
-			var raw_col: int = int(ev.get("collected", 0))
+					if raw_col <= 0:
+						raw_col = maxi(v.collected, v.get_capacity())
 			stats.record_vehicle_filled(vtype, raw_col)
 
 

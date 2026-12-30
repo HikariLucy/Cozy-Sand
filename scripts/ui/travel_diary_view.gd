@@ -10,6 +10,16 @@ extends Control
 ## - Sticky top bar with >= 56px touch-friendly Back button respecting Android safe areas
 
 signal closed()
+signal wardrobe_requested()
+
+const CAMILA_AVATAR_PATH: String = "res://assets/characters/camila_victory.png"
+const TABS: Array[Array] = [
+	["profile", "Mi viaje"],
+	["postcards", "Postales"],
+	["achievements", "Logros"],
+	["collections", "Colecciones"],
+	["stats", "Estadísticas"],
+]
 
 var save_manager: SaveManager = null
 var sfx: SoundFX = null
@@ -19,6 +29,8 @@ var _scroll: ScrollContainer = null
 var _touch_scroll: CozyTouchScroll = null
 var _content_vb: VBoxContainer = null
 var _count_lbl: Label = null
+var _active_tab: String = "postcards"
+var _tab_buttons: Dictionary = {}
 var _zoom_overlay: Control = null
 var _zoom_img: TextureRect = null
 var _zoom_title: Label = null
@@ -58,9 +70,11 @@ func setup(p_save: SaveManager, p_sfx: SoundFX) -> void:
 		_build_ui()
 
 
-func open_diary() -> void:
+func open_diary(initial_tab: String = "postcards") -> void:
 	if _margin == null:
 		_build_ui()
+	_active_tab = initial_tab
+	_refresh_tab_buttons()
 	rebuild_album()
 	visible = true
 	if _touch_scroll != null:
@@ -71,6 +85,18 @@ func open_diary() -> void:
 		tw.tween_property(self, "modulate:a", 1.0, 0.18)
 	else:
 		modulate.a = 1.0
+
+
+func set_active_tab(tab_id: String) -> void:
+	_active_tab = tab_id
+	_refresh_tab_buttons()
+	rebuild_album()
+	if _touch_scroll != null:
+		_touch_scroll.scroll_to_y(0.0, true)
+
+
+func get_active_tab() -> String:
+	return _active_tab
 
 
 func close_diary() -> void:
@@ -110,6 +136,8 @@ func open_postcard_zoom(pc: Dictionary) -> void:
 	var tex: Texture2D = load(str(pc.get("image_path", ""))) as Texture2D
 	_zoom_img.texture = tex
 	_zoom_overlay.visible = true
+	if save_manager != null:
+		ProgressionObserver.record_postcard_zoomed(save_manager)
 	if is_inside_tree() and DisplayServer.get_name() != "headless":
 		_zoom_overlay.modulate.a = 0.0
 		var tw: Tween = create_tween()
@@ -180,6 +208,40 @@ func _build_ui() -> void:
 	_count_lbl.add_theme_font_size_override("font_size", 16)
 	_count_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 	title_vb.add_child(_count_lbl)
+
+	var ward_btn: Button = Button.new()
+	ward_btn.text = "Vestidor"
+	ward_btn.custom_minimum_size = Vector2(118, 52)
+	ward_btn.add_theme_font_size_override("font_size", 16)
+	CozyCraftWidgets.style_candy_button(ward_btn, Color("#F23B6A"), Color("#FFFFFF"), 16, 4, sfx, true)
+	ward_btn.pressed.connect(func() -> void:
+		if sfx != null:
+			sfx.play("tap_ok")
+		wardrobe_requested.emit()
+	)
+	hdr.add_child(ward_btn)
+
+	# 5 Touch-Friendly Section Tabs (Mi viaje | Postales | Logros | Colecciones | Estadísticas)
+	var tab_bar: HBoxContainer = HBoxContainer.new()
+	tab_bar.add_theme_constant_override("separation", 5)
+	root_vb.add_child(tab_bar)
+	_tab_buttons.clear()
+	for te: Array in TABS:
+		var tid: String = str(te[0])
+		var tb: Button = Button.new()
+		tb.text = str(te[1])
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.custom_minimum_size = Vector2(0, 48)
+		tb.add_theme_font_size_override("font_size", 14)
+		var cap_tid: String = tid
+		tb.pressed.connect(func() -> void:
+			if sfx != null:
+				sfx.play("tap_ok")
+			set_active_tab(cap_tid)
+		)
+		tab_bar.add_child(tb)
+		_tab_buttons[tid] = tb
+	_refresh_tab_buttons()
 
 	# Full-screen vertical touch-scrollable scrapbook body
 	_scroll = ScrollContainer.new()
@@ -263,20 +325,365 @@ func _build_zoom_overlay() -> void:
 	zvb.add_child(close_z)
 
 
+func _refresh_tab_buttons() -> void:
+	for tid: String in _tab_buttons.keys():
+		var tb: Button = _tab_buttons[tid] as Button
+		if tb != null:
+			var sel: bool = (tid == _active_tab)
+			CozyCraftWidgets.style_candy_button(tb, Color("#984CEB") if sel else Color("#EADAC1"), Color("#FFFFFF") if sel else AppConfig.TEXT_DARK, 14, 5 if sel else 2, sfx, sel)
+
+
 func rebuild_album() -> void:
 	if _content_vb == null:
 		return
 	for ch: Node in _content_vb.get_children():
 		ch.queue_free()
 
-	var df: Font = AppConfig.get_display_font()
 	var unlocked_pcs: Array[String] = save_manager.unlocked_postcards if save_manager != null else []
 	var earned_badges: Array[String] = save_manager.earned_badges if save_manager != null else []
 	var total_impl: int = DestinationCatalog.get_implemented_postcard_count()
+	var xp_snap: Dictionary = ExperienceManager.get_progress_snapshot(save_manager.player_xp if save_manager != null else 0)
 	if _count_lbl != null:
-		_count_lbl.text = "%d de %d postales coleccionadas • %d sellos de destino" % [
-			unlocked_pcs.size(), total_impl, earned_badges.size()
+		_count_lbl.text = "Nv. %d • %d/%d postales • %d/%d logros" % [
+			int(xp_snap["level"]), unlocked_pcs.size(), total_impl,
+			save_manager.unlocked_achievements.size() if save_manager != null else 0,
+			AchievementCatalog.get_all().size(),
 		]
+
+	match _active_tab:
+		"profile":
+			_build_profile_section(xp_snap)
+		"achievements":
+			_build_achievements_section()
+		"collections":
+			_build_collections_section()
+		"stats":
+			_build_stats_section(xp_snap)
+		_:
+			_build_postcards_section(unlocked_pcs, earned_badges)
+
+
+func _build_profile_section(xp_snap: Dictionary) -> void:
+	var df: Font = AppConfig.get_display_font()
+	var eq_title: Dictionary = CosmeticInventory.get_equipped_item(save_manager, CosmeticCatalog.CAT_TITLE)
+
+	# Hero Profile Card: Camila's avatar, XP level, progress bar, equipped title!
+	var hero: PanelContainer = PanelContainer.new()
+	hero.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFFDF7"), Color("#FFAE2B"), 24, 3, 16))
+	_content_vb.add_child(hero)
+
+	var hvb: VBoxContainer = VBoxContainer.new()
+	hvb.add_theme_constant_override("separation", 12)
+	hero.add_child(hvb)
+
+	var top_hb: HBoxContainer = HBoxContainer.new()
+	top_hb.add_theme_constant_override("separation", 14)
+	hvb.add_child(top_hb)
+
+	var av_box: PanelContainer = PanelContainer.new()
+	av_box.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFFFFF"), Color("#F23B6A"), 20, 3, 4))
+	var av_img: TextureRect = TextureRect.new()
+	av_img.custom_minimum_size = Vector2(118, 118)
+	av_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	av_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists(CAMILA_AVATAR_PATH):
+		av_img.texture = load(CAMILA_AVATAR_PATH) as Texture2D
+	av_box.add_child(av_img)
+	top_hb.add_child(av_box)
+
+	var p_info: VBoxContainer = VBoxContainer.new()
+	p_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p_info.add_theme_constant_override("separation", 4)
+	top_hb.add_child(p_info)
+
+	var name_l: Label = Label.new()
+	name_l.text = "Camila • Nivel %d / %d" % [int(xp_snap["level"]), ExperienceManager.MAX_LEVEL]
+	name_l.add_theme_font_size_override("font_size", 24)
+	if df != null:
+		name_l.add_theme_font_override("font", df)
+	name_l.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	p_info.add_child(name_l)
+
+	var title_l: Label = Label.new()
+	title_l.text = "«%s»" % str(eq_title.get("name", "Viajera Curiosa"))
+	title_l.add_theme_font_size_override("font_size", 18)
+	if df != null:
+		title_l.add_theme_font_override("font", df)
+	title_l.add_theme_color_override("font_color", Color("#984CEB"))
+	p_info.add_child(title_l)
+
+	var rank_l: Label = Label.new()
+	rank_l.text = "%s • %d XP totales" % [str(xp_snap["rank_label"]), int(xp_snap["total_xp"])]
+	rank_l.add_theme_font_size_override("font_size", 14)
+	rank_l.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	p_info.add_child(rank_l)
+
+	var xp_bar: ProgressBar = CozyCraftWidgets.create_sand_progress_bar(Color("#1EC47C"), 22.0)
+	xp_bar.value = float(xp_snap["progress_ratio"]) * 100.0
+	hvb.add_child(xp_bar)
+
+	var xp_sub: Label = Label.new()
+	if bool(xp_snap["is_max"]):
+		xp_sub.text = "¡Nivel máximo alcanzado! Gracias por recorrer todos los horizontes."
+	else:
+		xp_sub.text = "%d / %d XP para alcanzar el Nivel %d" % [int(xp_snap["xp_in_level"]), int(xp_snap["xp_for_next"]), int(xp_snap["level"]) + 1]
+	xp_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	xp_sub.add_theme_font_size_override("font_size", 14)
+	xp_sub.add_theme_color_override("font_color", Color("#14784B"))
+	hvb.add_child(xp_sub)
+
+	# Cozy Milestone Summary Grid (2 columns)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_content_vb.add_child(grid)
+
+	var lvls_done: int = save_manager.completed_levels.size() if save_manager != null else 0
+	var dests_done: int = save_manager.completed_destinations.size() if save_manager != null else 0
+	var pcs_done: int = save_manager.unlocked_postcards.size() if save_manager != null else 0
+	var achs_done: int = save_manager.unlocked_achievements.size() if save_manager != null else 0
+	var cos_done: int = CosmeticInventory.count_non_default_unlocked(save_manager) + 5
+	var cols_done: int = CosmeticInventory.get_completed_collections(save_manager).size()
+
+	for metric_card: Array in [
+		["Niveles superados", "%d / 100" % lvls_done, Color("#1EC47C")],
+		["Destinos completos", "%d / 10" % dests_done, Color("#1EA8D8")],
+		["Postales obtenidas", "%d / 20" % pcs_done, Color("#FF844B")],
+		["Logros conseguidos", "%d / %d" % [achs_done, AchievementCatalog.get_all().size()], Color("#FFAE2B")],
+		["Cosméticos gratuitos", "%d / %d" % [cos_done, CosmeticCatalog.get_all_items().size()], Color("#984CEB")],
+		["Colecciones completas", "%d / 5" % cols_done, Color("#F23B6A")],
+	]:
+		grid.add_child(_make_cozy_metric_card(str(metric_card[0]), str(metric_card[1]), metric_card[2] as Color))
+
+	var open_w_btn: Button = Button.new()
+	open_w_btn.text = "Personalizar en el Vestidor de Camila"
+	open_w_btn.custom_minimum_size = Vector2(0, 58)
+	open_w_btn.add_theme_font_size_override("font_size", 19)
+	CozyCraftWidgets.style_candy_button(open_w_btn, Color("#F23B6A"), Color("#FFFFFF"), 18, 6, sfx, true)
+	open_w_btn.pressed.connect(func() -> void:
+		if sfx != null:
+			sfx.play("tap_ok")
+		wardrobe_requested.emit()
+	)
+	_content_vb.add_child(open_w_btn)
+
+
+func _build_achievements_section() -> void:
+	var df: Font = AppConfig.get_display_font()
+	var total_all: int = AchievementCatalog.get_all().size()
+	var done_all: int = save_manager.unlocked_achievements.size() if save_manager != null else 0
+
+	var hdr_card: PanelContainer = PanelContainer.new()
+	hdr_card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF5DE"), Color("#FFAE2B"), 18, 3, 12))
+	var hl: Label = Label.new()
+	hl.text = "Logros del Viaje: %d / %d desbloqueados (100%% offline y gratuitos)" % [done_all, total_all]
+	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hl.add_theme_font_size_override("font_size", 17)
+	if df != null:
+		hl.add_theme_font_override("font", df)
+	hl.add_theme_color_override("font_color", Color("#7A3F12"))
+	hdr_card.add_child(hl)
+	_content_vb.add_child(hdr_card)
+
+	for cat: String in AchievementCatalog.CATEGORIES:
+		var cat_lbl: Label = Label.new()
+		cat_lbl.text = AchievementCatalog.get_category_label(cat)
+		cat_lbl.add_theme_font_size_override("font_size", 21)
+		if df != null:
+			cat_lbl.add_theme_font_override("font", df)
+		cat_lbl.add_theme_color_override("font_color", Color("#5B238A"))
+		_content_vb.add_child(cat_lbl)
+
+		for ach: Dictionary in AchievementCatalog.get_by_category(cat):
+			var st: Dictionary = AchievementTracker.get_achievement_state(save_manager, str(ach["id"]))
+			var unl: bool = bool(st["unlocked"])
+			var secret_locked: bool = bool(st["is_secret"]) and not unl
+
+			var card: PanelContainer = PanelContainer.new()
+			var bg: Color = Color("#EEFCF3") if unl else Color("#FFFDF8")
+			var rim: Color = Color("#1EC47C") if unl else Color("#D8C3A4")
+			card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(bg, rim, 16, 2, 10))
+			_content_vb.add_child(card)
+
+			var vb: VBoxContainer = VBoxContainer.new()
+			vb.add_theme_constant_override("separation", 4)
+			card.add_child(vb)
+
+			var row: HBoxContainer = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			vb.add_child(row)
+
+			var nm: Label = Label.new()
+			nm.text = ("★ " + str(st["name"])) if unl else ("✦ Logro Secreto" if secret_locked else str(st["name"]))
+			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			nm.add_theme_font_size_override("font_size", 17)
+			if df != null:
+				nm.add_theme_font_override("font", df)
+			nm.add_theme_color_override("font_color", Color("#14784B") if unl else AppConfig.TEXT_DARK)
+			row.add_child(nm)
+
+			var xp_tag: Label = Label.new()
+			var cos_id: String = str(st["cosmetic_reward"])
+			var rew_txt: String = "+%d XP" % int(st["xp_reward"])
+			if cos_id != "":
+				var cm: Dictionary = CosmeticCatalog.get_item(cos_id)
+				if not cm.is_empty():
+					rew_txt += " + %s" % str(cm["name"])
+			xp_tag.text = rew_txt
+			xp_tag.add_theme_font_size_override("font_size", 13)
+			xp_tag.add_theme_color_override("font_color", Color("#8E5CE6"))
+			row.add_child(xp_tag)
+
+			var desc: Label = Label.new()
+			desc.text = str(st["secret_hint"]) if secret_locked else str(st["description"])
+			desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			desc.add_theme_font_size_override("font_size", 14)
+			desc.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+			vb.add_child(desc)
+
+			var bar: ProgressBar = CozyCraftWidgets.create_sand_progress_bar(Color("#1EC47C") if unl else Color("#1EA8D8"), 12.0)
+			bar.value = float(st["ratio"]) * 100.0
+			vb.add_child(bar)
+
+			var foot: Label = Label.new()
+			if unl:
+				var ts: int = int(st["unlocked_at_unix"])
+				var d_str: String = Time.get_date_string_from_unix_time(ts) if ts > 0 else "Desbloqueado"
+				foot.text = "Completado • %s" % d_str
+				foot.add_theme_color_override("font_color", Color("#14784B"))
+			else:
+				foot.text = "Progreso: %d / %d" % [int(st["current"]), int(st["target"])]
+				foot.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+			foot.add_theme_font_size_override("font_size", 12)
+			vb.add_child(foot)
+
+
+func _build_collections_section() -> void:
+	var df: Font = AppConfig.get_display_font()
+	for col: Dictionary in CosmeticCatalog.get_collections():
+		var pr: Dictionary = CosmeticInventory.get_collection_progress(save_manager, str(col["id"]))
+		var done: bool = bool(pr.get("completed", false))
+		var acc: Color = pr.get("accent", Color("#FFAE2B"))
+
+		var card: PanelContainer = PanelContainer.new()
+		card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#EEFCF3") if done else Color("#FFFDF8"), acc, 20, 3, 14))
+		_content_vb.add_child(card)
+
+		var vb: VBoxContainer = VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 6)
+		card.add_child(vb)
+
+		var tl: Label = Label.new()
+		tl.text = ("%s  ★ ¡Completa!" if done else "%s  (%d/%d)") % ([str(pr["name"])] if done else [str(pr["name"]), int(pr["owned"]), int(pr["total"])])
+		tl.add_theme_font_size_override("font_size", 20)
+		if df != null:
+			tl.add_theme_font_override("font", df)
+		tl.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+		vb.add_child(tl)
+
+		var sl: Label = Label.new()
+		sl.text = str(pr["subtitle"])
+		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sl.add_theme_font_size_override("font_size", 14)
+		sl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+		vb.add_child(sl)
+
+		var bar: ProgressBar = CozyCraftWidgets.create_sand_progress_bar(acc, 14.0)
+		bar.value = (float(int(pr["owned"])) / float(maxi(1, int(pr["total"])))) * 100.0
+		vb.add_child(bar)
+
+		var item_names: Array[String] = []
+		for iid: Variant in col.get("items", []):
+			var m: Dictionary = CosmeticCatalog.get_item(str(iid))
+			if not m.is_empty():
+				var mark: String = "✓ " if CosmeticInventory.is_unlocked(save_manager, str(iid)) else "○ "
+				item_names.append(mark + str(m["name"]))
+		var list_l: Label = Label.new()
+		list_l.text = "  •  ".join(item_names)
+		list_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list_l.add_theme_font_size_override("font_size", 13)
+		list_l.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+		vb.add_child(list_l)
+
+	var wb: Button = Button.new()
+	wb.text = "Ir al Vestidor para Equipar"
+	wb.custom_minimum_size = Vector2(0, 54)
+	wb.add_theme_font_size_override("font_size", 18)
+	CozyCraftWidgets.style_candy_button(wb, Color("#8E5CE6"), Color("#FFFFFF"), 18, 5, sfx, true)
+	wb.pressed.connect(func() -> void:
+		if sfx != null:
+			sfx.play("tap_ok")
+		wardrobe_requested.emit()
+	)
+	_content_vb.add_child(wb)
+
+
+func _build_stats_section(xp_snap: Dictionary) -> void:
+	var note: PanelContainer = PanelContainer.new()
+	note.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFF5DE"), Color("#D69754"), 16, 2, 12))
+	var nl: Label = Label.new()
+	nl.text = "Recuerdos de tu ritmo de juego — sin cronómetros ni presiones, solo momentos cozy."
+	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nl.add_theme_font_size_override("font_size", 14)
+	nl.add_theme_color_override("font_color", Color("#7C441A"))
+	note.add_child(nl)
+	_content_vb.add_child(note)
+
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_content_vb.add_child(grid)
+
+	var s: SaveManager = save_manager
+	var entries: Array[Array] = [
+		["Partidas jugadas", str(s.games_played if s != null else 0), Color("#1EA8D8")],
+		["Victorias totales", str(s.total_victories if s != null else 0), Color("#1EC47C")],
+		["Reintentos aprendidos", str(s.total_defeats if s != null else 0), Color("#FF844B")],
+		["Niveles únicos", "%d / 100" % (s.completed_levels.size() if s != null else 0), Color("#984CEB")],
+		["Destinos completados", "%d / 10" % (s.completed_destinations.size() if s != null else 0), Color("#F23B6A")],
+		["Vehículos llenados", str(s.vehicles_filled_total if s != null else 0), Color("#FFAE2B")],
+		["Arena lógica recogida", str(s.logical_sand_collected_total if s != null else 0), Color("#E68B2E")],
+		["Mejor racha serena", "%d seguidas" % (s.best_win_streak if s != null else 0), Color("#2DB86A")],
+		["Partidas sin bloqueos", str(s.clean_clears_total if s != null else 0), Color("#38A4E0")],
+		["Nivel de experiencia", "Nv. %d (%d XP)" % [int(xp_snap["level"]), int(xp_snap["total_xp"])], Color("#8E5CE6")],
+	]
+	for e: Array in entries:
+		grid.add_child(_make_cozy_metric_card(str(e[0]), str(e[1]), e[2] as Color))
+
+
+func _make_cozy_metric_card(label_txt: String, value_txt: String, accent: Color) -> PanelContainer:
+	var df: Font = AppConfig.get_display_font()
+	var card: PanelContainer = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#FFFDF8"), accent, 18, 2, 12))
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 3)
+	card.add_child(vb)
+	var vl: Label = Label.new()
+	vl.text = value_txt
+	vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vl.add_theme_font_size_override("font_size", 22)
+	if df != null:
+		vl.add_theme_font_override("font", df)
+	vl.add_theme_color_override("font_color", accent.darkened(0.22))
+	vb.add_child(vl)
+	var ll: Label = Label.new()
+	ll.text = label_txt
+	ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ll.add_theme_font_size_override("font_size", 13)
+	ll.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	vb.add_child(ll)
+	return card
+
+
+func _build_postcards_section(unlocked_pcs: Array[String], earned_badges: Array[String]) -> void:
+	var df: Font = AppConfig.get_display_font()
+	var total_impl: int = DestinationCatalog.get_implemented_postcard_count()
 
 	# Group postcards cleanly by Destination chapter!
 	var dests: Array[Dictionary] = DestinationCatalog.get_destinations()

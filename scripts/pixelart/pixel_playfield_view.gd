@@ -38,6 +38,16 @@ var _vehicle_kick: Dictionary = {}
 var _vehicle_settle: Dictionary = {}
 var _vehicle_receive: Dictionary = {}
 var _vehicle_full_glint: Dictionary = {}
+var vehicle_skin_id: String = "veh_classic"
+
+
+func set_vehicle_skin(skin_id: String) -> void:
+	vehicle_skin_id = skin_id if CosmeticCatalog.has_item(skin_id) else "veh_classic"
+	for vd_v: Variant in _vehicle_visuals.values():
+		var vd: Dictionary = vd_v as Dictionary
+		var ov: _VehicleDetailOverlay = vd.get("overlay", null) as _VehicleDetailOverlay
+		if ov != null:
+			ov.set_cosmetic_skin(vehicle_skin_id)
 var _bay_pulse_t: float = 0.0
 
 
@@ -767,6 +777,7 @@ func _rebuild_vehicle_sprites() -> void:
 
 		var overlay: _VehicleDetailOverlay = _VehicleDetailOverlay.new()
 		overlay.z_index = 0
+		overlay.set_cosmetic_skin(vehicle_skin_id)
 		root.add_child(overlay)
 
 		_vehicle_visuals[v.id] = {
@@ -903,6 +914,12 @@ class _VehicleDetailOverlay:
 	var _dims: Vector3 = Vector3(1.1, 0.8, 1.8)
 	var _blk_pulse: float = 0.0
 	var _glint_pulse: float = 0.0
+	var _skin_id: String = "veh_classic"
+
+	func set_cosmetic_skin(skin_id: String) -> void:
+		if _skin_id != skin_id:
+			_skin_id = skin_id
+			queue_redraw()
 
 	func update_state(dir: Vector2, show_arrow: bool, fill_ratio: float, sand_col: Color, scale_px: float, dims: Vector3, blk_pulse: float = 0.0, glint_pulse: float = 0.0) -> void:
 		if _dir.distance_squared_to(dir) > 0.002 or _show_arrow != show_arrow or absf(_fill_ratio - fill_ratio) > 0.02 or absf(_scale_px - scale_px) > 0.5 or absf(_blk_pulse - blk_pulse) > 0.04 or absf(_glint_pulse - glint_pulse) > 0.04:
@@ -917,6 +934,10 @@ class _VehicleDetailOverlay:
 			queue_redraw()
 
 	func _draw() -> void:
+		# 0. Subtle, readable M8 cosmetic roof/hood accents (100% preserves functional color, arrow & cargo!)
+		if _skin_id != "veh_classic" and _skin_id != "":
+			_draw_cosmetic_accent()
+
 		# 1. Live rising granular sand mound inside the vehicle's open wooden cargo bed!
 		if _fill_ratio > 0.02:
 			var back_off: Vector2 = -_dir * (_dims.z * _scale_px * 0.14)
@@ -946,6 +967,90 @@ class _VehicleDetailOverlay:
 			var bl: Vector2 = badge_c - fwd * (r_bg * 0.44) - right * (r_bg * 0.58)
 			var br: Vector2 = badge_c - fwd * (r_bg * 0.44) + right * (r_bg * 0.58)
 			draw_colored_polygon(PackedVector2Array([tip, bl, br]), Color("#FFFFFF"))
+
+	func _draw_cosmetic_accent() -> void:
+		var meta: Dictionary = CosmeticCatalog.get_item(_skin_id)
+		if meta.is_empty():
+			return
+		var pat: String = str(meta.get("pattern", "classic"))
+		var ac: Color = meta.get("accent_color", Color.WHITE)
+		var sc: Color = meta.get("secondary_color", Color("#FFD54A"))
+		var fwd: Vector2 = _dir
+		var right: Vector2 = Vector2(-fwd.y, fwd.x)
+		var hw: float = clampf(_dims.x * _scale_px * 0.34, 7.0, 18.0)
+		var hl: float = clampf(_dims.z * _scale_px * 0.28, 8.0, 26.0)
+		var rear_c: Vector2 = -fwd * (hl * 0.72)
+		match pat:
+			"cherry_blossom":
+				for sgn: float in [-1.0, 1.0]:
+					var p: Vector2 = rear_c + right * (sgn * hw * 0.78)
+					draw_circle(p, 3.6, ac)
+					draw_rect(Rect2(p.x - 1.5, p.y - 1.5, 3.0, 3.0), sc)
+			"tropical":
+				# Mini turquoise surfboard stripe along left edge
+				var p1: Vector2 = -fwd * (hl * 0.85) - right * (hw * 0.72)
+				var p2: Vector2 = fwd * (hl * 0.20) - right * (hw * 0.72)
+				draw_line(p1, p2, sc, 4.0)
+				draw_line(p1, p2, ac, 1.6)
+			"vintage":
+				# Classic twin racing trim lines on rear fenders
+				for sgn: float in [-1.0, 1.0]:
+					var p1: Vector2 = -fwd * (hl * 0.90) + right * (sgn * hw * 0.52)
+					var p2: Vector2 = -fwd * (hl * 0.35) + right * (sgn * hw * 0.52)
+					draw_line(p1, p2, ac, 2.2)
+			"picnic":
+				# Subtle pastel gingham dots along rear bumper rail
+				for k: int in range(-2, 3):
+					var p: Vector2 = rear_c + right * (float(k) * hw * 0.34)
+					draw_rect(Rect2(p.x - 2.0, p.y - 2.0, 4.0, 4.0), ac if (k % 2 == 0) else sc)
+			"winter":
+				# Crisp frosty trim corner crystals
+				for sgn: float in [-1.0, 1.0]:
+					var p: Vector2 = rear_c + right * (sgn * hw * 0.78)
+					draw_line(p - Vector2(3.5, 0.0), p + Vector2(3.5, 0.0), ac, 1.6)
+					draw_line(p - Vector2(0.0, 3.5), p + Vector2(0.0, 3.5), sc, 1.6)
+			"starlight":
+				for sgn: float in [-1.0, 1.0]:
+					var p: Vector2 = rear_c + right * (sgn * hw * 0.76)
+					draw_rect(Rect2(p.x - 1.5, p.y - 4.0, 3.0, 8.0), ac)
+					draw_rect(Rect2(p.x - 4.0, p.y - 1.5, 8.0, 3.0), sc)
+			"golden":
+				# Gala golden side rails framing body
+				for sgn: float in [-1.0, 1.0]:
+					var p1: Vector2 = -fwd * (hl * 0.88) + right * (sgn * hw * 0.82)
+					var p2: Vector2 = fwd * (hl * 0.35) + right * (sgn * hw * 0.82)
+					draw_line(p1, p2, ac, 2.6)
+					draw_circle(p1, 2.5, sc)
+			"bakery":
+				# Whipped cream dots + pastel sprinkles on rear rim
+				for k: int in range(-2, 3):
+					var p: Vector2 = rear_c + right * (float(k) * hw * 0.35)
+					draw_circle(p, 2.8, ac)
+					draw_rect(Rect2(p.x - 1.0, p.y - 1.0, 2.0, 2.0), sc if (k % 2 == 0) else Color("#72D8FF"))
+			"garden":
+				for sgn: float in [-1.0, 1.0]:
+					var p: Vector2 = rear_c + right * (sgn * hw * 0.78)
+					draw_circle(p, 3.5, ac)
+					draw_circle(p + Vector2(0.0, -2.0), 2.0, sc)
+			"traveler":
+				# Cute mini leather travel suitcase strapped to rear rack!
+				var bag_c: Vector2 = rear_c - fwd * 2.0
+				draw_rect(Rect2(bag_c.x - 6.0, bag_c.y - 4.5, 12.0, 9.0), Color("#3E200E"))
+				draw_rect(Rect2(bag_c.x - 5.0, bag_c.y - 3.5, 10.0, 7.0), ac)
+				draw_rect(Rect2(bag_c.x - 2.0, bag_c.y - 3.5, 4.0, 7.0), sc)
+			"camila_edition":
+				# Signature Camila cherry motif + subtle golden-ebony rim!
+				for sgn: float in [-1.0, 1.0]:
+					var p1: Vector2 = -fwd * (hl * 0.85) + right * (sgn * hw * 0.82)
+					var p2: Vector2 = fwd * (hl * 0.30) + right * (sgn * hw * 0.82)
+					draw_line(p1, p2, Color("#FFD54A", 0.85), 2.2)
+				var ch_c: Vector2 = rear_c
+				draw_line(ch_c + Vector2(-3.0, 0.0), ch_c + Vector2(0.0, -6.0), Color("#3CC46E"), 1.6)
+				draw_line(ch_c + Vector2(3.0, 0.0), ch_c + Vector2(0.0, -6.0), Color("#3CC46E"), 1.6)
+				draw_circle(ch_c + Vector2(-3.0, 1.0), 3.3, ac)
+				draw_circle(ch_c + Vector2(3.0, 1.0), 3.3, ac)
+				draw_rect(Rect2(ch_c.x - 4.2, ch_c.y - 0.5, 2.0, 2.0), Color("#FFD2DC"))
+				draw_rect(Rect2(ch_c.x + 1.8, ch_c.y - 0.5, 2.0, 2.0), Color("#FFD2DC"))
 
 
 class _PixelAtmosphericFX:

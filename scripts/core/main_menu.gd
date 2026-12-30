@@ -45,6 +45,8 @@ var _settings_shell: Dictionary = {}
 var _confirm_reset_shell: Dictionary = {}
 var _travel_map_overlay: TravelMapOverlay = null
 var _travel_diary_view: TravelDiaryView = null
+var _wardrobe_overlay: WardrobeOverlay = null
+var _retroactive_modal: RetroactiveMemoriesModal = null
 var _finale_modal: CampaignFinaleModal = null
 var _modal_layer: CanvasLayer = null
 var _modal_root: Control = null
@@ -82,6 +84,8 @@ func _ready() -> void:
 		TravelMapOverlay.pending_walk_from_level = -1
 		TravelMapOverlay.pending_walk_to_level = -1
 		open_travel_map(wf, wt)
+	elif save_manager != null and save_manager.has_pending_retroactive_ceremony() and _retroactive_modal != null:
+		_retroactive_modal.show_retroactive_summary(save_manager.pending_retroactive_summary)
 
 
 func _process(delta: float) -> void:
@@ -121,6 +125,21 @@ func get_travel_diary_view() -> TravelDiaryView:
 	return _travel_diary_view
 
 
+func get_wardrobe_overlay() -> WardrobeOverlay:
+	return _wardrobe_overlay
+
+
+func get_retroactive_modal() -> RetroactiveMemoriesModal:
+	return _retroactive_modal
+
+
+func open_wardrobe_overlay(initial_cat: String = CosmeticCatalog.CAT_FRAME) -> void:
+	close_all_modals(true)
+	if _wardrobe_overlay != null:
+		_wardrobe_overlay.save_manager = save_manager
+		_wardrobe_overlay.open_wardrobe(initial_cat)
+
+
 func get_travel_map_overlay() -> TravelMapOverlay:
 	return _travel_map_overlay
 
@@ -154,6 +173,8 @@ func close_all_modals(instant: bool = false) -> void:
 		_travel_map_overlay.visible = false
 	if _travel_diary_view != null:
 		_travel_diary_view.visible = false
+	if _wardrobe_overlay != null:
+		_wardrobe_overlay.visible = false
 	var shells: Array[Dictionary] = [
 		_dest_shell, _levels_shell, _memories_shell,
 		_postcard_shell, _settings_shell, _confirm_reset_shell,
@@ -212,6 +233,14 @@ func _build_ui() -> void:
 	var top_spacer: Control = Control.new()
 	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(top_spacer)
+
+	var wardrobe_btn: Button = CozyCraftWidgets.create_round_icon_button("star_filled", Color("#8E5CE6"), 58, sfx)
+	wardrobe_btn.tooltip_text = "Vestidor de Camila"
+	wardrobe_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		open_wardrobe_overlay()
+	)
+	top_bar.add_child(wardrobe_btn)
 
 	var gear_btn: Button = CozyCraftWidgets.create_round_icon_button("settings", Color("#FFAE2B"), 58, sfx)
 	gear_btn.pressed.connect(func() -> void:
@@ -364,7 +393,33 @@ func _build_ui() -> void:
 	_travel_diary_view = TravelDiaryView.new()
 	_travel_diary_view.setup(save_manager, sfx)
 	_travel_diary_view.z_index = 0
+	_travel_diary_view.wardrobe_requested.connect(func() -> void:
+		open_wardrobe_overlay()
+	)
 	_nav_root.add_child(_travel_diary_view)
+
+	_wardrobe_overlay = WardrobeOverlay.new()
+	_wardrobe_overlay.setup(save_manager, sfx)
+	_wardrobe_overlay.z_index = 0
+	_wardrobe_overlay.cosmetics_changed.connect(func() -> void:
+		_refresh_progress_ui()
+	)
+	_nav_root.add_child(_wardrobe_overlay)
+
+	_retroactive_modal = RetroactiveMemoriesModal.new()
+	_retroactive_modal.setup(sfx)
+	_retroactive_modal.z_index = 0
+	_retroactive_modal.dismissed.connect(func() -> void:
+		if save_manager != null:
+			save_manager.dismiss_retroactive_ceremony()
+		_refresh_progress_ui()
+	)
+	_retroactive_modal.open_wardrobe_requested.connect(func() -> void:
+		if save_manager != null:
+			save_manager.dismiss_retroactive_ceremony()
+		open_wardrobe_overlay()
+	)
+	_nav_root.add_child(_retroactive_modal)
 
 	_finale_modal = CampaignFinaleModal.new()
 	_finale_modal.setup(sfx)
@@ -1031,7 +1086,7 @@ func _build_settings_modal() -> void:
 		sbtn.add_theme_font_size_override("font_size", 17)
 		sbtn.pressed.connect(func() -> void:
 			save_manager.visual_style = sid
-			save_manager.save_data()
+			ProgressionObserver.record_visual_style_used(save_manager, sid)
 			_refresh_style_buttons()
 			sfx.play("tap_ok")
 		)
