@@ -6,9 +6,9 @@ extends RefCounted
 ## Early levels unlock swiftly during Cherry Beach; completing the 100-level campaign +
 ## natural milestones reaches ~Level 37-41, and Mastery/Replay/Collection goals reach Level 50!
 
-const MAX_LEVEL: int = 50
+const MAX_LEVEL: int = 65  # Extended cleanly from 50 -> 65 in M9 while keeping L1..L50 100% identical!
 
-# Balanced, transparent XP rewards
+# Balanced, transparent XP rewards — Arcade (M8, unchanged!)
 const XP_LEVEL_FIRST_CLEAR: int = 120
 const XP_LEVEL_HARD_BONUS: int = 25
 const XP_LEVEL_EXPERT_BONUS: int = 55
@@ -18,6 +18,13 @@ const XP_POSTCARD_UNLOCK: int = 200
 const XP_SKILL_CLEAN_CLEAR: int = 40      # Zero blocked taps
 const XP_SKILL_FOUR_BAYS: int = 45        # Peak station usage <= 4 bays
 const XP_SKILL_STREAK_BONUS: int = 30     # 3+ consecutive wins
+
+# Balanced, transparent XP rewards — Garage Challenge (M9 Phase J.1, anti-farm capped!)
+const XP_GARAGE_FIRST_CLEAR: int = 110
+const XP_GARAGE_FIRST_SILVER: int = 40
+const XP_GARAGE_FIRST_GOLD: int = 65
+const XP_GARAGE_RECORD_BEAT: int = 25
+const XP_GARAGE_CHAPTER_COMPLETE: int = 300
 
 static var _cum_xp_table: PackedInt32Array = PackedInt32Array()
 
@@ -90,6 +97,10 @@ static func get_progress_snapshot(total_xp: int) -> Dictionary:
 
 
 static func get_rank_label(level: int) -> String:
+	if level >= 65:
+		return "La Gran Viajera de los Dos Mundos"
+	if level >= 58:
+		return "Maestra de los Dos Caminos"
 	if level >= 50:
 		return "Leyenda de los 10 Horizontes"
 	if level >= 40:

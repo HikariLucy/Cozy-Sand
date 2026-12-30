@@ -64,6 +64,31 @@ static func get_metric_value(save: SaveManager, metric: String) -> int:
 			return save.postcards_zoomed_total
 		"visual_styles_tried_count":
 			return save.visited_visual_styles.size()
+		# M9 Garage Challenge metrics
+		"garage_completed":
+			return save.get_garage_completed_count()
+		"garage_gold_medals":
+			return int(save.get_garage_medal_counts().get(GarageRules.MEDAL_GOLD, 0))
+		"garage_no_hint_clears":
+			return int(save.get_garage_stats().get("no_hint_clears", 0))
+		"garage_first_try_clears":
+			return int(save.get_garage_stats().get("first_try_clears", 0))
+		"garage_backup_clears":
+			return int(save.get_garage_stats().get("backup_clears", 0))
+		"garage_perfect_gold_clears":
+			return int(save.get_garage_stats().get("perfect_gold_clears", 0))
+		"garage_cars_unlocked":
+			var gc_cnt: int = 0
+			for cid: String in save.unlocked_cosmetics:
+				if cid.begins_with("gcar_ch"):
+					gc_cnt += 1
+			return gc_cnt
+		"garage_chapters_completed":
+			return save.get_garage_completed_chapters().size()
+		"garage_completed_100":
+			return 1 if save.is_garage_level_completed("G100") else 0
+		"total_200_levels_completed":
+			return save.completed_levels.size() + save.get_garage_completed_count()
 		_:
 			return 0
 

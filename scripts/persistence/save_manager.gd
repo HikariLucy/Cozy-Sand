@@ -63,18 +63,95 @@ var sfx_volume: float = 0.85
 var vibration_enabled: bool = true
 var sand_density_profile: String = GameFeelConfig.DEFAULT_DENSITY_PROFILE
 var visual_style: String = "3d_miniature"  # "3d_miniature" (default) | "pixel_art_prototype"
+var last_played_mode: String = "arcade"    # "arcade" | "garage"
 
-# Isolated future Garage Challenge state (independent from Arcade)
-var garage_challenge_data: Dictionary = {
-	"completed_puzzles": [],
-	"best_moves": {},
-	"medals": {},
-}
+# Isolated Garage Challenge state (independent from Arcade — M9 Phase K)
+var garage_challenge_data: Dictionary = {}
 
 
 func _init(p_path: String = DEFAULT_SAVE_PATH) -> void:
 	save_path = p_path
+	garage_challenge_data = _default_garage_data()
 	CosmeticInventory.ensure_defaults(self)
+
+
+static func _default_garage_data() -> Dictionary:
+	return {
+		"highest_unlocked": 1,
+		"completed_puzzles": [],
+		"best_moves": {},
+		"medals": {},
+		"completed_chapters": [],
+		"equipped_hero_car": "gcar_classic",
+		"claimed_rewards": [],
+		"last_level": 1,
+		"in_progress": {},
+		"tutorial_seen": false,
+		"finale_seen": false,
+		"grand_200_seen": false,
+		"stats": {
+			"total_moves": 0,
+			"total_hints_used": 0,
+			"records_beaten": 0,
+			"no_hint_clears": 0,
+			"first_try_clears": 0,
+			"backup_clears": 0,
+			"perfect_gold_clears": 0,
+		},
+	}
+
+
+func _normalize_garage_data(raw: Dictionary) -> void:
+	var base: Dictionary = _default_garage_data()
+	base["highest_unlocked"] = clampi(int(raw.get("highest_unlocked", 1)), 1, GarageLevelCatalog.LEVEL_COUNT)
+	var comp: Array[String] = []
+	for item: Variant in (raw.get("completed_puzzles", []) as Array):
+		var s: String = str(item)
+		if s != "" and not comp.has(s):
+			comp.append(s)
+	base["completed_puzzles"] = comp
+	if raw.get("best_moves") is Dictionary:
+		var bm: Dictionary = {}
+		for k: Variant in (raw["best_moves"] as Dictionary).keys():
+			var mv_v: int = int((raw["best_moves"] as Dictionary)[k])
+			if mv_v > 0:
+				bm[str(k)] = mv_v
+		base["best_moves"] = bm
+	if raw.get("medals") is Dictionary:
+		var md: Dictionary = {}
+		for k: Variant in (raw["medals"] as Dictionary).keys():
+			var m_str: String = str((raw["medals"] as Dictionary)[k])
+			if m_str in [GarageRules.MEDAL_BRONZE, GarageRules.MEDAL_SILVER, GarageRules.MEDAL_GOLD]:
+				md[str(k)] = m_str
+		base["medals"] = md
+	var ch_done: Array[int] = []
+	for ch_v: Variant in (raw.get("completed_chapters", []) as Array):
+		var ci: int = clampi(int(ch_v), 1, GarageLevelCatalog.CHAPTER_COUNT)
+		if not ch_done.has(ci):
+			ch_done.append(ci)
+	ch_done.sort()
+	base["completed_chapters"] = ch_done
+	var eq_car: String = str(raw.get("equipped_hero_car", "gcar_classic"))
+	base["equipped_hero_car"] = eq_car if CosmeticCatalog.has_item(eq_car) else "gcar_classic"
+	base["claimed_rewards"] = _read_str_array(raw.get("claimed_rewards", []))
+	base["last_level"] = clampi(int(raw.get("last_level", 1)), 1, GarageLevelCatalog.LEVEL_COUNT)
+	if raw.get("in_progress") is Dictionary:
+		base["in_progress"] = (raw["in_progress"] as Dictionary).duplicate(true)
+	base["tutorial_seen"] = bool(raw.get("tutorial_seen", false))
+	base["finale_seen"] = bool(raw.get("finale_seen", false))
+	base["grand_200_seen"] = bool(raw.get("grand_200_seen", false))
+	if raw.get("stats") is Dictionary:
+		var rs: Dictionary = raw["stats"] as Dictionary
+		var bs: Dictionary = base["stats"] as Dictionary
+		for sk: String in bs.keys():
+			bs[sk] = maxi(0, int(rs.get(sk, 0)))
+	# Ensure highest_unlocked covers completed count + 1 cleanly
+	for cid: String in comp:
+		if cid.begins_with("G"):
+			var n: int = int(cid.substr(1))
+			if n >= 1 and mini(GarageLevelCatalog.LEVEL_COUNT, n + 1) > int(base["highest_unlocked"]):
+				base["highest_unlocked"] = mini(GarageLevelCatalog.LEVEL_COUNT, n + 1)
+	garage_challenge_data = base
 
 
 func _backup_path() -> String:
@@ -124,11 +201,8 @@ func _reset_to_defaults_in_memory() -> void:
 	vibration_enabled = true
 	sand_density_profile = GameFeelConfig.DEFAULT_DENSITY_PROFILE
 	visual_style = "3d_miniature"
-	garage_challenge_data = {
-		"completed_puzzles": [],
-		"best_moves": {},
-		"medals": {},
-	}
+	last_played_mode = "arcade"
+	garage_challenge_data = _default_garage_data()
 	CosmeticInventory.ensure_defaults(self)
 
 
@@ -275,9 +349,13 @@ func _apply_v2_data(data: Dictionary) -> void:
 	sand_density_profile = GameFeelConfig.normalize_density_profile(str(settings.get("sand_density_profile", GameFeelConfig.DEFAULT_DENSITY_PROFILE)))
 	var raw_style: String = str(settings.get("visual_style", "3d_miniature"))
 	visual_style = raw_style if (raw_style == "3d_miniature" or raw_style == "pixel_art_prototype") else "3d_miniature"
+	var raw_mode: String = str(settings.get("last_played_mode", "arcade"))
+	last_played_mode = raw_mode if (raw_mode == "arcade" or raw_mode == "garage") else "arcade"
 
 	if data.get("garage_challenge") is Dictionary:
-		garage_challenge_data = (data["garage_challenge"] as Dictionary).duplicate(true)
+		_normalize_garage_data(data["garage_challenge"] as Dictionary)
+	else:
+		garage_challenge_data = _default_garage_data()
 	CosmeticInventory.ensure_defaults(self)
 
 
@@ -398,6 +476,7 @@ func _build_payload() -> Dictionary:
 			"vibration_enabled": vibration_enabled,
 			"sand_density_profile": sand_density_profile,
 			"visual_style": visual_style,
+			"last_played_mode": last_played_mode,
 		},
 		"garage_challenge": garage_challenge_data,
 	}
@@ -701,5 +780,116 @@ func reset_progress() -> void:
 	visited_visual_styles.clear()
 	if visual_style != "":
 		visited_visual_styles.append(visual_style)
+	last_played_mode = "arcade"
+	garage_challenge_data = _default_garage_data()
 	CosmeticInventory.ensure_defaults(self)
 	save_data()
+
+
+# ==============================================================================
+# M9 GARAGE CHALLENGE ISOLATED PERSISTENCE HELPERS (Phase K)
+# ==============================================================================
+
+func get_garage_data() -> Dictionary:
+	if garage_challenge_data.is_empty() or not garage_challenge_data.has("stats"):
+		_normalize_garage_data(garage_challenge_data)
+	return garage_challenge_data
+
+
+func get_garage_stats() -> Dictionary:
+	return get_garage_data().get("stats", {}) as Dictionary
+
+
+func get_garage_highest_unlocked() -> int:
+	return clampi(int(get_garage_data().get("highest_unlocked", 1)), 1, GarageLevelCatalog.LEVEL_COUNT)
+
+
+func get_garage_last_level() -> int:
+	return clampi(int(get_garage_data().get("last_level", 1)), 1, GarageLevelCatalog.LEVEL_COUNT)
+
+
+func is_garage_level_unlocked(level_num: int) -> bool:
+	return level_num >= 1 and level_num <= get_garage_highest_unlocked()
+
+
+func is_garage_level_completed(level_id: String) -> bool:
+	return (get_garage_data().get("completed_puzzles", []) as Array).has(level_id)
+
+
+func get_garage_completed_count() -> int:
+	return (get_garage_data().get("completed_puzzles", []) as Array).size()
+
+
+func get_garage_completed_chapters() -> Array[int]:
+	var out: Array[int] = []
+	for ch_v: Variant in (get_garage_data().get("completed_chapters", []) as Array):
+		out.append(int(ch_v))
+	return out
+
+
+func get_garage_medal(level_id: String) -> String:
+	var medals: Dictionary = get_garage_data().get("medals", {}) as Dictionary
+	return str(medals.get(level_id, GarageRules.MEDAL_NONE))
+
+
+func get_garage_best_moves(level_id: String) -> int:
+	var bm: Dictionary = get_garage_data().get("best_moves", {}) as Dictionary
+	return int(bm.get(level_id, 0))
+
+
+func get_garage_medal_counts() -> Dictionary:
+	var medals: Dictionary = get_garage_data().get("medals", {}) as Dictionary
+	var bronze: int = 0
+	var silver: int = 0
+	var gold: int = 0
+	for k: Variant in medals.keys():
+		var m: String = str(medals[k])
+		if m == GarageRules.MEDAL_GOLD:
+			gold += 1
+		elif m == GarageRules.MEDAL_SILVER:
+			silver += 1
+		elif m == GarageRules.MEDAL_BRONZE:
+			bronze += 1
+	return {
+		GarageRules.MEDAL_BRONZE: bronze,
+		GarageRules.MEDAL_SILVER: silver,
+		GarageRules.MEDAL_GOLD: gold,
+		"total": bronze + silver + gold,
+	}
+
+
+func get_garage_equipped_car() -> String:
+	var eq: String = CosmeticInventory.get_equipped_id(self, CosmeticCatalog.CAT_GARAGE_CAR)
+	if eq != "" and CosmeticCatalog.has_item(eq):
+		return eq
+	return str(get_garage_data().get("equipped_hero_car", "gcar_classic"))
+
+
+func set_garage_equipped_car(car_id: String, persist: bool = true) -> bool:
+	var res: Dictionary = CosmeticInventory.equip_cosmetic(self, car_id, false)
+	if not bool(res.get("ok", false)):
+		return false
+	get_garage_data()["equipped_hero_car"] = car_id
+	if persist:
+		save_data()
+	return true
+
+
+func save_garage_in_progress(snap: Dictionary, persist: bool = true) -> void:
+	var gd: Dictionary = get_garage_data()
+	gd["in_progress"] = snap.duplicate(true)
+	if snap.has("level_number"):
+		gd["last_level"] = clampi(int(snap["level_number"]), 1, GarageLevelCatalog.LEVEL_COUNT)
+	if persist:
+		save_data()
+
+
+func get_garage_in_progress() -> Dictionary:
+	var raw: Variant = get_garage_data().get("in_progress", {})
+	return (raw as Dictionary).duplicate(true) if raw is Dictionary else {}
+
+
+func clear_garage_in_progress(persist: bool = true) -> void:
+	get_garage_data()["in_progress"] = {}
+	if persist:
+		save_data()

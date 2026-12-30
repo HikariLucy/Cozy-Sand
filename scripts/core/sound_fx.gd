@@ -44,6 +44,8 @@ var audio_state: AudioState = AudioState.MENU
 
 var _last_sand_ms: int = 0
 var _last_sand_haptic_ms: int = 0
+var _last_garage_roll_ms: int = 0
+var _last_garage_bump_ms: int = 0
 var _sand_flow_smooth: float = 0.0
 var _sand_variant_idx: int = 0
 var sand_play_count: int = 0
@@ -280,6 +282,37 @@ func _build_streams() -> void:
 	_streams["sand_grain_soft"] = _synth_sand_shimmer(0.120, 0.12, 314159, 0.48)
 	_streams["sand_grain_mid"] = _synth_sand_shimmer(0.115, 0.135, 628318, 0.58)
 	_streams["sand_grain_lush"] = _synth_sand_shimmer(0.125, 0.145, 942477, 0.66)
+	# M9 Garage Challenge original tactile SFX (Phase C.3 — zero external dependencies)
+	_streams["garage_select"] = _synth_tone_chord([466.16, 698.46], 0.065, 0.30, true)
+	_streams["garage_roll"] = _synth_sand_shimmer(0.075, 0.11, 551199, 0.34)
+	_streams["garage_snap"] = _synth_tone_chord([392.0, 587.33], 0.072, 0.34, true)
+	_streams["garage_bump"] = _synth_tone_chord([145.0, 112.0], 0.085, 0.38, false)
+	_streams["garage_path_clear"] = _synth_arpeggio([587.33, 739.99, 880.0, 1174.66], 0.065, 0.40)
+	_streams["garage_exit"] = _synth_arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98], 0.085, 0.48)
+	_streams["garage_medal"] = _synth_arpeggio([659.25, 880.0, 1174.66, 1318.5], 0.09, 0.46)
+
+
+func play_garage_roll() -> void:
+	## Soft wheel-roll feedback throttled to prevent saturation during rapid finger dragging.
+	if audio_state != AudioState.PLAYING or sfx_volume <= 0.001:
+		return
+	var now: int = Time.get_ticks_msec()
+	if now - _last_garage_roll_ms < 85:
+		return
+	_last_garage_roll_ms = now
+	play("garage_roll", 0.08)
+
+
+func play_garage_bump() -> void:
+	## Soft muffled bumper contact throttled so holding against an obstacle never spams audio.
+	if audio_state != AudioState.PLAYING or sfx_volume <= 0.001:
+		return
+	var now: int = Time.get_ticks_msec()
+	if now - _last_garage_bump_ms < 140:
+		return
+	_last_garage_bump_ms = now
+	play("garage_bump", 0.05)
+	vibrate(14)
 
 
 func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
