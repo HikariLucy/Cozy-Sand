@@ -8,7 +8,7 @@ extends Control
 signal dismissed()
 signal open_wardrobe_requested()
 
-const CAMILA_WIN_PATH: String = "res://assets/characters/camila_victory.png"
+const CAMILA_WIN_PATH: String = "res://assets/textures/camila/camila_victory.jpg"
 
 var sfx: SoundFX = null
 var _backdrop: ColorRect = null

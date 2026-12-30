@@ -127,10 +127,10 @@ func _test_export_preset_m5_and_tool_exclusions() -> void:
 		"export_presets.cfg maintains strictly increasing Android versionCode (>=7)"
 	)
 	var vn_rx: RegEx = RegEx.new()
-	vn_rx.compile("version/name=\"0\\.(6|7|8)\\.\\d+-m(5|7)\"")
+	vn_rx.compile("version/name=\"(0\\.(6|7|8|9)\\.\\d+-m(5|7|8|9)|1\\.\\d+\\.\\d+(-m10)?)\"")
 	_assert(
 		vn_rx.search(cfg_text) != null,
-		"export_presets.cfg sets valid M5/M7 versionName"
+		"export_presets.cfg sets valid M5/M7/M8+ versionName"
 	)
 	_assert(cfg_text.find("com.hikarilucy.cozysand") != -1, "export_presets.cfg preserves package ID com.hikarilucy.cozysand")
 	_assert(cfg_text.find("scenes/tools/*") != -1 and cfg_text.find("scripts/tools/*") != -1, "export_presets.cfg excludes internal editor & tool scenes/scripts")

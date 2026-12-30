@@ -12,7 +12,7 @@ extends Control
 signal closed()
 signal wardrobe_requested()
 
-const CAMILA_AVATAR_PATH: String = "res://assets/characters/camila_victory.png"
+const CAMILA_AVATAR_PATH: String = "res://assets/textures/camila/camila_victory.jpg"
 const TABS: Array[Array] = [
 	["profile", "Mi viaje"],
 	["postcards", "Postales"],

@@ -32,7 +32,7 @@ func observe_session_event(ev: Dictionary, session: PuzzleSession) -> void:
 				if v != null:
 					vtype = v.vehicle_type
 					if raw_col <= 0:
-						raw_col = maxi(v.collected, v.get_capacity())
+						raw_col = maxi(v.collected_sand, v.get_capacity())
 			stats.record_vehicle_filled(vtype, raw_col)
 
 
