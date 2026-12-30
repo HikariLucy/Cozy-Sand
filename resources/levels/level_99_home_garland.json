@@ -1,0 +1,317 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_garland",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l99_c2_20",
+			"l99_c5_14",
+			"l99_c5_05",
+			"l99_c1_12",
+			"l99_c3_03"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 3.9,
+			"avg_station_pressure": 2.9,
+			"color_anticipation_ratio": 0.095,
+			"dependency_edges": 15,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 15,
+			"initially_blocked_ratio": 0.714,
+			"max_dependency_depth": 4,
+			"orientation_count": 4,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 67.3,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 21
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Guirnalda de Viajes",
+	"level_id": "level_99_home_garland",
+	"level_index": 99,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026499,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_99"
+	},
+	"schema_version": 2,
+	"subtitle": "Hogar • 21 vehículos",
+	"vehicles": [
+		{
+			"capacity": 667,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l99_c4_01",
+			"pos": [
+				-1.8,
+				0.0
+			],
+			"type": 2
+		},
+		{
+			"capacity": 238,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l99_c3_02",
+			"pos": [
+				-3.05,
+				6.75
+			],
+			"type": 2
+		},
+		{
+			"capacity": 237,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l99_c3_03",
+			"pos": [
+				3.3,
+				1.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 539,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l99_c2_04",
+			"pos": [
+				1.45,
+				4.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 700,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l99_c5_05",
+			"pos": [
+				3.05,
+				-2.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 433,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l99_c4_06",
+			"pos": [
+				4.85,
+				4.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 350,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l99_c2_07",
+			"pos": [
+				-3.25,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 350,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l99_c2_08",
+			"pos": [
+				1.65,
+				8.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 350,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l99_c2_09",
+			"pos": [
+				4.65,
+				-0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 350,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l99_c2_10",
+			"pos": [
+				-1.5,
+				4.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 247,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l99_c6_11",
+			"pos": [
+				-4.75,
+				4.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 240,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l99_c1_12",
+			"pos": [
+				1.75,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 454,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l99_c5_13",
+			"pos": [
+				-4.7,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 454,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l99_c5_14",
+			"pos": [
+				-1.7,
+				8.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 454,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l99_c5_15",
+			"pos": [
+				0.05,
+				2.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 454,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l99_c5_16",
+			"pos": [
+				5.0,
+				8.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 454,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l99_c5_17",
+			"pos": [
+				0.0,
+				5.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 234,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l99_c4_18",
+			"pos": [
+				3.15,
+				6.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 234,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l99_c4_19",
+			"pos": [
+				-3.55,
+				2.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 188,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l99_c2_20",
+			"pos": [
+				-4.75,
+				8.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 246,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l99_c5_21",
+			"pos": [
+				-0.1,
+				-1.3
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l99_c4_06",
+			"l99_c2_07",
+			"l99_c5_13",
+			"l99_c4_01",
+			"l99_c3_02",
+			"l99_c2_20",
+			"l99_c5_16",
+			"l99_c4_18",
+			"l99_c2_08",
+			"l99_c2_04",
+			"l99_c5_05",
+			"l99_c6_11",
+			"l99_c5_14",
+			"l99_c3_03",
+			"l99_c5_17",
+			"l99_c2_09",
+			"l99_c5_15",
+			"l99_c1_12",
+			"l99_c4_19",
+			"l99_c2_10",
+			"l99_c5_21"
+		]
+	]
+}

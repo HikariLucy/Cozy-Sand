@@ -1,0 +1,281 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "home_key",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l91_c4_02",
+			"l91_c4_07",
+			"l91_c4_08",
+			"l91_c2_13",
+			"l91_c2_18"
+		]
+	],
+	"destination_id": "dest_10_home_sweet_home",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 7.0,
+			"avg_station_pressure": 2.0,
+			"color_anticipation_ratio": 0.056,
+			"dependency_edges": 6,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 6,
+			"initially_blocked_ratio": 0.333,
+			"max_dependency_depth": 3,
+			"orientation_count": 4,
+			"peak_station_pressure": 4,
+			"planning_depth": 2,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 52.2,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 18
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Llave de Casa",
+	"level_id": "level_91_home_key",
+	"level_index": 91,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2034410,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_91"
+	},
+	"schema_version": 2,
+	"subtitle": "Hogar • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 665,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l91_c5_01",
+			"pos": [
+				2.65,
+				3.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 597,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l91_c4_02",
+			"pos": [
+				-2.5,
+				0.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 432,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l91_c3_03",
+			"pos": [
+				-5.1,
+				3.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1026,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l91_c2_04",
+			"pos": [
+				3.75,
+				5.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 432,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l91_c5_05",
+			"pos": [
+				-4.2,
+				7.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 388,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l91_c4_06",
+			"pos": [
+				-4.8,
+				5.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 388,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l91_c4_07",
+			"pos": [
+				-5.05,
+				1.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 388,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l91_c4_08",
+			"pos": [
+				3.1,
+				-1.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 154,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l91_c6_09",
+			"pos": [
+				4.85,
+				1.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 281,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l91_c3_10",
+			"pos": [
+				-1.05,
+				2.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 666,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l91_c2_11",
+			"pos": [
+				-0.1,
+				-2.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 666,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l91_c2_12",
+			"pos": [
+				0.15,
+				8.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 666,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l91_c2_13",
+			"pos": [
+				-4.55,
+				-1.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 233,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l91_c5_14",
+			"pos": [
+				-2.55,
+				6.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 234,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l91_c5_15",
+			"pos": [
+				2.3,
+				0.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 209,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l91_c4_16",
+			"pos": [
+				4.0,
+				7.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 87,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l91_c1_17",
+			"pos": [
+				0.0,
+				4.95
+			],
+			"type": 0
+		},
+		{
+			"capacity": 361,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l91_c2_18",
+			"pos": [
+				-2.5,
+				3.3
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l91_c5_01",
+			"l91_c5_05",
+			"l91_c5_14",
+			"l91_c4_02",
+			"l91_c4_06",
+			"l91_c2_04",
+			"l91_c2_12",
+			"l91_c3_03",
+			"l91_c2_13",
+			"l91_c1_17",
+			"l91_c3_10",
+			"l91_c2_11",
+			"l91_c4_08",
+			"l91_c5_15",
+			"l91_c4_07",
+			"l91_c4_16",
+			"l91_c2_18",
+			"l91_c6_09"
+		]
+	]
+}
