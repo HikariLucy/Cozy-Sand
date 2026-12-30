@@ -1,0 +1,257 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sun_scarecrow",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l57_c2_08",
+			"l57_c6_04",
+			"l57_c2_10",
+			"l57_c4_06",
+			"l57_c2_02"
+		]
+	],
+	"destination_id": "dest_06_sunflower_valley",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.57,
+			"avg_station_pressure": 3.14,
+			"color_anticipation_ratio": 0.071,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.063,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.5,
+			"max_dependency_depth": 3,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 62.5,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 16
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Espantapájaros",
+	"level_id": "level_57_sun_scarecrow",
+	"level_index": 57,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026457,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_57"
+	},
+	"schema_version": 2,
+	"subtitle": "Girasoles • 16 vehículos",
+	"vehicles": [
+		{
+			"capacity": 671,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l57_c3_01",
+			"pos": [
+				-1.45,
+				3.75
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1043,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l57_c2_02",
+			"pos": [
+				2.55,
+				0.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 436,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l57_c3_03",
+			"pos": [
+				-2.6,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 393,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l57_c6_04",
+			"pos": [
+				-5.2,
+				6.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 383,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l57_c4_05",
+			"pos": [
+				0.05,
+				4.85
+			],
+			"type": 1
+		},
+		{
+			"capacity": 382,
+			"color": 4,
+			"dir_key": "SE",
+			"id": "l57_c4_06",
+			"pos": [
+				5.1,
+				6.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 224,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l57_c5_07",
+			"pos": [
+				-0.2,
+				0.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 677,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l57_c2_08",
+			"pos": [
+				-5.15,
+				3.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 677,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l57_c2_09",
+			"pos": [
+				2.5,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 677,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l57_c2_10",
+			"pos": [
+				-5.2,
+				0.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 677,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l57_c2_11",
+			"pos": [
+				-2.75,
+				7.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 235,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l57_c3_12",
+			"pos": [
+				2.6,
+				7.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 235,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l57_c3_13",
+			"pos": [
+				5.15,
+				3.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 236,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l57_c3_14",
+			"pos": [
+				5.35,
+				0.25
+			],
+			"type": 0
+		},
+		{
+			"capacity": 559,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l57_c1_15",
+			"pos": [
+				-2.5,
+				-2.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 368,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l57_c2_16",
+			"pos": [
+				-0.1,
+				7.3
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l57_c3_14",
+			"l57_c4_06",
+			"l57_c3_12",
+			"l57_c3_13",
+			"l57_c6_04",
+			"l57_c1_15",
+			"l57_c3_03",
+			"l57_c2_08",
+			"l57_c2_16",
+			"l57_c3_01",
+			"l57_c2_02",
+			"l57_c2_09",
+			"l57_c5_07",
+			"l57_c4_05",
+			"l57_c2_10",
+			"l57_c2_11"
+		]
+	]
+}

@@ -1,24 +1,25 @@
 class_name TravelMapOverlay
 extends Control
 
-## Cozy Sand — Full-Screen Immersive Navigable Travel Map (5 Playable Regions: Levels 1–50 + Horizons 6–10).
+## Cozy Sand — Full-Screen Immersive Navigable Travel Map (10 Playable Regions: Levels 1–100 + Grand Finale Monument).
 ## Features:
 ## - Non-overlapping sticky top header in a VBoxContainer above ScrollContainer (ZERO overlap on Level 1!).
 ## - True Android touch-drag + velocity inertia scrolling via CozyTouchScroll (zero button-drag conflict).
-## - Baked PixelLab & PixelBiomeAtlas Wang-autotiled terrain across all 5 playable destinations:
-##     1. Playa de las Cerezas (1–10)
-##     2. Bosque de las Luciérnagas (11–20)
-##     3. Jardín de Sakura (21–30)
-##     4. Pueblo de los Dulces (31–40)
-##     5. Alpes Nevados (41–50)
+## - Viewport-culled LRU baked PixelBiomeAtlas Wang-autotiled terrain (MAX 4 regions resident in GPU memory!)
+##   across all 10 destinations:
+##     1. Playa de las Cerezas (1–10)       6. Valle de los Girasoles (51–60)
+##     2. Bosque de las Luciérnagas (11–20) 7. Oasis Dorado (61–70)
+##     3. Jardín de Sakura (21–30)          8. Ciudad de los Faroles (71–80)
+##     4. Pueblo de los Dulces (31–40)      9. Islas de las Nubes (81–90)
+##     5. Alpes Nevados (41–50)            10. Hogar, dulce hogar (91–100)
 ## - Smooth organic cubic Bezier S-curve trails threading through large 80–86px tactile level medallions.
 ## - Zero Star-on-Pill overlap + crisp bold Fredoka typography + PixelLab Camila idle/walk/celebrate.
-## - Collectible postcard medallions beside Levels 5, 10, 15, 20, 25, 30, 35, 40, 45, 50.
-## - Upcoming Destinations 6–10 (Levels 51–100) integrated organically along the continuing horizon trail.
-## - Brief cozy arrival toast introducing each newly unlocked destination when Camila crosses a chapter gate.
+## - Collectible postcard medallions beside all 20 milestones (5, 10, 15, ..., 100).
+## - Grand Campaign Finale Monument below Level 100 to revisit the Finale celebration at any time.
 
 signal level_selected(level_num: int)
 signal diary_requested()
+signal finale_requested()
 signal closed()
 
 static var open_map_on_menu_ready: bool = false
@@ -27,8 +28,9 @@ static var pending_walk_to_level: int = -1
 
 const MAP_WIDTH: float = 720.0
 const REGION_SPAN_Y: float = 1210.0
-const HORIZON_START_Y: float = 6080.0
-const MAP_HEIGHT: float = 6840.0
+const FINALE_START_Y: float = 12100.0
+const MAP_HEIGHT: float = 12440.0
+const MAX_BAKED_REGIONS: int = 4
 
 var save_manager: SaveManager = null
 var sfx: SoundFX = null
@@ -126,7 +128,7 @@ func _build_ui() -> void:
 	title_vb.add_child(title_lbl)
 
 	_progress_lbl = Label.new()
-	_progress_lbl.text = "Playa de las Cerezas • 0/50 niveles"
+	_progress_lbl.text = "Playa de las Cerezas • 0/100 niveles"
 	_progress_lbl.add_theme_font_size_override("font_size", 16)
 	_progress_lbl.add_theme_color_override("font_color", Color("#6B4423"))
 	_progress_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -161,6 +163,11 @@ func _build_ui() -> void:
 	_scroll.add_child(_map_canvas)
 
 	_touch_scroll = CozyTouchScroll.attach(_scroll)
+	var vbar: VScrollBar = _scroll.get_v_scroll_bar()
+	if vbar != null:
+		vbar.value_changed.connect(func(_val: float) -> void:
+			_sync_canvas_viewport()
+		)
 
 	# Non-blocking cozy toast banner introducing a newly reached destination (auto-fades cleanly!)
 	_arrival_banner = PanelContainer.new()
@@ -187,8 +194,6 @@ func _build_ui() -> void:
 func open_map(walk_from_lvl: int = -1, walk_to_lvl: int = -1) -> void:
 	if _scroll == null:
 		_build_ui()
-	if _map_canvas != null:
-		_map_canvas.ensure_baked_terrain()
 	rebuild_map()
 	visible = true
 	if _arrival_banner != null:
@@ -209,12 +214,29 @@ func open_map(walk_from_lvl: int = -1, walk_to_lvl: int = -1) -> void:
 		_celebrate_timer = 0.0
 		_place_camila_at_level(active_lvl)
 		_scroll_to_level(active_lvl)
+	_sync_canvas_viewport()
 
 
 func close_map() -> void:
 	if visible:
 		visible = false
 		closed.emit()
+
+
+static func get_baked_region_cache_count() -> int:
+	return _TravelMapCanvas.get_baked_region_count()
+
+
+static func clear_baked_region_cache() -> void:
+	_TravelMapCanvas.clear_baked_cache()
+
+
+func _sync_canvas_viewport() -> void:
+	if _map_canvas == null or _scroll == null:
+		return
+	var sy: float = float(_scroll.scroll_vertical)
+	var vh: float = maxf(960.0, _scroll.size.y if _scroll.size.y > 10.0 else 1280.0)
+	_map_canvas.set_viewport_window(sy, sy + vh)
 
 
 func is_walking_animation_active() -> bool:
@@ -370,73 +392,73 @@ func rebuild_map() -> void:
 		pill.add_child(nlbl)
 		_map_canvas.add_child(pill)
 
-	# Region Ribbon Landmarks for ALL 5 playable destinations + Future Horizons!
+	# Region Ribbon Landmarks for ALL 10 playable destinations!
 	var dests: Array[Dictionary] = DestinationCatalog.get_destinations()
-	for r_idx: int in range(5):
+	for r_idx: int in range(mini(10, dests.size())):
 		var d_info: Dictionary = dests[r_idx]
 		var r_col: Color = d_info.get("accent_color", Color("#1EA7D9"))
 		var r_y: float = float(r_idx) * REGION_SPAN_Y + 28.0
 		_add_region_banner("%d. %s" % [r_idx + 1, str(d_info["name"])], r_col, r_y, map_w)
 
-	_add_region_banner("Horizontes del Viaje (Próximamente)", Color("#8C6E52"), HORIZON_START_Y + 14.0, map_w)
+	# Grand Campaign Finale Monument at the end of Region 10 (Levels 1–100)
+	var finale_done: bool = completed.has(LevelCatalog.LEVEL_COUNT)
+	var mon: PanelContainer = PanelContainer.new()
+	var mon_w: float = minf(map_w - 48.0, 560.0)
+	mon.position = Vector2((map_w - mon_w) * 0.5, FINALE_START_Y + 34.0)
+	mon.size = Vector2(mon_w, 250.0)
+	mon.mouse_filter = Control.MOUSE_FILTER_PASS
+	mon.add_theme_stylebox_override(
+		"panel",
+		AppConfig.make_panel_style(
+			Color("#FFF8E8") if finale_done else Color(0.96, 0.92, 0.84, 0.94),
+			Color("#E5A21A") if finale_done else Color("#A98E6C"),
+			28, 4, 18
+		)
+	)
+	var mon_vb: VBoxContainer = VBoxContainer.new()
+	mon_vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	mon_vb.add_theme_constant_override("separation", 10)
+	mon.add_child(mon_vb)
 
-	# Upcoming Future Destinations 6–10 integrated organically along the continuing scenic world trail!
-	var fut_points: Array[Vector2] = []
-	for d_idx: int in range(5, dests.size()):
-		var d: Dictionary = dests[d_idx]
-		var th: Dictionary = DestinationTheme.get_theme(str(d["id"]))
-		var local_f: int = d_idx - 5
-		var fx: float = (0.31 if (local_f % 2) == 0 else 0.69) * map_w
-		var fy: float = HORIZON_START_Y + 142.0 + float(local_f) * 108.0
-		fut_points.append(Vector2(fx, fy))
+	var mon_t: Label = Label.new()
+	mon_t.text = "Gran Final del Viaje — 10 Destinos" if finale_done else "Meta del Viaje — Nivel 100"
+	mon_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mon_t.add_theme_font_size_override("font_size", 24)
+	if df != null:
+		mon_t.add_theme_font_override("font", df)
+	mon_t.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
+	mon_vb.add_child(mon_t)
 
-		var med: PanelContainer = PanelContainer.new()
-		med.position = Vector2(fx - 148.0, fy - 34.0)
-		med.size = Vector2(296.0, 68.0)
-		med.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var accent_f: Color = th.get("badge_color", Color("#9B846B"))
-		med.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color(0.99, 0.96, 0.90, 0.94), accent_f, 22, 3, 9))
-		var mhb: HBoxContainer = HBoxContainer.new()
-		mhb.add_theme_constant_override("separation", 10)
-		mhb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		med.add_child(mhb)
+	var mon_sub: Label = Label.new()
+	mon_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mon_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mon_sub.add_theme_font_size_override("font_size", 16)
+	mon_sub.add_theme_color_override("font_color", Color("#6B4423"))
+	if finale_done:
+		mon_sub.text = "¡Completaste la aventura completa de Camila! (%d/%d niveles • %d/%d postales)" % [
+			completed.size(), LevelCatalog.LEVEL_COUNT,
+			unlocked_pcs.size(), DestinationCatalog.get_implemented_postcard_count(),
+		]
+	else:
+		mon_sub.text = "Supera el Nivel 100 en Hogar, dulce hogar para celebrar el regreso a casa y completar el álbum de 20 postales."
+	mon_vb.add_child(mon_sub)
 
-		var dot: PanelContainer = PanelContainer.new()
-		dot.custom_minimum_size = Vector2(44, 44)
-		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dot.add_theme_stylebox_override("panel", AppConfig.make_panel_style(th["backdrop_sky_top"], accent_f.darkened(0.25), 22, 2, 0))
-		var lock_cc: CenterContainer = CenterContainer.new()
-		lock_cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var lock_i: TextureRect = TextureRect.new()
-		lock_i.texture = CozyIcons.get_icon("lock", Color("#FFF8E8"), Color("#5B4C3D"))
-		lock_i.custom_minimum_size = Vector2(22, 22)
-		lock_i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		lock_i.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lock_cc.add_child(lock_i)
-		dot.add_child(lock_cc)
-		mhb.add_child(dot)
-
-		var mvb: VBoxContainer = VBoxContainer.new()
-		mvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		mvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var mn: Label = Label.new()
-		mn.text = "%d. %s" % [int(d["index"]), str(d["name"])]
-		mn.add_theme_font_size_override("font_size", 18)
-		if df != null:
-			mn.add_theme_font_override("font", df)
-		mn.add_theme_color_override("font_color", AppConfig.TEXT_DARK)
-		mn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		mn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mvb.add_child(mn)
-		var ms: Label = Label.new()
-		ms.text = "Niveles %d–%d • Próximo destino" % [int(d["level_start"]), int(d["level_end"])]
-		ms.add_theme_font_size_override("font_size", 14)
-		ms.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
-		ms.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mvb.add_child(ms)
-		mhb.add_child(mvb)
-		_map_canvas.add_child(med)
+	if finale_done:
+		var fin_btn: Button = Button.new()
+		fin_btn.text = "Revivir Celebración Final"
+		fin_btn.custom_minimum_size = Vector2(360, 62)
+		fin_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		fin_btn.add_theme_font_size_override("font_size", 21)
+		CozyCraftWidgets.style_candy_button(fin_btn, Color("#F2A81D"), Color("#4A2606"), 22, 6, sfx, true)
+		fin_btn.pressed.connect(func() -> void:
+			if _touch_scroll != null and _touch_scroll.is_click_suppressed():
+				return
+			if sfx != null:
+				sfx.play("tap_ok")
+			finale_requested.emit()
+		)
+		mon_vb.add_child(fin_btn)
+	_map_canvas.add_child(mon)
 
 	# Authentic PixelLab RPG Camila Avatar (idle / walk / celebrate animations!)
 	_camila_sprite = TextureRect.new()
@@ -449,8 +471,8 @@ func rebuild_map() -> void:
 	_map_canvas.add_child(_camila_sprite)
 
 	_map_canvas.path_points = all_centers
-	_map_canvas.future_points = fut_points
-	_map_canvas.ensure_baked_terrain()
+	_map_canvas.future_points.clear()
+	_sync_canvas_viewport()
 	_map_canvas.queue_redraw()
 
 	if _touch_scroll != null:
@@ -511,6 +533,8 @@ func _scroll_to_level(lvl_num: int) -> void:
 	var pt: Vector2 = _node_positions[lvl_num]
 	var view_h: float = maxf(640.0, _scroll.size.y if _scroll.size.y > 10.0 else size.y)
 	var target_y: float = maxf(0.0, pt.y - view_h * 0.45)
+	if _map_canvas != null:
+		_map_canvas.set_viewport_window(target_y, target_y + view_h)
 	if _touch_scroll != null:
 		_touch_scroll.call_deferred("scroll_to_y", target_y, true)
 	else:
@@ -522,6 +546,7 @@ func _process(delta: float) -> void:
 		return
 	_camila_anim_t += delta
 	if _map_canvas != null:
+		_sync_canvas_viewport()
 		_map_canvas.step_anim(delta)
 	if _camila_sprite != null:
 		if _walk_active:
@@ -555,17 +580,48 @@ class _TravelMapCanvas:
 	var path_points: Array[Vector2] = []
 	var future_points: Array[Vector2] = []
 	var _t: float = 0.0
+	var _view_y0: float = 0.0
+	var _view_y1: float = 1400.0
 
-	static var _baked_region_tex: Dictionary = {}  # biome_key -> ImageTexture (15x20 tiles each, fast & crisp!)
+	# Bounded LRU cache: NEVER holds all 10 destination region maps in GPU RAM simultaneously!
+	static var _baked_region_tex: Dictionary = {}  # biome_key -> ImageTexture
+	static var _baked_lru: Array[String] = []
 
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
+	static func get_baked_region_count() -> int:
+		return _baked_region_tex.size()
+
+	static func clear_baked_cache() -> void:
+		_baked_region_tex.clear()
+		_baked_lru.clear()
+
+	func set_viewport_window(y0: float, y1: float) -> void:
+		var changed: bool = absf(y0 - _view_y0) > 24.0 or absf(y1 - _view_y1) > 24.0
+		_view_y0 = y0
+		_view_y1 = y1
+		if changed:
+			queue_redraw()
+
 	func ensure_baked_terrain() -> void:
-		for bk: String in ["beach", "forest", "sakura", "candy", "alps"]:
-			if _baked_region_tex.has(bk):
-				continue
-			_baked_region_tex[bk] = _bake_single_region_tex(bk)
+		# On-demand viewport-only baking: only warm the currently visible region(s).
+		var idx: int = clampi(int(_view_y0 / TravelMapOverlay.REGION_SPAN_Y), 0, 9)
+		var keys: Array[String] = ["beach", "forest", "sakura", "candy", "alps", "sunflower", "oasis", "lanterns", "clouds", "home"]
+		_get_or_bake_region_tex(keys[idx])
+
+	func _get_or_bake_region_tex(biome_key: String) -> ImageTexture:
+		if _baked_region_tex.has(biome_key):
+			_baked_lru.erase(biome_key)
+			_baked_lru.append(biome_key)
+			return _baked_region_tex[biome_key] as ImageTexture
+		var tex: ImageTexture = _bake_single_region_tex(biome_key)
+		_baked_region_tex[biome_key] = tex
+		_baked_lru.append(biome_key)
+		while _baked_lru.size() > TravelMapOverlay.MAX_BAKED_REGIONS:
+			var oldest: String = _baked_lru.pop_front()
+			_baked_region_tex.erase(oldest)
+		return tex
 
 	func _bake_single_region_tex(biome_key: String) -> ImageTexture:
 		var cols: int = 15
@@ -581,7 +637,7 @@ class _TravelMapCanvas:
 			img.fill(Color("#EADBC1"))
 			return ImageTexture.create_from_image(img)
 
-		if biome_key == "forest":
+		if biome_key == "forest" or biome_key == "lanterns":
 			for ty: int in range(rows):
 				for tx: int in range(cols):
 					var r: Rect2i = rects.get(0, Rect2i(0, 0, tw, th))
@@ -620,52 +676,59 @@ class _TravelMapCanvas:
 			return
 
 		var regions: Array[Array] = [
-			["beach", 0.0, Color("#2D6B46")],
-			["forest", TravelMapOverlay.REGION_SPAN_Y, Color("#D87298")],
-			["sakura", TravelMapOverlay.REGION_SPAN_Y * 2.0, Color("#E68BA0")],
-			["candy", TravelMapOverlay.REGION_SPAN_Y * 3.0, Color("#5AA2D4")],
-			["alps", TravelMapOverlay.REGION_SPAN_Y * 4.0, Color("#9A846B")],
+			["beach",     0.0,                                 Color("#2D6B46")],
+			["forest",    TravelMapOverlay.REGION_SPAN_Y,      Color("#D87298")],
+			["sakura",    TravelMapOverlay.REGION_SPAN_Y * 2.0, Color("#E68BA0")],
+			["candy",     TravelMapOverlay.REGION_SPAN_Y * 3.0, Color("#5AA2D4")],
+			["alps",      TravelMapOverlay.REGION_SPAN_Y * 4.0, Color("#C49424")],
+			["sunflower", TravelMapOverlay.REGION_SPAN_Y * 5.0, Color("#D68E28")],
+			["oasis",     TravelMapOverlay.REGION_SPAN_Y * 6.0, Color("#B0483A")],
+			["lanterns",  TravelMapOverlay.REGION_SPAN_Y * 7.0, Color("#7CBEE6")],
+			["clouds",    TravelMapOverlay.REGION_SPAN_Y * 8.0, Color("#A87344")],
+			["home",      TravelMapOverlay.REGION_SPAN_Y * 9.0, Color("#E5A21A")],
 		]
+
+		var cull_min: float = _view_y0 - 360.0
+		var cull_max: float = _view_y1 + 360.0
 
 		for r_i: int in range(regions.size()):
 			var bk: String = str(regions[r_i][0])
 			var y0: float = float(regions[r_i][1])
+			var y1: float = y0 + TravelMapOverlay.REGION_SPAN_Y
+			if y1 < cull_min or y0 > cull_max:
+				continue
 			var div_c: Color = regions[r_i][2]
-			if not _baked_region_tex.has(bk):
-				_baked_region_tex[bk] = _bake_single_region_tex(bk)
-			var tex: ImageTexture = _baked_region_tex.get(bk, null) as ImageTexture
+			var tex: ImageTexture = _get_or_bake_region_tex(bk)
 			if tex != null:
 				draw_texture_rect(tex, Rect2(0.0, y0, w, TravelMapOverlay.REGION_SPAN_Y), false)
 			_draw_region_props_and_fx(bk, y0, w)
-			# Natural scenic border bridge transition into next destination!
-			draw_rect(Rect2(0.0, y0 + TravelMapOverlay.REGION_SPAN_Y - 12.0, w, 24.0), Color(div_c.r, div_c.g, div_c.b, 0.85))
-			draw_rect(Rect2(0.0, y0 + TravelMapOverlay.REGION_SPAN_Y - 6.0, w, 12.0), Color(div_c.lightened(0.24).r, div_c.lightened(0.24).g, div_c.lightened(0.24).b, 0.78))
+			draw_rect(Rect2(0.0, y1 - 12.0, w, 24.0), Color(div_c.r, div_c.g, div_c.b, 0.85))
+			draw_rect(Rect2(0.0, y1 - 6.0, w, 12.0), Color(div_c.lightened(0.24).r, div_c.lightened(0.24).g, div_c.lightened(0.24).b, 0.78))
 
-		# Regions 6–10 misty warm parchment horizon
-		draw_rect(Rect2(0.0, TravelMapOverlay.HORIZON_START_Y - 30.0, w, maxf(10.0, h - (TravelMapOverlay.HORIZON_START_Y - 30.0))), Color("#EDE0C8"))
+		# Finale Monument warm hearth floor below Region 10
+		if TravelMapOverlay.FINALE_START_Y <= cull_max:
+			draw_rect(Rect2(0.0, TravelMapOverlay.FINALE_START_Y - 12.0, w, maxf(10.0, h - (TravelMapOverlay.FINALE_START_Y - 12.0))), Color("#F3E2C0"))
 
-		# Smooth organic cubic Bezier S-curve trails connecting all 50 playable levels!
+		# Viewport-culled smooth organic cubic Bezier S-curve trails across all 100 playable levels!
+		var road_styles: Array[Array] = [
+			[Color("#A97339"), Color("#F5DFB0")], # 0 beach
+			[Color("#3F2A18"), Color("#C4A978")], # 1 forest
+			[Color("#8D3D52"), Color("#FFE3EC")], # 2 sakura
+			[Color("#A85B48"), Color("#FCE6CC")], # 3 candy
+			[Color("#486985"), Color("#DCEEF9")], # 4 alps
+			[Color("#8E6520"), Color("#F9E4A0")], # 5 sunflower
+			[Color("#9E5E24"), Color("#FBE0AD")], # 6 oasis
+			[Color("#4C2722"), Color("#D9A87E")], # 7 lanterns
+			[Color("#5B82A8"), Color("#EFF8FF")], # 8 clouds
+			[Color("#7D4D27"), Color("#F7E4C4")], # 9 home
+		]
 		for i: int in range(path_points.size() - 1):
 			var a: Vector2 = path_points[i]
 			var b: Vector2 = path_points[i + 1]
-			var reg: int = i / 10
-			var rim_c: Color = Color("#A97339")
-			var road_c: Color = Color("#F5DFB0")
-			if reg == 1:
-				rim_c = Color("#3F2A18"); road_c = Color("#C4A978")
-			elif reg == 2:
-				rim_c = Color("#8D3D52"); road_c = Color("#FFE3EC")
-			elif reg == 3:
-				rim_c = Color("#A85B48"); road_c = Color("#FCE6CC")
-			elif reg == 4:
-				rim_c = Color("#486985"); road_c = Color("#DCEEF9")
-			_draw_organic_s_curve(a, b, rim_c, road_c, 32.0, 22.0)
-
-		# Soft misty horizon trail continuing smoothly into future Destinations 6–10!
-		if not path_points.is_empty() and not future_points.is_empty():
-			_draw_organic_s_curve(path_points[path_points.size() - 1], future_points[0], Color("#B59E82", 0.55), Color("#E3D0B6", 0.78), 22.0, 14.0)
-			for fi2: int in range(future_points.size() - 1):
-				_draw_organic_s_curve(future_points[fi2], future_points[fi2 + 1], Color("#B59E82", 0.55), Color("#E3D0B6", 0.78), 22.0, 14.0)
+			if maxf(a.y, b.y) < cull_min or minf(a.y, b.y) > cull_max:
+				continue
+			var reg: int = clampi(i / 10, 0, road_styles.size() - 1)
+			_draw_organic_s_curve(a, b, road_styles[reg][0], road_styles[reg][1], 32.0, 22.0)
 
 	func _draw_region_props_and_fx(bk: String, y0: float, w: float) -> void:
 		var props: Array[Array] = []
@@ -705,29 +768,67 @@ class _TravelMapCanvas:
 					["alps_lantern", Vector2(82, y0 + 810), 76.0], ["alps_pine", Vector2(w - 72, y0 + 785), 110.0],
 					["alps_snowman", Vector2(86, y0 + 1040), 76.0], ["alps_rock", Vector2(w - 80, y0 + 1055), 68.0],
 				]
+			"sunflower":
+				props = [
+					["sunflower_bloom", Vector2(72, y0 + 220), 96.0], ["sunflower_hay", Vector2(w - 76, y0 + 190), 72.0],
+					["sunflower_mill", Vector2(w - 80, y0 + 445), 96.0], ["sunflower_bloom", Vector2(72, y0 + 600), 98.0],
+					["sunflower_hay", Vector2(84, y0 + 810), 72.0], ["sunflower_bloom", Vector2(w - 74, y0 + 785), 96.0],
+					["sunflower_mill", Vector2(82, y0 + 1035), 94.0], ["sunflower_bloom", Vector2(w - 76, y0 + 1050), 94.0],
+				]
+			"oasis":
+				props = [
+					["oasis_palm", Vector2(72, y0 + 220), 108.0], ["oasis_tent", Vector2(w - 78, y0 + 195), 78.0],
+					["oasis_urn", Vector2(w - 76, y0 + 445), 72.0], ["oasis_palm", Vector2(72, y0 + 600), 108.0],
+					["oasis_lantern", Vector2(82, y0 + 810), 74.0], ["oasis_tent", Vector2(w - 78, y0 + 795), 78.0],
+					["oasis_urn", Vector2(84, y0 + 1040), 72.0], ["oasis_palm", Vector2(w - 74, y0 + 1045), 104.0],
+				]
+			"lanterns":
+				props = [
+					["lanterns_arch", Vector2(76, y0 + 220), 100.0], ["lanterns_lamp", Vector2(w - 74, y0 + 190), 76.0],
+					["lanterns_stall", Vector2(w - 80, y0 + 445), 82.0], ["lanterns_lamp", Vector2(74, y0 + 600), 76.0],
+					["lanterns_arch", Vector2(82, y0 + 810), 100.0], ["lanterns_lamp", Vector2(w - 74, y0 + 785), 76.0],
+					["lanterns_stall", Vector2(84, y0 + 1040), 82.0], ["lanterns_lamp", Vector2(w - 74, y0 + 1055), 76.0],
+				]
+			"clouds":
+				props = [
+					["clouds_balloon", Vector2(74, y0 + 220), 104.0], ["clouds_pillar", Vector2(w - 76, y0 + 195), 78.0],
+					["clouds_star", Vector2(w - 76, y0 + 445), 68.0], ["clouds_balloon", Vector2(74, y0 + 600), 104.0],
+					["clouds_pillar", Vector2(82, y0 + 810), 78.0], ["clouds_balloon", Vector2(w - 74, y0 + 785), 102.0],
+					["clouds_star", Vector2(84, y0 + 1040), 68.0], ["clouds_pillar", Vector2(w - 76, y0 + 1055), 78.0],
+				]
+			"home":
+				props = [
+					["home_tree", Vector2(72, y0 + 220), 110.0], ["home_cottage", Vector2(w - 80, y0 + 195), 84.0],
+					["home_flowerbed", Vector2(w - 78, y0 + 445), 68.0], ["home_tree", Vector2(72, y0 + 600), 110.0],
+					["home_lantern", Vector2(82, y0 + 810), 76.0], ["home_cottage", Vector2(w - 80, y0 + 795), 84.0],
+					["home_flowerbed", Vector2(86, y0 + 1040), 68.0], ["home_tree", Vector2(w - 74, y0 + 1050), 108.0],
+				]
 
 		for p_e: Array in props:
 			var pname: String = str(p_e[0])
-			if pname.ends_with("_lantern"):
+			if pname.ends_with("_lantern") or pname.ends_with("_lamp") or pname == "clouds_star":
 				var glow_a: float = 0.24 + 0.10 * sin(_t * 3.1)
 				draw_circle(p_e[1] as Vector2, 52.0, Color(1.0, 0.84, 0.36, glow_a))
 			_draw_tex(pname, p_e[1] as Vector2, float(p_e[2]))
 
-		# Lightweight animated biome accents (fireflies / sakura petals / sugar sparkles / snow / surf)
+		# Lightweight animated biome accents
 		for k: int in range(12):
 			var fx: float = fposmod(float(k) * 97.0 + 44.0, w - 88.0) + 44.0 + sin(_t * 1.3 + float(k)) * 12.0
-			var fy: float = y0 + 90.0 + fposmod(float(k) * 119.0 + (_t * 24.0 if (bk == "sakura" or bk == "alps") else 0.0), TravelMapOverlay.REGION_SPAN_Y - 140.0)
-			if bk == "forest":
+			var fy: float = y0 + 90.0 + fposmod(float(k) * 119.0 + (_t * 24.0 if (bk == "sakura" or bk == "alps" or bk == "sunflower" or bk == "home") else (-_t * 18.0 if bk == "lanterns" else 0.0)), TravelMapOverlay.REGION_SPAN_Y - 140.0)
+			if bk == "forest" or bk == "lanterns":
 				var fa: float = 0.30 + 0.62 * (0.5 + 0.5 * sin(_t * 2.9 + float(k) * 1.6))
-				draw_circle(Vector2(fx, fy), 9.0, Color(1.0, 0.94, 0.42, fa * 0.26))
-				draw_circle(Vector2(fx, fy), 3.2, Color(1.0, 0.98, 0.72, fa))
+				var gc: Color = Color(1.0, 0.94, 0.42, fa * 0.26) if bk == "forest" else Color(1.0, 0.62, 0.24, fa * 0.30)
+				draw_circle(Vector2(fx, fy), 9.0, gc)
+				draw_circle(Vector2(fx, fy), 3.4, Color(1.0, 0.96, 0.72, fa))
 			elif bk == "sakura":
 				draw_rect(Rect2(fx, fy, 6.0, 4.0), Color("#FFB4D0", 0.84))
-			elif bk == "candy":
+			elif bk == "candy" or bk == "sunflower" or bk == "oasis":
 				var ca: float = 0.38 + 0.52 * (0.5 + 0.5 * sin(_t * 3.0 + float(k)))
-				draw_rect(Rect2(fx, fy, 5.0, 5.0), Color("#FFF4B0", ca))
-			elif bk == "alps":
-				draw_rect(Rect2(fx, fy, 5.0, 5.0), Color(1.0, 1.0, 1.0, 0.85))
+				draw_rect(Rect2(fx, fy, 5.0, 5.0), Color("#FFE47A", ca))
+			elif bk == "alps" or bk == "clouds":
+				draw_rect(Rect2(fx, fy, 6.0, 5.0), Color(1.0, 1.0, 1.0, 0.85))
+			elif bk == "home":
+				draw_rect(Rect2(fx, fy, 5.0, 4.0), Color("#FF9EB5", 0.82))
 			else:
 				var sa: float = 0.36 + 0.34 * sin(_t * 2.4 + float(k))
 				draw_circle(Vector2(26.0 if k % 2 == 0 else w - 26.0, fy), 3.6, Color(1.0, 1.0, 0.96, sa))

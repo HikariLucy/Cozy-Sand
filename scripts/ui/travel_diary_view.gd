@@ -23,6 +23,32 @@ var _zoom_overlay: Control = null
 var _zoom_img: TextureRect = null
 var _zoom_title: Label = null
 var _zoom_caption: Label = null
+var _thumb_cache: Dictionary = {}  # image_path -> lightweight 420x315 ImageTexture (saves ~8x VRAM across 20 postcards!)
+
+
+static func _make_postcard_thumbnail(res_path: String, cache: Dictionary) -> Texture2D:
+	if res_path == "":
+		return null
+	if cache.has(res_path):
+		return cache[res_path] as Texture2D
+	if not ResourceLoader.exists(res_path):
+		return null
+	var full_tex: Texture2D = load(res_path) as Texture2D
+	if full_tex == null:
+		return null
+	var img: Image = full_tex.get_image()
+	if img != null and not img.is_empty():
+		var thumb: Image = img.duplicate() as Image
+		if thumb.is_compressed():
+			thumb.decompress()
+		if thumb.get_width() > 440:
+			var aspect: float = float(thumb.get_height()) / float(maxi(1, thumb.get_width()))
+			thumb.resize(440, maxi(120, int(round(440.0 * aspect))), Image.INTERPOLATE_BILINEAR)
+		var t_tex: ImageTexture = ImageTexture.create_from_image(thumb)
+		cache[res_path] = t_tex
+		return t_tex
+	cache[res_path] = full_tex
+	return full_tex
 
 
 func setup(p_save: SaveManager, p_sfx: SoundFX) -> void:
@@ -47,6 +73,8 @@ func open_diary() -> void:
 func close_diary() -> void:
 	if _zoom_overlay != null and _zoom_overlay.visible:
 		_zoom_overlay.visible = false
+	if _zoom_img != null:
+		_zoom_img.texture = null
 	if visible:
 		visible = false
 		closed.emit()
@@ -214,6 +242,8 @@ func _build_zoom_overlay() -> void:
 		if sfx != null:
 			sfx.play("tap_ok")
 		_zoom_overlay.visible = false
+		if _zoom_img != null:
+			_zoom_img.texture = null
 	)
 	zvb.add_child(close_z)
 
@@ -325,7 +355,7 @@ func rebuild_album() -> void:
 				img_r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				img_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 				img_r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-				img_r.texture = load(str(pc["image_path"])) as Texture2D
+				img_r.texture = _make_postcard_thumbnail(str(pc["image_path"]), _thumb_cache)
 				mat.add_child(img_r)
 				pvb.add_child(mat)
 
@@ -384,15 +414,23 @@ func rebuild_album() -> void:
 
 			_content_vb.add_child(pcard)
 
-	# Horizon footer card for upcoming chapters 3–10
+	# Complete Campaign Album Footer Card (10 Destinations • 20 Postcards)
+	var all_done: bool = unlocked_pcs.size() >= total_impl and total_impl >= 20
 	var fut_card: PanelContainer = PanelContainer.new()
-	fut_card.add_theme_stylebox_override("panel", AppConfig.make_panel_style(Color("#EFE2CE"), Color("#B69C7B"), 20, 2, 16))
+	fut_card.add_theme_stylebox_override(
+		"panel",
+		AppConfig.make_panel_style(Color("#FFF3D0") if all_done else Color("#EFE2CE"), Color("#E69C32") if all_done else Color("#B69C7B"), 20, 2, 16)
+	)
 	var fut_lbl: Label = Label.new()
-	fut_lbl.text = "Próximos capítulos del viaje (Destinos 3 al 10)\nMás postales originales se sumarán al diario en futuras actualizaciones."
+	if all_done:
+		fut_lbl.text = "¡Álbum Completo de Camila!\nHas reunido las %d postales y los 10 distintivos de toda la campaña." % total_impl
+		fut_lbl.add_theme_color_override("font_color", Color("#7C3A14"))
+	else:
+		fut_lbl.text = "Álbum de los 10 Destinos de Camila (%d/%d postales)\nCada 5 niveles desbloqueas un recuerdo ilustrado nuevo hasta llegar a Hogar, dulce hogar." % [unlocked_pcs.size(), total_impl]
+		fut_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 	fut_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fut_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fut_lbl.add_theme_font_size_override("font_size", 16)
-	fut_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
 	fut_card.add_child(fut_lbl)
 	_content_vb.add_child(fut_card)
 

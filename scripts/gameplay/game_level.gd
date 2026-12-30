@@ -105,6 +105,7 @@ var _style_buttons: Dictionary = {}
 var _travel_map_overlay: TravelMapOverlay = null
 var _travel_diary_view: TravelDiaryView = null
 var _postcard_reveal_modal: PostcardRevealModal = null
+var _campaign_finale_modal: CampaignFinaleModal = null
 var _dash_trail_accum: float = 0.0
 var _just_won_level_num: int = -1
 var _consecutive_full_count: int = 0
@@ -238,6 +239,10 @@ func get_postcard_reveal_modal() -> PostcardRevealModal:
 	return _postcard_reveal_modal
 
 
+func get_campaign_finale_modal() -> CampaignFinaleModal:
+	return _campaign_finale_modal
+
+
 func get_travel_map_overlay() -> TravelMapOverlay:
 	return _travel_map_overlay
 
@@ -281,6 +286,8 @@ func is_any_modal_active() -> bool:
 	if _travel_diary_view != null and _travel_diary_view.visible:
 		return true
 	if _postcard_reveal_modal != null and _postcard_reveal_modal.visible:
+		return true
+	if _campaign_finale_modal != null and _campaign_finale_modal.visible:
 		return true
 	return false
 
@@ -731,6 +738,10 @@ func _build_ui() -> void:
 		if _travel_diary_view != null:
 			_travel_diary_view.open_diary()
 	)
+	_travel_map_overlay.finale_requested.connect(func() -> void:
+		if _campaign_finale_modal != null:
+			_campaign_finale_modal.show_campaign_finale(save_manager, _initial_souvenir_texture)
+	)
 	_travel_map_overlay.closed.connect(func() -> void:
 		if session != null and session.state == PuzzleSession.SessionState.PLAYING:
 			session.paused = false
@@ -748,11 +759,24 @@ func _build_ui() -> void:
 	_travel_diary_view.z_index = 0
 	_nav_root.add_child(_travel_diary_view)
 
-	# Grand Postcard Reveal Ceremony on Layer 40 (highest in-game layer below AppConfig scene transitions!)
+	# Grand Postcard Reveal Ceremony & Level 100 Campaign Finale on Layer 40 (highest in-game layer!)
 	_postcard_reveal_modal = PostcardRevealModal.new()
 	_postcard_reveal_modal.setup(sfx)
 	_postcard_reveal_modal.z_index = 0
 	_ceremony_root.add_child(_postcard_reveal_modal)
+
+	_campaign_finale_modal = CampaignFinaleModal.new()
+	_campaign_finale_modal.setup(sfx)
+	_campaign_finale_modal.z_index = 0
+	_campaign_finale_modal.open_diary_requested.connect(func() -> void:
+		open_travel_map()
+		if _travel_diary_view != null:
+			_travel_diary_view.open_diary()
+	)
+	_campaign_finale_modal.continue_map_requested.connect(func() -> void:
+		open_travel_map()
+	)
+	_ceremony_root.add_child(_campaign_finale_modal)
 
 
 func _build_bay_hud_chips() -> void:
@@ -2051,18 +2075,24 @@ func _show_victory_overlay() -> void:
 	if _stream_overlay != null:
 		_stream_overlay.spawn_celebration_burst(size * 0.5, _rng)
 
-	# Always transition to the Travel Map upon beating a level:
-	# - If a milestone postcard was newly unlocked, present the Postcard Reveal Ceremony first
-	#   and transition directly to the Travel Map when the player confirms saving it.
-	# - Otherwise, pause briefly for the confetti celebration burst and open the Travel Map
-	#   so Camila immediately walks to the next level!
+	# Always transition to the Travel Map upon beating a level (with Grand Finale Ceremony on Level 100!):
+	# - If a milestone postcard was newly unlocked, present the Postcard Reveal Ceremony first;
+	#   upon confirmation, show the Grand Campaign Finale if Level 100, else go straight to the Travel Map!
+	# - On Level 100 completion (even if replaying after Postcard #20), show the Grand Campaign Finale
+	#   before returning freely to the Travel Map or Album!
+	var is_grand_finale: bool = (_current_level_num == LevelCatalog.LEVEL_COUNT and _campaign_finale_modal != null)
 	if not unlocked_pc_meta.is_empty() and _postcard_reveal_modal != null:
-		var go_map_after_pc: Callable = func() -> void:
-			open_travel_map()
-		if _postcard_reveal_modal.confirmed_saved.is_connected(go_map_after_pc):
-			_postcard_reveal_modal.confirmed_saved.disconnect(go_map_after_pc)
-		_postcard_reveal_modal.confirmed_saved.connect(go_map_after_pc, CONNECT_ONE_SHOT)
+		var after_pc: Callable = func() -> void:
+			if is_grand_finale:
+				_campaign_finale_modal.show_campaign_finale(save_manager, _initial_souvenir_texture)
+			else:
+				open_travel_map()
+		if _postcard_reveal_modal.confirmed_saved.is_connected(after_pc):
+			_postcard_reveal_modal.confirmed_saved.disconnect(after_pc)
+		_postcard_reveal_modal.confirmed_saved.connect(after_pc, CONNECT_ONE_SHOT)
 		_postcard_reveal_modal.show_postcard_reveal(unlocked_pc_meta)
+	elif is_grand_finale:
+		_campaign_finale_modal.show_campaign_finale(save_manager, _initial_souvenir_texture)
 	elif DisplayServer.get_name() == "headless" or not is_inside_tree():
 		open_travel_map()
 	else:
@@ -2107,6 +2137,8 @@ func _hide_all_modals() -> void:
 		_travel_diary_view.visible = false
 	if _postcard_reveal_modal != null:
 		_postcard_reveal_modal.visible = false
+	if _campaign_finale_modal != null:
+		_campaign_finale_modal.visible = false
 
 
 func _sync_settings_controls() -> void:
@@ -2356,6 +2388,35 @@ class _DestinationBackdrop:
 						var sx: float = (0.03 + 0.08 * float(sk % 2)) * r.size.x if sk < 8 else (0.86 + 0.08 * float(sk % 2)) * r.size.x
 						var sy: float = fposmod(40.0 + float(sk) * 44.0 + _t * 28.0, split_y - 16.0) + 16.0
 						draw_rect(Rect2(sx + sin(_t + float(sk)) * 5.0, sy, 4.0, 4.0), Color(1.0, 1.0, 1.0, 0.85))
+				"sunflower":
+					for gk: int in range(12):
+						var gx: float = (0.03 + 0.08 * float(gk % 2)) * r.size.x if gk < 6 else (0.86 + 0.08 * float(gk % 2)) * r.size.x
+						var gy: float = 80.0 + float(gk % 6) * 58.0 + sin(_t * 1.5 + float(gk)) * 9.0
+						var ga: float = 0.40 + 0.50 * (0.5 + 0.5 * sin(_t * 2.5 + float(gk)))
+						draw_rect(Rect2(gx, gy, 5.0, 5.0), Color("#FFE24A", ga))
+				"oasis":
+					for ok: int in range(10):
+						var ox: float = (0.03 + 0.07 * float(ok % 2)) * r.size.x if ok < 5 else (0.87 + 0.07 * float(ok % 2)) * r.size.x
+						var oy: float = 96.0 + float(ok % 5) * 66.0 + cos(_t * 1.3 + float(ok)) * 7.0
+						draw_rect(Rect2(ox + sin(_t * 1.8 + float(ok)) * 6.0, oy, 8.0, 3.0), Color("#FFF0A6", 0.70))
+				"lanterns":
+					for lk: int in range(10):
+						var lx: float = (0.04 + 0.07 * float(lk % 2)) * r.size.x if lk < 5 else (0.87 + 0.07 * float(lk % 2)) * r.size.x
+						var ly: float = fposmod(split_y - 24.0 - (float(lk) * 54.0 + _t * 18.0), split_y - 36.0) + 24.0
+						var la: float = 0.48 + 0.42 * (0.5 + 0.5 * sin(_t * 2.6 + float(lk)))
+						draw_rect(Rect2(lx - 2.0, ly - 2.0, 10.0, 10.0), Color(1.0, 0.76, 0.28, la * 0.28))
+						draw_rect(Rect2(lx, ly, 6.0, 7.0), Color("#FFD266", la))
+				"clouds":
+					for ck2: int in range(8):
+						var cx2: float = (0.03 if ck2 < 4 else 0.86) * r.size.x + sin(_t * 0.7 + float(ck2)) * 10.0
+						var cy2: float = 92.0 + float(ck2 % 4) * 76.0
+						draw_rect(Rect2(cx2, cy2, 18.0, 5.0), Color(1.0, 1.0, 1.0, 0.72))
+				"home":
+					for hk: int in range(10):
+						var hx: float = (0.04 + 0.07 * float(hk % 2)) * r.size.x if hk < 5 else (0.87 + 0.07 * float(hk % 2)) * r.size.x
+						var hy: float = 88.0 + float(hk % 5) * 68.0 + sin(_t * 1.4 + float(hk)) * 9.0
+						var ha: float = 0.42 + 0.50 * (0.5 + 0.5 * sin(_t * 2.6 + float(hk)))
+						draw_rect(Rect2(hx, hy, 5.0, 5.0), Color("#FF748C", ha) if hk % 2 == 0 else Color("#FFE684", ha))
 				_:
 					var drift_p: float = sin(_t * 0.45) * 8.0
 					for wk: int in range(6):

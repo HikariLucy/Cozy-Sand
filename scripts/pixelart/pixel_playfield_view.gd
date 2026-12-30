@@ -103,6 +103,7 @@ func bind_session(p_session: PuzzleSession, p_theme: Dictionary) -> void:
 	_ensure_scene_layers()
 	session = p_session
 	theme_data = p_theme
+	PixelBiomeAtlas.evict_unused_biomes(_get_biome_key())
 	_vehicle_shake.clear()
 	_vehicle_kick.clear()
 	_vehicle_settle.clear()
@@ -580,6 +581,74 @@ func _rebuild_biome_props() -> void:
 				["alps_snowman", Vector2((pl + pr) * 0.5, pb + 1.24), 1.55, false],
 				["alps_lantern", Vector2(pr - 1.55, pb + 1.20), 1.65, false],
 			]
+		"sunflower":
+			specs = [
+				["sunflower_tree", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.85, true],
+				["sunflower_mill", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.25), 2.15, false],
+				["sunflower_bloom", Vector2(pl - 1.48, -1.45), 1.75, true],
+				["sunflower_bloom", Vector2(pr + 1.48, -1.45), 1.75, true],
+				["sunflower_bloom", Vector2(pl - 1.48, 1.45), 1.65, true],
+				["sunflower_tree", Vector2(pr + 1.55, 1.45), 2.65, true],
+				["sunflower_mill", Vector2(pl - 1.50, pb - 0.20), 2.05, false],
+				["sunflower_tree", Vector2(pr + 1.55, pb - 0.15), 2.75, true],
+				["sunflower_bloom", Vector2(pl + 1.55, pb + 1.25), 1.45, true],
+				["sunflower_bloom", Vector2((pl + pr) * 0.5, pb + 1.24), 1.55, true],
+				["sunflower_bloom", Vector2(pr - 1.55, pb + 1.25), 1.45, true],
+			]
+		"oasis":
+			specs = [
+				["oasis_palm", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.85, true],
+				["oasis_palm", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.85, true],
+				["oasis_tent", Vector2(pl - 1.48, 0.35), 1.85, false],
+				["oasis_tent", Vector2(pr + 1.48, 0.65), 1.85, false],
+				["oasis_lantern", Vector2(pl - 1.48, -1.55), 1.75, false],
+				["oasis_lantern", Vector2(pr + 1.48, -1.55), 1.75, false],
+				["oasis_palm", Vector2(pl - 1.55, pb - 0.20), 2.75, true],
+				["oasis_palm", Vector2(pr + 1.55, pb - 0.20), 2.75, true],
+				["oasis_lantern", Vector2(pl + 1.55, pb + 1.22), 1.55, false],
+				["oasis_tent", Vector2((pl + pr) * 0.5, pb + 1.28), 1.50, false],
+				["oasis_lantern", Vector2(pr - 1.55, pb + 1.22), 1.55, false],
+			]
+		"lanterns":
+			specs = [
+				["lantern_tree", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.90, true],
+				["lantern_tree", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.90, true],
+				["lantern_paper", Vector2(pl - 1.48, -1.55), 1.85, true],
+				["lantern_paper", Vector2(pr + 1.48, -1.55), 1.85, true],
+				["lantern_stall", Vector2(pl - 1.48, 1.25), 1.85, false],
+				["lantern_stall", Vector2(pr + 1.48, 1.25), 1.85, false],
+				["lantern_tree", Vector2(pl - 1.55, pb - 0.15), 2.80, true],
+				["lantern_tree", Vector2(pr + 1.55, pb - 0.15), 2.80, true],
+				["lantern_paper", Vector2(pl + 1.55, pb + 1.22), 1.65, true],
+				["lantern_stall", Vector2((pl + pr) * 0.5, pb + 1.26), 1.55, false],
+				["lantern_paper", Vector2(pr - 1.55, pb + 1.22), 1.65, true],
+			]
+		"clouds":
+			specs = [
+				["cloud_tree", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.85, true],
+				["cloud_lighthouse", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.25), 2.35, false],
+				["cloud_balloon", Vector2(pl - 1.50, 0.25), 1.85, true],
+				["cloud_balloon", Vector2(pr + 1.50, 0.75), 1.85, true],
+				["cloud_lighthouse", Vector2(pl - 1.50, pb - 0.20), 2.20, false],
+				["cloud_tree", Vector2(pr + 1.55, pb - 0.20), 2.80, true],
+				["cloud_balloon", Vector2(pl + 1.55, pb + 1.24), 1.55, true],
+				["cloud_lighthouse", Vector2((pl + pr) * 0.5, pb + 1.26), 1.85, false],
+				["cloud_balloon", Vector2(pr - 1.55, pb + 1.24), 1.55, true],
+			]
+		"home":
+			specs = [
+				["home_cherry_tree", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
+				["home_cherry_tree", Vector2(pr + 1.55, PuzzleSession.STATION_Z - 0.35), 2.95, true],
+				["home_lantern", Vector2(pl - 1.48, -1.55), 1.80, false],
+				["home_lantern", Vector2(pr + 1.48, -1.55), 1.80, false],
+				["home_cottage", Vector2(pl - 1.48, 1.20), 1.95, false],
+				["home_flower", Vector2(pr + 1.48, 1.35), 1.50, false],
+				["home_cherry_tree", Vector2(pl - 1.55, pb - 0.15), 2.85, true],
+				["home_cottage", Vector2(pr + 1.55, pb - 0.20), 1.95, false],
+				["home_flower", Vector2(pl + 1.55, pb + 1.24), 1.45, false],
+				["home_lantern", Vector2((pl + pr) * 0.5, pb + 1.22), 1.60, false],
+				["home_flower", Vector2(pr - 1.55, pb + 1.24), 1.45, false],
+			]
 		_:
 			specs = [
 				["beach_palm", Vector2(pl - 1.55, PuzzleSession.STATION_Z - 0.35), 2.75, true],
@@ -864,6 +933,38 @@ class _PixelAtmosphericFX:
 					var sy: float = fposmod(float(si) * 0.17 + _t * (0.05 + float(si % 3) * 0.015), 1.0) * size.y
 					var sz: float = 4.0 if si % 3 == 0 else 3.0
 					draw_rect(Rect2(sx, sy, sz, sz), Color(1.0, 1.0, 1.0, 0.80))
+			"sunflower":
+				for gi: int in range(16):
+					var gx: float = fposmod(float(gi) * 0.13 + _t * 0.018 + sin(_t * 1.1 + float(gi)) * 0.02, 1.0) * size.x
+					var gy: float = fposmod(float(gi) * 0.19 - _t * 0.012, 1.0) * size.y
+					var ga: float = 0.42 + 0.48 * (0.5 + 0.5 * sin(_t * 2.6 + float(gi)))
+					draw_rect(Rect2(gx, gy, 4.0, 4.0), Color("#FFE24A", ga))
+			"oasis":
+				for oi: int in range(14):
+					var ox: float = fposmod(float(oi) * 0.15 + _t * 0.035, 1.0) * size.x
+					var oy: float = fposmod(float(oi) * 0.17 + sin(_t * 1.4 + float(oi)) * 0.015, 1.0) * size.y
+					var oa: float = 0.35 + 0.45 * (0.5 + 0.5 * sin(_t * 2.8 + float(oi)))
+					draw_rect(Rect2(ox, oy, 6.0, 2.0), Color("#FFF0A6", oa))
+			"lanterns":
+				for li: int in range(14):
+					var lx: float = (0.04 + 0.07 * float(li % 2)) * size.x if li < 7 else (0.87 + 0.07 * float(li % 2)) * size.x
+					var ly: float = fposmod(float(li) * 0.15 - _t * 0.032, 0.94) * size.y + 12.0
+					var la: float = 0.45 + 0.45 * (0.5 + 0.5 * sin(_t * 2.5 + float(li)))
+					draw_circle(Vector2(lx + 2.0, ly + 3.0), 8.0, Color(1.0, 0.72, 0.25, la * 0.28))
+					draw_rect(Rect2(lx, ly, 5.0, 6.0), Color("#FFD266", la))
+			"clouds":
+				for wi2: int in range(12):
+					var cx2: float = fposmod(float(wi2) * 0.17 + _t * 0.022, 1.0) * size.x
+					var cy2: float = (0.06 + float(wi2 % 6) * 0.16) * size.y
+					draw_rect(Rect2(cx2, cy2, 16.0, 4.0), Color(1.0, 1.0, 1.0, 0.58))
+					draw_rect(Rect2(cx2 + 4.0, cy2 - 3.0, 8.0, 3.0), Color(1.0, 1.0, 1.0, 0.48))
+			"home":
+				for hi: int in range(14):
+					var hx: float = (0.04 + 0.07 * float(hi % 2)) * size.x if hi < 7 else (0.87 + 0.07 * float(hi % 2)) * size.x
+					var hy: float = fposmod(float(hi) * 0.15 - _t * 0.018, 0.92) * size.y + 18.0
+					var ha: float = 0.40 + 0.52 * (0.5 + 0.5 * sin(_t * 2.7 + float(hi)))
+					var hcol: Color = Color("#FF748C", ha) if hi % 2 == 0 else Color("#FFE684", ha)
+					draw_rect(Rect2(hx, hy, 5.0, 5.0), hcol)
 			_:
 				var shift: float = sin(_t * 1.9) * 5.0
 				for wi: int in range(7):

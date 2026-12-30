@@ -9,7 +9,7 @@ extends RefCounted
 ## - Recorded verified winning sequence + genuine strategic defeat sequence for auditability.
 
 const SIM_GRID_SIZE: int = 96
-const LEVEL_COUNT: int = 50
+const LEVEL_COUNT: int = 100
 
 
 static func get_level_summaries() -> Array[Dictionary]:
@@ -227,7 +227,62 @@ static func get_level_summaries() -> Array[Dictionary]:
 		{"index": 47, "destination_id": "dest_05_snowy_alps", "id": "level_47_alps_chalet", "name": "Cabaña Alpina", "subtitle": "Alpes • 23 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_CHALET, "seed": 2026447},
 		{"index": 48, "destination_id": "dest_05_snowy_alps", "id": "level_48_alps_arctic_fox", "name": "Zorro Ártico", "subtitle": "Alpes • 19 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_ARCTIC_FOX, "seed": 2026448},
 		{"index": 49, "destination_id": "dest_05_snowy_alps", "id": "level_49_alps_mountain", "name": "Cumbre Nevada", "subtitle": "Alpes • 24 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_MOUNTAIN, "seed": 2026449},
-		{"index": 50, "destination_id": "dest_05_snowy_alps", "id": "level_50_alps_aurora", "name": "Aurora sobre los Alpes", "subtitle": "Gran Final • 26 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_AURORA, "seed": 2026450},
+		{"index": 50, "destination_id": "dest_05_snowy_alps", "id": "level_50_alps_aurora", "name": "Aurora sobre los Alpes", "subtitle": "Final Alpes • 26 vehículos", "artwork_key": SandArtworkExpansion.ART_ALPS_AURORA, "seed": 2026450},
+		# Destination 6: Valle de los Girasoles (Levels 51-60 — Block A)
+		{"index": 51, "destination_id": "dest_06_sunflower_valley", "id": "level_51_sun_giant_flower", "name": "Girasol Gigante", "subtitle": "Girasoles • Bienvenida", "artwork_key": SandArtworkM7.ART_SUN_GIANT_FLOWER, "seed": 2026451},
+		{"index": 52, "destination_id": "dest_06_sunflower_valley", "id": "level_52_sun_windmill", "name": "Molino de Viento", "subtitle": "Girasoles • Estratégico", "artwork_key": SandArtworkM7.ART_SUN_WINDMILL, "seed": 2026452},
+		{"index": 53, "destination_id": "dest_06_sunflower_valley", "id": "level_53_sun_straw_hat", "name": "Sombrero de Paja", "subtitle": "Girasoles • Estratégico", "artwork_key": SandArtworkM7.ART_SUN_STRAW_HAT, "seed": 2026453},
+		{"index": 54, "destination_id": "dest_06_sunflower_valley", "id": "level_54_sun_honey_bee", "name": "Abeja Melera", "subtitle": "Girasoles • Respiro", "artwork_key": SandArtworkM7.ART_SUN_HONEY_BEE, "seed": 2026454},
+		{"index": 55, "destination_id": "dest_06_sunflower_valley", "id": "level_55_sun_picnic_basket", "name": "Canasta de Campo", "subtitle": "Postal Nivel 55", "artwork_key": SandArtworkM7.ART_SUN_PICNIC_BASKET, "seed": 2026455},
+		{"index": 56, "destination_id": "dest_06_sunflower_valley", "id": "level_56_sun_tractor", "name": "Tractor Vintage", "subtitle": "Girasoles • Desafío", "artwork_key": SandArtworkM7.ART_SUN_TRACTOR, "seed": 2026456},
+		{"index": 57, "destination_id": "dest_06_sunflower_valley", "id": "level_57_sun_scarecrow", "name": "Espantapájaros", "subtitle": "Girasoles • Estratégico", "artwork_key": SandArtworkM7.ART_SUN_SCARECROW, "seed": 2026457},
+		{"index": 58, "destination_id": "dest_06_sunflower_valley", "id": "level_58_sun_honey_jar", "name": "Tarro de Miel", "subtitle": "Girasoles • Respiro", "artwork_key": SandArtworkM7.ART_SUN_HONEY_JAR, "seed": 2026458},
+		{"index": 59, "destination_id": "dest_06_sunflower_valley", "id": "level_59_sun_flower_cart", "name": "Carreta de Flores", "subtitle": "Girasoles • Desafío", "artwork_key": SandArtworkM7.ART_SUN_FLOWER_CART, "seed": 2026459},
+		{"index": 60, "destination_id": "dest_06_sunflower_valley", "id": "level_60_sun_valley_sunset", "name": "Valle al Atardecer", "subtitle": "Final Girasoles • Postal 60", "artwork_key": SandArtworkM7.ART_SUN_VALLEY_SUNSET, "seed": 2026460},
+		# Destination 7: Oasis Dorado (Levels 61-70 — Block B)
+		{"index": 61, "destination_id": "dest_07_golden_oasis", "id": "level_61_oasis_palm", "name": "Palmera del Oasis", "subtitle": "Oasis • Bienvenida", "artwork_key": SandArtworkM7.ART_OASIS_PALM, "seed": 2026461},
+		{"index": 62, "destination_id": "dest_07_golden_oasis", "id": "level_62_oasis_camel", "name": "Dromedario Viajero", "subtitle": "Oasis • Estratégico", "artwork_key": SandArtworkM7.ART_OASIS_CAMEL, "seed": 2026462},
+		{"index": 63, "destination_id": "dest_07_golden_oasis", "id": "level_63_oasis_lamp", "name": "Lámpara Mágica", "subtitle": "Oasis • Desafío", "artwork_key": SandArtworkM7.ART_OASIS_LAMP, "seed": 2026463},
+		{"index": 64, "destination_id": "dest_07_golden_oasis", "id": "level_64_oasis_tent", "name": "Tienda del Desierto", "subtitle": "Oasis • Respiro", "artwork_key": SandArtworkM7.ART_OASIS_TENT, "seed": 2026464},
+		{"index": 65, "destination_id": "dest_07_golden_oasis", "id": "level_65_oasis_spring", "name": "Manantial Turquesa", "subtitle": "Postal Nivel 65", "artwork_key": SandArtworkM7.ART_OASIS_SPRING, "seed": 2026465},
+		{"index": 66, "destination_id": "dest_07_golden_oasis", "id": "level_66_oasis_cactus", "name": "Cactus en Flor", "subtitle": "Oasis • Estratégico", "artwork_key": SandArtworkM7.ART_OASIS_CACTUS, "seed": 2026466},
+		{"index": 67, "destination_id": "dest_07_golden_oasis", "id": "level_67_oasis_compass", "name": "Brújula Dorada", "subtitle": "Oasis • Desafío", "artwork_key": SandArtworkM7.ART_OASIS_COMPASS, "seed": 2026467},
+		{"index": 68, "destination_id": "dest_07_golden_oasis", "id": "level_68_oasis_pyramid", "name": "Pirámide Solar", "subtitle": "Oasis • Respiro", "artwork_key": SandArtworkM7.ART_OASIS_PYRAMID, "seed": 2026468},
+		{"index": 69, "destination_id": "dest_07_golden_oasis", "id": "level_69_oasis_crescent", "name": "Duna Creciente", "subtitle": "Oasis • Desafío", "artwork_key": SandArtworkM7.ART_OASIS_CRESCENT, "seed": 2026469},
+		{"index": 70, "destination_id": "dest_07_golden_oasis", "id": "level_70_oasis_starlight", "name": "Noche en el Oasis", "subtitle": "Final Oasis • Postal 70", "artwork_key": SandArtworkM7.ART_OASIS_STARLIGHT, "seed": 2026470},
+		# Destination 8: Ciudad de los Faroles (Levels 71-80 — Block C)
+		{"index": 71, "destination_id": "dest_08_lantern_city", "id": "level_71_lantern_paper", "name": "Farol de Papel", "subtitle": "Faroles • Bienvenida", "artwork_key": SandArtworkM7.ART_LANTERN_PAPER, "seed": 2026471},
+		{"index": 72, "destination_id": "dest_08_lantern_city", "id": "level_72_lantern_tram", "name": "Tranvía Nocturno", "subtitle": "Faroles • Estratégico", "artwork_key": SandArtworkM7.ART_LANTERN_TRAM, "seed": 2026472},
+		{"index": 73, "destination_id": "dest_08_lantern_city", "id": "level_73_lantern_roof_cat", "name": "Gato en el Tejado", "subtitle": "Faroles • Desafío", "artwork_key": SandArtworkM7.ART_LANTERN_ROOF_CAT, "seed": 2026473},
+		{"index": 74, "destination_id": "dest_08_lantern_city", "id": "level_74_lantern_clock", "name": "Reloj de Torre", "subtitle": "Faroles • Respiro", "artwork_key": SandArtworkM7.ART_LANTERN_CLOCK, "seed": 2026474},
+		{"index": 75, "destination_id": "dest_08_lantern_city", "id": "level_75_lantern_street", "name": "Calle Iluminada", "subtitle": "Postal Nivel 75", "artwork_key": SandArtworkM7.ART_LANTERN_STREET, "seed": 2026475},
+		{"index": 76, "destination_id": "dest_08_lantern_city", "id": "level_76_lantern_umbrella", "name": "Paraguas bajo Lluvia", "subtitle": "Faroles • Estratégico", "artwork_key": SandArtworkM7.ART_LANTERN_UMBRELLA, "seed": 2026476},
+		{"index": 77, "destination_id": "dest_08_lantern_city", "id": "level_77_lantern_ramen", "name": "Taza de Ramen", "subtitle": "Faroles • Desafío", "artwork_key": SandArtworkM7.ART_LANTERN_RAMEN, "seed": 2026477},
+		{"index": 78, "destination_id": "dest_08_lantern_city", "id": "level_78_lantern_sky_float", "name": "Linterna Flotante", "subtitle": "Faroles • Respiro", "artwork_key": SandArtworkM7.ART_LANTERN_SKY_FLOAT, "seed": 2026478},
+		{"index": 79, "destination_id": "dest_08_lantern_city", "id": "level_79_lantern_overlook", "name": "Mirador de la Ciudad", "subtitle": "Faroles • Desafío", "artwork_key": SandArtworkM7.ART_LANTERN_OVERLOOK, "seed": 2026479},
+		{"index": 80, "destination_id": "dest_08_lantern_city", "id": "level_80_lantern_festival", "name": "Festival de Faroles", "subtitle": "Final Faroles • Postal 80", "artwork_key": SandArtworkM7.ART_LANTERN_FESTIVAL, "seed": 2026480},
+		# Destination 9: Islas de las Nubes (Levels 81-90 — Block D)
+		{"index": 81, "destination_id": "dest_09_cloud_islands", "id": "level_81_cloud_balloon", "name": "Globo Aerostático", "subtitle": "Nubes • Bienvenida", "artwork_key": SandArtworkM7.ART_CLOUD_BALLOON, "seed": 2026481},
+		{"index": 82, "destination_id": "dest_09_cloud_islands", "id": "level_82_cloud_island", "name": "Isla Flotante", "subtitle": "Nubes • Estratégico", "artwork_key": SandArtworkM7.ART_CLOUD_ISLAND, "seed": 2026482},
+		{"index": 83, "destination_id": "dest_09_cloud_islands", "id": "level_83_cloud_rainbow", "name": "Arcoíris Celeste", "subtitle": "Nubes • Desafío", "artwork_key": SandArtworkM7.ART_CLOUD_RAINBOW, "seed": 2026483},
+		{"index": 84, "destination_id": "dest_09_cloud_islands", "id": "level_84_cloud_kite", "name": "Cometa de Papel", "subtitle": "Nubes • Respiro", "artwork_key": SandArtworkM7.ART_CLOUD_KITE, "seed": 2026484},
+		{"index": 85, "destination_id": "dest_09_cloud_islands", "id": "level_85_cloud_harbor", "name": "Puerto de Nubes", "subtitle": "Postal Nivel 85", "artwork_key": SandArtworkM7.ART_CLOUD_HARBOR, "seed": 2026485},
+		{"index": 86, "destination_id": "dest_09_cloud_islands", "id": "level_86_cloud_airship", "name": "Barco Volador", "subtitle": "Nubes • Estratégico", "artwork_key": SandArtworkM7.ART_CLOUD_AIRSHIP, "seed": 2026486},
+		{"index": 87, "destination_id": "dest_09_cloud_islands", "id": "level_87_cloud_star", "name": "Estrella Fugaz", "subtitle": "Nubes • Desafío", "artwork_key": SandArtworkM7.ART_CLOUD_STAR, "seed": 2026487},
+		{"index": 88, "destination_id": "dest_09_cloud_islands", "id": "level_88_cloud_sky_mill", "name": "Molino Aéreo", "subtitle": "Nubes • Respiro", "artwork_key": SandArtworkM7.ART_CLOUD_SKY_MILL, "seed": 2026488},
+		{"index": 89, "destination_id": "dest_09_cloud_islands", "id": "level_89_cloud_bridge", "name": "Puente Colgante", "subtitle": "Nubes • Desafío", "artwork_key": SandArtworkM7.ART_CLOUD_BRIDGE, "seed": 2026489},
+		{"index": 90, "destination_id": "dest_09_cloud_islands", "id": "level_90_cloud_lighthouse", "name": "Faro del Cielo", "subtitle": "Final Nubes • Postal 90", "artwork_key": SandArtworkM7.ART_CLOUD_LIGHTHOUSE, "seed": 2026490},
+		# Destination 10: Hogar, dulce hogar (Levels 91-100 — Block E)
+		{"index": 91, "destination_id": "dest_10_home_sweet_home", "id": "level_91_home_key", "name": "Llave de Casa", "subtitle": "Hogar • Bienvenida", "artwork_key": SandArtworkM7.ART_HOME_KEY, "seed": 2026491},
+		{"index": 92, "destination_id": "dest_10_home_sweet_home", "id": "level_92_home_mailbox", "name": "Buzón de Postales", "subtitle": "Hogar • Estratégico", "artwork_key": SandArtworkM7.ART_HOME_MAILBOX, "seed": 2026492},
+		{"index": 93, "destination_id": "dest_10_home_sweet_home", "id": "level_93_home_cherry_pot", "name": "Maceta de Cerezas", "subtitle": "Hogar • Desafío", "artwork_key": SandArtworkM7.ART_HOME_CHERRY_POT, "seed": 2026493},
+		{"index": 94, "destination_id": "dest_10_home_sweet_home", "id": "level_94_home_teapot", "name": "Tetera Caliente", "subtitle": "Hogar • Respiro", "artwork_key": SandArtworkM7.ART_HOME_TEAPOT, "seed": 2026494},
+		{"index": 95, "destination_id": "dest_10_home_sweet_home", "id": "level_95_home_garden", "name": "Jardín de Camila", "subtitle": "Postal Nivel 95", "artwork_key": SandArtworkM7.ART_HOME_GARDEN, "seed": 2026495},
+		{"index": 96, "destination_id": "dest_10_home_sweet_home", "id": "level_96_home_window", "name": "Ventana Acogedora", "subtitle": "Hogar • Estratégico", "artwork_key": SandArtworkM7.ART_HOME_WINDOW, "seed": 2026496},
+		{"index": 97, "destination_id": "dest_10_home_sweet_home", "id": "level_97_home_armchair_cat", "name": "Gato en el Sillón", "subtitle": "Hogar • Desafío", "artwork_key": SandArtworkM7.ART_HOME_ARMCHAIR_CAT, "seed": 2026497},
+		{"index": 98, "destination_id": "dest_10_home_sweet_home", "id": "level_98_home_pie", "name": "Pastel de Cerezas", "subtitle": "Hogar • Respiro", "artwork_key": SandArtworkM7.ART_HOME_PIE, "seed": 2026498},
+		{"index": 99, "destination_id": "dest_10_home_sweet_home", "id": "level_99_home_garland", "name": "Guirnalda de Viajes", "subtitle": "Hogar • Pre-Final", "artwork_key": SandArtworkM7.ART_HOME_GARLAND, "seed": 2026499},
+		{"index": 100, "destination_id": "dest_10_home_sweet_home", "id": "level_100_home_full_album", "name": "Álbum de los 10 Viajes", "subtitle": "Gran Final • Nivel 100", "artwork_key": SandArtworkM7.ART_HOME_FULL_ALBUM, "seed": 2026500},
 	]
 
 

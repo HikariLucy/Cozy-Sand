@@ -1,0 +1,269 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sun_windmill",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l52_c4_02",
+			"l52_c2_12",
+			"l52_c4_07",
+			"l52_c2_09",
+			"l52_c5_11"
+		]
+	],
+	"destination_id": "dest_06_sunflower_valley",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.94,
+			"avg_station_pressure": 2.53,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 6,
+			"diagonal_ratio": 0.059,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 6,
+			"initially_blocked_ratio": 0.353,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 1,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 51.9,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 17
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Molino de Viento",
+	"level_id": "level_52_sun_windmill",
+	"level_index": 52,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026452,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_52"
+	},
+	"schema_version": 2,
+	"subtitle": "Girasoles • 17 vehículos",
+	"vehicles": [
+		{
+			"capacity": 568,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l52_c3_01",
+			"pos": [
+				-5.3,
+				6.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 612,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l52_c4_02",
+			"pos": [
+				-2.65,
+				-2.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1041,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l52_c2_03",
+			"pos": [
+				2.35,
+				2.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 369,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l52_c3_04",
+			"pos": [
+				2.5,
+				-2.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 369,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l52_c3_05",
+			"pos": [
+				-2.55,
+				4.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 368,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l52_c3_06",
+			"pos": [
+				-0.05,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 398,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l52_c4_07",
+			"pos": [
+				-5.15,
+				3.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 616,
+			"color": 6,
+			"dir_key": "E",
+			"id": "l52_c6_08",
+			"pos": [
+				5.2,
+				3.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 676,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l52_c2_09",
+			"pos": [
+				5.1,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 676,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l52_c2_10",
+			"pos": [
+				-2.45,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 165,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l52_c5_11",
+			"pos": [
+				-1.35,
+				1.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l52_c2_12",
+			"pos": [
+				-0.15,
+				7.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l52_c2_13",
+			"pos": [
+				2.65,
+				7.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l52_c2_14",
+			"pos": [
+				-5.3,
+				0.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "SE",
+			"id": "l52_c2_15",
+			"pos": [
+				5.05,
+				6.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l52_c2_16",
+			"pos": [
+				-2.55,
+				6.85
+			],
+			"type": 0
+		},
+		{
+			"capacity": 190,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l52_c1_17",
+			"pos": [
+				0.1,
+				0.15
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l52_c3_01",
+			"l52_c3_04",
+			"l52_c4_02",
+			"l52_c2_09",
+			"l52_c2_12",
+			"l52_c2_13",
+			"l52_c2_03",
+			"l52_c6_08",
+			"l52_c5_11",
+			"l52_c4_07",
+			"l52_c1_17",
+			"l52_c3_06",
+			"l52_c2_14",
+			"l52_c2_10",
+			"l52_c3_05",
+			"l52_c2_15",
+			"l52_c2_16"
+		]
+	]
+}

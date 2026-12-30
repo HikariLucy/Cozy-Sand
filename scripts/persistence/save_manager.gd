@@ -175,6 +175,11 @@ func _apply_v2_data(data: Dictionary) -> void:
 		[20, 21, "dest_03_sakura_garden"],
 		[30, 31, "dest_04_candy_village"],
 		[40, 41, "dest_05_snowy_alps"],
+		[50, 51, "dest_06_sunflower_valley"],
+		[60, 61, "dest_07_golden_oasis"],
+		[70, 71, "dest_08_lantern_city"],
+		[80, 81, "dest_09_cloud_islands"],
+		[90, 91, "dest_10_home_sweet_home"],
 	]:
 		if completed_levels.has(int(gate[0])):
 			if highest_unlocked_level < int(gate[1]):

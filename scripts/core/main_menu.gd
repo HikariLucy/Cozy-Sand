@@ -45,6 +45,7 @@ var _settings_shell: Dictionary = {}
 var _confirm_reset_shell: Dictionary = {}
 var _travel_map_overlay: TravelMapOverlay = null
 var _travel_diary_view: TravelDiaryView = null
+var _finale_modal: CampaignFinaleModal = null
 var _modal_layer: CanvasLayer = null
 var _modal_root: Control = null
 var _nav_layer: CanvasLayer = null
@@ -199,11 +200,11 @@ func _build_ui() -> void:
 	top_bar.add_theme_constant_override("separation", 10)
 	root_vb.add_child(top_bar)
 
-	var stars_pill: Dictionary = _make_floating_stat_pill("star_filled", Color("#FFD236"), Color("#9E5E0A"), "0 / 20")
+	var stars_pill: Dictionary = _make_floating_stat_pill("star_filled", Color("#FFD236"), Color("#9E5E0A"), "0 / 100")
 	_stars_pill_lbl = stars_pill["label"]
 	top_bar.add_child(stars_pill["panel"])
 
-	var pc_pill: Dictionary = _make_floating_stat_pill("diary", Color("#FFF3DE"), Color("#7B4326"), "0 / 4")
+	var pc_pill: Dictionary = _make_floating_stat_pill("diary", Color("#FFF3DE"), Color("#7B4326"), "0 / 20")
 	_postcards_pill_lbl = pc_pill["label"]
 	top_bar.add_child(pc_pill["panel"])
 
@@ -353,12 +354,32 @@ func _build_ui() -> void:
 			_travel_diary_view.save_manager = save_manager
 			_travel_diary_view.open_diary()
 	)
+	_travel_map_overlay.finale_requested.connect(func() -> void:
+		if _finale_modal != null:
+			_finale_modal.show_campaign_finale(save_manager)
+	)
 	_nav_root.add_child(_travel_map_overlay)
 
 	_travel_diary_view = TravelDiaryView.new()
 	_travel_diary_view.setup(save_manager, sfx)
 	_travel_diary_view.z_index = 0
 	_nav_root.add_child(_travel_diary_view)
+
+	_finale_modal = CampaignFinaleModal.new()
+	_finale_modal.setup(sfx)
+	_finale_modal.z_index = 0
+	_finale_modal.open_diary_requested.connect(func() -> void:
+		if _finale_modal != null:
+			_finale_modal.close_finale()
+		if _travel_diary_view != null:
+			_travel_diary_view.save_manager = save_manager
+			_travel_diary_view.open_diary()
+	)
+	_finale_modal.continue_map_requested.connect(func() -> void:
+		if _finale_modal != null:
+			_finale_modal.close_finale()
+	)
+	_nav_root.add_child(_finale_modal)
 
 
 func _make_floating_stat_pill(icon_name: String, icon_fill: Color, icon_out: Color, init_text: String) -> Dictionary:

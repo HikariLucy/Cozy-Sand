@@ -39,13 +39,15 @@ static func generate_verified_level(config: Dictionary) -> Dictionary:
 
 	for attempt: int in range(max_attempts):
 		var attempt_seed: int = base_seed + attempt * 997
+		var archetype: String = str(config.get("layout_archetype", "standard"))
 		var candidate_vehicles: Array[Dictionary] = _construct_layout(
 			probe_sim,
 			color_stats,
 			target_vehicles,
 			allow_diagonals,
 			attempt_seed,
-			str(config.get("id_prefix", "gen"))
+			str(config.get("id_prefix", "gen")),
+			archetype
 		)
 		if candidate_vehicles.size() < active_colors.size():
 			best_failure = "layout_too_small"
@@ -163,7 +165,8 @@ static func _construct_layout(
 	target_vehicles: int,
 	allow_diagonals: bool,
 	seed_val: int,
-	id_prefix: String
+	id_prefix: String,
+	archetype: String = "standard"
 ) -> Array[Dictionary]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_val
@@ -230,43 +233,8 @@ static func _construct_layout(
 	var placed_dicts: Array[Dictionary] = []
 	var placed_specs: Array[VehicleSpec] = []
 
-	# Candidate anchor slots across an irregular multi-band parking yard (guaranteed spacing & perimeter access)
-	var zones: Array[Dictionary] = [
-		# Top horizontal/diagonal dividers
-		{"x": -2.4, "z": -2.2, "dirs": ["W", "E"]},
-		{"x": 2.4, "z": -2.2, "dirs": ["E", "W"]},
-		# Upper-mid band
-		{"x": -4.9, "z": 0.1, "dirs": ["NW", "W", "N"] if allow_diagonals else ["W", "N"]},
-		{"x": -2.4, "z": 0.2, "dirs": ["N", "W"]},
-		{"x": 0.0, "z": 0.1, "dirs": ["N", "E", "W"]},
-		{"x": 2.4, "z": 0.2, "dirs": ["N", "E"]},
-		{"x": 4.9, "z": 0.1, "dirs": ["NE", "E", "N"] if allow_diagonals else ["E", "N"]},
-		# Middle band
-		{"x": -4.8, "z": 2.4, "dirs": ["W", "SW", "N"] if allow_diagonals else ["W", "N"]},
-		{"x": -2.2, "z": 2.4, "dirs": ["E", "W", "N"]},
-		{"x": 0.4, "z": 2.4, "dirs": ["W", "E", "N"]},
-		{"x": 2.6, "z": 2.4, "dirs": ["N", "E", "S"]},
-		{"x": 4.9, "z": 2.4, "dirs": ["E", "SE", "S"] if allow_diagonals else ["E", "S"]},
-		# Lower-mid band
-		{"x": -4.7, "z": 4.7, "dirs": ["SW", "W", "S"] if allow_diagonals else ["W", "S"]},
-		{"x": -2.3, "z": 4.7, "dirs": ["N", "S", "W"]},
-		{"x": 0.0, "z": 4.7, "dirs": ["N", "S", "E"]},
-		{"x": 2.3, "z": 4.7, "dirs": ["N", "S", "E"]},
-		{"x": 4.7, "z": 4.7, "dirs": ["SE", "E", "S"] if allow_diagonals else ["E", "S"]},
-		# Bottom band
-		{"x": -3.2, "z": 6.9, "dirs": ["W", "S", "SW"] if allow_diagonals else ["W", "S"]},
-		{"x": 0.0, "z": 6.9, "dirs": ["S", "W", "E"]},
-		{"x": 3.2, "z": 6.9, "dirs": ["E", "S", "SE"] if allow_diagonals else ["E", "S"]},
-		# Extra irregular slots for 20-28 vehicle levels
-		{"x": -5.0, "z": -1.4, "dirs": ["NW", "W"] if allow_diagonals else ["W"]},
-		{"x": 5.0, "z": -1.4, "dirs": ["NE", "E"] if allow_diagonals else ["E"]},
-		{"x": -3.6, "z": 1.3, "dirs": ["W", "N"]},
-		{"x": 3.6, "z": 1.3, "dirs": ["E", "N"]},
-		{"x": -3.6, "z": 3.6, "dirs": ["W", "S"]},
-		{"x": 3.6, "z": 3.6, "dirs": ["E", "S"]},
-		{"x": -1.2, "z": 3.6, "dirs": ["N", "S"]},
-		{"x": 1.2, "z": 3.6, "dirs": ["N", "S"]},
-	]
+	# Candidate anchor slots selected by spatial layout archetype (5 distinct topologies for genuine puzzle variety!)
+	var zones: Array[Dictionary] = _get_archetype_zones(archetype, allow_diagonals)
 
 	# Shuffle zone order deterministically for layout variety
 	for i: int in range(zones.size() - 1, 0, -1):
@@ -370,6 +338,159 @@ static func _construct_layout(
 				break
 
 	return placed_dicts
+
+
+static func _get_archetype_zones(archetype: String, allow_diagonals: bool) -> Array[Dictionary]:
+	match archetype:
+		"diagonal_diamond":
+			return [
+				{"x": 0.0, "z": -2.2, "dirs": ["E", "W"]},
+				{"x": -4.6, "z": -1.2, "dirs": ["NW", "W"] if allow_diagonals else ["W", "N"]},
+				{"x": 4.6, "z": -1.2, "dirs": ["NE", "E"] if allow_diagonals else ["E", "N"]},
+				{"x": -2.4, "z": 0.2, "dirs": ["NW", "N"] if allow_diagonals else ["N", "W"]},
+				{"x": 2.4, "z": 0.2, "dirs": ["NE", "N"] if allow_diagonals else ["N", "E"]},
+				{"x": -5.0, "z": 1.8, "dirs": ["W", "NW"] if allow_diagonals else ["W"]},
+				{"x": 0.0, "z": 1.8, "dirs": ["N", "W", "E"]},
+				{"x": 5.0, "z": 1.8, "dirs": ["E", "NE"] if allow_diagonals else ["E"]},
+				{"x": -2.6, "z": 3.3, "dirs": ["SW", "W", "N"] if allow_diagonals else ["W", "N"]},
+				{"x": 2.6, "z": 3.3, "dirs": ["SE", "E", "N"] if allow_diagonals else ["E", "N"]},
+				{"x": -4.9, "z": 4.9, "dirs": ["SW", "S"] if allow_diagonals else ["S", "W"]},
+				{"x": 0.0, "z": 4.8, "dirs": ["S", "N", "E"]},
+				{"x": 4.9, "z": 4.9, "dirs": ["SE", "S"] if allow_diagonals else ["S", "E"]},
+				{"x": -2.4, "z": 6.8, "dirs": ["SW", "S", "W"] if allow_diagonals else ["S", "W"]},
+				{"x": 2.4, "z": 6.8, "dirs": ["SE", "S", "E"] if allow_diagonals else ["S", "E"]},
+				{"x": 0.0, "z": 8.4, "dirs": ["W", "E", "S"]},
+				{"x": -4.2, "z": 7.6, "dirs": ["SW", "W"] if allow_diagonals else ["W", "S"]},
+				{"x": 4.2, "z": 7.6, "dirs": ["SE", "E"] if allow_diagonals else ["E", "S"]},
+				{"x": -3.2, "z": -1.8, "dirs": ["W", "NW"] if allow_diagonals else ["W"]},
+				{"x": 3.2, "z": -1.8, "dirs": ["E", "NE"] if allow_diagonals else ["E"]},
+				{"x": -1.2, "z": 2.4, "dirs": ["N", "S"]},
+				{"x": 1.2, "z": 2.4, "dirs": ["N", "S"]},
+				{"x": -3.6, "z": 5.8, "dirs": ["W", "S"]},
+				{"x": 3.6, "z": 5.8, "dirs": ["E", "S"]},
+				{"x": -5.2, "z": 3.5, "dirs": ["W", "SW"] if allow_diagonals else ["W"]},
+				{"x": 5.2, "z": 3.5, "dirs": ["E", "SE"] if allow_diagonals else ["E"]},
+			]
+		"courtyard_lock":
+			return [
+				{"x": -2.6, "z": -2.2, "dirs": ["W"]},
+				{"x": 2.6, "z": -2.2, "dirs": ["E"]},
+				{"x": -5.2, "z": 0.2, "dirs": ["N", "W"]},
+				{"x": -5.2, "z": 3.6, "dirs": ["S", "W"]},
+				{"x": 5.2, "z": 0.2, "dirs": ["N", "E"]},
+				{"x": 5.2, "z": 3.6, "dirs": ["S", "E"]},
+				{"x": -2.6, "z": 7.0, "dirs": ["W", "S"]},
+				{"x": 2.6, "z": 7.0, "dirs": ["E", "S"]},
+				{"x": -2.5, "z": 0.2, "dirs": ["N", "W"]},
+				{"x": 0.0, "z": 0.2, "dirs": ["N", "E"]},
+				{"x": 2.5, "z": 0.2, "dirs": ["N", "E"]},
+				{"x": -2.5, "z": 2.5, "dirs": ["W", "N", "E"]},
+				{"x": 0.0, "z": 2.5, "dirs": ["E", "W", "S"]},
+				{"x": 2.5, "z": 2.5, "dirs": ["E", "S"]},
+				{"x": -2.5, "z": 4.8, "dirs": ["S", "W", "N"]},
+				{"x": 0.0, "z": 4.8, "dirs": ["S", "N"]},
+				{"x": 2.5, "z": 4.8, "dirs": ["S", "E", "N"]},
+				{"x": -5.2, "z": 6.6, "dirs": ["SW", "S"] if allow_diagonals else ["S", "W"]},
+				{"x": 5.2, "z": 6.6, "dirs": ["SE", "S"] if allow_diagonals else ["S", "E"]},
+				{"x": 0.0, "z": 7.4, "dirs": ["S", "W", "E"]},
+				{"x": -4.0, "z": -1.4, "dirs": ["NW", "W"] if allow_diagonals else ["W"]},
+				{"x": 4.0, "z": -1.4, "dirs": ["NE", "E"] if allow_diagonals else ["E"]},
+				{"x": -1.3, "z": 1.3, "dirs": ["N", "W"]},
+				{"x": 1.3, "z": 1.3, "dirs": ["N", "E"]},
+				{"x": -1.3, "z": 3.7, "dirs": ["S", "W"]},
+				{"x": 1.3, "z": 3.7, "dirs": ["S", "E"]},
+			]
+		"twin_artery":
+			return [
+				{"x": -3.2, "z": -2.2, "dirs": ["W", "E"]},
+				{"x": 3.2, "z": -2.2, "dirs": ["E", "W"]},
+				{"x": -4.8, "z": 0.0, "dirs": ["N", "NW"] if allow_diagonals else ["N", "W"]},
+				{"x": -1.6, "z": 0.0, "dirs": ["N", "W"]},
+				{"x": 1.6, "z": 0.0, "dirs": ["N", "E"]},
+				{"x": 4.8, "z": 0.0, "dirs": ["N", "NE"] if allow_diagonals else ["N", "E"]},
+				{"x": -3.4, "z": 2.2, "dirs": ["W", "E"]},
+				{"x": 3.4, "z": 2.2, "dirs": ["E", "W"]},
+				{"x": 0.0, "z": 2.2, "dirs": ["N", "S"]},
+				{"x": -4.8, "z": 4.4, "dirs": ["W", "SW", "S"] if allow_diagonals else ["W", "S"]},
+				{"x": -1.6, "z": 4.4, "dirs": ["N", "S"]},
+				{"x": 1.6, "z": 4.4, "dirs": ["N", "S"]},
+				{"x": 4.8, "z": 4.4, "dirs": ["E", "SE", "S"] if allow_diagonals else ["E", "S"]},
+				{"x": -3.2, "z": 6.8, "dirs": ["W", "S"]},
+				{"x": 0.0, "z": 6.8, "dirs": ["S", "W", "E"]},
+				{"x": 3.2, "z": 6.8, "dirs": ["E", "S"]},
+				{"x": -4.8, "z": 8.4, "dirs": ["SW", "S"] if allow_diagonals else ["S"]},
+				{"x": -1.6, "z": 8.4, "dirs": ["S", "W"]},
+				{"x": 1.6, "z": 8.4, "dirs": ["S", "E"]},
+				{"x": 4.8, "z": 8.4, "dirs": ["SE", "S"] if allow_diagonals else ["S"]},
+				{"x": -3.2, "z": 1.1, "dirs": ["W", "N"]},
+				{"x": 3.2, "z": 1.1, "dirs": ["E", "N"]},
+				{"x": -3.2, "z": 5.5, "dirs": ["W", "S"]},
+				{"x": 3.2, "z": 5.5, "dirs": ["E", "S"]},
+				{"x": 0.0, "z": -1.2, "dirs": ["E", "W"]},
+				{"x": 0.0, "z": 5.6, "dirs": ["S", "N"]},
+			]
+		"layered_fortress":
+			return [
+				{"x": -2.8, "z": -2.2, "dirs": ["W"]},
+				{"x": 2.8, "z": -2.2, "dirs": ["E"]},
+				{"x": -5.6, "z": 0.2, "dirs": ["NW", "W"] if allow_diagonals else ["W", "N"]},
+				{"x": -3.0, "z": 0.2, "dirs": ["N"]},
+				{"x": -0.6, "z": 0.2, "dirs": ["N", "W"]},
+				{"x": 1.8, "z": 0.2, "dirs": ["N", "E"]},
+				{"x": 4.8, "z": 0.2, "dirs": ["NE", "E"] if allow_diagonals else ["E", "N"]},
+				{"x": -5.4, "z": 2.6, "dirs": ["W"]},
+				{"x": -1.6, "z": 2.6, "dirs": ["W", "E"]},
+				{"x": 2.4, "z": 2.6, "dirs": ["E", "W"]},
+				{"x": 5.6, "z": 2.6, "dirs": ["E"]},
+				{"x": -5.6, "z": 5.0, "dirs": ["SW", "W"] if allow_diagonals else ["W", "S"]},
+				{"x": -3.0, "z": 5.0, "dirs": ["N", "S"]},
+				{"x": -0.6, "z": 5.0, "dirs": ["N", "S"]},
+				{"x": 1.8, "z": 5.0, "dirs": ["N", "S"]},
+				{"x": 4.8, "z": 5.0, "dirs": ["SE", "E"] if allow_diagonals else ["E", "S"]},
+				{"x": -4.6, "z": 7.6, "dirs": ["S", "SW"] if allow_diagonals else ["S"]},
+				{"x": -1.8, "z": 7.6, "dirs": ["S", "W"]},
+				{"x": 1.0, "z": 7.6, "dirs": ["S", "E"]},
+				{"x": 3.8, "z": 7.6, "dirs": ["S", "SE"] if allow_diagonals else ["S"]},
+				{"x": -5.4, "z": 9.4, "dirs": ["W", "S"]},
+				{"x": -2.0, "z": 9.4, "dirs": ["S", "W"]},
+				{"x": 1.8, "z": 9.4, "dirs": ["S", "E"]},
+				{"x": 5.2, "z": 9.4, "dirs": ["E", "S"]},
+				{"x": -4.2, "z": 1.4, "dirs": ["W", "N"]},
+				{"x": 3.6, "z": 1.4, "dirs": ["E", "N"]},
+				{"x": -4.2, "z": 6.3, "dirs": ["W", "S"]},
+				{"x": 3.6, "z": 6.3, "dirs": ["E", "S"]},
+			]
+		_:
+			return [
+				{"x": -2.4, "z": -2.2, "dirs": ["W", "E"]},
+				{"x": 2.4, "z": -2.2, "dirs": ["E", "W"]},
+				{"x": -4.9, "z": 0.1, "dirs": ["NW", "W", "N"] if allow_diagonals else ["W", "N"]},
+				{"x": -2.4, "z": 0.2, "dirs": ["N", "W"]},
+				{"x": 0.0, "z": 0.1, "dirs": ["N", "E", "W"]},
+				{"x": 2.4, "z": 0.2, "dirs": ["N", "E"]},
+				{"x": 4.9, "z": 0.1, "dirs": ["NE", "E", "N"] if allow_diagonals else ["E", "N"]},
+				{"x": -4.8, "z": 2.4, "dirs": ["W", "SW", "N"] if allow_diagonals else ["W", "N"]},
+				{"x": -2.2, "z": 2.4, "dirs": ["E", "W", "N"]},
+				{"x": 0.4, "z": 2.4, "dirs": ["W", "E", "N"]},
+				{"x": 2.6, "z": 2.4, "dirs": ["N", "E", "S"]},
+				{"x": 4.9, "z": 2.4, "dirs": ["E", "SE", "S"] if allow_diagonals else ["E", "S"]},
+				{"x": -4.7, "z": 4.7, "dirs": ["SW", "W", "S"] if allow_diagonals else ["W", "S"]},
+				{"x": -2.3, "z": 4.7, "dirs": ["N", "S", "W"]},
+				{"x": 0.0, "z": 4.7, "dirs": ["N", "S", "E"]},
+				{"x": 2.3, "z": 4.7, "dirs": ["N", "S", "E"]},
+				{"x": 4.7, "z": 4.7, "dirs": ["SE", "E", "S"] if allow_diagonals else ["E", "S"]},
+				{"x": -3.2, "z": 6.9, "dirs": ["W", "S", "SW"] if allow_diagonals else ["W", "S"]},
+				{"x": 0.0, "z": 6.9, "dirs": ["S", "W", "E"]},
+				{"x": 3.2, "z": 6.9, "dirs": ["E", "S", "SE"] if allow_diagonals else ["E", "S"]},
+				{"x": -5.0, "z": -1.4, "dirs": ["NW", "W"] if allow_diagonals else ["W"]},
+				{"x": 5.0, "z": -1.4, "dirs": ["NE", "E"] if allow_diagonals else ["E"]},
+				{"x": -3.6, "z": 1.3, "dirs": ["W", "N"]},
+				{"x": 3.6, "z": 1.3, "dirs": ["E", "N"]},
+				{"x": -3.6, "z": 3.6, "dirs": ["W", "S"]},
+				{"x": 3.6, "z": 3.6, "dirs": ["E", "S"]},
+				{"x": -1.2, "z": 3.6, "dirs": ["N", "S"]},
+				{"x": 1.2, "z": 3.6, "dirs": ["N", "S"]},
+			]
 
 
 static func _has_mutual_lock_cycle(specs: Array[VehicleSpec]) -> bool:

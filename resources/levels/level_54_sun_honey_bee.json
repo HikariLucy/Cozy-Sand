@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "sun_honey_bee",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l54_c3_07",
+			"l54_c2_14",
+			"l54_c2_06",
+			"l54_c2_03",
+			"l54_c2_05"
+		]
+	],
+	"destination_id": "dest_06_sunflower_valley",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 5.07,
+			"avg_station_pressure": 2.13,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 5,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 5,
+			"initially_blocked_ratio": 0.333,
+			"max_dependency_depth": 3,
+			"orientation_count": 4,
+			"peak_station_pressure": 4,
+			"planning_depth": 1,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 50.3,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 15
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Abeja Melera",
+	"level_id": "level_54_sun_honey_bee",
+	"level_index": 54,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026454,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_54"
+	},
+	"schema_version": 2,
+	"subtitle": "Girasoles • 15 vehículos",
+	"vehicles": [
+		{
+			"capacity": 782,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l54_c4_01",
+			"pos": [
+				2.65,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 860,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l54_c2_02",
+			"pos": [
+				-2.8,
+				-2.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 860,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l54_c2_03",
+			"pos": [
+				-1.5,
+				2.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 508,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l54_c4_04",
+			"pos": [
+				4.95,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 558,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l54_c2_05",
+			"pos": [
+				-1.8,
+				7.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 558,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l54_c2_06",
+			"pos": [
+				-5.55,
+				2.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 683,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l54_c3_07",
+			"pos": [
+				3.45,
+				6.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 589,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l54_c6_08",
+			"pos": [
+				5.1,
+				9.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 274,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l54_c4_09",
+			"pos": [
+				1.65,
+				9.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 471,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l54_c1_10",
+			"pos": [
+				1.85,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 302,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l54_c2_11",
+			"pos": [
+				-5.5,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 302,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l54_c2_12",
+			"pos": [
+				-0.7,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 302,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l54_c2_13",
+			"pos": [
+				2.5,
+				2.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 301,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l54_c2_14",
+			"pos": [
+				-5.4,
+				9.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 523,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l54_c5_15",
+			"pos": [
+				-0.55,
+				0.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l54_c4_01",
+			"l54_c4_04",
+			"l54_c4_09",
+			"l54_c2_02",
+			"l54_c3_07",
+			"l54_c2_05",
+			"l54_c2_06",
+			"l54_c2_03",
+			"l54_c6_08",
+			"l54_c2_11",
+			"l54_c5_15",
+			"l54_c2_12",
+			"l54_c2_13",
+			"l54_c1_10",
+			"l54_c2_14"
+		]
+	]
+}

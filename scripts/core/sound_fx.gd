@@ -25,9 +25,11 @@ enum AudioState {
 const SAMPLE_RATE: int = 22050
 const AMBIENT_SAMPLE_RATE: int = 11025
 const LOOP_GUARD_TAIL_SAMPLES: int = 128
+const MAX_CACHED_AMBIENTS: int = 3
 
 var _streams: Dictionary = {}
 var _ambient_streams: Dictionary = {}
+var _ambient_lru: Array[String] = []
 var _players: Array[AudioStreamPlayer] = []
 var _sand_players: Array[AudioStreamPlayer] = []
 var _sand_voice_idx: int = 0
@@ -273,6 +275,8 @@ func _build_streams() -> void:
 
 func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 	if _ambient_streams.has(biome_key):
+		_ambient_lru.erase(biome_key)
+		_ambient_lru.append(biome_key)
 		return _ambient_streams[biome_key] as AudioStreamWAV
 	var dur: float = 2.6
 	var loop_len: int = int(float(AMBIENT_SAMPLE_RATE) * dur)
@@ -322,6 +326,35 @@ func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 				lp2 += (white - lp2) * 0.45
 				var crackle: float = (lp2 * 0.30) if ((rng & 1023) < 4) else 0.0
 				val = lp1 * 0.30 * gust + crackle
+			"sunflower":
+				# Warm summer meadow breeze rustling tall grass + sunny harmonic warmth
+				var breeze: float = 0.50 + 0.50 * sin(TAU * u)
+				lp1 += (white - lp1) * (0.06 + 0.06 * breeze)
+				var buzz: float = sin(TAU * 329.63 * t) * 0.022 * pow(0.5 + 0.5 * sin(TAU * u * 2.0), 3.0)
+				val = lp1 * 0.30 * breeze + buzz
+			"oasis":
+				# Silky warm desert wind over dunes + gentle bubbling oasis spring water
+				lp1 += (white - lp1) * 0.05
+				lp2 += (white - lp2) * 0.22
+				var spring_lfo: float = 0.45 + 0.55 * sin(TAU * u * 3.0)
+				var chime_o: float = sin(TAU * 440.0 * t) * 0.020 * pow(0.5 + 0.5 * sin(TAU * u), 4.0)
+				val = lp1 * 0.24 + lp2 * 0.12 * spring_lfo + chime_o
+			"lanterns":
+				# Gentle cozy evening rain patter + warm twilight pentatonic glow
+				lp1 += (white - lp1) * 0.14
+				var pad_l: float = (sin(TAU * 293.66 * t) + 0.45 * sin(TAU * 440.0 * t)) * 0.028 * (0.55 + 0.45 * sin(TAU * u))
+				val = lp1 * 0.26 + pad_l
+			"clouds":
+				# Airy high-altitude breeze + dreamy ethereal harp overtones
+				var drift: float = 0.52 + 0.48 * sin(TAU * u)
+				lp1 += (white - lp1) * 0.075
+				var harp: float = (sin(TAU * 523.25 * t) + 0.4 * sin(TAU * 783.99 * t)) * 0.030 * pow(0.5 + 0.5 * sin(TAU * u * 2.0), 4.0)
+				val = lp1 * 0.25 * drift + harp
+			"home":
+				# Warm golden afternoon home garden breeze + comforting hearth & cozy chord
+				lp1 += (white - lp1) * 0.055
+				var home_ch: float = (sin(TAU * 261.63 * t) + 0.5 * sin(TAU * 329.63 * t) + 0.35 * sin(TAU * 392.0 * t)) * 0.024 * (0.65 + 0.35 * sin(TAU * u))
+				val = lp1 * 0.20 + home_ch
 			_:
 				lp1 += (white - lp1) * 0.08
 				val = lp1 * 0.28
@@ -339,6 +372,17 @@ func _get_or_build_ambient(biome_key: String) -> AudioStreamWAV:
 	wav.loop_begin = 0
 	wav.loop_end = loop_len - 1
 	_ambient_streams[biome_key] = wav
+	_ambient_lru.erase(biome_key)
+	_ambient_lru.append(biome_key)
+	# Keep memory bounded across all 10 destinations (evict oldest unused ambient stream!)
+	while _ambient_lru.size() > MAX_CACHED_AMBIENTS:
+		var evict_b: String = _ambient_lru[0]
+		if evict_b == _active_ambient_biome and _ambient_lru.size() > 1:
+			evict_b = _ambient_lru[1]
+			_ambient_lru.remove_at(1)
+		else:
+			_ambient_lru.remove_at(0)
+		_ambient_streams.erase(evict_b)
 	return wav
 
 
