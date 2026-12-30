@@ -4,23 +4,23 @@
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M7 — Complete Arcade Campaign** completo en Draft PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.8.0-m7`**, `versionCode=16`) con **100 niveles jugables y verificados**, **10 destinos temáticos completos** en **Pixel Art Premium** unificado (con **Miniatura 3D** preservada como opción en Ajustes), **20 postales ilustradas de Camila**, **10 distintivos de destino**, **Ceremonia Gran Final del Nivel 100**, **cachés LRU escalables** (`75–86 MB`), **`1.562/1.562` aserciones headless PASS** (15 suites) y **`0` colisiones en los 100 niveles** (`50.852` ticks en auditoría 30 Hz + `222.424` ticks en auditoría de dificultad).
+> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M7 + M7.1 — Campaign Polish & Android Excellence** completo en Draft PR #6 (`feat/m5-visual-travel-experience`, Pre-release **`v0.8.1-m7`**, `versionCode=17`) con **100 niveles jugables y verificados**, **10 destinos temáticos elevados** en **Pixel Art Premium** unificado (con **Miniatura 3D** preservada en Ajustes), **20 postales ilustradas de Camila**, **10 distintivos de destino**, **Ceremonia Gran Final del Nivel 100**, **Game Feel 2.0**, **guardado atómico + respaldo local offline**, **optimización Android/GPU (+47–57 % FPS, 69,5 MB)**, **`1.663/1.663` aserciones headless PASS** (16 suites) y **`0` colisiones en los 100 niveles** (`50.852` ticks en auditoría 30 Hz + `222.424` ticks en auditoría de dificultad).
 
 ---
 
-## Capturas Reales — Campaña Completa de 10 Destinos (`v0.8.0-m7`)
+## Capturas Reales — Campaña Pulida de 10 Destinos (`v0.8.1-m7`)
 
 | 1. Playa de las Cerezas | 2. Bosque de Luciérnagas | 3. Jardín de Sakura | 4. Pueblo de los Dulces | 5. Alpes Nevados |
 | :---: | :---: | :---: | :---: | :---: |
-| ![Playa](docs/evidence/m7/m7_dest01_beach.png) | ![Bosque](docs/evidence/m7/m7_dest02_forest.png) | ![Sakura](docs/evidence/m7/m7_dest03_sakura.png) | ![Dulces](docs/evidence/m7/m7_dest04_candy.png) | ![Alpes](docs/evidence/m7/m7_dest05_alps.png) |
+| ![Playa](docs/evidence/m71/m71_dest01_beach.png) | ![Bosque](docs/evidence/m71/m71_dest02_forest.png) | ![Sakura](docs/evidence/m71/m71_dest03_sakura.png) | ![Dulces](docs/evidence/m71/m71_dest04_candy.png) | ![Alpes](docs/evidence/m71/m71_dest05_alps.png) |
 
 | 6. Valle de los Girasoles | 7. Oasis Dorado | 8. Ciudad de los Faroles | 9. Islas de las Nubes | 10. Hogar, dulce hogar (L100) |
 | :---: | :---: | :---: | :---: | :---: |
-| ![Girasoles](docs/evidence/m7/m7_dest06_sunflower.png) | ![Oasis](docs/evidence/m7/m7_dest07_oasis.png) | ![Faroles](docs/evidence/m7/m7_dest08_lanterns.png) | ![Nubes](docs/evidence/m7/m7_dest09_clouds.png) | ![Hogar](docs/evidence/m7/m7_dest10_home.png) |
+| ![Girasoles](docs/evidence/m71/m71_dest06_sunflower.png) | ![Oasis](docs/evidence/m71/m71_dest07_oasis.png) | ![Faroles](docs/evidence/m71/m71_dest08_lanterns.png) | ![Nubes](docs/evidence/m71/m71_dest09_clouds.png) | ![Hogar](docs/evidence/m71/m71_dest10_home.png) |
 
-| Mapa de 100 Niveles (Hogar + Final) | Diario Completo (20/20 Postales) | Revelación Postal #20 | Ceremonia Gran Final (L100) |
+| Mapa con Botón "Mi Nivel" | Ajustes + Respaldo Offline | Pantalla 20:9 Android | Derrota Cálida (Modal Aislado) |
 | :---: | :---: | :---: | :---: |
-| ![Mapa Final](docs/evidence/m7/m7_map_dest10_home_finale.png) | ![Diario](docs/evidence/m7/m7_diary_20_postcards.png) | ![Postal 20](docs/evidence/m7/m7_postcard_20_reveal.png) | ![Gran Final](docs/evidence/m7/m7_campaign_finale_ceremony.png) |
+| ![Mapa](docs/evidence/m71/m71_travel_map_jump_button.png) | ![Ajustes](docs/evidence/m71/m71_settings_backup_and_hint.png) | ![20:9](docs/evidence/m71/m71_android_20x9_dest10_home.png) | ![Derrota](docs/evidence/m71/m71_defeat_modal_clean.png) |
 
 ---
 
