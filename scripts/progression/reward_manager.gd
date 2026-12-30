@@ -52,6 +52,13 @@ static func evaluate_and_grant(save: SaveManager, base_xp_delta: int = 0, retroa
 					new_cos_ids.append(c_str)
 					changed = true
 
+		# 1b. Garage Challenge chapter completion hero-car unlocks (M9 Phase I)
+		for g_ch: int in save.get_garage_completed_chapters():
+			var gcar_id: String = "gcar_ch%02d" % g_ch
+			if CosmeticCatalog.has_item(gcar_id) and CosmeticInventory.unlock_cosmetic(save, gcar_id, true):
+				new_cos_ids.append(gcar_id)
+				changed = true
+
 		# 2. Player XP level milestone rewards (strictly idempotent via CosmeticInventory!)
 		var cur_lvl: int = ExperienceManager.compute_level_for_xp(save.player_xp)
 		var ms_map: Dictionary = ExperienceManager.get_milestone_rewards()

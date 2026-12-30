@@ -13,6 +13,7 @@ extends Control
 ## - 100% offline, zero ads/IAP/monetization, zero Dev/Editor controls, safe-area & 20:9 Android ready.
 
 const GAME_LEVEL_SCENE: String = "res://scenes/gameplay/game_level.tscn"
+const GARAGE_LEVEL_SCENE: String = "res://scenes/garage/garage_level.tscn"
 const CAMILA_HERO_BEACH: String = "res://assets/textures/camila/camila_beach_hero.jpg"
 const CAMILA_HERO_FOREST: String = "res://assets/textures/camila/postcard_03_fireflies_trail.jpg"
 
@@ -29,6 +30,11 @@ var _postcards_pill_lbl: Label = null
 var _chapter_ribbon: Control = null
 var _play_btn: Button = null
 var _play_sub_lbl: Label = null
+var _map_btn: Button = null
+var _mode_arcade_btn: Button = null
+var _mode_garage_btn: Button = null
+var _selected_mode: String = "arcade"
+var _garage_select_overlay: GarageLevelSelect = null
 
 # Crafted Modals (stored as {backdrop, card, body, ribbon})
 var _dest_shell: Dictionary = {}
@@ -73,11 +79,17 @@ func _ready() -> void:
 	sfx.set_audio_state(SoundFX.AudioState.MENU)
 
 	_build_ui()
+	_selected_mode = save_manager.last_played_mode if save_manager != null else "arcade"
 	AppConfig.apply_safe_area_margins(_margin, 14)
 	_refresh_progress_ui()
 	CozyUIAnimator.start_breathing_pulse(_play_btn, 0.025, 0.95)
 
-	if TravelMapOverlay.open_map_on_menu_ready:
+	if GarageLevel.open_garage_select_on_menu_ready:
+		GarageLevel.open_garage_select_on_menu_ready = false
+		_selected_mode = "garage"
+		_refresh_progress_ui()
+		open_garage_selector()
+	elif TravelMapOverlay.open_map_on_menu_ready:
 		TravelMapOverlay.open_map_on_menu_ready = false
 		var wf: int = TravelMapOverlay.pending_walk_from_level
 		var wt: int = TravelMapOverlay.pending_walk_to_level
@@ -142,6 +154,24 @@ func open_wardrobe_overlay(initial_cat: String = CosmeticCatalog.CAT_FRAME) -> v
 
 func get_travel_map_overlay() -> TravelMapOverlay:
 	return _travel_map_overlay
+
+
+func get_garage_level_select() -> GarageLevelSelect:
+	return _garage_select_overlay
+
+
+func open_garage_selector() -> void:
+	close_all_modals(true)
+	if _garage_select_overlay != null:
+		_garage_select_overlay.open_selector(save_manager)
+
+
+func select_mode(mode_name: String) -> void:
+	_selected_mode = "garage" if mode_name == "garage" else "arcade"
+	if save_manager != null:
+		save_manager.last_played_mode = _selected_mode
+		save_manager.save_data()
+	_refresh_progress_ui()
 
 
 func open_postcard_viewer(postcard_id: String) -> void:
@@ -269,24 +299,50 @@ func _build_ui() -> void:
 	scene_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_vb.add_child(scene_spacer)
 
-	# --- BOTTOM THUMB DOCK (Hero Play CTA + Sculpted Map & Diary Medallions) ---
+	# --- BOTTOM THUMB DOCK (Dual Mode Selector + Hero Play CTA + Map & Diary Medallions) ---
 	var dock_vb: VBoxContainer = VBoxContainer.new()
-	dock_vb.add_theme_constant_override("separation", 12)
+	dock_vb.add_theme_constant_override("separation", 10)
 	root_vb.add_child(dock_vb)
+
+	# Dual Mode Selector Row: Aventura de Arena (100) | El Garaje de Camila (100)
+	var mode_row: HBoxContainer = HBoxContainer.new()
+	mode_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	mode_row.add_theme_constant_override("separation", 12)
+	dock_vb.add_child(mode_row)
+
+	_mode_arcade_btn = Button.new()
+	_mode_arcade_btn.text = "Aventura de Arena\n100 niveles"
+	_mode_arcade_btn.custom_minimum_size = Vector2(272, 60)
+	_mode_arcade_btn.add_theme_font_size_override("font_size", 16)
+	_mode_arcade_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		select_mode("arcade")
+	)
+	mode_row.add_child(_mode_arcade_btn)
+
+	_mode_garage_btn = Button.new()
+	_mode_garage_btn.text = "El Garaje de Camila\n100 desafíos"
+	_mode_garage_btn.custom_minimum_size = Vector2(272, 60)
+	_mode_garage_btn.add_theme_font_size_override("font_size", 16)
+	_mode_garage_btn.pressed.connect(func() -> void:
+		sfx.play("tap_ok")
+		select_mode("garage")
+	)
+	mode_row.add_child(_mode_garage_btn)
 
 	# Hero Play Button (Expressive, glossy, candy-beveled, plump play icon)
 	var play_wrap: CenterContainer = CenterContainer.new()
 	dock_vb.add_child(play_wrap)
 
 	_play_btn = Button.new()
-	_play_btn.custom_minimum_size = Vector2(560, 88)
+	_play_btn.custom_minimum_size = Vector2(560, 82)
 	_play_btn.text = "¡JUGAR NIVEL 1!"
 	_play_btn.icon = CozyIcons.get_icon("play", Color("#FFFFFF"), Color("#8F1436"))
 	_play_btn.expand_icon = false
-	_play_btn.add_theme_constant_override("icon_max_width", 42)
+	_play_btn.add_theme_constant_override("icon_max_width", 40)
 	_play_btn.add_theme_constant_override("h_separation", 14)
-	_play_btn.add_theme_font_size_override("font_size", 30)
-	CozyCraftWidgets.style_candy_button(_play_btn, Color("#F23B6A"), Color("#FFFFFF"), 30, 9, sfx, true)
+	_play_btn.add_theme_font_size_override("font_size", 28)
+	CozyCraftWidgets.style_candy_button(_play_btn, Color("#F23B6A"), Color("#FFFFFF"), 28, 9, sfx, true)
 	_play_btn.pressed.connect(_on_play_pressed)
 	play_wrap.add_child(_play_btn)
 
@@ -302,25 +358,28 @@ func _build_ui() -> void:
 	sub_pill.add_child(_play_sub_lbl)
 	sub_center.add_child(sub_pill)
 
-	# Secondary Action Row: Mapa de Destinos + Diario de Camila (Thumb-friendly dual medallions)
+	# Secondary Action Row: Mapa de Destinos / Garajes + Diario de Camila (Thumb-friendly dual medallions)
 	var nav_row: HBoxContainer = HBoxContainer.new()
 	nav_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	nav_row.add_theme_constant_override("separation", 16)
 	dock_vb.add_child(nav_row)
 
-	var map_btn: Button = Button.new()
-	map_btn.text = "Destinos"
-	map_btn.icon = CozyIcons.get_icon("map", Color("#FFF7E4"), Color("#0B5070"))
-	map_btn.add_theme_constant_override("icon_max_width", 34)
-	map_btn.add_theme_constant_override("h_separation", 10)
-	map_btn.custom_minimum_size = Vector2(268, 66)
-	map_btn.add_theme_font_size_override("font_size", 22)
-	CozyCraftWidgets.style_candy_button(map_btn, Color("#1EA8D8"), Color("#FFFFFF"), 22, 7, sfx, true)
-	map_btn.pressed.connect(func() -> void:
+	_map_btn = Button.new()
+	_map_btn.text = "Destinos"
+	_map_btn.icon = CozyIcons.get_icon("map", Color("#FFF7E4"), Color("#0B5070"))
+	_map_btn.add_theme_constant_override("icon_max_width", 34)
+	_map_btn.add_theme_constant_override("h_separation", 10)
+	_map_btn.custom_minimum_size = Vector2(268, 64)
+	_map_btn.add_theme_font_size_override("font_size", 22)
+	CozyCraftWidgets.style_candy_button(_map_btn, Color("#1EA8D8"), Color("#FFFFFF"), 22, 7, sfx, true)
+	_map_btn.pressed.connect(func() -> void:
 		sfx.play("tap_ok")
-		open_destinations_modal()
+		if _selected_mode == "garage":
+			open_garage_selector()
+		else:
+			open_destinations_modal()
 	)
-	nav_row.add_child(map_btn)
+	nav_row.add_child(_map_btn)
 
 	var diary_btn: Button = Button.new()
 	diary_btn.text = "Diario"
@@ -405,6 +464,19 @@ func _build_ui() -> void:
 		_refresh_progress_ui()
 	)
 	_nav_root.add_child(_wardrobe_overlay)
+
+	_garage_select_overlay = GarageLevelSelect.new()
+	_garage_select_overlay.z_index = 0
+	_garage_select_overlay.level_selected.connect(func(g_num: int) -> void:
+		_launch_garage_level(g_num)
+	)
+	_garage_select_overlay.wardrobe_pressed.connect(func() -> void:
+		open_wardrobe_overlay(CosmeticCatalog.CAT_GARAGE_CAR)
+	)
+	_garage_select_overlay.back_pressed.connect(func() -> void:
+		_refresh_progress_ui()
+	)
+	_nav_root.add_child(_garage_select_overlay)
 
 	_retroactive_modal = RetroactiveMemoriesModal.new()
 	_retroactive_modal.setup(sfx)
@@ -502,32 +574,83 @@ func _refresh_progress_ui() -> void:
 		_chapter_ribbon.set("ribbon_color", dest_theme["badge_color"])
 		_chapter_ribbon.call("set_title", str(dest_theme["name"]))
 
-	if _play_btn != null:
-		if save_manager.completed_levels.is_empty():
-			_play_btn.text = "¡Jugar Nivel 1!"
+	if _mode_arcade_btn != null and _mode_garage_btn != null:
+		var a_cnt: int = save_manager.completed_levels.size()
+		var g_cnt: int = save_manager.get_garage_completed_count()
+		_mode_arcade_btn.text = "Aventura de Arena\n%d / 100 niveles" % a_cnt
+		_mode_garage_btn.text = "El Garaje de Camila\n%d / 100 desafíos" % g_cnt
+		if _selected_mode == "garage":
+			CozyCraftWidgets.style_candy_button(_mode_arcade_btn, Color("#D8C6AC"), Color("#4A301D"), 18, 3, sfx, false)
+			CozyCraftWidgets.style_candy_button(_mode_garage_btn, Color("#E52B50"), Color("#FFFFFF"), 18, 7, sfx, true)
 		else:
-			_play_btn.text = "Nivel %d • ¡Jugar!" % next_lvl
+			CozyCraftWidgets.style_candy_button(_mode_arcade_btn, Color("#1EA8D8"), Color("#FFFFFF"), 18, 7, sfx, true)
+			CozyCraftWidgets.style_candy_button(_mode_garage_btn, Color("#D8C6AC"), Color("#4A301D"), 18, 3, sfx, false)
 
-	if _play_sub_lbl != null:
-		_play_sub_lbl.text = "%s • 100%% Offline • Sin anuncios" % lvl_name
+	if _play_btn != null:
+		if _selected_mode == "garage":
+			var g_next: int = save_manager.get_garage_highest_unlocked()
+			var in_prog: Dictionary = save_manager.get_garage_in_progress()
+			if not in_prog.is_empty():
+				g_next = clampi(int(in_prog.get("level_number", g_next)), 1, GarageLevelCatalog.LEVEL_COUNT)
+				_play_btn.text = "Continuar G%03d" % g_next
+			else:
+				_play_btn.text = "Garaje G%03d • ¡Jugar!" % g_next
+			CozyCraftWidgets.style_candy_button(_play_btn, Color("#E52B50"), Color("#FFFFFF"), 28, 9, sfx, true)
+			if _play_sub_lbl != null:
+				var glv: GarageLevelData = GarageLevelCatalog.get_level(g_next)
+				var gname: String = glv.name if glv != null else "El Garaje de Camila"
+				_play_sub_lbl.text = "%s • Pistas gratis • 100%% Offline" % gname
+			if _map_btn != null:
+				_map_btn.text = "Garajes"
+		else:
+			if save_manager.completed_levels.is_empty():
+				_play_btn.text = "¡Jugar Nivel 1!"
+			else:
+				_play_btn.text = "Nivel %d • ¡Jugar!" % next_lvl
+			CozyCraftWidgets.style_candy_button(_play_btn, Color("#F23B6A"), Color("#FFFFFF"), 28, 9, sfx, true)
+			if _play_sub_lbl != null:
+				_play_sub_lbl.text = "%s • 100%% Offline • Sin anuncios" % lvl_name
+			if _map_btn != null:
+				_map_btn.text = "Destinos"
 
 	if _stars_pill_lbl != null:
-		_stars_pill_lbl.text = "%d / %d" % [save_manager.completed_levels.size(), LevelCatalog.LEVEL_COUNT]
+		var tot_200: int = save_manager.completed_levels.size() + save_manager.get_garage_completed_count()
+		_stars_pill_lbl.text = "%d / 200" % tot_200
 	if _postcards_pill_lbl != null:
 		_postcards_pill_lbl.text = "%d / %d" % [save_manager.unlocked_postcards.size(), DestinationCatalog.get_implemented_postcard_count()]
 
 
 func _on_play_pressed() -> void:
 	sfx.play("tap_ok")
+	if _selected_mode == "garage":
+		var g_target: int = save_manager.get_garage_highest_unlocked()
+		var in_prog: Dictionary = save_manager.get_garage_in_progress()
+		if not in_prog.is_empty():
+			g_target = clampi(int(in_prog.get("level_number", g_target)), 1, GarageLevelCatalog.LEVEL_COUNT)
+		_launch_garage_level(g_target)
+		return
 	var target: int = clampi(save_manager.highest_unlocked_level, 1, LevelCatalog.LEVEL_COUNT)
 	_launch_level(target)
 
 
 func _launch_level(level_num: int) -> void:
+	if save_manager != null:
+		save_manager.last_played_mode = "arcade"
+		save_manager.save_data()
 	if sfx != null:
 		sfx.set_audio_state(SoundFX.AudioState.TRANSITION)
 	GameLevel.selected_level_number = clampi(level_num, 1, LevelCatalog.LEVEL_COUNT)
 	AppConfig.transition_to_scene(self, GAME_LEVEL_SCENE)
+
+
+func _launch_garage_level(level_num: int) -> void:
+	if save_manager != null:
+		save_manager.last_played_mode = "garage"
+		save_manager.save_data()
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.TRANSITION)
+	GarageLevel.pending_level_number = clampi(level_num, 1, GarageLevelCatalog.LEVEL_COUNT)
+	AppConfig.transition_to_scene(self, GARAGE_LEVEL_SCENE)
 
 
 # ==============================================================================

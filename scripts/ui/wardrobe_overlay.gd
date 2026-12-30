@@ -196,6 +196,7 @@ func _build_ui() -> void:
 	var short_names: Dictionary = {
 		CosmeticCatalog.CAT_FRAME: "Marcos",
 		CosmeticCatalog.CAT_VEHICLE: "Autos",
+		CosmeticCatalog.CAT_GARAGE_CAR: "Garaje",
 		CosmeticCatalog.CAT_TRAIL: "Estelas",
 		CosmeticCatalog.CAT_CELEBRATION: "Fiesta",
 		CosmeticCatalog.CAT_TITLE: "Títulos",
@@ -348,7 +349,9 @@ func _sync_preview_panel() -> void:
 			get_preview_id(CosmeticCatalog.CAT_VEHICLE),
 			get_preview_id(CosmeticCatalog.CAT_TRAIL),
 			get_preview_id(CosmeticCatalog.CAT_CELEBRATION),
-			get_preview_id(CosmeticCatalog.CAT_TITLE)
+			get_preview_id(CosmeticCatalog.CAT_TITLE),
+			get_preview_id(CosmeticCatalog.CAT_GARAGE_CAR),
+			_active_category == CosmeticCatalog.CAT_GARAGE_CAR
 		)
 
 	var eq_id: String = CosmeticInventory.get_equipped_id(save_manager, _active_category)
@@ -384,6 +387,9 @@ func _on_equip_preview_pressed() -> void:
 		return
 	var res: Dictionary = ProgressionObserver.record_cosmetic_equipped(save_manager, prev_id)
 	if bool((res["equip"] as Dictionary).get("ok", false)):
+		if _active_category == CosmeticCatalog.CAT_GARAGE_CAR and save_manager != null:
+			save_manager.get_garage_data()["equipped_hero_car"] = prev_id
+			save_manager.save_data()
 		if sfx != null:
 			sfx.play("vehicle_full")
 		_rebuild_item_list()
@@ -414,15 +420,19 @@ class _WardrobeLivePreview:
 	var _trail_id: String = "trail_classic_dust"
 	var _cel_id: String = "cel_classic_confetti"
 	var _title_id: String = "title_traveler_new"
+	var _gcar_id: String = "gcar_classic"
+	var _garage_focus: bool = false
 	var _t: float = 0.0
 	var _cel_t: float = 0.0
 
-	func set_preview_ids(f_id: String, v_id: String, tr_id: String, c_id: String, ti_id: String) -> void:
+	func set_preview_ids(f_id: String, v_id: String, tr_id: String, c_id: String, ti_id: String, g_id: String = "gcar_classic", g_focus: bool = false) -> void:
 		_frame_id = f_id
 		_veh_id = v_id
 		_trail_id = tr_id
 		_cel_id = c_id
 		_title_id = ti_id
+		_gcar_id = g_id
+		_garage_focus = g_focus
 		queue_redraw()
 
 	func trigger_celebration_demo() -> void:
@@ -466,7 +476,21 @@ class _WardrobeLivePreview:
 		for cp: Vector2 in [fr.position + Vector2(6, 6), Vector2(fr.end.x - 6, fr.position.y + 6), Vector2(fr.position.x + 6, fr.end.y - 6), fr.end - Vector2(6, 6)]:
 			draw_circle(cp, 5.5, f_acc)
 
-		# 2. Moving Preview Vehicle + Cosmetic Trail + Pouring Sand Stream!
+		# 2. Moving Preview Vehicle + Cosmetic Trail + Pouring Sand Stream (OR Garage Hero Car Showcase!)
+		if _garage_focus:
+			var g_meta: Dictionary = CosmeticCatalog.get_item(_gcar_id)
+			var f_g: Font = AppConfig.get_display_font()
+			if f_g == null:
+				f_g = ThemeDB.fallback_font
+			var g_pill: Rect2 = Rect2(150.0, 18.0, w - 170.0, 44.0)
+			draw_rect(g_pill, Color("#FFF0F4"))
+			draw_rect(g_pill, Color("#E52B50"), false, 2.5)
+			draw_string(f_g, Vector2(g_pill.position.x + 12.0, g_pill.position.y + 29.0), "Auto: %s" % str(g_meta.get("name", "Cerecita Clásica")), HORIZONTAL_ALIGNMENT_CENTER, g_pill.size.x - 24.0, 17, Color("#A81838"))
+			var gx: float = lerpf(165.0, w - 155.0, 0.5 + 0.42 * sin(_t * 1.4))
+			var g_rect: Rect2 = Rect2(gx, h * 0.66 - 4.0, 128.0, 54.0)
+			GarageBoardView.draw_camila_hero_car(self, g_rect, _gcar_id, _t, false, false)
+			return
+
 		var cycle: float = fposmod(_t * 0.42, 1.0)
 		var vx: float = lerpf(150.0, w - 76.0, minf(1.0, cycle * 1.55))
 		var vy: float = h * 0.66 + 22.0

@@ -17,8 +17,9 @@ const CAT_COLLECTION: String = "collection"
 const CAT_MASTERY: String = "mastery"
 const CAT_SAND_VEHICLES: String = "sand_vehicles"
 const CAT_SPECIAL: String = "special"
+const CAT_GARAGE: String = "garage"
 
-const CATEGORIES: Array[String] = [CAT_EXPLORATION, CAT_COLLECTION, CAT_MASTERY, CAT_SAND_VEHICLES, CAT_SPECIAL]
+const CATEGORIES: Array[String] = [CAT_EXPLORATION, CAT_COLLECTION, CAT_MASTERY, CAT_SAND_VEHICLES, CAT_SPECIAL, CAT_GARAGE]
 
 static var _catalog_cache: Array[Dictionary] = []
 static var _by_id_cache: Dictionary = {}
@@ -36,6 +37,8 @@ static func get_category_label(cat: String) -> String:
 			return "Arena y Vehículos"
 		CAT_SPECIAL:
 			return "Especiales de Camila"
+		CAT_GARAGE:
+			return "El Garaje de Camila"
 		_:
 			return "Logros"
 
@@ -165,6 +168,48 @@ static func _ensure_catalog() -> void:
 		_mk("ach_secret_cherry_pie", "Aroma a Cereza", "Completaste el Nivel 98: Pastel de Cerezas en Hogar, dulce hogar.",
 			CAT_SPECIAL, "star_filled", "completed_level_98", 1, 250, "", true,
 			"Pista: Un aroma dulce a cerezas recién horneadas te espera casi al final del camino.", true),
+
+		# --- 6. EL GARAJE DE CAMILA (20 nuevos logros originales — M9 Phase J!) ---
+		_mk("ach_g_first_clear", "Mi primer estacionamiento", "Completa tu primer desafío en El Garaje de Camila.",
+			CAT_GARAGE, "play", "garage_completed", 1, 150, "", false, "", false),
+		_mk("ach_g_path_clear", "Camino despejado", "Supera 5 desafíos únicos en El Garaje de Camila.",
+			CAT_GARAGE, "play", "garage_completed", 5, 180, "", false, "", false),
+		_mk("ach_g_ten_clears", "Diez desafíos completados", "Supera 10 desafíos únicos del Garaje.",
+			CAT_GARAGE, "map", "garage_completed", 10, 220, "", false, "", false),
+		_mk("ach_g_twentyfive", "Un cuarto de garaje", "Supera 25 desafíos únicos del Garaje.",
+			CAT_GARAGE, "map", "garage_completed", 25, 280, "", false, "", false),
+		_mk("ach_g_fifty_clears", "Cincuenta desafíos completados", "Supera 50 desafíos únicos en El Garaje de Camila.",
+			CAT_GARAGE, "map", "garage_completed", 50, 380, "", false, "", false),
+		_mk("ach_g_seventyfive", "Experta en maniobras", "Supera 75 desafíos únicos del Garaje.",
+			CAT_GARAGE, "map", "garage_completed", 75, 450, "", false, "", false),
+		_mk("ach_g_master", "Maestra del Garaje", "Completa los 100 desafíos de El Garaje de Camila.",
+			CAT_GARAGE, "star_filled", "garage_completed", 100, 650, "", false, "", false),
+		_mk("ach_g_first_gold", "Primera medalla de Oro", "Consigue tu primera medalla de Oro con movimientos óptimos.",
+			CAT_GARAGE, "star_filled", "garage_gold_medals", 1, 180, "", false, "", false),
+		_mk("ach_g_gold_10", "Diez medallas de Oro", "Consigue 10 medallas de Oro en El Garaje de Camila.",
+			CAT_GARAGE, "star_filled", "garage_gold_medals", 10, 260, "", false, "", false),
+		_mk("ach_g_gold_25", "Brillo dorado", "Consigue 25 medallas de Oro en desafíos del Garaje.",
+			CAT_GARAGE, "star_filled", "garage_gold_medals", 25, 360, "", false, "", false),
+		_mk("ach_g_gold_50", "Cincuenta medallas de Oro", "Consigue 50 medallas de Oro en El Garaje de Camila.",
+			CAT_GARAGE, "star_filled", "garage_gold_medals", 50, 480, "", false, "", false),
+		_mk("ach_g_gold_100", "Cien medallas de Oro", "Consigue la medalla de Oro en los 100 desafíos del Garaje.",
+			CAT_GARAGE, "star_filled", "garage_gold_medals", 100, 800, "", false, "", false),
+		_mk("ach_g_no_hints_10", "Sin pedir ayuda", "Completa 10 desafíos del Garaje sin utilizar pistas.",
+			CAT_GARAGE, "star_filled", "garage_no_hint_clears", 10, 250, "", false, "", false),
+		_mk("ach_g_first_try", "A la primera", "Supera un desafío sin deshacer, reiniciar ni usar pistas.",
+			CAT_GARAGE, "play", "garage_first_try_clears", 1, 200, "", false, "", false),
+		_mk("ach_g_backup_art", "El arte de retroceder", "Resuelve un desafío haciendo retroceder el auto de Camila para abrir paso.",
+			CAT_GARAGE, "restart", "garage_backup_clears", 1, 220, "", false, "", false),
+		_mk("ach_g_perfect_exit", "Una salida perfecta", "Consigue Medalla de Oro en un desafío sin usar pistas ni deshacer.",
+			CAT_GARAGE, "star_filled", "garage_perfect_gold_clears", 1, 260, "", false, "", false),
+		_mk("ach_g_collector", "Coleccionista de vehículos", "Desbloquea 5 diseños especiales de la colección El Garaje de Camila.",
+			CAT_GARAGE, "star_filled", "garage_cars_unlocked", 5, 320, "", false, "", false),
+		_mk("ach_g_ten_garages", "Los diez garajes", "Completa los 10 capítulos temáticos de El Garaje de Camila.",
+			CAT_GARAGE, "home", "garage_chapters_completed", 10, 600, "", false, "", false),
+		_mk("ach_g_home_again", "De regreso a casa", "Completa el desafío final G100: Todos los caminos a casa.",
+			CAT_GARAGE, "home", "garage_completed_100", 1, 550, "", false, "", false),
+		_mk("ach_g_grand_200", "La gran viajera", "Completa los 200 niveles de Cozy Sand (100 Aventura de Arena + 100 Garaje).",
+			CAT_GARAGE, "star_filled", "total_200_levels_completed", 200, 1000, "title_grand_traveler", false, "", false),
 	]
 
 	_catalog_cache = list

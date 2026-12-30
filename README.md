@@ -4,7 +4,7 @@
 
 **100% offline • Cero publicidad • Cero micropagos • Cero vidas limitadas.**
 
-> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M7 + M7.1** completo en Draft PR #6 (`feat/m5-visual-travel-experience`, `v0.8.1-m7`); **M8 — Rewards, Memories & Progression** completo en Draft PR #7 (`feat/m8-rewards-memories-progression`, Pre-release **`v0.9.0-m8`**, `versionCode=18`) con **100 niveles jugables**, **10 destinos**, **20 postales**, **50 niveles de XP**, **44 logros originales**, **55 cosméticos 100 % gratuitos (2D Pixel Art + Miniatura 3D)**, **Vestidor Interactivo**, **Álbum de 5 pestañas**, **migración retroactiva `SaveManager` v2→v3**, **`1.893/1.893` aserciones headless PASS** (17 suites) y **`0` colisiones en los 100 niveles** (`50.852` ticks).
+> **Estado actual:** `main` consolidado con **M0–M4 (`eb87509`)**; **M7.1** en Draft PR #6 (`v0.8.1-m7`); **M8** en Draft PR #7 (`v0.9.0-m8`); **M9 — Garage Challenge & The Cozy Garage Collection** completo en Draft PR #8 (`feat/m9-garage-challenge`, Pre-release **`v0.10.0-m9`**, `versionCode=19`) con **200 niveles jugables totales** (**100 Aventura de Arena** + **100 El Garaje de Camila**), **10 destinos temáticos**, **20 postales**, **65 niveles de XP**, **64 logros**, **67 cosméticos 100 % gratuitos** (incluye **11 autos exclusivos de Camila** y el título *«La gran viajera»*), **solver exacto BFS+A*** (`100/100`), **pistas gratuitas en 3 etapas**, **`2.032/2.032` aserciones headless PASS** (18 suites) y **`0` colisiones en los 100 niveles Arcade**.
 
 ---
 
@@ -27,6 +27,12 @@
 | Perfil "Mi Viaje" (50 Niveles XP) | Vestidor Interactivo (Diorama) | Ceremonia Retroactiva v2 → v3 | Partida con Cosméticos 2D |
 | :---: | :---: | :---: | :---: |
 | ![Perfil](docs/evidence/m8/m8_profile_mi_viaje.png) | ![Vestidor](docs/evidence/m8/m8_wardrobe_vehicles_preview.png) | ![Recuerdos](docs/evidence/m8/m8_retroactive_memories_ceremony.png) | ![Cosméticos](docs/evidence/m8/m8_gameplay_pixel_cosmetics.png) |
+
+## Capturas Reales — M9: El Garaje de Camila · 200 Niveles (`v0.10.0-m9`)
+
+| Menú Dual (200 Niveles) | Tutorial G001 (Playa) | Desafío Final G100 (7×7) | Pistas Progresivas + Oro |
+| :---: | :---: | :---: | :---: |
+| ![Menú Dual](docs/evidence/m9/m9_main_menu_garage_selected.png) | ![G001](docs/evidence/m9/m9_tutorial_g001.png) | ![G100](docs/evidence/m9/m9_g100_home.png) | ![Pistas](docs/evidence/m9/m9_hint_stage2_arrow.png) |
 
 ---
 
@@ -91,11 +97,11 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 
 ## Instalación en Android
 
-### Opción 1 — Descargar la GitHub Pre-release (`v0.9.0-m8`)
-1. Descarga `cozy-sand-m8-rewards-progression-v0.9.0-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `versionCode=18`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
-2. Instala actualizando sin borrar datos (conserva todo el progreso, ajustes y postales existentes y otorga recompensas retroactivas automáticamente):
+### Opción 1 — Descargar la GitHub Pre-release (`v0.10.0-m9`)
+1. Descarga `cozy-sand-m9-garage-challenge-v0.10.0-debug.apk` y `SHA256SUMS.txt` desde [GitHub Releases](https://github.com/HikariLucy/Cozy-Sand/releases) (`com.hikarilucy.cozysand`, `versionCode=19`, `arm64-v8a`, `100% offline`, sin herramientas de desarrollo).
+2. Instala actualizando sin borrar datos (conserva todo el progreso de Arcade, M8, ajustes y postales existentes):
    ```powershell
-   adb install -r cozy-sand-m8-rewards-progression-v0.9.0-debug.apk
+   adb install -r cozy-sand-m9-garage-challenge-v0.10.0-debug.apk
    ```
    *(O ábrelo directamente desde la app **Archivos** del teléfono.)*
 
@@ -103,7 +109,7 @@ godot --headless --path . --script res://tools/audit_traffic_collisions.gd
 Consulta [docs/ANDROID-BUILD.md](docs/ANDROID-BUILD.md):
 ```powershell
 New-Item -ItemType Directory -Force -Path build\android | Out-Null
-& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m8-rewards-progression-v0.9.0-debug.apk"
+& "<RUTA_GODOT>\Godot_v4.8-stable_win64_console.exe" --headless --path . --export-debug "Android Debug" "build/android/cozy-sand-m9-garage-challenge-v0.10.0-debug.apk"
 ```
 
 ---
@@ -121,7 +127,7 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M6** | ASMR & Audio | **Integrado en PR #6** (`v0.7.0-m5` / `v0.8.0-m7`) |
 | **M7** | Complete Arcade Campaign — 100 niveles / 10 destinos / 20 postales | **Completado en PR #6** (Pre-release `v0.8.1-m7` — En auditoría) |
 | **M8** | Rewards, Memories & Progression (50 XP / 44 logros / 55 cosméticos) | **Completado en PR #7** (Pre-release `v0.9.0-m8` — Apilado sobre PR #6) |
-| **M9** | Garage Challenge | Planificado (`docs/GARAGE-CHALLENGE.md`) |
+| **M9** | Garage Challenge & The Cozy Garage Collection (100 desafíos = 200 totales) | **Completado en PR #8** (Pre-release `v0.10.0-m9` — Apilado sobre PR #7) |
 | **M10** | Android Release | Planificado |
 
 ---
@@ -136,6 +142,13 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 - [docs/reports/M7.md](docs/reports/M7.md) — Informe técnico completo de M7 (`v0.8.0-m7`).
 - [docs/reports/M7.1.md](docs/reports/M7.1.md) — Informe técnico completo de M7.1 (`v0.8.1-m7`).
 - [docs/reports/M8.md](docs/reports/M8.md) — Informe técnico completo de M8 (`v0.9.0-m8`).
+- [docs/reports/M9.md](docs/reports/M9.md) — Informe técnico completo de M9 (`v0.10.0-m9`).
+- [docs/GARAGE-CHALLENGE.md](docs/GARAGE-CHALLENGE.md) — Diseño y arquitectura de *El Garaje de Camila*.
+- [docs/GARAGE-LEVEL-CATALOG.md](docs/GARAGE-LEVEL-CATALOG.md) — Catálogo verificado de los 100 desafíos del Garaje.
+- [docs/GARAGE-DIFFICULTY-REPORT.md](docs/GARAGE-DIFFICULTY-REPORT.md) — Informe de dificultad y progresión del Garaje.
+- [docs/GARAGE-SOLVER.md](docs/GARAGE-SOLVER.md) — Solver exacto BFS/A* empaquetado en 64 bits y pistas en 3 etapas.
+- [docs/M9-PROGRESSION.md](docs/M9-PROGRESSION.md) — Simulación de los 5 perfiles de XP y 20 logros de Garaje.
+- [docs/M9-COSMETICS.md](docs/M9-COSMETICS.md) — Colección exclusiva de 11 autos de Camila y título *«La gran viajera»*.
 - [docs/M8-XP-PROGRESSION.md](docs/M8-XP-PROGRESSION.md) — Tabla de 50 niveles de XP y simulación de campaña.
 - [docs/M8-ACHIEVEMENTS-CATALOG.md](docs/M8-ACHIEVEMENTS-CATALOG.md) — Catálogo de 44 logros originales.
 - [docs/M8-COSMETICS-CATALOG.md](docs/M8-COSMETICS-CATALOG.md) — Catálogo de 55 cosméticos gratuitos y 5 colecciones.

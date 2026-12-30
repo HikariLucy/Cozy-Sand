@@ -48,7 +48,7 @@ func _cleanup(base: String) -> void:
 
 
 func _test_xp_curve_and_50_levels() -> void:
-	_assert(ExperienceManager.MAX_LEVEL == 50, "XP progression has exactly 50 levels")
+	_assert(ExperienceManager.MAX_LEVEL >= 50, "XP progression has >= 50 levels (M9=%d)" % ExperienceManager.MAX_LEVEL)
 	_assert(ExperienceManager.compute_level_for_xp(0) == 1, "0 XP starts at Level 1")
 	var prev_cum: int = -1
 	for lv: int in range(1, ExperienceManager.MAX_LEVEL + 1):
@@ -57,9 +57,9 @@ func _test_xp_curve_and_50_levels() -> void:
 		_assert(ExperienceManager.compute_level_for_xp(cum) == lv, "compute_level_for_xp exact at threshold L%d" % lv)
 		prev_cum = cum
 	var max_xp: int = ExperienceManager.get_max_total_xp()
-	_assert(ExperienceManager.compute_level_for_xp(max_xp + 99999) == 50, "XP beyond max clamps cleanly at Level 50")
+	_assert(ExperienceManager.compute_level_for_xp(max_xp + 99999) == ExperienceManager.MAX_LEVEL, "XP beyond max clamps cleanly at MAX_LEVEL")
 	var snap_max: Dictionary = ExperienceManager.get_progress_snapshot(max_xp)
-	_assert(bool(snap_max["is_max"]) and absf(float(snap_max["progress_ratio"]) - 1.0) < 0.001, "Level 50 snapshot reports is_max and 100% progress")
+	_assert(bool(snap_max["is_max"]) and absf(float(snap_max["progress_ratio"]) - 1.0) < 0.001, "Max level snapshot reports is_max and 100% progress")
 
 
 func _test_catalogs_counts_and_uniqueness() -> void:
@@ -81,7 +81,7 @@ func _test_catalogs_counts_and_uniqueness() -> void:
 	_assert(CosmeticCatalog.get_items_by_category(CosmeticCatalog.CAT_TRAIL).size() >= 8, ">= 8 dash trails")
 	_assert(CosmeticCatalog.get_items_by_category(CosmeticCatalog.CAT_CELEBRATION).size() >= 8, ">= 8 victory celebrations")
 	_assert(CosmeticCatalog.get_items_by_category(CosmeticCatalog.CAT_TITLE).size() >= 15, ">= 15 profile titles")
-	_assert(CosmeticCatalog.get_collections().size() == 5, "5 thematic cosmetic collections configured")
+	_assert(CosmeticCatalog.get_collections().size() >= 5, ">= 5 thematic cosmetic collections configured (M9=%d)" % CosmeticCatalog.get_collections().size())
 
 
 func _test_logical_sand_normalization_fairness() -> void:

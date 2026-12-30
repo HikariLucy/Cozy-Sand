@@ -42,6 +42,22 @@ static func style_candy_button(
 	CozyUIAnimator.attach_button_juice(btn, sfx, 10)
 
 
+static func make_candy_button(
+	label_text: String,
+	base_color: Color,
+	min_w: float = 140.0,
+	min_h: float = 48.0,
+	font_size: int = 16,
+	sfx: SoundFX = null
+) -> Button:
+	var btn: Button = Button.new()
+	btn.text = label_text
+	btn.custom_minimum_size = Vector2(min_w, min_h)
+	btn.add_theme_font_size_override("font_size", font_size)
+	style_candy_button(btn, base_color, Color("#FFFFFF"), 18, 6, sfx, true)
+	return btn
+
+
 static func create_round_icon_button(
 	icon_name: String,
 	bg_color: Color,

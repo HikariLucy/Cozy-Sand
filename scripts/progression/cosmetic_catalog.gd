@@ -12,15 +12,17 @@ extends RefCounted
 
 const CAT_FRAME: String = "frame"
 const CAT_VEHICLE: String = "vehicle"
+const CAT_GARAGE_CAR: String = "garage_car"
 const CAT_TRAIL: String = "trail"
 const CAT_CELEBRATION: String = "celebration"
 const CAT_TITLE: String = "title"
 
-const CATEGORIES: Array[String] = [CAT_FRAME, CAT_VEHICLE, CAT_TRAIL, CAT_CELEBRATION, CAT_TITLE]
+const CATEGORIES: Array[String] = [CAT_FRAME, CAT_VEHICLE, CAT_GARAGE_CAR, CAT_TRAIL, CAT_CELEBRATION, CAT_TITLE]
 
 const DEFAULT_EQUIPPED: Dictionary = {
 	CAT_FRAME: "frame_classic_wood",
 	CAT_VEHICLE: "veh_classic",
+	CAT_GARAGE_CAR: "gcar_classic",
 	CAT_TRAIL: "trail_classic_dust",
 	CAT_CELEBRATION: "cel_classic_confetti",
 	CAT_TITLE: "title_traveler_new",
@@ -37,6 +39,8 @@ static func get_category_label(cat: String) -> String:
 			return "Marcos de Arena"
 		CAT_VEHICLE:
 			return "Vehículos"
+		CAT_GARAGE_CAR:
+			return "Auto de Camila"
 		CAT_TRAIL:
 			return "Estelas"
 		CAT_CELEBRATION:
@@ -200,6 +204,34 @@ static func _ensure_catalog() -> void:
 	items.append(_mk_title("title_sand_artisan", "Artesana de la Arena", "Cada grano encuentra su lugar con paciencia.", "xp_level_10", "Alcanza el Nivel 10 de experiencia", "col_summer_cherries", false))
 	items.append(_mk_title("title_memory_collector", "Coleccionista de Recuerdos", "Atesora cada postal y paisaje del viaje.", "xp_level_30", "Alcanza el Nivel 30 de experiencia", "col_camila_mastery", false))
 	items.append(_mk_title("title_camila_legend", "Viajera de los 10 Horizontes", "Máxima distinción del viaje completo de Camila.", "xp_level_50", "Alcanza el Nivel 50 de experiencia", "col_camila_mastery", false))
+	items.append(_mk_title("title_grand_traveler", "La gran viajera", "Reconocimiento absoluto por completar los 200 niveles de Cozy Sand (100 Arena + 100 Garaje).", "ach_g_grand_200", "Completa los 100 niveles de Aventura de Arena y los 100 de El Garaje de Camila", "col_camila_garage", false))
+
+	# ==========================================================================
+	# M9 PHASE I — 11 CAMILA PROTAGONIST CARS ("El Garaje de Camila" Collection)
+	# Default Classic + 10 distinct destination-crafted chapter cars (NEVER plain recolors!)
+	# ==========================================================================
+	items.append(_mk_gcar("gcar_classic", "Cerecita Clásica", "El convertible rojo cereza original de Camila con insignia de cerezas y doble ribete crema.",
+		Color("#E52B50"), Color("#FFF4E6"), Color("#2E8B57"), "cherry_stripes", "cherry_emblem", "convertible_bow", Color("#FF6B8B"), 0, "default", "Desbloqueado desde el inicio", true))
+	items.append(_mk_gcar("gcar_ch01", "Cerecita del Mar", "Carrocería coral costera con rayas turquesa, tabla de surf mini y detalles de conchas marinas.",
+		Color("#FF5768"), Color("#38D6C8"), Color("#FFE596"), "wave_stripes", "seashell_crest", "mini_surfboard", Color("#5EF0E4"), 1, "garage_ch01", "Completa el Capítulo 1 del Garaje: Playa de las Cerezas", false))
+	items.append(_mk_gcar("gcar_ch02", "Luciérnaga Nocturna", "Rojo baya profundo con moldura verde bosque, farol cálido en el techo y chispas doradas.",
+		Color("#B52B5C"), Color("#FFEE66"), Color("#3B8F5E"), "firefly_trails", "lantern_crest", "glow_lantern", Color("#FFE85E"), 2, "garage_ch02", "Completa el Capítulo 2 del Garaje: Bosque de las Luciérnagas", false))
+	items.append(_mk_gcar("gcar_ch03", "Sakura de Primavera", "Laca cerezo pastel con pétalos pintados a mano, ribete dorado japonés y abanico en el capó.",
+		Color("#F26D9A"), Color("#FFDCE8"), Color("#FFD54A"), "sakura_petals", "sakura_fan", "petal_ribbon", Color("#FFB5D0"), 3, "garage_ch03", "Completa el Capítulo 3 del Garaje: Jardín de Sakura", false))
+	items.append(_mk_gcar("gcar_ch04", "Caramelo de Fresa", "Acabado fresa glaseado con ondas crema de confitería, chispas dulces y sombrilla pastel.",
+		Color("#FF4D7E"), Color("#FFF5DC"), Color("#7EE0FF"), "candy_swirl", "sprinkle_badge", "waffle_canopy", Color("#FFA8C8"), 4, "garage_ch04", "Completa el Capítulo 4 del Garaje: Pueblo de los Dulces", false))
+	items.append(_mk_gcar("gcar_ch05", "Copito de Nieve", "Carmín alpino con escarcha cristalina, porta-esquís de madera en el techo y brillo celeste.",
+		Color("#D9325A"), Color("#E6F8FF"), Color("#7AC8FA"), "frost_chevron", "snowflake_crest", "alpine_skis", Color("#B8ECFF"), 5, "garage_ch05", "Completa el Capítulo 5 del Garaje: Alpes Nevados", false))
+	items.append(_mk_gcar("gcar_ch06", "Girasol Viajero", "Coral cálido solar con franjas doradas de pradera, canasta campestre y pétalos de girasol.",
+		Color("#E84B3C"), Color("#FFD94A"), Color("#56B84C"), "sunflower_bands", "sunflower_crest", "picnic_basket", Color("#FFE066"), 6, "garage_ch06", "Completa el Capítulo 6 del Garaje: Valle de los Girasoles", false))
+	items.append(_mk_gcar("gcar_ch07", "Estrella del Oasis", "Rubí del desierto con incrustación turquesa, tapiz artesanal en el techo y estrella dorada.",
+		Color("#D6304E"), Color("#FFD24C"), Color("#3CD8CC"), "oasis_mosaic", "compass_star", "desert_canopy", Color("#FFE278"), 7, "garage_ch07", "Completa el Capítulo 7 del Garaje: Oasis Dorado", false))
+	items.append(_mk_gcar("gcar_ch08", "Farol de Medianoche", "Granate crepuscular con filigranas ámbar luminosas y pequeños farolillos colgantes.",
+		Color("#9E244E"), Color("#FFB938"), Color("#FFF0B8"), "lantern_filigree", "paper_lantern", "twin_lanterns", Color("#FFC854"), 8, "garage_ch08", "Completa el Capítulo 8 del Garaje: Ciudad de los Faroles", false))
+	items.append(_mk_gcar("gcar_ch09", "Algodón de Nube", "Rosa amanecer nacarado con alitas laterales celestes, estela de vapor y escudo de nube.",
+		Color("#F25C84"), Color("#FFFFFF"), Color("#86D2FF"), "cloud_wings", "sky_crest", "aero_wings", Color("#C4ECFF"), 9, "garage_ch09", "Completa el Capítulo 9 del Garaje: Islas de las Nubes", false))
+	items.append(_mk_gcar("gcar_ch10", "Camino a Casa", "Edición conmemorativa rojo cereza y oro miel con maleta de recuerdos y corona de los 10 viajes.",
+		Color("#C91E42"), Color("#FFD54A"), Color("#FFF4D2"), "royal_cherries", "home_crown", "memory_luggage", Color("#FFE26A"), 10, "garage_ch10", "Completa el Capítulo 10 del Garaje: Hogar, dulce hogar", false))
 
 	_items_cache = items
 	_by_id_cache.clear()
@@ -241,6 +273,13 @@ static func _ensure_catalog() -> void:
 			"subtitle": "Los recuerdos más especiales del viaje completo",
 			"accent": Color("#FFAE2B"),
 			"items": ["frame_memory_album", "veh_golden", "veh_camila_edition", "trail_gold_sparkles", "cel_gold_sparkles", "title_home_heart", "title_camila_legend"],
+		},
+		{
+			"id": "col_camila_garage",
+			"name": "El Garaje de Camila",
+			"subtitle": "Los 10 diseños exclusivos del auto de Camila por cada destino del viaje",
+			"accent": Color("#E52B50"),
+			"items": ["gcar_classic", "gcar_ch01", "gcar_ch02", "gcar_ch03", "gcar_ch04", "gcar_ch05", "gcar_ch06", "gcar_ch07", "gcar_ch08", "gcar_ch09", "gcar_ch10"],
 		},
 	]
 
@@ -307,5 +346,29 @@ static func _mk_title(id: String, name: String, desc: String, src: String, req_t
 		"unlock_source": src,
 		"requirement_text": req_txt,
 		"collection_id": col_id,
+		"is_default": is_def,
+	}
+
+
+static func _mk_gcar(id: String, name: String, desc: String, body_c: Color, stripe_c: Color, acc_c: Color,
+		pattern: String, decal: String, accessory: String, glow_c: Color, chapter: int,
+		src: String, req_txt: String, is_def: bool) -> Dictionary:
+	return {
+		"id": id,
+		"category": CAT_GARAGE_CAR,
+		"name": name,
+		"description": desc,
+		"body_color": body_c,
+		"stripe_color": stripe_c,
+		"accent_color": acc_c,
+		"secondary_color": stripe_c,
+		"pattern": pattern,
+		"decal": decal,
+		"roof_accessory": accessory,
+		"glow_color": glow_c,
+		"chapter": chapter,
+		"unlock_source": src,
+		"requirement_text": req_txt,
+		"collection_id": "col_camila_garage",
 		"is_default": is_def,
 	}
