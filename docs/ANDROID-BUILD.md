@@ -308,3 +308,24 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m8-rewards-progression-v0.9.0-debug.apk
 ```
+
+
+---
+
+## 16. Compilación Android en M9 — Garage Challenge & The Cozy Garage Collection (`0.10.0-m9`)
+
+- **Archivo local (no versionado en Git):** `build/android/cozy-sand-m9-garage-challenge-v0.10.0-debug.apk`
+- **Package ID:** `com.hikarilucy.cozysand` (misma firma debug SHA-256 `5a089e00cb1157a3c2d9713699924ffb8f8479211c53f6f09454d98035f9ac66`; actualización directa sin pérdida de progreso sobre `0.9.0-m8` (`versionCode=18`) y anteriores)
+- **Versión:** `0.10.0-m9` (`versionCode=19`)
+- **Arquitectura / Red / Orientación:** `arm64-v8a` • `permissions/internet=false` (100 % offline) • Orientación vertical (`handheld/orientation=1`) • `gl_compatibility`
+- **Exclusión de herramientas internas (`exclude_filter`):** `tests/*,tools/*,docs/*,*.md,scenes/tools/*,scripts/tools/*,scenes/playground/*,scripts/solver/*`
+- **Firma verificada (`apksigner` / `build-tools/36.1.0`):** `Verifies` (`v2=true`, `v3=true`, `1` firmante)
+- **Tamaño:** `51,85 MiB` (`54.368.429 bytes`)
+- **SHA256:** `f2292b6054846a0e01effd75111bbf7e29ed484940d979fc6363a5138027c2e6`
+- **GitHub Pre-release:** https://github.com/HikariLucy/Cozy-Sand/releases/tag/v0.10.0-m9
+- **Validación física:** **VALIDACIÓN FÍSICA ANDROID PENDIENTE** (`adb devices -l` sin dispositivo conectado al compilar).
+
+### Actualización directa por ADB conservando progreso de M8 y Arcade
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build\android\cozy-sand-m9-garage-challenge-v0.10.0-debug.apk
+```
