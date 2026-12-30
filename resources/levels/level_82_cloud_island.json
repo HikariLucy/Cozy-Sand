@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "cloud_island",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l82_c2_08",
+			"l82_c3_11",
+			"l82_c1_15",
+			"l82_c6_06",
+			"l82_c2_02"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.67,
+			"avg_station_pressure": 2.2,
+			"color_anticipation_ratio": 0.133,
+			"dependency_edges": 9,
+			"diagonal_ratio": 0.133,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 9,
+			"initially_blocked_ratio": 0.6,
+			"max_dependency_depth": 3,
+			"orientation_count": 6,
+			"peak_station_pressure": 3,
+			"planning_depth": 2,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 55.7,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 15
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Isla Flotante",
+	"level_id": "level_82_cloud_island",
+	"level_index": 82,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026482,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_82"
+	},
+	"schema_version": 2,
+	"subtitle": "Nubes • 15 vehículos",
+	"vehicles": [
+		{
+			"capacity": 598,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l82_c5_01",
+			"pos": [
+				-3.75,
+				1.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 974,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l82_c2_02",
+			"pos": [
+				3.65,
+				3.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 974,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l82_c2_03",
+			"pos": [
+				0.1,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 786,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l82_c4_04",
+			"pos": [
+				0.05,
+				4.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 388,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l82_c5_05",
+			"pos": [
+				-4.7,
+				4.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 413,
+			"color": 6,
+			"dir_key": "SW",
+			"id": "l82_c6_06",
+			"pos": [
+				-3.05,
+				6.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 632,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l82_c2_07",
+			"pos": [
+				5.05,
+				0.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 632,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l82_c2_08",
+			"pos": [
+				5.15,
+				-1.35
+			],
+			"type": 1
+		},
+		{
+			"capacity": 632,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l82_c2_09",
+			"pos": [
+				-1.35,
+				3.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 511,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l82_c4_10",
+			"pos": [
+				-2.55,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 355,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l82_c3_11",
+			"pos": [
+				3.15,
+				6.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 210,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l82_c5_12",
+			"pos": [
+				1.4,
+				3.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 342,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l82_c2_13",
+			"pos": [
+				2.25,
+				-2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 341,
+			"color": 2,
+			"dir_key": "NW",
+			"id": "l82_c2_14",
+			"pos": [
+				-5.15,
+				-1.35
+			],
+			"type": 0
+		},
+		{
+			"capacity": 85,
+			"color": 1,
+			"dir_key": "S",
+			"id": "l82_c1_15",
+			"pos": [
+				5.05,
+				2.5
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l82_c5_05",
+			"l82_c3_11",
+			"l82_c5_12",
+			"l82_c2_14",
+			"l82_c4_10",
+			"l82_c5_01",
+			"l82_c2_02",
+			"l82_c2_03",
+			"l82_c6_06",
+			"l82_c4_04",
+			"l82_c2_07",
+			"l82_c2_08",
+			"l82_c2_09",
+			"l82_c2_13",
+			"l82_c1_15"
+		]
+	]
+}

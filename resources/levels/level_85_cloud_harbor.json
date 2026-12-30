@@ -1,0 +1,294 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "cloud_harbor",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l85_c2_12",
+			"l85_c2_14",
+			"l85_c2_10",
+			"l85_c2_11",
+			"l85_c6_03"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.68,
+			"avg_station_pressure": 1.47,
+			"color_anticipation_ratio": 0.053,
+			"dependency_edges": 8,
+			"diagonal_ratio": 0.053,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 8,
+			"initially_blocked_ratio": 0.421,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 3,
+			"planning_depth": 2,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 51.4,
+			"tier": "Estratégico",
+			"trap_gap": 1.0,
+			"vehicle_count": 19
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Puerto de Nubes",
+	"level_id": "level_85_cloud_harbor",
+	"level_index": 85,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026485,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_85",
+		"postcard_id": "pc_17_cloud_harbor"
+	},
+	"schema_version": 2,
+	"subtitle": "Postal Nivel 85 • 19 vehículos",
+	"vehicles": [
+		{
+			"capacity": 552,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l85_c5_01",
+			"pos": [
+				-4.65,
+				8.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 513,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l85_c3_02",
+			"pos": [
+				4.85,
+				4.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 326,
+			"color": 6,
+			"dir_key": "NE",
+			"id": "l85_c6_03",
+			"pos": [
+				4.9,
+				-0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 722,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l85_c2_04",
+			"pos": [
+				3.15,
+				-2.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 722,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l85_c2_05",
+			"pos": [
+				-1.5,
+				4.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 358,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l85_c5_06",
+			"pos": [
+				-0.05,
+				2.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 333,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l85_c3_07",
+			"pos": [
+				1.55,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 333,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l85_c3_08",
+			"pos": [
+				-3.05,
+				6.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 212,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l85_c6_09",
+			"pos": [
+				-1.55,
+				8.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l85_c2_10",
+			"pos": [
+				1.65,
+				8.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l85_c2_11",
+			"pos": [
+				1.65,
+				4.5
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l85_c2_12",
+			"pos": [
+				0.0,
+				6.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l85_c2_13",
+			"pos": [
+				3.2,
+				6.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l85_c2_14",
+			"pos": [
+				-1.45,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 469,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l85_c2_15",
+			"pos": [
+				4.75,
+				8.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 252,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l85_c1_16",
+			"pos": [
+				-4.85,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 194,
+			"color": 5,
+			"dir_key": "W",
+			"id": "l85_c5_17",
+			"pos": [
+				-3.3,
+				2.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 290,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l85_c4_18",
+			"pos": [
+				-3.05,
+				-2.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 252,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l85_c2_19",
+			"pos": [
+				-4.85,
+				4.3
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l85_c5_01",
+			"l85_c5_17",
+			"l85_c3_08",
+			"l85_c2_10",
+			"l85_c2_11",
+			"l85_c2_12",
+			"l85_c6_03",
+			"l85_c3_07",
+			"l85_c5_06",
+			"l85_c2_04",
+			"l85_c2_13",
+			"l85_c2_15",
+			"l85_c3_02",
+			"l85_c2_14",
+			"l85_c6_09",
+			"l85_c2_05",
+			"l85_c4_18",
+			"l85_c2_19",
+			"l85_c1_16"
+		]
+	]
+}

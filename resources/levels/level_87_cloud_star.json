@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "cloud_star",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l87_c5_04",
+			"l87_c3_03",
+			"l87_c1_12",
+			"l87_c5_14",
+			"l87_c2_08"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.4,
+			"avg_station_pressure": 2.8,
+			"color_anticipation_ratio": 0.067,
+			"dependency_edges": 7,
+			"diagonal_ratio": 0.067,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 7,
+			"initially_blocked_ratio": 0.467,
+			"max_dependency_depth": 2,
+			"orientation_count": 5,
+			"peak_station_pressure": 5,
+			"planning_depth": 2,
+			"random_defeats": 7,
+			"random_trials": 8,
+			"random_win_rate": 0.125,
+			"random_wins": 1,
+			"score": 55.0,
+			"tier": "Estratégico",
+			"trap_gap": 0.875,
+			"vehicle_count": 15
+		},
+		"tier": "Estratégico"
+	},
+	"display_name": "Estrella Fugaz",
+	"level_id": "level_87_cloud_star",
+	"level_index": 87,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2042325,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_87"
+	},
+	"schema_version": 2,
+	"subtitle": "Nubes • 15 vehículos",
+	"vehicles": [
+		{
+			"capacity": 681,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l87_c4_01",
+			"pos": [
+				2.45,
+				4.9
+			],
+			"type": 2
+		},
+		{
+			"capacity": 521,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l87_c2_02",
+			"pos": [
+				-2.45,
+				4.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 666,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l87_c3_03",
+			"pos": [
+				-4.15,
+				-1.45
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1059,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l87_c5_04",
+			"pos": [
+				5.15,
+				0.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1059,
+			"color": 5,
+			"dir_key": "S",
+			"id": "l87_c5_05",
+			"pos": [
+				-5.2,
+				3.65
+			],
+			"type": 2
+		},
+		{
+			"capacity": 442,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l87_c4_06",
+			"pos": [
+				-1.4,
+				1.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 441,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l87_c4_07",
+			"pos": [
+				0.15,
+				4.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 338,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l87_c2_08",
+			"pos": [
+				5.2,
+				3.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 338,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l87_c2_09",
+			"pos": [
+				2.45,
+				-2.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 433,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l87_c3_10",
+			"pos": [
+				-0.1,
+				2.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 296,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l87_c6_11",
+			"pos": [
+				-0.15,
+				7.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 358,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l87_c1_12",
+			"pos": [
+				-5.2,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 371,
+			"color": 5,
+			"dir_key": "N",
+			"id": "l87_c5_13",
+			"pos": [
+				2.5,
+				0.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 687,
+			"color": 5,
+			"dir_key": "SE",
+			"id": "l87_c5_14",
+			"pos": [
+				5.05,
+				6.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 183,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l87_c2_15",
+			"pos": [
+				-5.25,
+				6.6
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l87_c4_01",
+			"l87_c1_12",
+			"l87_c4_06",
+			"l87_c2_15",
+			"l87_c3_03",
+			"l87_c6_11",
+			"l87_c5_04",
+			"l87_c5_05",
+			"l87_c5_14",
+			"l87_c2_02",
+			"l87_c3_10",
+			"l87_c4_07",
+			"l87_c2_08",
+			"l87_c2_09",
+			"l87_c5_13"
+		]
+	]
+}

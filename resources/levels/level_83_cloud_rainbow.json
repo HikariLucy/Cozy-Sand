@@ -1,0 +1,281 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "cloud_rainbow",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l83_c6_14",
+			"l83_c3_09",
+			"l83_c4_12",
+			"l83_c1_13",
+			"l83_c5_06"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.67,
+			"avg_station_pressure": 1.89,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 6,
+			"diagonal_ratio": 0.111,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 6,
+			"initially_blocked_ratio": 0.333,
+			"max_dependency_depth": 3,
+			"orientation_count": 6,
+			"peak_station_pressure": 3,
+			"planning_depth": 1,
+			"random_defeats": 6,
+			"random_trials": 8,
+			"random_win_rate": 0.25,
+			"random_wins": 2,
+			"score": 45.9,
+			"tier": "Relajante",
+			"trap_gap": 0.75,
+			"vehicle_count": 18
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Arcoíris Celeste",
+	"level_id": "level_83_cloud_rainbow",
+	"level_index": 83,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2042321,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_83"
+	},
+	"schema_version": 2,
+	"subtitle": "Nubes • 18 vehículos",
+	"vehicles": [
+		{
+			"capacity": 481,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l83_c5_01",
+			"pos": [
+				-0.1,
+				-1.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 906,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l83_c2_02",
+			"pos": [
+				1.55,
+				4.5
+			],
+			"type": 2
+		},
+		{
+			"capacity": 906,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l83_c2_03",
+			"pos": [
+				-4.85,
+				4.25
+			],
+			"type": 2
+		},
+		{
+			"capacity": 491,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l83_c3_04",
+			"pos": [
+				-1.45,
+				8.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 401,
+			"color": 1,
+			"dir_key": "N",
+			"id": "l83_c1_05",
+			"pos": [
+				0.15,
+				2.35
+			],
+			"type": 2
+		},
+		{
+			"capacity": 313,
+			"color": 5,
+			"dir_key": "NW",
+			"id": "l83_c5_06",
+			"pos": [
+				-4.65,
+				-0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 588,
+			"color": 2,
+			"dir_key": "NE",
+			"id": "l83_c2_07",
+			"pos": [
+				4.7,
+				0.0
+			],
+			"type": 1
+		},
+		{
+			"capacity": 588,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l83_c2_08",
+			"pos": [
+				-3.55,
+				2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 318,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l83_c3_09",
+			"pos": [
+				3.2,
+				5.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 318,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l83_c3_10",
+			"pos": [
+				-0.1,
+				5.75
+			],
+			"type": 1
+		},
+		{
+			"capacity": 319,
+			"color": 3,
+			"dir_key": "S",
+			"id": "l83_c3_11",
+			"pos": [
+				1.65,
+				8.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 243,
+			"color": 4,
+			"dir_key": "S",
+			"id": "l83_c4_12",
+			"pos": [
+				4.75,
+				4.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 260,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l83_c1_13",
+			"pos": [
+				-3.15,
+				6.9
+			],
+			"type": 1
+		},
+		{
+			"capacity": 471,
+			"color": 6,
+			"dir_key": "S",
+			"id": "l83_c6_14",
+			"pos": [
+				4.95,
+				8.45
+			],
+			"type": 1
+		},
+		{
+			"capacity": 318,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l83_c2_15",
+			"pos": [
+				3.2,
+				-2.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 318,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l83_c2_16",
+			"pos": [
+				-3.15,
+				-2.15
+			],
+			"type": 0
+		},
+		{
+			"capacity": 318,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l83_c2_17",
+			"pos": [
+				-1.5,
+				4.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 316,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l83_c2_18",
+			"pos": [
+				3.4,
+				2.2
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l83_c2_03",
+			"l83_c5_06",
+			"l83_c2_07",
+			"l83_c2_08",
+			"l83_c3_04",
+			"l83_c2_15",
+			"l83_c5_01",
+			"l83_c3_11",
+			"l83_c3_09",
+			"l83_c2_02",
+			"l83_c6_14",
+			"l83_c1_05",
+			"l83_c2_16",
+			"l83_c2_17",
+			"l83_c4_12",
+			"l83_c3_10",
+			"l83_c1_13",
+			"l83_c2_18"
+		]
+	]
+}

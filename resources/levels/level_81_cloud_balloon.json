@@ -1,0 +1,293 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "cloud_balloon",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l81_c1_06",
+			"l81_c1_13",
+			"l81_c3_02",
+			"l81_c3_03",
+			"l81_c6_18"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 4.37,
+			"avg_station_pressure": 2.11,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 13,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 13,
+			"initially_blocked_ratio": 0.684,
+			"max_dependency_depth": 3,
+			"orientation_count": 4,
+			"peak_station_pressure": 4,
+			"planning_depth": 1,
+			"random_defeats": 8,
+			"random_trials": 8,
+			"random_win_rate": 0.0,
+			"random_wins": 0,
+			"score": 59.8,
+			"tier": "Difícil",
+			"trap_gap": 1.0,
+			"vehicle_count": 19
+		},
+		"tier": "Difícil"
+	},
+	"display_name": "Globo Aerostático",
+	"level_id": "level_81_cloud_balloon",
+	"level_index": 81,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026481,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_81"
+	},
+	"schema_version": 2,
+	"subtitle": "Nubes • 19 vehículos",
+	"vehicles": [
+		{
+			"capacity": 554,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l81_c5_01",
+			"pos": [
+				2.3,
+				2.6
+			],
+			"type": 2
+		},
+		{
+			"capacity": 543,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l81_c3_02",
+			"pos": [
+				-2.7,
+				-2.2
+			],
+			"type": 2
+		},
+		{
+			"capacity": 543,
+			"color": 3,
+			"dir_key": "W",
+			"id": "l81_c3_03",
+			"pos": [
+				-5.65,
+				0.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 731,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l81_c2_04",
+			"pos": [
+				0.85,
+				7.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 731,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l81_c2_05",
+			"pos": [
+				-0.5,
+				0.3
+			],
+			"type": 2
+		},
+		{
+			"capacity": 444,
+			"color": 1,
+			"dir_key": "W",
+			"id": "l81_c1_06",
+			"pos": [
+				-5.25,
+				9.55
+			],
+			"type": 2
+		},
+		{
+			"capacity": 360,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l81_c5_07",
+			"pos": [
+				2.95,
+				-2.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 353,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l81_c3_08",
+			"pos": [
+				-2.85,
+				4.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 353,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l81_c3_09",
+			"pos": [
+				4.8,
+				0.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 475,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l81_c2_10",
+			"pos": [
+				3.75,
+				7.65
+			],
+			"type": 1
+		},
+		{
+			"capacity": 475,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l81_c2_11",
+			"pos": [
+				-1.45,
+				2.55
+			],
+			"type": 1
+		},
+		{
+			"capacity": 475,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l81_c2_12",
+			"pos": [
+				-4.2,
+				6.25
+			],
+			"type": 1
+		},
+		{
+			"capacity": 288,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l81_c1_13",
+			"pos": [
+				5.75,
+				2.6
+			],
+			"type": 1
+		},
+		{
+			"capacity": 191,
+			"color": 3,
+			"dir_key": "N",
+			"id": "l81_c3_14",
+			"pos": [
+				-0.65,
+				5.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 257,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l81_c2_15",
+			"pos": [
+				1.9,
+				5.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 257,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l81_c2_16",
+			"pos": [
+				-1.85,
+				7.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 255,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l81_c2_17",
+			"pos": [
+				-5.7,
+				4.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 120,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l81_c6_18",
+			"pos": [
+				-1.9,
+				9.45
+			],
+			"type": 0
+		},
+		{
+			"capacity": 468,
+			"color": 4,
+			"dir_key": "E",
+			"id": "l81_c4_19",
+			"pos": [
+				1.7,
+				9.45
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l81_c5_07",
+			"l81_c2_10",
+			"l81_c2_04",
+			"l81_c1_13",
+			"l81_c5_01",
+			"l81_c3_02",
+			"l81_c3_03",
+			"l81_c2_05",
+			"l81_c3_09",
+			"l81_c2_11",
+			"l81_c1_06",
+			"l81_c2_12",
+			"l81_c2_17",
+			"l81_c3_08",
+			"l81_c4_19",
+			"l81_c2_15",
+			"l81_c3_14",
+			"l81_c6_18",
+			"l81_c2_16"
+		]
+	]
+}

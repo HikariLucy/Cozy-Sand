@@ -1,0 +1,245 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "cloud_kite",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"l84_c1_15",
+			"l84_c2_06",
+			"l84_c6_05",
+			"l84_c2_07",
+			"l84_c2_11"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {
+			"avg_legal_branching": 6.2,
+			"avg_station_pressure": 2.73,
+			"color_anticipation_ratio": 0.0,
+			"dependency_edges": 4,
+			"diagonal_ratio": 0.0,
+			"heuristic_win_rate": 1.0,
+			"initially_blocked_count": 4,
+			"initially_blocked_ratio": 0.267,
+			"max_dependency_depth": 1,
+			"orientation_count": 4,
+			"peak_station_pressure": 5,
+			"planning_depth": 1,
+			"random_defeats": 5,
+			"random_trials": 8,
+			"random_win_rate": 0.375,
+			"random_wins": 3,
+			"score": 41.3,
+			"tier": "Relajante",
+			"trap_gap": 0.625,
+			"vehicle_count": 15
+		},
+		"tier": "Relajante"
+	},
+	"display_name": "Cometa de Papel",
+	"level_id": "level_84_cloud_kite",
+	"level_index": 84,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"gravity_rate": 1.0,
+		"rng_seed": 2026484,
+		"station_slots": 5
+	},
+	"rewards": {
+		"first_clear_id": "reward_first_clear_lvl_84"
+	},
+	"schema_version": 2,
+	"subtitle": "Nubes • 15 vehículos",
+	"vehicles": [
+		{
+			"capacity": 615,
+			"color": 4,
+			"dir_key": "N",
+			"id": "l84_c4_01",
+			"pos": [
+				0.15,
+				0.15
+			],
+			"type": 2
+		},
+		{
+			"capacity": 1041,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l84_c2_02",
+			"pos": [
+				5.35,
+				3.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 758,
+			"color": 5,
+			"dir_key": "E",
+			"id": "l84_c5_03",
+			"pos": [
+				2.6,
+				-2.15
+			],
+			"type": 1
+		},
+		{
+			"capacity": 399,
+			"color": 4,
+			"dir_key": "W",
+			"id": "l84_c4_04",
+			"pos": [
+				-2.55,
+				7.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 412,
+			"color": 6,
+			"dir_key": "W",
+			"id": "l84_c6_05",
+			"pos": [
+				-1.35,
+				3.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 676,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l84_c2_06",
+			"pos": [
+				-5.3,
+				0.3
+			],
+			"type": 1
+		},
+		{
+			"capacity": 676,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l84_c2_07",
+			"pos": [
+				5.15,
+				0.05
+			],
+			"type": 1
+		},
+		{
+			"capacity": 676,
+			"color": 2,
+			"dir_key": "W",
+			"id": "l84_c2_08",
+			"pos": [
+				-2.65,
+				-2.2
+			],
+			"type": 1
+		},
+		{
+			"capacity": 676,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l84_c2_09",
+			"pos": [
+				2.65,
+				6.95
+			],
+			"type": 1
+		},
+		{
+			"capacity": 254,
+			"color": 3,
+			"dir_key": "E",
+			"id": "l84_c3_10",
+			"pos": [
+				2.5,
+				0.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "S",
+			"id": "l84_c2_11",
+			"pos": [
+				-5.35,
+				6.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l84_c2_12",
+			"pos": [
+				5.2,
+				6.6
+			],
+			"type": 0
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "E",
+			"id": "l84_c2_13",
+			"pos": [
+				1.45,
+				3.65
+			],
+			"type": 0
+		},
+		{
+			"capacity": 365,
+			"color": 2,
+			"dir_key": "N",
+			"id": "l84_c2_14",
+			"pos": [
+				-1.25,
+				1.2
+			],
+			"type": 0
+		},
+		{
+			"capacity": 230,
+			"color": 1,
+			"dir_key": "E",
+			"id": "l84_c1_15",
+			"pos": [
+				2.4,
+				2.4
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"l84_c5_03",
+			"l84_c2_02",
+			"l84_c4_01",
+			"l84_c2_06",
+			"l84_c2_07",
+			"l84_c6_05",
+			"l84_c3_10",
+			"l84_c1_15",
+			"l84_c2_11",
+			"l84_c4_04",
+			"l84_c2_08",
+			"l84_c2_09",
+			"l84_c2_12",
+			"l84_c2_13",
+			"l84_c2_14"
+		]
+	]
+}
