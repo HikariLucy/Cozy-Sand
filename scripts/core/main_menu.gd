@@ -56,6 +56,7 @@ var _sfx_slider: HSlider = null
 var _vib_toggle: CheckButton = null
 var _density_buttons: Dictionary = {}
 var _density_info_lbl: Label = null
+var _backup_status_lbl: Label = null
 var _style_buttons: Dictionary = {}
 
 
@@ -1104,6 +1105,64 @@ func _build_settings_modal() -> void:
 	)
 	vb.add_child(_vib_toggle)
 
+	vb.add_child(_make_setting_heading("diary", "Respaldo Local de Progreso (100% Offline)"))
+	var bak_row: HBoxContainer = HBoxContainer.new()
+	bak_row.add_theme_constant_override("separation", 8)
+	vb.add_child(bak_row)
+
+	var exp_btn: Button = Button.new()
+	exp_btn.text = "Guardar Respaldo"
+	exp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	exp_btn.custom_minimum_size = Vector2(0, 50)
+	exp_btn.add_theme_font_size_override("font_size", 15)
+	CozyCraftWidgets.style_candy_button(exp_btn, Color("#1EA8D8"), Color("#FFFFFF"), 15, 4, sfx, true)
+	exp_btn.pressed.connect(func() -> void:
+		var res: Dictionary = save_manager.export_backup_to_file()
+		if bool(res.get("ok", false)):
+			sfx.play("arrived")
+			if _backup_status_lbl != null:
+				_backup_status_lbl.text = "Respaldo guardado (%d niveles, %d postales)" % [int(res["levels"]), int(res["postcards"])]
+				_backup_status_lbl.add_theme_color_override("font_color", Color("#14784B"))
+		else:
+			sfx.play("tap_blocked")
+			if _backup_status_lbl != null:
+				_backup_status_lbl.text = "No se pudo guardar el respaldo local."
+				_backup_status_lbl.add_theme_color_override("font_color", Color("#C23636"))
+	)
+	bak_row.add_child(exp_btn)
+
+	var imp_btn: Button = Button.new()
+	imp_btn.text = "Restaurar Respaldo"
+	imp_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	imp_btn.custom_minimum_size = Vector2(0, 50)
+	imp_btn.add_theme_font_size_override("font_size", 15)
+	CozyCraftWidgets.style_candy_button(imp_btn, Color("#8E5CE6"), Color("#FFFFFF"), 15, 4, sfx, true)
+	imp_btn.pressed.connect(func() -> void:
+		var res: Dictionary = save_manager.import_backup_from_file()
+		if bool(res.get("ok", false)):
+			sfx.play("vehicle_full")
+			_sync_settings_controls()
+			_refresh_progress_ui()
+			if _backup_status_lbl != null:
+				_backup_status_lbl.text = "Progreso restaurado (%d niveles, %d postales)" % [int(res["levels"]), int(res["postcards"])]
+				_backup_status_lbl.add_theme_color_override("font_color", Color("#14784B"))
+		else:
+			sfx.play("tap_blocked")
+			if _backup_status_lbl != null:
+				var reason: String = str(res.get("reason", ""))
+				_backup_status_lbl.text = "Aún no existe un respaldo guardado." if reason == "backup_not_found" else "El respaldo no es válido; tu progreso sigue intacto."
+				_backup_status_lbl.add_theme_color_override("font_color", Color("#9E5420"))
+	)
+	bak_row.add_child(imp_btn)
+
+	_backup_status_lbl = Label.new()
+	_backup_status_lbl.text = "Tu progreso se protege automáticamente en este dispositivo."
+	_backup_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_backup_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_backup_status_lbl.add_theme_font_size_override("font_size", 13)
+	_backup_status_lbl.add_theme_color_override("font_color", AppConfig.TEXT_MUTED)
+	vb.add_child(_backup_status_lbl)
+
 	var reset_btn: Button = Button.new()
 	reset_btn.text = "Reiniciar progreso de niveles"
 	reset_btn.custom_minimum_size = Vector2(0, 48)
@@ -1225,7 +1284,10 @@ func _refresh_density_buttons() -> void:
 			CozyCraftWidgets.style_candy_button(b, bg, fg, 14, 5 if is_sel else 2, sfx, is_sel)
 	if _density_info_lbl != null:
 		var ap: Dictionary = GameFeelConfig.get_density_profile(active_id)
-		_density_info_lbl.text = "%s • %s" % [str(ap["grid_label"]), str(ap["description"])]
+		var rec_d: Dictionary = GameFeelConfig.get_recommended_density_profile()
+		_density_info_lbl.text = "%s • %s\nSugerido aquí: %s (siempre editable)" % [
+			str(ap["grid_label"]), str(ap["description"]), str(rec_d["label"])
+		]
 
 
 # ==============================================================================

@@ -59,7 +59,7 @@
 		"postcard_id": "pc_05_sakura_bridge"
 	},
 	"schema_version": 2,
-	"subtitle": "Postal Nivel 25 • 20 vehículos",
+	"subtitle": "Postal Nivel 25 • 15 vehículos",
 	"vehicles": [
 		{
 			"capacity": 583,

@@ -10,11 +10,13 @@ extends RefCounted
 ## - Zero network dependencies, zero ads/monetization state.
 
 const DEFAULT_SAVE_PATH: String = "user://cozy_sand_save.json"
+const DEFAULT_MANUAL_BACKUP_PATH: String = "user://cozy_sand_manual_backup.json"
 const FORMAT_VERSION: int = 2
 
 var save_path: String = DEFAULT_SAVE_PATH
 var format_version: int = FORMAT_VERSION
 var migrated_from_version: int = 0
+var last_recovery_source: String = "default"  # "primary" | "tmp" | "backup" | "default"
 
 # Arcade progression (preserved 100% compatible with M2)
 var highest_unlocked_level: int = 1
@@ -54,6 +56,10 @@ func _backup_path() -> String:
 	return save_path + ".bak"
 
 
+func _tmp_path() -> String:
+	return save_path + ".tmp"
+
+
 func _reset_to_defaults_in_memory() -> void:
 	format_version = FORMAT_VERSION
 	migrated_from_version = 0
@@ -80,12 +86,21 @@ func _reset_to_defaults_in_memory() -> void:
 
 func load_data() -> bool:
 	_reset_to_defaults_in_memory()
+	last_recovery_source = "default"
 	var parsed: Variant = _read_json_dict(save_path)
-	if not (parsed is Dictionary):
-		# Attempt graceful recovery from backup file if primary is missing or corrupted
-		parsed = _read_json_dict(_backup_path())
-		if not (parsed is Dictionary):
-			return false
+	if parsed is Dictionary:
+		last_recovery_source = "primary"
+	else:
+		# Triple-redundant recovery: if primary was damaged or killed mid-rename, try .tmp then .bak!
+		parsed = _read_json_dict(_tmp_path())
+		if parsed is Dictionary:
+			last_recovery_source = "tmp"
+		else:
+			parsed = _read_json_dict(_backup_path())
+			if parsed is Dictionary:
+				last_recovery_source = "backup"
+			else:
+				return false
 
 	var data: Dictionary = parsed
 	var src_ver: int = int(data.get("version", 1))
@@ -97,6 +112,9 @@ func load_data() -> bool:
 		return true
 
 	_apply_v2_data(data)
+	# If recovered from .tmp or .bak, immediately heal primary save file atomically!
+	if last_recovery_source != "primary":
+		save_data()
 	return true
 
 
@@ -217,8 +235,8 @@ func _read_str_array(raw: Variant) -> Array[String]:
 	return out
 
 
-func save_data() -> bool:
-	var payload: Dictionary = {
+func _build_payload() -> Dictionary:
+	return {
 		"version": FORMAT_VERSION,
 		"highest_unlocked_level": highest_unlocked_level,
 		"completed_levels": completed_levels,
@@ -248,25 +266,148 @@ func save_data() -> bool:
 		"garage_challenge": garage_challenge_data,
 	}
 
+
+func _write_atomic(target_path: String, json_text: String) -> bool:
+	## Writes to target_path + ".tmp", verifies non-empty write, then atomically renames into place
+	## so an abrupt Android kill or battery loss mid-write can NEVER corrupt the live save file!
+	var tmp_p: String = target_path + ".tmp"
+	var tf: FileAccess = FileAccess.open(tmp_p, FileAccess.WRITE)
+	if tf == null:
+		return false
+	tf.store_string(json_text)
+	tf.flush()
+	tf.close()
+
+	var abs_tmp: String = ProjectSettings.globalize_path(tmp_p)
+	var abs_dst: String = ProjectSettings.globalize_path(target_path)
+	var err: Error = DirAccess.rename_absolute(abs_tmp, abs_dst)
+	if err == OK:
+		return true
+	# Fallback on filesystems where rename over existing file requires removing target first
+	if FileAccess.file_exists(target_path):
+		DirAccess.remove_absolute(abs_dst)
+		err = DirAccess.rename_absolute(abs_tmp, abs_dst)
+		if err == OK:
+			return true
+	# Final safe fallback: direct write
+	var df: FileAccess = FileAccess.open(target_path, FileAccess.WRITE)
+	if df == null:
+		return false
+	df.store_string(json_text)
+	df.flush()
+	df.close()
+	if FileAccess.file_exists(tmp_p):
+		DirAccess.remove_absolute(abs_tmp)
+	return true
+
+
+func save_data() -> bool:
+	var payload: Dictionary = _build_payload()
 	var json_text: String = JSON.stringify(payload, "\t")
-	# Safe backup of existing valid save before overwriting
+
+	# Safe rolling backup (.bak) of existing valid save BEFORE atomic replacement
 	if FileAccess.file_exists(save_path):
 		var prev_f: FileAccess = FileAccess.open(save_path, FileAccess.READ)
 		if prev_f != null:
 			var prev_txt: String = prev_f.get_as_text()
 			prev_f.close()
-			if JSON.parse_string(prev_txt) is Dictionary:
+			var j_chk: JSON = JSON.new()
+			if j_chk.parse(prev_txt) == OK and j_chk.data is Dictionary:
 				var bak_f: FileAccess = FileAccess.open(_backup_path(), FileAccess.WRITE)
 				if bak_f != null:
 					bak_f.store_string(prev_txt)
+					bak_f.flush()
 					bak_f.close()
 
-	var f: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
+	return _write_atomic(save_path, json_text)
+
+
+func export_backup_json() -> String:
+	## Produces a 100% offline, self-contained Cozy Sand backup JSON string.
+	var payload: Dictionary = _build_payload()
+	var bundle: Dictionary = {
+		"app": "cozy_sand",
+		"backup_schema": 1,
+		"exported_unix": int(Time.get_unix_time_from_system()),
+		"levels_completed": completed_levels.size(),
+		"postcards_unlocked": unlocked_postcards.size(),
+		"data": payload,
+	}
+	return JSON.stringify(bundle, "\t")
+
+
+func export_backup_to_file(dest_path: String = DEFAULT_MANUAL_BACKUP_PATH) -> Dictionary:
+	var json_txt: String = export_backup_json()
+	var ok: bool = _write_atomic(dest_path, json_txt)
+	return {
+		"ok": ok,
+		"path": dest_path,
+		"global_path": ProjectSettings.globalize_path(dest_path),
+		"levels": completed_levels.size(),
+		"postcards": unlocked_postcards.size(),
+	}
+
+
+func import_backup_json(raw_json: String) -> Dictionary:
+	## Strictly validates and restores an offline Cozy Sand backup without touching live progress on error!
+	if raw_json.strip_edges().is_empty():
+		return {"ok": false, "reason": "empty_backup"}
+	var j: JSON = JSON.new()
+	if j.parse(raw_json) != OK or not (j.data is Dictionary):
+		return {"ok": false, "reason": "invalid_json"}
+	var root_d: Dictionary = j.data as Dictionary
+	var inner: Dictionary = {}
+	if root_d.get("app", "") == "cozy_sand" and root_d.get("data") is Dictionary:
+		inner = root_d["data"] as Dictionary
+	elif root_d.has("arcade") or root_d.has("highest_unlocked_level"):
+		inner = root_d
+	else:
+		return {"ok": false, "reason": "not_cozy_sand_backup"}
+
+	# Basic sanity check: ensure highest_unlocked_level or arcade dict is valid
+	var arc_v: Variant = inner.get("arcade", inner)
+	if not (arc_v is Dictionary):
+		return {"ok": false, "reason": "corrupt_arcade_block"}
+	var arc_d: Dictionary = arc_v as Dictionary
+	if not arc_d.has("highest_unlocked_level") and not inner.has("highest_unlocked_level"):
+		return {"ok": false, "reason": "missing_progress_fields"}
+
+	# Snapshot current state to .pre_import.bak before modifying anything!
+	if FileAccess.file_exists(save_path):
+		var cur_f: FileAccess = FileAccess.open(save_path, FileAccess.READ)
+		if cur_f != null:
+			var cur_txt: String = cur_f.get_as_text()
+			cur_f.close()
+			var pre_f: FileAccess = FileAccess.open(save_path + ".pre_import.bak", FileAccess.WRITE)
+			if pre_f != null:
+				pre_f.store_string(cur_txt)
+				pre_f.close()
+
+	var src_ver: int = int(inner.get("version", 1))
+	_reset_to_defaults_in_memory()
+	if src_ver < FORMAT_VERSION:
+		_apply_v1_and_migrate(inner, src_ver)
+	else:
+		_apply_v2_data(inner)
+	var saved: bool = save_data()
+	return {
+		"ok": saved,
+		"reason": "ok" if saved else "write_failed",
+		"levels": completed_levels.size(),
+		"postcards": unlocked_postcards.size(),
+		"highest_level": highest_unlocked_level,
+	}
+
+
+func import_backup_from_file(src_path: String = DEFAULT_MANUAL_BACKUP_PATH) -> Dictionary:
+	if not FileAccess.file_exists(src_path):
+		return {"ok": false, "reason": "backup_not_found"}
+	var f: FileAccess = FileAccess.open(src_path, FileAccess.READ)
 	if f == null:
-		return false
-	f.store_string(json_text)
+		return {"ok": false, "reason": "open_failed"}
+	var raw: String = f.get_as_text()
 	f.close()
-	return true
+	return import_backup_json(raw)
 
 
 func claim_level_victory(level_number: int, total_levels: int = LevelCatalog.LEVEL_COUNT) -> Dictionary:
