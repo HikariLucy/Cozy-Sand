@@ -2656,7 +2656,7 @@ func _count_bottom_accessible_colors() -> Dictionary:
 	if session == null or session.sim == null:
 		return counts
 	var sim_ref: SandSimulation = session.sim
-	var b: int = sim_ref.border_thickness
+	var b: int = session._border_thickness
 	var y_top: int = maxi(b, sim_ref.height - b - maxi(6, 4 * session.sand_density_scale))
 	var y_bot: int = sim_ref.height - b - 1
 	for y: int in range(y_top, y_bot + 1):

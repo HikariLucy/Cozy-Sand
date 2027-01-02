@@ -29,6 +29,7 @@ func _init() -> void:
 		{"name": "TestM8RewardsProgression", "instance": TestM8RewardsProgression.new()},
 		{"name": "TestM9GarageChallenge", "instance": TestM9GarageChallenge.new()},
 		{"name": "TestM10Core", "instance": TestM10Core.new()},
+		{"name": "TestM10Intelligence", "instance": TestM10Intelligence.new()},
 	]
 
 	var total_passed: int = 0

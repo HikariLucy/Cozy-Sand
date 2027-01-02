@@ -38,7 +38,8 @@ static func solve_level(
 	max_nodes: int = 500,
 	max_time_ms: int = 12000,
 	verify_real_session: bool = true,
-	search_flow_override: int = 64
+	search_flow_override: int = 64,
+	forbidden_openings: Array[String] = []
 ) -> Dictionary:
 	var t_start: int = Time.get_ticks_usec()
 
@@ -46,12 +47,14 @@ static func solve_level(
 	if not (raw_v is Array) or (raw_v as Array).is_empty():
 		return _make_result(SolverStatus.UNSOLVABLE, [], 0, 0, 0, t_start, 0.0, "no_vehicles")
 
+	var is_dynamic: bool = (str(level_data.get("station_strategy", PuzzleSession.STRATEGY_FIXED)) == PuzzleSession.STRATEGY_DYNAMIC)
 	var grid_w: int = int(level_data.get("sim_width", 96))
 	var grid_h: int = int(level_data.get("sim_height", 96))
 	var seed_val: int = int(level_data.get("rng_seed", 2026001))
 	var slot_limit: int = int(level_data.get("station_slots", PuzzleSession.STATION_SLOT_COUNT))
 	var flow_rate: int = clampi(int(level_data.get("collector_flow", PuzzleSession.DEFAULT_COLLECTOR_FLOW)), 1, 64)
-	var search_flow: int = maxi(flow_rate, clampi(search_flow_override, 1, 64))
+	var search_flow: int = flow_rate if is_dynamic else maxi(flow_rate, clampi(search_flow_override, 1, 64))
+	var tide_speed: float = clampf(float(level_data.get("tide_loop_speed", GameFeelConfig.TIDE_LOOP_DEFAULT_SPEED)), 5.0, 12.0)
 
 	var init_sim: SandSimulation = SandSimulation.new(grid_w, grid_h, seed_val)
 	init_sim.use_dirty_chunks = true
@@ -97,10 +100,11 @@ static func solve_level(
 		"sim": init_sim,
 		"moves": [] as Array[String],
 		"peak_bays": 0,
+		"tap_seq": 0,
 	}
 
 	var visited: Dictionary = {}
-	visited[_canonical_state_key(init_parked, [], init_sim)] = true
+	visited[_state_key_for_mode(init_parked, [], init_sim, is_dynamic)] = true
 
 	var open_heap: Array[Dictionary] = []
 	var seq_counter: int = 1
@@ -112,7 +116,7 @@ static func solve_level(
 
 	# Enqueue initial lazy transitions from root_state
 	seq_counter = _enqueue_lazy_children(
-		root_state, specs, init_particles, slot_limit, open_heap, seq_counter
+		root_state, specs, init_particles, slot_limit, open_heap, seq_counter, forbidden_openings
 	)
 	generated += open_heap.size()
 
@@ -133,6 +137,7 @@ static func solve_level(
 		var cur_parked: PackedInt32Array = parent["parked"]
 		var cur_station: Array = parent["station"]
 		var cur_moves: Array[String] = parent["moves"]
+		var next_tap_seq: int = int(parent.get("tap_seq", 0)) + 1
 		var v_spec: VehicleSpec = specs[v_idx]
 
 		var next_station: Array = []
@@ -143,11 +148,18 @@ static func solve_level(
 			"color": v_spec.color_id,
 			"rem": v_spec.get_capacity(),
 			"slot": next_slot,
+			"loop_s": 0.0,
+			"tap_order": next_tap_seq,
+			"vtype": v_spec.vehicle_type,
+			"prev_grid_x": -1,
 		})
 
 		var peak_now: int = maxi(int(parent["peak_bays"]), next_station.size())
 		var next_sim: SandSimulation = cur_sim
-		if accessible_hit or cur_sim.active_particles > 0 or cur_sim.active_chunks > 0:
+		if is_dynamic:
+			next_sim = cur_sim.clone_state()
+			drain_dynamic_until_quiescent(next_sim, next_station, specs, tide_speed, search_flow)
+		elif accessible_hit or cur_sim.active_particles > 0 or cur_sim.active_chunks > 0:
 			next_sim = cur_sim.clone_state()
 			_drain_until_quiescent(next_sim, next_station, specs, slot_limit, search_flow)
 
@@ -164,8 +176,8 @@ static func solve_level(
 		if next_parked.is_empty() and next_sim.total_particles > 0:
 			continue
 
-		# Canonical state deduplication
-		var skey: String = _canonical_state_key(next_parked, next_station, next_sim)
+		# Canonical state deduplication (includes quantized loop phases in dynamic mode!)
+		var skey: String = _state_key_for_mode(next_parked, next_station, next_sim, is_dynamic)
 		if visited.has(skey):
 			dedup_hits += 1
 			continue
@@ -195,6 +207,7 @@ static func solve_level(
 					)
 					res["real_verification"] = ver
 					res["peak_bays_solver"] = peak_now
+					res["timed_actions"] = ver.get("timed_actions", [])
 					return res
 				else:
 					unverified_candidates += 1
@@ -219,6 +232,7 @@ static func solve_level(
 			"sim": next_sim,
 			"moves": next_moves,
 			"peak_bays": peak_now,
+			"tap_seq": next_tap_seq,
 		}
 		var before_gen: int = seq_counter
 		seq_counter = _enqueue_lazy_children(
@@ -239,8 +253,6 @@ static func solve_level(
 		)
 
 	# Soundness guarantee: ONLY declare UNSOLVABLE when a timing-independent proof holds!
-	# Otherwise, because our abstract sequential model omits concurrent mid-transit overlaps & exact flow timing,
-	# conservatively return UNKNOWN rather than risking a false UNSOLVABLE classification.
 	if geo_impossible_reason != "":
 		return _make_result(SolverStatus.UNSOLVABLE, [], expanded, generated, dedup_hits, t_start, 0.0, geo_impossible_reason)
 
@@ -282,7 +294,8 @@ static func _enqueue_lazy_children(
 	init_particles: int,
 	slot_limit: int,
 	open_heap: Array[Dictionary],
-	seq_counter: int
+	seq_counter: int,
+	forbidden_openings: Array[String] = []
 ) -> int:
 	var cur_station: Array = state_node["station"]
 	var cur_parked: PackedInt32Array = state_node["parked"]
@@ -319,6 +332,8 @@ static func _enqueue_lazy_children(
 	for p_pos_c: int in range(cur_parked.size()):
 		var v_idx_c: int = cur_parked[p_pos_c]
 		var v_spec_c: VehicleSpec = specs[v_idx_c]
+		if not forbidden_openings.is_empty() and forbidden_openings.has(v_spec_c.id):
+			continue
 		if VehicleBlocker.can_exit(v_spec_c, parked_specs, 18.0, 0.0):
 			unblocked_indices.append(p_pos_c)
 			if accessible[v_spec_c.color_id] > 0:
@@ -470,6 +485,173 @@ static func _drain_until_quiescent(
 	return start_particles - sim.total_particles
 
 
+static func drain_dynamic_until_quiescent(
+	sim: SandSimulation,
+	station: Array,
+	specs: Array[VehicleSpec],
+	tide_speed: float = GameFeelConfig.TIDE_LOOP_DEFAULT_SPEED,
+	flow_rate: int = PuzzleSession.DEFAULT_COLLECTOR_FLOW,
+	max_ticks: int = 1200
+) -> int:
+	## Runs the REAL SandSimulation coupled with M10.1/M10.2 Paseo de las Mareas moving localized collectors!
+	## Vehicles circulate along the loop [0, TIDE_LOOP_LEN) with non-overtaking spacing, localized swept radius
+	## bands on the collect pass, partial-load retention, and exact sealed-floor / stagnant-cycle stop proofs.
+	if station.is_empty() or sim.total_particles == 0:
+		return 0
+	var start_particles: int = sim.total_particles
+	var border: int = 2
+	var inner_lo: int = border
+	var inner_hi: int = sim.width - border - 1
+	var inner_w: float = float(maxi(1, inner_hi - inner_lo))
+	var loop_len: float = PuzzleSession.TIDE_LOOP_LEN
+	var straight_len: float = PuzzleSession.TIDE_RIGHT_X - PuzzleSession.TIDE_LEFT_X
+	var dt: float = 1.0 / 60.0
+	var step_s: float = tide_speed * dt
+
+	var active_cols: Array[SandCollector] = []
+	var lap_start_hashes: PackedInt64Array = PackedInt64Array()
+	var lap_start_rem: PackedInt32Array = PackedInt32Array()
+	var stagnant_laps: PackedInt32Array = PackedInt32Array()
+
+	for st_item: Dictionary in station:
+		var v_idx: int = int(st_item["idx"])
+		var v_sp: VehicleSpec = specs[v_idx]
+		var col: SandCollector = SandCollector.new(
+			v_sp.id,
+			int(st_item["color"]),
+			int(st_item["rem"]),
+			flow_rate,
+			inner_lo,
+			inner_lo - 1,
+			sim.height - border - 1,
+			inner_lo
+		)
+		col.tap_order = int(st_item.get("tap_order", 1))
+		col.active = false
+		active_cols.append(col)
+		lap_start_hashes.append(sim.get_state_hash())
+		lap_start_rem.append(int(st_item["rem"]))
+		stagnant_laps.append(0)
+	sim.set_collectors(active_cols)
+
+	var quiet_ticks: int = 0
+	for _t: int in range(max_ticks):
+		# 1. Advance loop_s monotonically with non-overtaking spacing
+		var n_st: int = station.size()
+		for i: int in range(n_st):
+			var s_cur: float = float(station[i].get("loop_s", 0.0))
+			var v_i: VehicleSpec = specs[int(station[i]["idx"])]
+			var allowed_step: float = step_s
+			for j: int in range(n_st):
+				if i == j:
+					continue
+				var s_other: float = float(station[j].get("loop_s", 0.0))
+				var gap: float = fposmod(s_other - s_cur, loop_len)
+				var min_gap: float = (v_i.get_length() + specs[int(station[j]["idx"])].get_length()) * 0.5 + 0.55
+				if gap > 0.001 and gap < min_gap + step_s:
+					allowed_step = minf(allowed_step, maxf(0.0, gap - min_gap))
+			var next_s: float = s_cur + allowed_step
+			if next_s >= loop_len:
+				next_s -= loop_len
+				var cur_h: int = sim.get_state_hash()
+				var cur_r: int = int(station[i]["rem"])
+				if cur_h == lap_start_hashes[i] and cur_r == lap_start_rem[i]:
+					stagnant_laps[i] += 1
+				else:
+					stagnant_laps[i] = 0
+				lap_start_hashes[i] = cur_h
+				lap_start_rem[i] = cur_r
+				station[i]["prev_grid_x"] = -1
+			station[i]["loop_s"] = next_s
+
+			# 2. Update swept localized extraction band on North collect pass [0, straight_len]
+			var col_i: SandCollector = active_cols[i]
+			if next_s <= straight_len:
+				var u: float = clampf(next_s / maxf(0.01, straight_len), 0.0, 1.0)
+				var gx: int = clampi(inner_lo + int(round(u * inner_w)), inner_lo, inner_hi)
+				var rad_ratio: float = GameFeelConfig.get_local_extraction_radius_ratio(v_i.vehicle_type)
+				var half_w: int = maxi(2, int(round(inner_w * rad_ratio)))
+				var prev_gx: int = int(station[i].get("prev_grid_x", -1))
+				var band_lo: int = gx - half_w
+				var band_hi: int = gx + half_w
+				if prev_gx >= inner_lo and prev_gx <= inner_hi:
+					band_lo = mini(band_lo, prev_gx - half_w)
+					band_hi = maxi(band_hi, prev_gx + half_w)
+				if next_s <= 0.6:
+					band_lo = inner_lo
+				elif next_s >= straight_len - 0.6:
+					band_hi = inner_hi
+				col_i.region_x_start = clampi(band_lo, inner_lo, inner_hi)
+				col_i.region_x_end = clampi(band_hi, inner_lo, inner_hi)
+				col_i.preferred_x = gx
+				col_i.active = true
+				station[i]["prev_grid_x"] = gx
+			else:
+				col_i.active = false
+				station[i]["prev_grid_x"] = -1
+
+		# 3. Step real cellular automaton
+		sim.step()
+
+		var any_extracting: bool = false
+		var departed_any: bool = false
+		for i: int in range(station.size() - 1, -1, -1):
+			var col_r: SandCollector = active_cols[i]
+			var rem: int = col_r.get_remaining_capacity()
+			station[i]["rem"] = rem
+			if col_r.state == SandCollector.CollectorState.COLLECTING:
+				any_extracting = true
+			if col_r.is_full():
+				station.remove_at(i)
+				active_cols.remove_at(i)
+				lap_start_hashes.remove_at(i)
+				lap_start_rem.remove_at(i)
+				stagnant_laps.remove_at(i)
+				departed_any = true
+				any_extracting = true
+
+		if departed_any:
+			sim.set_collectors(active_cols)
+		if sim.total_particles == 0 or station.is_empty():
+			break
+
+		# 4. Real mathematical stop checks: sealed floor OR all vehicles completed 1 full stagnant lap!
+		var wanted_mask: int = 0
+		var all_stagnant: bool = true
+		for i: int in range(station.size()):
+			var cid_m: int = int(station[i]["color"])
+			if cid_m >= 1 and cid_m <= 30:
+				wanted_mask |= (1 << cid_m)
+			if stagnant_laps[i] < 1:
+				all_stagnant = false
+
+		if any_extracting or sim.active_particles > 0 or sim.active_chunks > 0:
+			quiet_ticks = 0
+		else:
+			quiet_ticks += 1
+			if quiet_ticks >= 4 and sim.is_extraction_floor_sealed_for_colors(border, wanted_mask):
+				break
+			if quiet_ticks >= 4 and all_stagnant:
+				break
+
+	sim.clear_collectors()
+	return start_particles - sim.total_particles
+
+
+static func _state_key_for_mode(parked: PackedInt32Array, station: Array, sim: SandSimulation, is_dynamic: bool) -> String:
+	if not is_dynamic:
+		return _canonical_state_key(parked, station, sim)
+	var p_parts: PackedStringArray = PackedStringArray()
+	for p: int in parked:
+		p_parts.append(str(p))
+	var s_parts: Array[String] = []
+	for st: Dictionary in station:
+		var phase_q: int = int(floor(float(st.get("loop_s", 0.0)) / 3.2))
+		s_parts.append("%d:%d:%d" % [int(st["color"]), int(st["rem"]), phase_q])
+	s_parts.sort()
+	return "D|%s|%s|%d|%d" % [",".join(p_parts), ",".join(s_parts), sim.total_particles, sim.get_state_hash()]
+
+
 static func _canonical_state_key(parked: PackedInt32Array, station: Array, sim: SandSimulation) -> String:
 	## Order-independent canonical state key for exact transposition deduplication.
 	var p_parts: PackedStringArray = PackedStringArray()
@@ -571,14 +753,16 @@ static func verify_solution_on_real_session(
 	level_data: Dictionary,
 	moves: Array[String],
 	dt: float = 1.0 / 30.0,
-	max_ticks: int = 12000
+	max_ticks: int = 16000,
+	tap_cadence_jitter: int = 0
 ) -> Dictionary:
 	## Independently replays a move sequence against a brand-new real PuzzleSession + TrafficAuditor.
-	## Uses realistic legal wait actions (waiting while active extraction/departures settle so same-color
-	## vehicles do not split grains mid-drain) and guarantees genuine VICTORY, exact grain conservation,
-	## zero collisions, and zero technical stalls.
+	## Supports BOTH fixed-station and M10.1/M10.2 dynamic Paseo de las Mareas sessions, records timed actions,
+	## passive wait ratio, 5/5 rescues, unified 3200 ms combos, and enforces 0 collisions + exact conservation.
 	var session: PuzzleSession = PuzzleSession.new()
 	session.setup_level(level_data)
+	var is_dyn: bool = session.is_dynamic_station()
+	var step_dt: float = (1.0 / 60.0) if is_dyn else dt
 	var auditor: TrafficAuditor = TrafficAuditor.new()
 	auditor.reset()
 
@@ -588,6 +772,14 @@ static func verify_solution_on_real_session(
 	var sum_bays: int = 0
 	var tap_ticks: int = 0
 	var wait_for_move: int = 0
+	var ticks_since_last_tap: int = 0
+	var passive_wait_ticks: int = 0
+	var was_at_five: bool = false
+	var five_bay_rescues: int = 0
+	var timed_actions: Array[Dictionary] = []
+	var combo_last_ms: int = -1
+	var combo_chain: int = 0
+	var combo_chains: int = 0
 
 	while ticks < max_ticks and session.state == PuzzleSession.SessionState.PLAYING:
 		if move_idx < moves.size():
@@ -596,40 +788,79 @@ static func verify_solution_on_real_session(
 			if v == null:
 				break
 			if v.is_parked():
-				# Legal player wait action: wait while active vehicles/departures/extraction settle
-				# so real PuzzleSession matches the solver's exact sequential state transitions.
 				var should_wait: bool = (
 					session._has_vehicle_in_transit()
 					or session.get_releasing_slot_count() > 0
-					or session.sim.active_particles > 0
-					or session.sim.active_chunks > 0
+					or session.get_free_slot_count() <= 0
 				)
 				if not should_wait:
-					for sl: Dictionary in session.slots:
-						var col: SandCollector = sl["collector"]
-						if col != null and col.state == SandCollector.CollectorState.COLLECTING:
+					if is_dyn:
+						# In dynamic mode, wait for active sand flow to settle OR tap after cadence jitter
+						var any_col: bool = false
+						for sl_d: Dictionary in session.slots:
+							var col_d: SandCollector = sl_d["collector"]
+							if col_d != null and col_d.state == SandCollector.CollectorState.COLLECTING:
+								any_col = true
+								break
+						if (any_col or session.sim.active_particles > 0) and ticks_since_last_tap < 180:
 							should_wait = true
-							break
+						elif ticks_since_last_tap < tap_cadence_jitter:
+							should_wait = true
+					else:
+						if session.sim.active_particles > 0 or session.sim.active_chunks > 0:
+							should_wait = true
+						if not should_wait:
+							for sl: Dictionary in session.slots:
+								var col: SandCollector = sl["collector"]
+								if col != null and col.state == SandCollector.CollectorState.COLLECTING:
+									should_wait = true
+									break
+						if not should_wait and ticks_since_last_tap < tap_cadence_jitter:
+							should_wait = true
 
 				if not should_wait:
 					var res: Dictionary = session.tap_vehicle(next_id)
 					if bool(res["ok"]):
 						move_idx += 1
 						wait_for_move = 0
+						ticks_since_last_tap = 0
 						var occ: int = session.get_reserved_slot_count()
 						peak_bays = maxi(peak_bays, occ)
 						sum_bays += occ
 						tap_ticks += 1
+						timed_actions.append({"vehicle_id": next_id, "tick": ticks})
 					else:
 						wait_for_move += 1
-						if wait_for_move > 2400:
+						if wait_for_move > 3600:
 							break
 			else:
 				move_idx += 1
 
-		session.step_fixed(dt)
+		var col_before: int = session.sim.total_collected_particles
+		session.step_fixed(step_dt)
 		auditor.audit_tick(session, ticks)
 		ticks += 1
+		ticks_since_last_tap += 1
+
+		var occ_now: int = session.get_reserved_slot_count()
+		if occ_now >= PuzzleSession.STATION_SLOT_COUNT:
+			was_at_five = true
+		elif was_at_five and occ_now < PuzzleSession.STATION_SLOT_COUNT:
+			five_bay_rescues += 1
+			was_at_five = false
+
+		if session.sim.total_collected_particles == col_before and occ_now > 0:
+			passive_wait_ticks += 1
+
+		var evs: Array[Dictionary] = session.consume_events()
+		var now_ms: int = int(round(float(ticks) * step_dt * 1000.0))
+		for ev: Dictionary in evs:
+			if str(ev.get("type", "")) == "vehicle_full_departing":
+				var cr: Dictionary = GameFeelConfig.evaluate_combo_step(now_ms, combo_last_ms, combo_chain)
+				combo_last_ms = int(cr["last_full_ms"])
+				combo_chain = int(cr["chain_count"])
+				if bool(cr["is_combo"]):
+					combo_chains += 1
 
 		if session.has_technical_traffic_stall():
 			break
@@ -645,6 +876,7 @@ static func verify_solution_on_real_session(
 		"victory": is_win,
 		"final_state": int(session.state),
 		"ticks": ticks,
+		"duration_sec": snappedf(float(ticks) * step_dt, 0.01),
 		"moves_applied": move_idx,
 		"moves_total": moves.size(),
 		"remaining_particles": session.sim.total_particles,
@@ -655,7 +887,59 @@ static func verify_solution_on_real_session(
 		"orphaned_reservations": session.get_orphaned_reservation_count(),
 		"peak_bays": peak_bays,
 		"avg_bays": float(sum_bays) / float(maxi(1, tap_ticks)),
+		"five_bay_rescues": five_bay_rescues,
+		"passive_wait_ratio": float(passive_wait_ticks) / float(maxi(1, ticks)),
+		"combo_chains": combo_chains,
+		"timed_actions": timed_actions,
 	}
+
+
+static func check_timing_robustness(level_data: Dictionary, moves: Array[String]) -> Dictionary:
+	## Replays moves across 4 distinct player tap cadences (immediate, +0.1s, +0.25s, +0.5s jitter)
+	## to guarantee winning routes are strategic, never fragile to millisecond timing!
+	var cadences: Array[int] = [0, 6, 15, 30]
+	var wins: int = 0
+	var results: Array[Dictionary] = []
+	for jit: int in cadences:
+		var ver: Dictionary = verify_solution_on_real_session(level_data, moves, 1.0 / 30.0, 16000, jit)
+		var ok: bool = bool(ver.get("victory", false))
+		if ok:
+			wins += 1
+		results.append({
+			"jitter_ticks": jit,
+			"victory": ok,
+			"collisions": int(ver.get("collisions", 0)),
+			"ticks": int(ver.get("ticks", 0)),
+		})
+	return {
+		"robust": wins == cadences.size(),
+		"wins": wins,
+		"trials": cadences.size(),
+		"cadence_results": results,
+	}
+
+
+static func find_distinct_solutions(
+	level_data: Dictionary,
+	target_count: int = 2,
+	max_nodes: int = 350,
+	max_time_ms: int = 5000
+) -> Array:
+	## Finds up to target_count genuinely distinct verified winning routes (different opening vehicles).
+	var found: Array = []
+	var forbidden: Array[String] = []
+	for _k: int in range(maxi(1, target_count)):
+		var res: Dictionary = solve_level(level_data, max_nodes, max_time_ms, true, 64, forbidden)
+		if int(res.get("status", SolverStatus.UNKNOWN)) != SolverStatus.SOLVED:
+			break
+		var sol: Array[String] = []
+		for s: Variant in res.get("solution", []):
+			sol.append(str(s))
+		if sol.is_empty():
+			break
+		found.append(sol)
+		forbidden.append(sol[0])
+	return found
 
 
 static func find_defeat_trap(level_data: Dictionary, rng_seed: int = 777123, max_attempts: int = 24) -> Array[String]:

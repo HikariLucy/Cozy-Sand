@@ -1301,8 +1301,8 @@ class _PixelAtmosphericFX:
 			return
 		# 1. Station status lanterns & M10.2 live localized extraction glow zones!
 		if _session.is_dynamic_station():
-			var inner_lo: float = float(_session.sim.border_thickness)
-			var inner_span: float = maxf(1.0, float(_session.sim.width - _session.sim.border_thickness * 2))
+			var inner_lo: float = float(_session._border_thickness)
+			var inner_span: float = maxf(1.0, float(_session.sim.width - _session._border_thickness * 2))
 			for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
 				var sl: Dictionary = _session.slots[i]
 				var occ_id: String = str(sl["occupant_id"]) if str(sl["occupant_id"]) != "" else str(sl["reserved_by"])

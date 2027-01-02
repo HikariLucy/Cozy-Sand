@@ -303,6 +303,10 @@ func get_reserved_slot_count() -> int:
 	return n
 
 
+func get_free_slot_count() -> int:
+	return maxi(0, STATION_SLOT_COUNT - get_reserved_slot_count())
+
+
 func get_occupied_slot_count() -> int:
 	var n: int = 0
 	for sl: Dictionary in slots:
