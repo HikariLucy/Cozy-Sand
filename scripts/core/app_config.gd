@@ -5,6 +5,7 @@ extends RefCounted
 
 const LOGICAL_WIDTH: int = 720
 const LOGICAL_HEIGHT: int = 1280
+const PILOT_M10_ENABLED: bool = true
 
 # Core sand & vehicle color IDs (100% compatible with M0/M1 tests, upgraded to vibrant tropical summer tones)
 const COLOR_EMPTY: int = 0

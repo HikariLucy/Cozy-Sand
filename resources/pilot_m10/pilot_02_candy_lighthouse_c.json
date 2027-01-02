@@ -1,0 +1,265 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "pilot_candy_lighthouse",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"cl_lem_1",
+			"cl_lem_3",
+			"cl_c_trap_lav",
+			"cl_mnt_2",
+			"cl_lem_2"
+		]
+	],
+	"destination_id": "dest_04_candy_village",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Faro de caramelo (C2)",
+	"level_id": "pilot_02_candy_lighthouse_c",
+	"level_index": 2,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"dash_profile": "m10_snappy",
+		"gravity_rate": 1.0,
+		"rng_seed": 2027200,
+		"rules_version": "m10_tide_walk",
+		"station_slots": 5,
+		"station_strategy": "dynamic",
+		"tide_loop_speed": 8.2
+	},
+	"pilot_decision_prompt": "Elegir auto o bus del mismo color según la arena que puede llenar uno ahora.",
+	"pilot_family": "candy_lighthouse",
+	"pilot_variant": "C",
+	"rewards": {},
+	"schema_version": 2,
+	"subtitle": "Elegir auto o bus del mismo color según la arena que puede llenar uno ahora.",
+	"vehicles": [
+		{
+			"capacity": 163,
+			"color": 2,
+			"dir_key": "W",
+			"id": "cl_sky_car",
+			"pos": [
+				-4.5,
+				-1.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 714,
+			"color": 2,
+			"dir_key": "E",
+			"id": "cl_sky_bus",
+			"pos": [
+				0.0,
+				-1.8
+			],
+			"type": 2
+		},
+		{
+			"capacity": 257,
+			"color": 4,
+			"dir_key": "N",
+			"id": "cl_mnt_1",
+			"pos": [
+				4.5,
+				-1.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 364,
+			"color": 6,
+			"dir_key": "W",
+			"id": "cl_pch_car",
+			"pos": [
+				-4.5,
+				0.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 1595,
+			"color": 6,
+			"dir_key": "W",
+			"id": "cl_pch_bus",
+			"pos": [
+				0.0,
+				0.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 257,
+			"color": 4,
+			"dir_key": "E",
+			"id": "cl_mnt_2",
+			"pos": [
+				4.5,
+				0.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 292,
+			"color": 5,
+			"dir_key": "W",
+			"id": "cl_lav_3",
+			"pos": [
+				-4.5,
+				2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 267,
+			"color": 1,
+			"dir_key": "N",
+			"id": "cl_str_1",
+			"pos": [
+				-1.8,
+				2.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 267,
+			"color": 1,
+			"dir_key": "N",
+			"id": "cl_str_2",
+			"pos": [
+				0.4,
+				2.4
+			],
+			"type": 1
+		},
+		{
+			"capacity": 363,
+			"color": 6,
+			"dir_key": "SE",
+			"id": "cl_pch_3",
+			"pos": [
+				2.5,
+				2.4
+			],
+			"type": 0
+		},
+		{
+			"capacity": 292,
+			"color": 5,
+			"dir_key": "E",
+			"id": "cl_lav_4",
+			"pos": [
+				4.5,
+				2.3
+			],
+			"type": 0
+		},
+		{
+			"capacity": 367,
+			"color": 3,
+			"dir_key": "W",
+			"id": "cl_lem_1",
+			"pos": [
+				-4.6,
+				4.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 367,
+			"color": 3,
+			"dir_key": "S",
+			"id": "cl_lem_3",
+			"pos": [
+				-2.7,
+				4.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 1282,
+			"color": 5,
+			"dir_key": "W",
+			"id": "cl_lav_1",
+			"pos": [
+				0.2,
+				4.7
+			],
+			"type": 2
+		},
+		{
+			"capacity": 366,
+			"color": 3,
+			"dir_key": "S",
+			"id": "cl_lem_2",
+			"pos": [
+				3.1,
+				4.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 292,
+			"color": 5,
+			"dir_key": "E",
+			"id": "cl_lav_2",
+			"pos": [
+				4.7,
+				4.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 113,
+			"color": 1,
+			"dir_key": "N",
+			"id": "cl_c_gate_str",
+			"pos": [
+				2.8,
+				-1.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 294,
+			"color": 5,
+			"dir_key": "N",
+			"id": "cl_c_trap_lav",
+			"pos": [
+				-2.8,
+				0.1
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"cl_pch_car",
+			"cl_mnt_1",
+			"cl_lem_1",
+			"cl_c_gate_str",
+			"cl_sky_bus",
+			"cl_c_trap_lav",
+			"cl_pch_bus",
+			"cl_sky_car",
+			"cl_lav_3",
+			"cl_mnt_2",
+			"cl_lav_4",
+			"cl_lav_2",
+			"cl_str_1",
+			"cl_lem_3",
+			"cl_lav_1",
+			"cl_str_2",
+			"cl_lem_2",
+			"cl_pch_3"
+		]
+	]
+}

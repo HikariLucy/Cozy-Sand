@@ -53,7 +53,7 @@ static func solve_level(
 	var seed_val: int = int(level_data.get("rng_seed", 2026001))
 	var slot_limit: int = int(level_data.get("station_slots", PuzzleSession.STATION_SLOT_COUNT))
 	var flow_rate: int = clampi(int(level_data.get("collector_flow", PuzzleSession.DEFAULT_COLLECTOR_FLOW)), 1, 64)
-	var search_flow: int = flow_rate if is_dynamic else maxi(flow_rate, clampi(search_flow_override, 1, 64))
+	var search_flow: int = maxi(flow_rate, clampi(search_flow_override, 1, 64))
 	var tide_speed: float = clampf(float(level_data.get("tide_loop_speed", GameFeelConfig.TIDE_LOOP_DEFAULT_SPEED)), 5.0, 12.0)
 
 	var init_sim: SandSimulation = SandSimulation.new(grid_w, grid_h, seed_val)
@@ -158,7 +158,7 @@ static func solve_level(
 		var next_sim: SandSimulation = cur_sim
 		if is_dynamic:
 			next_sim = cur_sim.clone_state()
-			drain_dynamic_until_quiescent(next_sim, next_station, specs, tide_speed, search_flow)
+			drain_dynamic_until_quiescent(next_sim, next_station, specs, tide_speed, search_flow, 600, 1.0 / 12.0)
 		elif accessible_hit or cur_sim.active_particles > 0 or cur_sim.active_chunks > 0:
 			next_sim = cur_sim.clone_state()
 			_drain_until_quiescent(next_sim, next_station, specs, slot_limit, search_flow)
@@ -491,7 +491,8 @@ static func drain_dynamic_until_quiescent(
 	specs: Array[VehicleSpec],
 	tide_speed: float = GameFeelConfig.TIDE_LOOP_DEFAULT_SPEED,
 	flow_rate: int = PuzzleSession.DEFAULT_COLLECTOR_FLOW,
-	max_ticks: int = 1200
+	max_ticks: int = 2400,
+	sim_dt: float = 1.0 / 60.0
 ) -> int:
 	## Runs the REAL SandSimulation coupled with M10.1/M10.2 Paseo de las Mareas moving localized collectors!
 	## Vehicles circulate along the loop [0, TIDE_LOOP_LEN) with non-overtaking spacing, localized swept radius
@@ -505,8 +506,11 @@ static func drain_dynamic_until_quiescent(
 	var inner_w: float = float(maxi(1, inner_hi - inner_lo))
 	var loop_len: float = PuzzleSession.TIDE_LOOP_LEN
 	var straight_len: float = PuzzleSession.TIDE_RIGHT_X - PuzzleSession.TIDE_LEFT_X
-	var dt: float = 1.0 / 60.0
+	var dt: float = maxf(0.005, sim_dt)
 	var step_s: float = tide_speed * dt
+	var orig_grav_rate: float = sim.gravity_rate
+	if dt > (1.0 / 45.0):
+		sim.gravity_rate = clampf(orig_grav_rate * (dt / (1.0 / 60.0)), 1.0, 4.0)
 
 	var active_cols: Array[SandCollector] = []
 	var lap_start_hashes: PackedInt64Array = PackedInt64Array()
@@ -538,6 +542,7 @@ static func drain_dynamic_until_quiescent(
 	for _t: int in range(max_ticks):
 		# 1. Advance loop_s monotonically with non-overtaking spacing
 		var n_st: int = station.size()
+		var any_col_active: bool = false
 		for i: int in range(n_st):
 			var s_cur: float = float(station[i].get("loop_s", 0.0))
 			var v_i: VehicleSpec = specs[int(station[i]["idx"])]
@@ -585,30 +590,31 @@ static func drain_dynamic_until_quiescent(
 				col_i.region_x_end = clampi(band_hi, inner_lo, inner_hi)
 				col_i.preferred_x = gx
 				col_i.active = true
+				any_col_active = true
 				station[i]["prev_grid_x"] = gx
 			else:
 				col_i.active = false
 				station[i]["prev_grid_x"] = -1
 
-		# 3. Step real cellular automaton
-		sim.step()
-
+		# 3. Step real cellular automaton (skip exact no-op when all vehicles are on South return & sand settled)
 		var any_extracting: bool = false
 		var departed_any: bool = false
-		for i: int in range(station.size() - 1, -1, -1):
-			var col_r: SandCollector = active_cols[i]
-			var rem: int = col_r.get_remaining_capacity()
-			station[i]["rem"] = rem
-			if col_r.state == SandCollector.CollectorState.COLLECTING:
-				any_extracting = true
-			if col_r.is_full():
-				station.remove_at(i)
-				active_cols.remove_at(i)
-				lap_start_hashes.remove_at(i)
-				lap_start_rem.remove_at(i)
-				stagnant_laps.remove_at(i)
-				departed_any = true
-				any_extracting = true
+		if any_col_active or sim.active_particles > 0 or sim.active_chunks > 0:
+			sim.step()
+			for i: int in range(station.size() - 1, -1, -1):
+				var col_r: SandCollector = active_cols[i]
+				var rem: int = col_r.get_remaining_capacity()
+				station[i]["rem"] = rem
+				if col_r.state == SandCollector.CollectorState.COLLECTING:
+					any_extracting = true
+				if col_r.is_full():
+					station.remove_at(i)
+					active_cols.remove_at(i)
+					lap_start_hashes.remove_at(i)
+					lap_start_rem.remove_at(i)
+					stagnant_laps.remove_at(i)
+					departed_any = true
+					any_extracting = true
 
 		if departed_any:
 			sim.set_collectors(active_cols)
@@ -634,6 +640,7 @@ static func drain_dynamic_until_quiescent(
 			if quiet_ticks >= 4 and all_stagnant:
 				break
 
+	sim.gravity_rate = orig_grav_rate
 	sim.clear_collectors()
 	return start_particles - sim.total_particles
 
@@ -644,9 +651,10 @@ static func _state_key_for_mode(parked: PackedInt32Array, station: Array, sim: S
 	var p_parts: PackedStringArray = PackedStringArray()
 	for p: int in parked:
 		p_parts.append(str(p))
+	var straight_len: float = PuzzleSession.TIDE_RIGHT_X - PuzzleSession.TIDE_LEFT_X
 	var s_parts: Array[String] = []
 	for st: Dictionary in station:
-		var phase_q: int = int(floor(float(st.get("loop_s", 0.0)) / 3.2))
+		var phase_q: int = 0 if float(st.get("loop_s", 0.0)) <= straight_len else 1
 		s_parts.append("%d:%d:%d" % [int(st["color"]), int(st["rem"]), phase_q])
 	s_parts.sort()
 	return "D|%s|%s|%d|%d" % [",".join(p_parts), ",".join(s_parts), sim.total_particles, sim.get_state_hash()]

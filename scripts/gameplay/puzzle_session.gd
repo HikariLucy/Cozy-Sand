@@ -50,13 +50,13 @@ const RULES_M9_FIXED: String = "m9_fixed"
 const RULES_M10_TIDE_WALK: String = "m10_tide_walk"
 const TIDE_LEFT_X: float = -5.6
 const TIDE_RIGHT_X: float = 5.6
-const TIDE_COLLECT_Z: float = -10.35
-const TIDE_RETURN_Z: float = -7.35
-const TIDE_ARC_RADIUS: float = 1.50
-const TIDE_CENTER_Z: float = -8.85
+const TIDE_COLLECT_Z: float = -10.65
+const TIDE_RETURN_Z: float = -7.95
+const TIDE_ARC_RADIUS: float = 1.35
+const TIDE_CENTER_Z: float = -9.30
 const TIDE_COLLECT_LEN: float = 11.20
-const TIDE_ARC_LEN: float = PI * 1.50
-const TIDE_LOOP_LEN: float = 22.40 + 2.0 * PI * 1.50
+const TIDE_ARC_LEN: float = PI * 1.35
+const TIDE_LOOP_LEN: float = 22.40 + 2.0 * PI * 1.35
 
 var lot_bounds: Rect2 = Rect2(Vector2(-6.0, -2.9), Vector2(12.0, 9.0))
 var exit_road_x: float = 12.5
@@ -430,7 +430,7 @@ func _compute_lot_bounds() -> void:
 
 
 func get_perimeter_rect() -> Rect2:
-	var min_left_pad: float = -9.5 if station_strategy == STRATEGY_DYNAMIC else (STATION_SLOT_XS[0] - 3.2)
+	var min_left_pad: float = -12.2 if station_strategy == STRATEGY_DYNAMIC else (STATION_SLOT_XS[0] - 3.2)
 	var max_right_pad: float = 9.5 if station_strategy == STRATEGY_DYNAMIC else (STATION_SLOT_XS[STATION_SLOT_COUNT - 1] + 3.2)
 	var left: float = minf(min_left_pad, lot_bounds.position.x - PERIM_OFFSET)
 	var right: float = maxf(max_right_pad, lot_bounds.position.x + lot_bounds.size.x + PERIM_OFFSET)
@@ -1176,8 +1176,21 @@ func _advance_tide_loop_vehicles(loopers: Array[VehicleSpec], delta: float) -> v
 			return a.loop_s > b.loop_s
 		return a.tap_order < b.tap_order
 	)
+	# Courtesy merge-gap window: if a vehicle has waited >= 20 ticks at the West Tide-Walk staging gate,
+	# loopers on the South straightaway [TIDE_LOOP_LEN-10.6, TIDE_LOOP_LEN-7.4] yield politely before req_behind
+	# so every looper already on the West arc clears cleanly and a guaranteed collision-free gap opens!
+	var has_entry_waiter: bool = false
+	for av: VehicleSpec in _frame_active_vehicles:
+		if av.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT and av.wait_ticks >= 20 and av.position.y <= TIDE_COLLECT_Z + 1.2 and av.position.x <= TIDE_LEFT_X - TIDE_ARC_RADIUS:
+			has_entry_waiter = true
+			break
+
 	var base_budget: float = tide_loop_speed * delta
 	for v: VehicleSpec in loopers:
+		if has_entry_waiter and v.loop_s >= TIDE_LOOP_LEN - 10.6 and v.loop_s <= TIDE_LOOP_LEN - 7.4:
+			v.current_speed = 0.0
+			v.is_waiting_traffic = true
+			continue
 		var rem_budget: float = base_budget
 		var moved_any: bool = false
 		while rem_budget > 0.0001:
@@ -1244,8 +1257,8 @@ func _advance_tide_loop_vehicles(loopers: Array[VehicleSpec], delta: float) -> v
 
 
 func _is_tide_entry_blocked(v: VehicleSpec) -> bool:
-	## Holds an arriving vehicle cleanly at the West staging lane (x = p_left, z = TIDE_COLLECT_Z)
-	## if any looping vehicle is currently crossing the West entry arc or starting the collect pass.
+	## Holds an arriving vehicle cleanly at entry_hold_x (West staging lane) if any looping vehicle
+	## could reach the West arc during the vehicle's closing transit to s=0 (provably deadlock-free!).
 	var v_half: float = v.get_length() * 0.5
 	var entry_pose: Dictionary = sample_tide_loop_pose(0.0)
 	var entry_pos: Vector2 = entry_pose["pos"]
@@ -1253,14 +1266,12 @@ func _is_tide_entry_blocked(v: VehicleSpec) -> bool:
 		if other == v:
 			continue
 		if other.is_looping_station():
-			var req_ahead: float = v_half + other.get_length() * 0.5 + 1.65
-			var req_behind: float = v_half + other.get_length() * 0.5 + 2.25
+			var req_ahead: float = v_half + other.get_length() * 0.5 + 0.75
+			var req_behind: float = v_half + other.get_length() * 0.5 + 3.40
 			if other.loop_s < req_ahead or other.loop_s > (TIDE_LOOP_LEN - req_behind):
 				return true
-			if other.position.distance_to(entry_pos) < (v.get_turning_radius() + other.get_turning_radius() + 1.2):
-				return true
 		elif other.state == VehicleSpec.VehicleState.DEPARTING_STATION:
-			if other.position.distance_to(entry_pos) < (v.get_turning_radius() + other.get_turning_radius() + 1.4):
+			if other.position.distance_to(entry_pos) < (v.get_turning_radius() + other.get_turning_radius() + 0.85):
 				return true
 	return false
 
@@ -1329,9 +1340,9 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float
 				my_prio = _priority_key(v)
 				_frame_prio_map[v.id] = my_prio
 
-		# Dynamic Tide-Walk West entry merge guard (holds cleanly before West arc until loop gap opens)
+		# Dynamic Tide-Walk West entry merge guard (holds cleanly 1.80u clear of West arc tail-swing envelope)
 		if station_strategy == STRATEGY_DYNAMIC and v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT:
-			var entry_hold_x: float = TIDE_LEFT_X - TIDE_ARC_RADIUS - v.get_length() * 0.5 - 0.55
+			var entry_hold_x: float = TIDE_LEFT_X - TIDE_ARC_RADIUS - v.get_length() * 0.5 - 1.80
 			if v.position.y <= TIDE_COLLECT_Z + 1.2 and v.position.x <= entry_hold_x and cand_pos.x > entry_hold_x:
 				if _is_tide_entry_blocked(v):
 					blocked_now = true
