@@ -129,6 +129,7 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M8** | Rewards, Memories & Progression (50 XP / 44 logros / 55 cosméticos) | **Completado en PR #7** (Pre-release `v0.9.0-m8` — Apilado sobre PR #6) |
 | **M9** | Garage Challenge & The Cozy Garage Collection (100 desafíos = 200 totales) | **Completado en PR #8** (Pre-release `v0.10.0-m9` — Apilado sobre PR #7) |
 | **M10** | [Sand Adventure Reborn](docs/M10-SAND-ADVENTURE-REBORN.md) · Piloto de 12 niveles, dificultad y respuesta audiovisual | Diseño documentado |
+| **M10.UI** | [Visual Renaissance](docs/M10-UI-VISUAL-RENAISSANCE.md) · Diorama de miniaturas 2.5D para ambos modos | Dirección B aprobada, referencias originales |
 | **M11** | Android Release | Planificado |
 
 ---

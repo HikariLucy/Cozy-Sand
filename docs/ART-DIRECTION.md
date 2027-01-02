@@ -1,5 +1,7 @@
 # Cozy Sand — Guía de Dirección Artística e Identidad Visual (*Cozy Sand Craft*)
 
+> **Dirección visual futura aprobada (2027-01-02):** [Diorama de miniaturas — M10.UI Visual Renaissance](M10-UI-VISUAL-RENAISSANCE.md). Este documento conserva la referencia histórica de las versiones anteriores durante la migración. El nuevo perfil reemplazará el pixel art como presentación principal tras validar la prueba visual y las regresiones.
+
 **Versión:** 2.0 (Iteración *Mobile Game UI & Artistic Identity* — sobre `v0.6.1-m5`)  
 **Plataforma principal:** Android vertical (`720×1280` lógico, responsive hasta `20:9` / `1220×2712`)  
 **Motor:** Godot `4.8-stable` (`gl_compatibility`, nodos `Control` + componentes vectoriales reutilizables)
