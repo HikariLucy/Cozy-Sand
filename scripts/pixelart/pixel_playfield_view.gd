@@ -38,6 +38,8 @@ var _vehicle_kick: Dictionary = {}
 var _vehicle_settle: Dictionary = {}
 var _vehicle_receive: Dictionary = {}
 var _vehicle_full_glint: Dictionary = {}
+var _vehicle_blocker_hi: Dictionary = {}
+var _hint_vehicle_id: String = ""
 var vehicle_skin_id: String = "veh_classic"
 
 
@@ -121,6 +123,8 @@ func bind_session(p_session: PuzzleSession, p_theme: Dictionary) -> void:
 	_vehicle_settle.clear()
 	_vehicle_receive.clear()
 	_vehicle_full_glint.clear()
+	_vehicle_blocker_hi.clear()
+	_hint_vehicle_id = ""
 	_recompute_projection()
 	_bake_static_world_terrain()
 	_rebuild_biome_props()
@@ -144,8 +148,19 @@ func trigger_blocked_feedback(vehicle_id: String) -> void:
 	_vehicle_shake[vehicle_id] = 0.28
 
 
+func trigger_blocker_highlight(vehicle_id: String) -> void:
+	## Highlights the actual blocking vehicle with a warm pulsing ring so the player understands why (M10.3).
+	if vehicle_id != "":
+		_vehicle_blocker_hi[vehicle_id] = 0.55
+
+
+func set_hint_vehicle(vehicle_id: String) -> void:
+	## Optional gentle golden halo highlighting a recommended tactical move (M10.3).
+	_hint_vehicle_id = vehicle_id
+
+
 func trigger_launch_kick(vehicle_id: String) -> void:
-	_vehicle_kick[vehicle_id] = 0.22
+	_vehicle_kick[vehicle_id] = 0.24
 
 
 func trigger_dock_settle(vehicle_id: String) -> void:
@@ -210,6 +225,12 @@ func step_visuals(delta: float) -> void:
 			_vehicle_full_glint.erase(k5)
 		else:
 			_vehicle_full_glint[k5] = rem5
+	for k6: String in _vehicle_blocker_hi.keys():
+		var rem6: float = float(_vehicle_blocker_hi[k6]) - delta
+		if rem6 <= 0.0:
+			_vehicle_blocker_hi.erase(k6)
+		else:
+			_vehicle_blocker_hi[k6] = rem6
 
 	# Subtle gentle breeze sway on trees/palms & lantern glow breath (GPU transform only, zero redraw!)
 	for pd: Dictionary in _prop_nodes:
@@ -416,8 +437,11 @@ func _bake_static_world_terrain() -> void:
 				else:
 					img.fill_rect(Rect2i(dst_pt, Vector2i(tw, th)), Color("#153E36"))
 
-	# Bake realistic open-ended 5-bay vertical drive-through loading dock themed to active biome!
-	_bake_drive_through_station_dock(img, cols * tw, rows * th, bk)
+	# Bake station architecture strictly matching active strategy (M9 5-bay dock vs M10 Paseo de las Mareas)!
+	if session.is_dynamic_station():
+		_bake_tide_walk_promenade(img, cols * tw, rows * th, bk)
+	else:
+		_bake_drive_through_station_dock(img, cols * tw, rows * th, bk)
 
 	# Subtle organic parking-court stone border & crisp road lane guide ticks baked directly into terrain
 	_bake_court_guides(img, cols * tw, rows * th, bk, perim)
@@ -542,6 +566,145 @@ func _bake_drive_through_station_dock(img: Image, img_w: int, img_h: int, biome_
 			var ox: int = clampi(dcx - (lw >> 1), 1, img_w - lw - 1)
 			var oy: int = clampi(py0 - (lh >> 1) - 1, 1, img_h - lh - 1)
 			img.blend_rect(pier_img, lantern_rect, Vector2i(ox, oy))
+
+
+func _bake_tide_walk_promenade(img: Image, img_w: int, img_h: int, biome_key: String) -> void:
+	## M10.1/M10.3: Bakes the original "Paseo de las Mareas" continuous boardwalk racetrack loop:
+	## - North Eastbound sand-collection promenade along TIDE_COLLECT_Z (-10.35) with timber planks & -> chevrons.
+	## - Rounded East & West U-turn boardwalk arcs connecting cleanly to South Westbound return lane (-7.35).
+	## - Cozy central coastal garden / water planter between the two lanes so circulation direction is unmistakable!
+	## - Open West arrival merge deck & North-East departure ramp to DEPART_ROAD_Z.
+	var sx: float = float(img_w) / _baked_world_rect.size.x
+	var sy: float = float(img_h) / _baked_world_rect.size.y
+	var bp: Dictionary = PixelBiomeAtlas.get_biome_frame_palette(biome_key)
+
+	var pier_tex: Texture2D = PixelArtSprites.get_prop_texture("station_pier")
+	var pier_img: Image = pier_tex.get_image() if pier_tex != null else null
+	if pier_img != null and not pier_img.is_empty():
+		if pier_img.is_compressed():
+			pier_img.decompress()
+		if pier_img.get_format() != Image.FORMAT_RGBA8:
+			pier_img.convert(Image.FORMAT_RGBA8)
+	else:
+		pier_img = null
+
+	var plank_rect: Rect2i = Rect2i(20, 22, 16, 18)
+	var lantern_rect: Rect2i = Rect2i(5, 7, 16, 17)
+	var dock_wood: Color = bp["dock_wood"]
+	var ramp_col: Color = bp["dock_ramp"]
+	var curb_dark: Color = Color("#2C1A0E")
+	var post_wood: Color = bp["dock_post"]
+	var post_hi: Color = bp["dock_post_hi"]
+	var center_col: Color = Color("#24B7D6").lerp(bp["lot_tint"], 0.35) if biome_key != "forest" else Color("#1D5C48")
+	var center_hi: Color = center_col.lightened(0.22)
+	var arrow_col: Color = Color("#FFF8DC", 0.84)
+
+	var lx: float = PuzzleSession.TIDE_LEFT_X
+	var rx: float = PuzzleSession.TIDE_RIGHT_X
+	var mid_z: float = PuzzleSession.TIDE_CENTER_Z
+	var arc_r: float = PuzzleSession.TIDE_ARC_RADIUS
+	var lane_half: float = 0.86
+	var outer_r: float = arc_r + lane_half
+	var inner_r: float = maxf(0.45, arc_r - lane_half)
+
+	var min_wx: float = lx - outer_r - 0.35
+	var max_wx: float = rx + outer_r + 0.35
+	var min_wz: float = mid_z - outer_r - 0.35
+	var max_wz: float = mid_z + outer_r + 0.35
+
+	var px0: int = clampi(int((min_wx - _baked_world_rect.position.x) * sx), 2, img_w - 3)
+	var px1: int = clampi(int((max_wx - _baked_world_rect.position.x) * sx), 2, img_w - 3)
+	var py0: int = clampi(int((min_wz - _baked_world_rect.position.y) * sy), 2, img_h - 3)
+	var py1: int = clampi(int((max_wz - _baked_world_rect.position.y) * sy), 2, img_h - 3)
+
+	var bx0: float = _baked_world_rect.position.x
+	var by0: float = _baked_world_rect.position.y
+	var inv_sx: float = 1.0 / maxf(0.001, sx)
+	var inv_sy: float = 1.0 / maxf(0.001, sy)
+
+	for y: int in range(py0, py1):
+		var wz: float = by0 + (float(y) + 0.5) * inv_sy
+		var dz: float = wz - mid_z
+		for x: int in range(px0, px1):
+			var wx: float = bx0 + (float(x) + 0.5) * inv_sx
+			# Stadium signed distance to loop centerline
+			var cx: float = clampf(wx, lx, rx)
+			var dx: float = wx - cx
+			var dist_spine: float = sqrt(dx * dx + dz * dz)
+			if dist_spine > outer_r + 0.14:
+				continue
+			if dist_spine < inner_r - 0.14:
+				# Cozy inner tidal basin / floral planter island between collect & return lanes
+				var wave_d: float = sin(wx * 2.4 + wz * 1.8)
+				var ic: Color = center_hi if wave_d > 0.35 else center_col
+				img.set_pixel(x, y, ic)
+			elif dist_spine < inner_r or dist_spine > outer_r:
+				# Crisp sculpted timber handrail border (kept open at West arrival & North-East departure!)
+				var is_west_entry: bool = (wx < lx - 0.2 and absf(wz - PuzzleSession.TIDE_COLLECT_Z) < 1.05)
+				var is_north_exit: bool = (wz < PuzzleSession.TIDE_COLLECT_Z - 0.35 and wx > rx - 1.4 and wx < rx + 1.5)
+				if is_west_entry or is_north_exit:
+					img.set_pixel(x, y, ramp_col)
+				elif dist_spine > outer_r + 0.06 or dist_spine < inner_r - 0.06:
+					img.set_pixel(x, y, curb_dark)
+				else:
+					img.set_pixel(x, y, post_hi if wz < mid_z else post_wood)
+			else:
+				# Warm timber boardwalk deck tiled with PixelLab wood grain
+				var c: Color = dock_wood
+				if pier_img != null:
+					var px_s: int = plank_rect.position.x + ((x - px0) % plank_rect.size.x)
+					var py_s: int = plank_rect.position.y + ((y - py0) % plank_rect.size.y)
+					if px_s >= 0 and px_s < pier_img.get_width() and py_s >= 0 and py_s < pier_img.get_height():
+						var sc: Color = pier_img.get_pixel(px_s, py_s)
+						if sc.a > 0.2:
+							if biome_key == "beach":
+								c = sc.darkened(0.04)
+							elif biome_key == "forest":
+								c = sc.darkened(0.22)
+							else:
+								var lum_s: float = sc.r * 0.299 + sc.g * 0.587 + sc.b * 0.114
+								c = dock_wood.darkened(0.20).lerp(dock_wood.lightened(0.18), clampf(lum_s * 1.4, 0.0, 1.0))
+				# Highlight North sand-collection promenade slightly brighter than return lane!
+				if wz < mid_z:
+					c = c.lerp(ramp_col, 0.22)
+				else:
+					c = c.darkened(0.10)
+				img.set_pixel(x, y, c)
+
+	# Painted directional chevrons: Eastbound (->) along North collect lane, Westbound (<-) along South return lane
+	for cx_w: float in [-3.6, -1.2, 1.2, 3.6]:
+		var px_c: int = clampi(int((cx_w - bx0) * sx), 8, img_w - 9)
+		var py_top: int = clampi(int((PuzzleSession.TIDE_COLLECT_Z - by0) * sy), 8, img_h - 9)
+		var py_bot: int = clampi(int((PuzzleSession.TIDE_RETURN_Z - by0) * sy), 8, img_h - 9)
+		for dd: int in range(5):
+			for thick: int in range(2):
+				# East chevron (>) on North collect lane
+				var ex: int = px_c + 4 - dd - thick
+				var ey1: int = py_top - dd
+				var ey2: int = py_top + dd
+				if ex >= 2 and ex < img_w - 2:
+					if ey1 >= 2 and ey1 < img_h - 2:
+						img.set_pixel(ex, ey1, img.get_pixel(ex, ey1).blend(arrow_col))
+					if ey2 >= 2 and ey2 < img_h - 2:
+						img.set_pixel(ex, ey2, img.get_pixel(ex, ey2).blend(arrow_col))
+				# West chevron (<) on South return lane
+				var wx_c: int = px_c - 4 + dd + thick
+				var wy1: int = py_bot - dd
+				var wy2: int = py_bot + dd
+				if wx_c >= 2 and wx_c < img_w - 2:
+					if wy1 >= 2 and wy1 < img_h - 2:
+						img.set_pixel(wx_c, wy1, img.get_pixel(wx_c, wy1).blend(arrow_col))
+					if wy2 >= 2 and wy2 < img_h - 2:
+						img.set_pixel(wx_c, wy2, img.get_pixel(wx_c, wy2).blend(arrow_col))
+
+	# Five decorative harbor lantern posts along the central tidal island marking the 5 slot capacity!
+	if pier_img != null and lantern_rect.end.x <= pier_img.get_width() and lantern_rect.end.y <= pier_img.get_height():
+		var lw: int = lantern_rect.size.x
+		var lh: int = lantern_rect.size.y
+		var ly: int = clampi(int((mid_z - by0) * sy) - (lh >> 1), 1, img_h - lh - 1)
+		for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
+			var lx_p: int = clampi(int((PuzzleSession.STATION_SLOT_XS[i] - bx0) * sx) - (lw >> 1), 1, img_w - lw - 1)
+			img.blend_rect(pier_img, lantern_rect, Vector2i(lx_p, ly))
 
 
 func _bake_court_guides(img: Image, img_w: int, img_h: int, biome_key: String, perim: Rect2) -> void:
@@ -785,6 +948,8 @@ func _rebuild_vehicle_sprites() -> void:
 			"sprite": sp,
 			"overlay": overlay,
 			"dir_name": dir_name,
+			"prev_dir": v.direction.normalized(),
+			"tilt": 0.0,
 			"prev_speed": 0.0,
 		}
 
@@ -820,7 +985,7 @@ func _layout_static_layers() -> void:
 		sp.z_index = 0
 
 
-func _sync_vehicles(_delta: float) -> void:
+func _sync_vehicles(delta: float) -> void:
 	if session == null:
 		return
 	for v: VehicleSpec in session.vehicles:
@@ -836,42 +1001,62 @@ func _sync_vehicles(_delta: float) -> void:
 			continue
 
 		# Crisp 8-direction true PixelLab sprite selection (zero blurry sprite rotation!)
-		var dir_name: String = PixelArtSprites.direction_vector_to_name(v.direction)
+		var cur_dir: Vector2 = v.direction.normalized()
+		var dir_name: String = PixelArtSprites.direction_vector_to_name(cur_dir)
 		if dir_name != str(vd["dir_name"]):
 			vd["dir_name"] = dir_name
 			sp.texture = PixelArtSprites.get_vehicle_dir_texture(v.vehicle_type, dir_name)
+
+		# Subtle responsive curve tilt when turning on perimeter or Paseo de las Mareas arcs (M10.3)
+		var prev_dir: Vector2 = vd.get("prev_dir", cur_dir)
+		var cross_turn: float = prev_dir.x * cur_dir.y - prev_dir.y * cur_dir.x
+		var cur_tilt: float = float(vd.get("tilt", 0.0))
+		var target_tilt: float = clampf(cross_turn * 1.15, -0.11, 0.11) if not v.is_parked() else 0.0
+		cur_tilt = lerpf(cur_tilt, target_tilt, clampf(delta * 14.0, 0.15, 1.0))
+		vd["tilt"] = cur_tilt
+		vd["prev_dir"] = cur_dir
+		sp.skew = cur_tilt
 
 		var p_center: Vector2 = world_to_local(v.position)
 		if _vehicle_shake.has(v.id):
 			var st: float = float(_vehicle_shake[v.id])
 			p_center.x += sin(st * 55.0) * 5.0 * (st / 0.28)
 
-		# Energetic acceleration stretch / arrival braking bounce / subtle engine bob
+		# M10.3 2-phase anticipation squash -> elastic stretch / soft landing bounce / rhythmic bob
 		var sx_anim: float = 1.0
 		var sy_anim: float = 1.0
 		if _vehicle_kick.has(v.id):
-			var kt: float = float(_vehicle_kick[v.id]) / 0.22
-			var kick_p: float = sin(kt * PI)
-			sx_anim = 1.0 - 0.08 * kick_p
-			sy_anim = 1.0 + 0.12 * kick_p
+			var u_k: float = 1.0 - clampf(float(_vehicle_kick[v.id]) / 0.24, 0.0, 1.0)
+			if u_k < 0.26:
+				# Crisp initial compression before sprint
+				var sq: float = sin((u_k / 0.26) * PI)
+				sx_anim = 1.0 + 0.11 * sq
+				sy_anim = 1.0 - 0.10 * sq
+				p_center.y += 1.6 * sq
+			else:
+				# Elastic sprint stretch settling back to 1.0
+				var el: float = sin(((u_k - 0.26) / 0.74) * PI)
+				sx_anim = 1.0 - 0.09 * el
+				sy_anim = 1.0 + 0.13 * el
 		elif _vehicle_settle.has(v.id):
 			var st_u: float = float(_vehicle_settle[v.id]) / 0.24
 			var settle_p: float = sin(st_u * PI * 1.5) * st_u
-			sx_anim = 1.0 + 0.09 * settle_p
-			sy_anim = 1.0 - 0.08 * settle_p
-			p_center.y += 2.2 * settle_p
+			sx_anim = 1.0 + 0.10 * settle_p
+			sy_anim = 1.0 - 0.09 * settle_p
+			p_center.y += 2.4 * settle_p
 		elif _vehicle_receive.has(v.id):
 			var rx_u: float = float(_vehicle_receive[v.id]) / 0.14
 			var rx_p: float = sin(rx_u * PI)
 			sx_anim = 1.0 + 0.045 * rx_p
 			sy_anim = 1.0 - 0.040 * rx_p
 			p_center.y += 1.2 * rx_p
-		elif v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT or v.state == VehicleSpec.VehicleState.EXITING_LOT or v.state == VehicleSpec.VehicleState.DEPARTING_STATION:
-			var bob: float = sin(_t * 26.0 + float(v.tap_order)) * 1.4
+		elif v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT or v.state == VehicleSpec.VehicleState.EXITING_LOT or v.state == VehicleSpec.VehicleState.DEPARTING_STATION or v.is_looping_station():
+			var bob_amp: float = 1.0 if v.is_looping_station() else 1.4
+			var bob: float = sin(_t * 24.0 + float(v.tap_order)) * bob_amp
 			p_center.y += bob
-			if v.current_speed > 25.0:
-				sx_anim = 1.035
-				sy_anim = 0.965
+			if v.current_speed > 26.0:
+				sx_anim = 1.04
+				sy_anim = 0.96
 
 		root.position = p_center
 		root.z_index = 0
@@ -887,15 +1072,19 @@ func _sync_vehicles(_delta: float) -> void:
 
 		var blk_pulse: float = clampf(float(_vehicle_shake.get(v.id, 0.0)) / 0.28, 0.0, 1.0)
 		var glint_pulse: float = clampf(float(_vehicle_full_glint.get(v.id, 0.0)) / 0.34, 0.0, 1.0)
+		var blocker_hi: float = clampf(float(_vehicle_blocker_hi.get(v.id, 0.0)) / 0.55, 0.0, 1.0)
+		var hint_pulse: float = (0.55 + 0.45 * sin(_t * 6.5)) if (_hint_vehicle_id == v.id and v.is_parked()) else 0.0
 		ov.update_state(
-			v.direction.normalized(),
+			cur_dir,
 			v.is_parked(),
 			v.get_fill_ratio(),
 			SandColorPalette.get_sand_color(v.color_id),
 			_scale_px_per_unit,
 			v.get_dimensions(),
 			blk_pulse,
-			glint_pulse
+			glint_pulse,
+			blocker_hi,
+			hint_pulse
 		)
 
 
@@ -914,6 +1103,8 @@ class _VehicleDetailOverlay:
 	var _dims: Vector3 = Vector3(1.1, 0.8, 1.8)
 	var _blk_pulse: float = 0.0
 	var _glint_pulse: float = 0.0
+	var _blocker_hi: float = 0.0
+	var _hint_pulse: float = 0.0
 	var _skin_id: String = "veh_classic"
 
 	func set_cosmetic_skin(skin_id: String) -> void:
@@ -921,8 +1112,28 @@ class _VehicleDetailOverlay:
 			_skin_id = skin_id
 			queue_redraw()
 
-	func update_state(dir: Vector2, show_arrow: bool, fill_ratio: float, sand_col: Color, scale_px: float, dims: Vector3, blk_pulse: float = 0.0, glint_pulse: float = 0.0) -> void:
-		if _dir.distance_squared_to(dir) > 0.002 or _show_arrow != show_arrow or absf(_fill_ratio - fill_ratio) > 0.02 or absf(_scale_px - scale_px) > 0.5 or absf(_blk_pulse - blk_pulse) > 0.04 or absf(_glint_pulse - glint_pulse) > 0.04:
+	func update_state(
+		dir: Vector2,
+		show_arrow: bool,
+		fill_ratio: float,
+		sand_col: Color,
+		scale_px: float,
+		dims: Vector3,
+		blk_pulse: float = 0.0,
+		glint_pulse: float = 0.0,
+		blocker_hi: float = 0.0,
+		hint_pulse: float = 0.0
+	) -> void:
+		if (
+			_dir.distance_squared_to(dir) > 0.002
+			or _show_arrow != show_arrow
+			or absf(_fill_ratio - fill_ratio) > 0.02
+			or absf(_scale_px - scale_px) > 0.5
+			or absf(_blk_pulse - blk_pulse) > 0.04
+			or absf(_glint_pulse - glint_pulse) > 0.04
+			or absf(_blocker_hi - blocker_hi) > 0.04
+			or absf(_hint_pulse - hint_pulse) > 0.05
+		):
 			_dir = dir
 			_show_arrow = show_arrow
 			_fill_ratio = fill_ratio
@@ -931,10 +1142,21 @@ class _VehicleDetailOverlay:
 			_dims = dims
 			_blk_pulse = blk_pulse
 			_glint_pulse = glint_pulse
+			_blocker_hi = blocker_hi
+			_hint_pulse = hint_pulse
 			queue_redraw()
 
 	func _draw() -> void:
-		# 0. Subtle, readable M8 cosmetic roof/hood accents (100% preserves functional color, arrow & cargo!)
+		# 0a. Optional M10.3 golden hint halo or warm amber blocker ring (non-obstructive)
+		if _hint_pulse > 0.04:
+			var hr: float = clampf(maxf(_dims.x, _dims.z) * _scale_px * 0.54, 18.0, 44.0)
+			draw_arc(Vector2.ZERO, hr + 2.0 * _hint_pulse, 0.0, TAU, 24, Color("#FFD84A", 0.45 + 0.45 * _hint_pulse), 3.6)
+			draw_arc(Vector2.ZERO, hr + 6.0 * _hint_pulse, 0.0, TAU, 24, Color("#FFF7C0", 0.35 * _hint_pulse), 2.0)
+		if _blocker_hi > 0.04:
+			var br_hi: float = clampf(maxf(_dims.x, _dims.z) * _scale_px * 0.52, 16.0, 42.0)
+			draw_arc(Vector2.ZERO, br_hi + (1.0 - _blocker_hi) * 6.0, 0.0, TAU, 22, Color("#FF9D2E", _blocker_hi * 0.92), 3.4)
+
+		# 0b. Subtle, readable M8 cosmetic roof/hood accents (100% preserves functional color, arrow & cargo!)
 		if _skin_id != "veh_classic" and _skin_id != "":
 			_draw_cosmetic_accent()
 
@@ -1077,20 +1299,50 @@ class _PixelAtmosphericFX:
 	func _draw() -> void:
 		if _host == null or _session == null or size.x < 10.0 or size.y < 10.0:
 			return
-		# 1. Live 5-bay station dock status lanterns (color-coded & pulsing softly when collecting!)
-		for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
-			var bx: float = PuzzleSession.STATION_SLOT_XS[i]
-			var lamp_px: Vector2 = _host.world_to_local(Vector2(bx, PuzzleSession.STATION_Z - 1.55))
-			var sl: Dictionary = _session.slots[i]
-			var occ_id: String = str(sl["occupant_id"]) if str(sl["occupant_id"]) != "" else str(sl["reserved_by"])
-			var occ_v: VehicleSpec = _session.find_vehicle(occ_id) if occ_id != "" else null
-			var col_obj: SandCollector = sl["collector"]
-			if occ_v != null:
-				var ac: Color = SandColorPalette.get_ui_accent_color(occ_v.color_id)
-				var glow_r: float = 11.0 + (4.0 * sin(_t * 9.0) if (col_obj != null and col_obj.state == SandCollector.CollectorState.COLLECTING) else 0.0)
-				draw_circle(lamp_px, glow_r, Color(ac.r, ac.g, ac.b, 0.34))
-				draw_rect(Rect2(lamp_px.x - 4.0, lamp_px.y - 4.0, 8.0, 8.0), Color("#2A1810"))
-				draw_rect(Rect2(lamp_px.x - 3.0, lamp_px.y - 3.0, 6.0, 6.0), ac)
+		# 1. Station status lanterns & M10.2 live localized extraction glow zones!
+		if _session.is_dynamic_station():
+			var inner_lo: float = float(_session.sim.border_thickness)
+			var inner_span: float = maxf(1.0, float(_session.sim.width - _session.sim.border_thickness * 2))
+			for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
+				var sl: Dictionary = _session.slots[i]
+				var occ_id: String = str(sl["occupant_id"]) if str(sl["occupant_id"]) != "" else str(sl["reserved_by"])
+				var occ_v: VehicleSpec = _session.find_vehicle(occ_id) if occ_id != "" else null
+				var col_obj: SandCollector = sl["collector"]
+				# Central tidal island status lamp for each of the 5 slots
+				var lamp_px: Vector2 = _host.world_to_local(Vector2(PuzzleSession.STATION_SLOT_XS[i], PuzzleSession.TIDE_CENTER_Z))
+				if occ_v != null:
+					var ac: Color = SandColorPalette.get_ui_accent_color(occ_v.color_id)
+					var is_col: bool = (col_obj != null and col_obj.state == SandCollector.CollectorState.COLLECTING)
+					var glow_r: float = 9.0 + (3.5 * sin(_t * 9.0) if is_col else 0.0)
+					draw_circle(lamp_px, glow_r, Color(ac.r, ac.g, ac.b, 0.34))
+					draw_rect(Rect2(lamp_px.x - 3.5, lamp_px.y - 3.5, 7.0, 7.0), Color("#2A1810"))
+					draw_rect(Rect2(lamp_px.x - 2.5, lamp_px.y - 2.5, 5.0, 5.0), ac)
+					# Live localized extraction glow ribbon on the North promenade directly above active collector!
+					if col_obj != null and occ_v.loop_on_collect_pass and col_obj.region_x_end >= col_obj.region_x_start:
+						var u0: float = clampf((float(col_obj.region_x_start) - inner_lo) / inner_span, 0.0, 1.0)
+						var u1: float = clampf((float(col_obj.region_x_end + 1) - inner_lo) / inner_span, 0.0, 1.0)
+						var wx0: float = lerpf(PuzzleSession.TIDE_LEFT_X, PuzzleSession.TIDE_RIGHT_X, u0)
+						var wx1: float = lerpf(PuzzleSession.TIDE_LEFT_X, PuzzleSession.TIDE_RIGHT_X, u1)
+						var gp0: Vector2 = _host.world_to_local(Vector2(wx0, PuzzleSession.TIDE_COLLECT_Z - 0.88))
+						var gp1: Vector2 = _host.world_to_local(Vector2(wx1, PuzzleSession.TIDE_COLLECT_Z - 0.88))
+						var alpha_b: float = (0.72 + 0.22 * sin(_t * 11.0)) if is_col else 0.36
+						draw_line(gp0, gp1, Color(ac.r, ac.g, ac.b, alpha_b), 5.0 if is_col else 3.0)
+						if is_col:
+							draw_line(gp0 + Vector2(0.0, -2.0), gp1 + Vector2(0.0, -2.0), Color(1.0, 0.98, 0.84, 0.70), 2.0)
+		else:
+			for i: int in range(PuzzleSession.STATION_SLOT_COUNT):
+				var bx: float = PuzzleSession.STATION_SLOT_XS[i]
+				var lamp_px: Vector2 = _host.world_to_local(Vector2(bx, PuzzleSession.STATION_Z - 1.55))
+				var sl: Dictionary = _session.slots[i]
+				var occ_id: String = str(sl["occupant_id"]) if str(sl["occupant_id"]) != "" else str(sl["reserved_by"])
+				var occ_v: VehicleSpec = _session.find_vehicle(occ_id) if occ_id != "" else null
+				var col_obj: SandCollector = sl["collector"]
+				if occ_v != null:
+					var ac: Color = SandColorPalette.get_ui_accent_color(occ_v.color_id)
+					var glow_r: float = 11.0 + (4.0 * sin(_t * 9.0) if (col_obj != null and col_obj.state == SandCollector.CollectorState.COLLECTING) else 0.0)
+					draw_circle(lamp_px, glow_r, Color(ac.r, ac.g, ac.b, 0.34))
+					draw_rect(Rect2(lamp_px.x - 4.0, lamp_px.y - 4.0, 8.0, 8.0), Color("#2A1810"))
+					draw_rect(Rect2(lamp_px.x - 3.0, lamp_px.y - 3.0, 6.0, 6.0), ac)
 
 		# 2. Biome atmospheric life tailored to all 5 playable destinations!
 		match _biome_key:

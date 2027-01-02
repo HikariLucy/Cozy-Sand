@@ -36,6 +36,7 @@ func run_all() -> Dictionary:
 	_test_m10_1_pause_mid_lap_and_fps_30_60_120_parity()
 	_test_m10_1_fast_forward_mandatory_wait()
 	_test_m10_3_unified_combo_window()
+	_test_m10_3_audio_haptics_and_ux()
 
 	return {
 		"passed": _passed,
@@ -475,3 +476,59 @@ func _test_m10_3_unified_combo_window() -> void:
 	var r_c: Dictionary = sr.record_vehicle_filled(VehicleSpec.VehicleType.SMALL_CAR, 100, 7401)
 	_check(int(r_a["chain_count"]) == 1 and int(r_b["chain_count"]) == 2 and int(r_c["chain_count"]) == 1, "M10.3 StatsRecorder matches unified 3200 ms combo window")
 	_check(sr.match_simultaneous_combos == 1 and sr.match_best_combo_chain == 2, "M10.3 StatsRecorder records exact combo count & best chain")
+
+
+func _test_m10_3_audio_haptics_and_ux() -> void:
+	# 1. M10 dash profile is strictly more energetic than M9 control profile
+	var p_m9: Dictionary = GameFeelConfig.get_dash_profile_params(GameFeelConfig.DASH_PROFILE_M9)
+	var p_m10: Dictionary = GameFeelConfig.get_dash_profile_params(GameFeelConfig.DASH_PROFILE_M10)
+	_check(float(p_m10["max_speed"]) > float(p_m9["max_speed"]), "M10.3 M10 dash max_speed > M9")
+	_check(float(p_m10["target_min_sec"]) < float(p_m9["target_min_sec"]), "M10.3 M10 dash target_min_sec < M9")
+	_check(float(p_m10["accel_rate"]) > float(p_m9["accel_rate"]), "M10.3 M10 dash accel_rate > M9")
+
+	# 2. SoundFX M10.3 methods respect mute & vibration preferences cleanly
+	var host: Node = Node.new()
+	var sfx: SoundFX = SoundFX.new()
+	sfx.attach_to(host)
+	sfx.sfx_volume = 0.0
+	sfx.vibration_enabled = false
+	sfx.play_vehicle_launch(VehicleSpec.VehicleType.SMALL_CAR)
+	sfx.play_vehicle_launch(VehicleSpec.VehicleType.MINIBUS)
+	sfx.play_vehicle_launch(VehicleSpec.VehicleType.LONG_BUS)
+	sfx.play_combo_chime(5)
+	sfx.vibrate_select()
+	sfx.vibrate_blocked()
+	sfx.vibrate_vehicle_full(5)
+	sfx.set_ambient_duck(0.4)
+	_check(sfx.sand_play_count == 0, "M10.3 SoundFX respects muted sfx_volume=0")
+	host.free()
+
+	# 3. GameLevel defeat diagnosis formatting & 5-tier combo clamp
+	var gl: GameLevel = GameLevel.new()
+	var msg_sealed: String = gl._format_defeat_diagnosis({
+		"reason": "deadlock_sealed_floor",
+		"sealed_floor": true,
+		"station_colors": [AppConfig.COLOR_STRAWBERRY, AppConfig.COLOR_SKY],
+		"accessible_colors": [AppConfig.COLOR_LAVENDER],
+	})
+	_check(msg_sealed.find("sellada") >= 0 and msg_sealed.find(AppConfig.get_color_name(AppConfig.COLOR_LAVENDER)) >= 0, "M10.3 defeat explanation names accessible sealing color")
+	var msg_cycle: String = gl._format_defeat_diagnosis({
+		"reason": "deadlock_full_cycle_inaccessible",
+		"sealed_floor": false,
+		"station_colors": [AppConfig.COLOR_MINT],
+		"accessible_colors": [],
+	})
+	_check(msg_cycle.find("Paseo") >= 0, "M10.3 defeat explanation describes full stagnant Tide-Walk cycle")
+	gl.free()
+
+	# 4. Five-tier combo progression caps cleanly at tier 5
+	var c_prev_ms: int = 100
+	var c_chain: int = 0
+	var tiers: Array[int] = []
+	for step_i: int in range(6):
+		var cr: Dictionary = GameFeelConfig.evaluate_combo_step(c_prev_ms + 500, c_prev_ms if step_i > 0 else -1, c_chain)
+		c_prev_ms = int(cr["last_full_ms"])
+		c_chain = int(cr["chain_count"])
+		tiers.append(int(cr["tier"]))
+	_check(tiers == [1, 2, 3, 4, 5, 5], "M10.3 5-tier combo ladder progresses 1..5 and caps at 5 (got %s)" % str(tiers))
+
