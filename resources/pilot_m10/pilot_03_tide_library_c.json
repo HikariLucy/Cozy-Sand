@@ -1,0 +1,265 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "pilot_tide_library",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"tl_c_scroll_lav",
+			"tl_c_book_mnt",
+			"tl_sky_3",
+			"tl_lav_1",
+			"tl_lav_3"
+		]
+	],
+	"destination_id": "dest_09_cloud_islands",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Biblioteca de mareas (C3)",
+	"level_id": "pilot_03_tide_library_c",
+	"level_index": 3,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 10,
+		"dash_profile": "m10_snappy",
+		"gravity_rate": 1.0,
+		"rng_seed": 2027300,
+		"rules_version": "m10_tide_walk",
+		"station_slots": 5,
+		"station_strategy": "dynamic",
+		"tide_loop_speed": 8.2
+	},
+	"pilot_decision_prompt": "Preparar una cascada de tres colores y recuperar varias plazas al caer la base.",
+	"pilot_family": "tide_library",
+	"pilot_variant": "C",
+	"rewards": {},
+	"schema_version": 2,
+	"subtitle": "Preparar una cascada de tres colores y recuperar varias plazas al caer la base.",
+	"vehicles": [
+		{
+			"capacity": 364,
+			"color": 6,
+			"dir_key": "W",
+			"id": "tl_pch_2",
+			"pos": [
+				-4.5,
+				-1.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 462,
+			"color": 5,
+			"dir_key": "N",
+			"id": "tl_lav_2",
+			"pos": [
+				-2.2,
+				-1.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 338,
+			"color": 1,
+			"dir_key": "E",
+			"id": "tl_str_gate",
+			"pos": [
+				0.0,
+				-1.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 462,
+			"color": 5,
+			"dir_key": "N",
+			"id": "tl_lav_3",
+			"pos": [
+				2.2,
+				-1.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 718,
+			"color": 3,
+			"dir_key": "E",
+			"id": "tl_lem_1",
+			"pos": [
+				4.5,
+				-1.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 524,
+			"color": 1,
+			"dir_key": "S",
+			"id": "tl_str_2",
+			"pos": [
+				-4.6,
+				1.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 718,
+			"color": 3,
+			"dir_key": "NW",
+			"id": "tl_lem_2",
+			"pos": [
+				-2.3,
+				1.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 819,
+			"color": 6,
+			"dir_key": "N",
+			"id": "tl_pch_1",
+			"pos": [
+				0.0,
+				1.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 282,
+			"color": 2,
+			"dir_key": "NE",
+			"id": "tl_sky_1",
+			"pos": [
+				2.3,
+				1.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 351,
+			"color": 4,
+			"dir_key": "S",
+			"id": "tl_mnt_1",
+			"pos": [
+				4.6,
+				1.1
+			],
+			"type": 1
+		},
+		{
+			"capacity": 337,
+			"color": 1,
+			"dir_key": "S",
+			"id": "tl_str_3",
+			"pos": [
+				-4.6,
+				4.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 437,
+			"color": 2,
+			"dir_key": "W",
+			"id": "tl_sky_2",
+			"pos": [
+				-2.3,
+				3.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 282,
+			"color": 2,
+			"dir_key": "S",
+			"id": "tl_sky_3",
+			"pos": [
+				0.0,
+				4.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 351,
+			"color": 4,
+			"dir_key": "E",
+			"id": "tl_mnt_2",
+			"pos": [
+				2.3,
+				3.7
+			],
+			"type": 1
+		},
+		{
+			"capacity": 462,
+			"color": 5,
+			"dir_key": "S",
+			"id": "tl_lav_1",
+			"pos": [
+				4.6,
+				4.0
+			],
+			"type": 0
+		},
+		{
+			"capacity": 226,
+			"color": 4,
+			"dir_key": "S",
+			"id": "tl_mnt_3",
+			"pos": [
+				-2.3,
+				5.5
+			],
+			"type": 0
+		},
+		{
+			"capacity": 227,
+			"color": 4,
+			"dir_key": "W",
+			"id": "tl_c_book_mnt",
+			"pos": [
+				-4.6,
+				5.8
+			],
+			"type": 0
+		},
+		{
+			"capacity": 460,
+			"color": 5,
+			"dir_key": "E",
+			"id": "tl_c_scroll_lav",
+			"pos": [
+				2.3,
+				5.5
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"tl_lem_1",
+			"tl_pch_2",
+			"tl_lav_3",
+			"tl_str_gate",
+			"tl_pch_1",
+			"tl_sky_3",
+			"tl_c_book_mnt",
+			"tl_str_3",
+			"tl_str_2",
+			"tl_lem_2",
+			"tl_lav_2",
+			"tl_sky_2",
+			"tl_lav_1",
+			"tl_mnt_1",
+			"tl_sky_1",
+			"tl_c_scroll_lav",
+			"tl_mnt_2",
+			"tl_mnt_3"
+		]
+	]
+}

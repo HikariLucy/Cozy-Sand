@@ -14,8 +14,11 @@ var match_vehicles_filled: int = 0
 var match_long_buses_filled: int = 0
 var match_raw_grains_collected: int = 0
 var match_simultaneous_combos: int = 0
-var _last_full_ms: int = -99999
+var match_combo_chain: int = 0
+var match_best_combo_chain: int = 0
+var _last_full_ms: int = -1
 var _had_defeat_on_level: Dictionary = {}  # level_num -> bool (session memory for comeback!)
+var metrics: SessionMetricsTracker = SessionMetricsTracker.new()
 
 
 static func normalize_sand_grains(raw_grains: int, density_scale: int) -> int:
@@ -26,7 +29,7 @@ static func normalize_sand_grains(raw_grains: int, density_scale: int) -> int:
 	return maxi(0, int(round(float(maxi(0, raw_grains)) / float(area))))
 
 
-func begin_match(level_num: int, density_scale: int) -> void:
+func begin_match(level_num: int, density_scale: int, metrics_cfg: Dictionary = {}) -> void:
 	match_level_num = level_num
 	match_density_scale = maxi(1, density_scale)
 	match_blocked_taps = 0
@@ -35,7 +38,15 @@ func begin_match(level_num: int, density_scale: int) -> void:
 	match_long_buses_filled = 0
 	match_raw_grains_collected = 0
 	match_simultaneous_combos = 0
-	_last_full_ms = -99999
+	match_combo_chain = 0
+	match_best_combo_chain = 0
+	_last_full_ms = -1
+	var cfg: Dictionary = metrics_cfg.duplicate()
+	if not cfg.has("level_index"):
+		cfg["level_index"] = level_num
+	if not cfg.has("density_scale"):
+		cfg["density_scale"] = match_density_scale
+	metrics.begin_attempt(cfg)
 
 
 func record_blocked_tap() -> void:
@@ -47,15 +58,29 @@ func record_station_usage(occupied_or_reserved_bays: int) -> void:
 		match_peak_bays = occupied_or_reserved_bays
 
 
-func record_vehicle_filled(vehicle_type: int, raw_collected: int, now_ms: int = -1) -> void:
+func record_vehicle_filled(vehicle_type: int, raw_collected: int, now_ms: int = -1) -> Dictionary:
 	match_vehicles_filled += 1
 	if vehicle_type == VehicleSpec.VehicleType.LONG_BUS:
 		match_long_buses_filled += 1
 	match_raw_grains_collected += maxi(0, raw_collected)
-	var t_ms: int = now_ms if now_ms >= 0 else Time.get_ticks_msec()
-	if t_ms - _last_full_ms <= 2600:
+	# Default clock uses active (non-paused) experience milliseconds when metrics are active,
+	# or falls back to Time.get_ticks_msec() for direct unit calls.
+	var t_ms: int = now_ms
+	if t_ms < 0:
+		if metrics != null and metrics.is_active and metrics.active_elapsed_sec > 0.0:
+			t_ms = int(round(metrics.active_elapsed_sec * 1000.0))
+		else:
+			t_ms = Time.get_ticks_msec()
+	var combo_res: Dictionary = GameFeelConfig.evaluate_combo_step(t_ms, _last_full_ms, match_combo_chain)
+	match_combo_chain = int(combo_res["chain_count"])
+	if match_combo_chain > match_best_combo_chain:
+		match_best_combo_chain = match_combo_chain
+	if bool(combo_res["is_combo"]):
 		match_simultaneous_combos += 1
-	_last_full_ms = t_ms
+	_last_full_ms = int(combo_res["last_full_ms"])
+	if metrics != null:
+		metrics.record_combo_chain(match_combo_chain)
+	return combo_res
 
 
 func record_defeat_on_current_level(save_manager: SaveManager) -> void:

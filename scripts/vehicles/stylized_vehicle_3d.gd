@@ -150,9 +150,16 @@ func _process(delta: float) -> void:
 			_visual_root.scale = Vector3.ONE
 	elif _launch_kick_time > 0.0 and _visual_root != null:
 		_launch_kick_time = maxf(0.0, _launch_kick_time - delta)
-		var k: float = 1.0 - (_launch_kick_time / 0.18)
-		var stretch: float = sin(k * PI) * 0.13
-		_visual_root.scale = Vector3(1.0 - stretch * 0.45, 1.0 - stretch * 0.35, 1.0 + stretch)
+		var k: float = 1.0 - (_launch_kick_time / 0.22)
+		if k < 0.26:
+			# Initial micro-compression anticipation right on tap
+			var sq: float = sin((k / 0.26) * PI) * 0.12
+			_visual_root.scale = Vector3(1.0 + sq * 0.75, 1.0 - sq * 0.90, 1.0 - sq * 0.65)
+		else:
+			# Elastic energetic forward dash stretch
+			var st_u: float = (k - 0.26) / 0.74
+			var stretch: float = sin(st_u * PI) * 0.16
+			_visual_root.scale = Vector3(1.0 - stretch * 0.45, 1.0 - stretch * 0.30, 1.0 + stretch)
 		if _launch_kick_time <= 0.0:
 			_visual_root.scale = Vector3.ONE
 	elif _dock_settle_time > 0.0 and _visual_root != null:

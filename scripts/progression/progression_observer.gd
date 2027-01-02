@@ -6,21 +6,66 @@ extends RefCounted
 ## and NEVER mutates PuzzleSession, SandSimulation, VehicleBlocker, or match outcomes.
 
 var stats: StatsRecorder = StatsRecorder.new()
+var last_combo_result: Dictionary = {}
+var last_attempt_summary: Dictionary = {}
+var persist_metrics_log: bool = false
+var metrics_log_path: String = SessionMetricsTracker.DEFAULT_LOG_PATH
 
 
-func on_level_loaded(level_num: int, density_scale: int, save: SaveManager) -> void:
-	stats.begin_match(level_num, density_scale)
+func on_level_loaded(level_num: int, density_scale: int, save: SaveManager, metrics_cfg: Dictionary = {}) -> void:
+	if stats.metrics != null and stats.metrics.is_active and not stats.metrics.is_closed:
+		var prev_sum: Dictionary = stats.metrics.close_attempt("restarted")
+		if not prev_sum.is_empty():
+			last_attempt_summary = prev_sum
+			if persist_metrics_log:
+				SessionMetricsTracker.append_summary_to_local_log(prev_sum, metrics_log_path)
+	last_combo_result.clear()
+	stats.begin_match(level_num, density_scale, metrics_cfg)
 	if save != null and save.visual_style != "" and not save.visited_visual_styles.has(save.visual_style):
 		save.visited_visual_styles.append(save.visual_style)
 
 
-func observe_session_event(ev: Dictionary, session: PuzzleSession) -> void:
+func on_step(delta_active: float, sim_dt: float, is_paused: bool, session: PuzzleSession, extracted_now: int = 0, sim_ms: float = -1.0, frame_ms: float = -1.0) -> void:
+	if stats.metrics != null:
+		stats.metrics.record_step(delta_active, sim_dt, is_paused, session, extracted_now, sim_ms, frame_ms)
+
+
+func on_tap_result(vehicle_id: String, res: Dictionary, session: PuzzleSession) -> void:
+	var occ: int = session.get_reserved_slot_count() if session != null else 0
+	if bool(res.get("ok", false)):
+		stats.record_station_usage(occ)
+	elif str(res.get("reason", "")) == "blocked":
+		stats.record_blocked_tap()
+	if stats.metrics != null:
+		stats.metrics.record_tap_result(vehicle_id, res, occ)
+
+
+func on_hint_used() -> void:
+	if stats.metrics != null:
+		stats.metrics.record_hint_used()
+
+
+func on_attempt_abandoned(reason: String = "abandoned") -> Dictionary:
+	if stats.metrics == null:
+		return {}
+	var summ: Dictionary = stats.metrics.close_attempt(reason)
+	if not summ.is_empty():
+		last_attempt_summary = summ
+		if persist_metrics_log:
+			SessionMetricsTracker.append_summary_to_local_log(summ, metrics_log_path)
+	return summ
+
+
+func observe_session_event(ev: Dictionary, session: PuzzleSession, now_ms: int = -1) -> Dictionary:
 	## Passive read-only observer of already-dispatched PuzzleSession events.
+	## Returns unified combo result when a vehicle_full event is observed.
+	if stats.metrics != null:
+		stats.metrics.record_session_event(ev)
 	var etype: String = str(ev.get("type", ""))
 	match etype:
 		"vehicle_blocked":
 			stats.record_blocked_tap()
-		"vehicle_tapped", "vehicle_arrived", "arrived_station":
+		"vehicle_tapped", "dispatched", "vehicle_arrived", "arrived_station":
 			if session != null:
 				stats.record_station_usage(session.get_reserved_slot_count())
 		"vehicle_full", "vehicle_full_departing":
@@ -33,11 +78,19 @@ func observe_session_event(ev: Dictionary, session: PuzzleSession) -> void:
 					vtype = v.vehicle_type
 					if raw_col <= 0:
 						raw_col = maxi(v.collected_sand, v.get_capacity())
-			stats.record_vehicle_filled(vtype, raw_col)
+			last_combo_result = stats.record_vehicle_filled(vtype, raw_col, now_ms)
+			return last_combo_result
+	return {}
 
 
 func on_match_victory(save: SaveManager, grants: Dictionary, session: PuzzleSession, level_data: Dictionary) -> Dictionary:
 	## Consolidates match stats, XP, achievements & cosmetics in ONE grouped reward pass!
+	if stats.metrics != null:
+		var summ: Dictionary = stats.metrics.close_attempt("victory")
+		if not summ.is_empty():
+			last_attempt_summary = summ
+			if persist_metrics_log:
+				SessionMetricsTracker.append_summary_to_local_log(summ, metrics_log_path)
 	if save == null:
 		return RewardManager._empty_bundle()
 	var is_first: bool = bool(grants.get("first_clear", false))
@@ -61,7 +114,13 @@ func on_match_victory(save: SaveManager, grants: Dictionary, session: PuzzleSess
 	return bundle
 
 
-func on_match_defeat(save: SaveManager) -> void:
+func on_match_defeat(save: SaveManager, reason: String = "deadlock") -> void:
+	if stats.metrics != null:
+		var summ: Dictionary = stats.metrics.close_attempt("defeat", reason)
+		if not summ.is_empty():
+			last_attempt_summary = summ
+			if persist_metrics_log:
+				SessionMetricsTracker.append_summary_to_local_log(summ, metrics_log_path)
 	stats.record_defeat_on_current_level(save)
 	if save != null:
 		save.save_data()

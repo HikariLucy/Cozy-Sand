@@ -25,6 +25,7 @@ var preferred_x: int = 64
 
 var active: bool = false
 var state: CollectorState = CollectorState.INACTIVE
+var tap_order: int = 0
 
 # Per-tick extracted coordinates (strictly for visual stream particles; capacity already consumed once)
 var last_extracted_positions: Array[Vector2i] = []

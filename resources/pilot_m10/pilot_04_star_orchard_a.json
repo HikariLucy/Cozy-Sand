@@ -1,0 +1,259 @@
+{
+	"artwork": {
+		"height": 96,
+		"key": "pilot_star_orchard",
+		"palette_id": "cozy_summer_v2",
+		"rle": "",
+		"width": 96
+	},
+	"defeat_traps": [
+		[
+			"so_sky_3",
+			"so_sky_2",
+			"so_lem_2",
+			"so_sky_1",
+			"so_mnt_3"
+		]
+	],
+	"destination_id": "dest_03_sakura_garden",
+	"difficulty": {
+		"metrics": {},
+		"tier": ""
+	},
+	"display_name": "Huerto de estrellas (A4)",
+	"level_id": "pilot_04_star_orchard_a",
+	"level_index": 4,
+	"obstacles": [],
+	"physics": {
+		"collector_flow": 8,
+		"dash_profile": "m10_snappy",
+		"gravity_rate": 1.0,
+		"rng_seed": 2027400,
+		"rules_version": "m10_fixed",
+		"station_slots": 5,
+		"station_strategy": "fixed",
+		"tide_loop_speed": 8.2
+	},
+	"pilot_decision_prompt": "Reservar la quinta plaza o usarla para una salida diagonal con dos rutas ganadoras.",
+	"pilot_family": "star_orchard",
+	"pilot_variant": "A",
+	"rewards": {},
+	"schema_version": 2,
+	"subtitle": "Reservar la quinta plaza o usarla para una salida diagonal con dos rutas ganadoras.",
+	"vehicles": [
+		{
+			"capacity": 492,
+			"color": 1,
+			"dir_key": "W",
+			"id": "so_str_1",
+			"pos": [
+				-4.5,
+				-1.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 372,
+			"color": 6,
+			"dir_key": "N",
+			"id": "so_pch_1",
+			"pos": [
+				0.0,
+				-1.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 480,
+			"color": 5,
+			"dir_key": "E",
+			"id": "so_lav_1",
+			"pos": [
+				4.5,
+				-1.8
+			],
+			"type": 1
+		},
+		{
+			"capacity": 317,
+			"color": 1,
+			"dir_key": "NW",
+			"id": "so_str_2",
+			"pos": [
+				-4.5,
+				0.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 657,
+			"color": 4,
+			"dir_key": "NW",
+			"id": "so_mnt_nw",
+			"pos": [
+				-2.2,
+				0.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 151,
+			"color": 3,
+			"dir_key": "N",
+			"id": "so_lem_1",
+			"pos": [
+				0.0,
+				0.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 657,
+			"color": 4,
+			"dir_key": "NE",
+			"id": "so_mnt_ne",
+			"pos": [
+				2.2,
+				0.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 309,
+			"color": 5,
+			"dir_key": "NE",
+			"id": "so_lav_2",
+			"pos": [
+				4.5,
+				0.7
+			],
+			"type": 0
+		},
+		{
+			"capacity": 657,
+			"color": 4,
+			"dir_key": "SW",
+			"id": "so_mnt_3",
+			"pos": [
+				-4.5,
+				2.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 240,
+			"color": 6,
+			"dir_key": "S",
+			"id": "so_pch_2",
+			"pos": [
+				-2.2,
+				2.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 624,
+			"color": 2,
+			"dir_key": "N",
+			"id": "so_sky_4",
+			"pos": [
+				0.0,
+				2.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 151,
+			"color": 3,
+			"dir_key": "S",
+			"id": "so_lem_3",
+			"pos": [
+				2.2,
+				2.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 151,
+			"color": 3,
+			"dir_key": "SE",
+			"id": "so_lem_2",
+			"pos": [
+				4.5,
+				2.9
+			],
+			"type": 0
+		},
+		{
+			"capacity": 624,
+			"color": 2,
+			"dir_key": "W",
+			"id": "so_sky_2",
+			"pos": [
+				-4.2,
+				5.1
+			],
+			"type": 0
+		},
+		{
+			"capacity": 1405,
+			"color": 2,
+			"dir_key": "E",
+			"id": "so_sky_1",
+			"pos": [
+				0.0,
+				5.1
+			],
+			"type": 2
+		},
+		{
+			"capacity": 625,
+			"color": 2,
+			"dir_key": "E",
+			"id": "so_sky_3",
+			"pos": [
+				4.2,
+				5.1
+			],
+			"type": 0
+		}
+	],
+	"verified_solutions": [
+		[
+			"so_str_1",
+			"so_lav_1",
+			"so_str_2",
+			"so_sky_3",
+			"so_sky_1",
+			"so_mnt_nw",
+			"so_lav_2",
+			"so_sky_2",
+			"so_mnt_ne",
+			"so_lem_3",
+			"so_pch_1",
+			"so_lem_1",
+			"so_sky_4",
+			"so_mnt_3",
+			"so_lem_2",
+			"so_pch_2"
+		],
+		[
+			"so_lav_1",
+			"so_str_1",
+			"so_str_2",
+			"so_sky_3",
+			"so_sky_1",
+			"so_mnt_nw",
+			"so_lav_2",
+			"so_sky_2",
+			"so_mnt_ne",
+			"so_lem_3",
+			"so_pch_1",
+			"so_lem_1",
+			"so_sky_4",
+			"so_mnt_3",
+			"so_lem_2",
+			"so_pch_2"
+		]
+	]
+}

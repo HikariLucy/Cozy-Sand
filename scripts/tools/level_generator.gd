@@ -75,6 +75,13 @@ static func generate_verified_level(config: Dictionary) -> Dictionary:
 			"obstacles": [],
 		}
 
+		if config.has("station_strategy"):
+			level_data["station_strategy"] = str(config["station_strategy"])
+		if config.has("rules_version"):
+			level_data["rules_version"] = str(config["rules_version"])
+		if config.has("dash_profile"):
+			level_data["dash_profile"] = str(config["dash_profile"])
+
 		# 2. Strict static & physical validation
 		var val: Dictionary = LevelValidator.validate_level(level_data)
 		if not bool(val["valid"]):
@@ -103,6 +110,23 @@ static func generate_verified_level(config: Dictionary) -> Dictionary:
 		level_data["difficulty_tier"] = str(diff["tier"])
 		level_data["difficulty_metrics"] = diff
 
+		# 5. M10.4 Strict non-relaxing difficulty gate (NEVER silently relaxes unmet targets!)
+		var strict_targets: Dictionary = config.get("strict_difficulty_targets", {})
+		var diff_v2: Dictionary = {}
+		if not strict_targets.is_empty():
+			diff_v2 = DifficultyAnalyzerV2.analyze_level(level_data, {
+				"random_trials": maxi(12, random_trials),
+				"beginner_trials": maxi(12, random_trials),
+				"intermediate_trials": maxi(12, random_trials),
+				"advanced_trials": 6,
+				"solver_result": solve_res,
+			})
+			var gate: Dictionary = check_strict_difficulty_targets(diff_v2, strict_targets)
+			if not bool(gate["passed"]):
+				best_failure = "difficulty_target_not_met:" + ",".join(gate["failures"])
+				continue
+			level_data["difficulty_v2"] = diff_v2
+
 		return {
 			"ok": true,
 			"attempts_used": attempt + 1,
@@ -110,6 +134,7 @@ static func generate_verified_level(config: Dictionary) -> Dictionary:
 			"validation": val,
 			"solver": solve_res,
 			"difficulty": diff,
+			"difficulty_v2": diff_v2,
 		}
 
 	return {
@@ -117,6 +142,23 @@ static func generate_verified_level(config: Dictionary) -> Dictionary:
 		"attempts_used": max_attempts,
 		"reason": best_failure,
 	}
+
+
+static func check_strict_difficulty_targets(diff_v2: Dictionary, targets: Dictionary) -> Dictionary:
+	## Explicitly enforces M10.4 strategic difficulty targets with ZERO silent relaxation.
+	var failures: Array[String] = []
+	var rates: Dictionary = diff_v2.get("policy_win_rates", {})
+	if targets.has("max_random_win_rate") and float(rates.get(DifficultyAnalyzerV2.PROFILE_RANDOM, 1.0)) > float(targets["max_random_win_rate"]):
+		failures.append("random_win_rate=%.3f>%.3f" % [float(rates.get(DifficultyAnalyzerV2.PROFILE_RANDOM, 1.0)), float(targets["max_random_win_rate"])])
+	if targets.has("max_beginner_win_rate") and float(rates.get(DifficultyAnalyzerV2.PROFILE_BEGINNER, 1.0)) > float(targets["max_beginner_win_rate"]):
+		failures.append("beginner_win_rate=%.3f>%.3f" % [float(rates.get(DifficultyAnalyzerV2.PROFILE_BEGINNER, 1.0)), float(targets["max_beginner_win_rate"])])
+	if targets.has("min_planning_depth") and int(diff_v2.get("planning_depth", 0)) < int(targets["min_planning_depth"]):
+		failures.append("planning_depth=%d<%d" % [int(diff_v2.get("planning_depth", 0)), int(targets["min_planning_depth"])])
+	if targets.has("min_anticipation_ratio") and float(diff_v2.get("anticipation_ratio", 0.0)) < float(targets["min_anticipation_ratio"]):
+		failures.append("anticipation=%.3f<%.3f" % [float(diff_v2.get("anticipation_ratio", 0.0)), float(targets["min_anticipation_ratio"])])
+	if targets.has("min_score_v2") and float(diff_v2.get("difficulty_score_v2", 0.0)) < float(targets["min_score_v2"]):
+		failures.append("score_v2=%.1f<%.1f" % [float(diff_v2.get("difficulty_score_v2", 0.0)), float(targets["min_score_v2"])])
+	return {"passed": failures.is_empty(), "failures": failures}
 
 
 static func analyze_artwork_layers(sim: SandSimulation) -> Dictionary:

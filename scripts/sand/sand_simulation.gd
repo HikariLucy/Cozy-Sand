@@ -307,6 +307,12 @@ func is_extraction_floor_sealed(border_thickness: int) -> bool:
 	for col: SandCollector in collectors:
 		if col != null and col.active and not col.is_full() and col.color_id >= 1 and col.color_id <= 30:
 			wanted_mask |= (1 << col.color_id)
+	return is_extraction_floor_sealed_for_colors(border_thickness, wanted_mask)
+
+
+func is_extraction_floor_sealed_for_colors(border_thickness: int, wanted_mask: int) -> bool:
+	## Checks whether the entire inner bottom row y_bot is packed (zero empty cells) and contains
+	## zero grains matching any color bit in wanted_mask (supports both fixed and dynamic looping vehicles).
 	if wanted_mask == 0:
 		return false
 	var x0: int = clampi(border_thickness, 0, width - 1)
@@ -534,6 +540,11 @@ func _step_collectors() -> int:
 			var rb: int = cb_col.get_remaining_capacity()
 			if ra != rb:
 				return ra < rb
+			if ca_col.tap_order > 0 or cb_col.tap_order > 0:
+				if ca_col.tap_order != cb_col.tap_order:
+					return ca_col.tap_order < cb_col.tap_order
+				if ca_col.collector_id != cb_col.collector_id:
+					return ca_col.collector_id < cb_col.collector_id
 		return a < b
 	)
 

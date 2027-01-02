@@ -46,7 +46,9 @@ var _last_sand_ms: int = 0
 var _last_sand_haptic_ms: int = 0
 var _last_garage_roll_ms: int = 0
 var _last_garage_bump_ms: int = 0
+var _last_haptic_any_ms: int = 0
 var _sand_flow_smooth: float = 0.0
+var _ambient_duck: float = 0.0
 var _sand_variant_idx: int = 0
 var sand_play_count: int = 0
 var sand_blocked_by_state_count: int = 0
@@ -109,6 +111,14 @@ func get_ambient_cache_stats() -> Dictionary:
 	}
 
 
+func set_ambient_duck(target_duck: float) -> void:
+	## Gently lowers destination ambience during heavy sand avalanches so ASMR sand stays crisp (M10.3).
+	_ambient_duck = lerpf(_ambient_duck, clampf(target_duck, 0.0, 0.55), 0.25)
+	if _ambient_player != null and is_instance_valid(_ambient_player) and _ambient_player.playing:
+		var eff_lin: float = clampf(music_volume * 0.22 * (1.0 - _ambient_duck), 0.001, 1.0)
+		_ambient_player.volume_db = linear_to_db(eff_lin)
+
+
 func _sync_ambient_playback() -> void:
 	if _ambient_player == null or not is_instance_valid(_ambient_player):
 		return
@@ -129,8 +139,9 @@ func _sync_ambient_playback() -> void:
 		if _ambient_player.playing:
 			_ambient_player.stop()
 		_ambient_player.stream = amb
-	# Gentle, cozy background level (-16 dB scaled by music_volume) so SFX & ASMR sand stay clear
-	_ambient_player.volume_db = linear_to_db(clampf(music_volume * 0.22, 0.001, 1.0))
+	# Gentle, cozy background level (-16 dB scaled by music_volume & avalanche ducking)
+	var eff_lin: float = clampf(music_volume * 0.22 * (1.0 - _ambient_duck), 0.001, 1.0)
+	_ambient_player.volume_db = linear_to_db(eff_lin)
 	if not _ambient_player.playing and _ambient_player.is_inside_tree():
 		_ambient_player.play()
 
@@ -151,6 +162,7 @@ func stop_sand_audio() -> void:
 	_last_sand_ms = 0
 	_last_sand_haptic_ms = 0
 	_sand_flow_smooth = 0.0
+	_ambient_duck = 0.0
 
 
 func stop_all_sfx() -> void:
@@ -167,7 +179,7 @@ func is_sand_audio_playing() -> bool:
 	return false
 
 
-func play(sfx_name: String, pitch_jitter: float = 0.04) -> void:
+func play(sfx_name: String, pitch_jitter: float = 0.04, base_pitch: float = 1.0) -> void:
 	if _players.is_empty() or sfx_volume <= 0.001:
 		return
 	if not _streams.has(sfx_name):
@@ -182,33 +194,50 @@ func play(sfx_name: String, pitch_jitter: float = 0.04) -> void:
 			p.stop()
 		p.stream = next_stream
 	p.volume_db = linear_to_db(clampf(sfx_volume, 0.001, 1.0))
-	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	p.pitch_scale = clampf(base_pitch + randf_range(-pitch_jitter, pitch_jitter), 0.60, 1.85)
 	p.play()
 
 
+func play_vehicle_launch(vehicle_type: int) -> void:
+	## Distinct cozy tactile launch voice by vehicle class (nimble Car -> warm Minibus -> deep Bus).
+	var pitch_base: float = 1.12
+	match vehicle_type:
+		VehicleSpec.VehicleType.MINIBUS:
+			pitch_base = 0.98
+		VehicleSpec.VehicleType.LONG_BUS:
+			pitch_base = 0.84
+		_:
+			pitch_base = 1.12
+	play("tap_ok", 0.03, pitch_base)
+	play("dash_whoosh", 0.05, pitch_base * 0.96)
+
+
 func play_combo_chime(combo_step: int) -> void:
-	## Subtle, warm ascending cozy bell chime when consecutive vehicles fill up smoothly!
+	## 5-tier ascending cozy bell/sparkle chime for vehicle completion chains (M10.3).
 	if _players.is_empty() or sfx_volume <= 0.001:
 		return
+	var tier: int = clampi(combo_step, 1, GameFeelConfig.COMBO_MAX_TIER)
 	var p: AudioStreamPlayer = _players[_next_player]
 	_next_player = (_next_player + 1) % _players.size()
 	if p == null or not is_instance_valid(p) or not p.is_inside_tree():
 		return
-	var next_stream: AudioStream = _streams.get("combo_chime", _streams["arrived"])
+	var stream_key: String = "last_grain_sparkle" if tier >= 4 else "combo_chime"
+	var next_stream: AudioStream = _streams.get(stream_key, _streams["arrived"])
 	if p.stream != next_stream:
 		if p.playing:
 			p.stop()
 		p.stream = next_stream
-	p.volume_db = linear_to_db(clampf(sfx_volume * 0.72, 0.001, 1.0))
-	p.pitch_scale = clampf(1.0 + float(clampi(combo_step - 1, 0, 5)) * 0.075, 1.0, 1.42)
+	var vol_mult: float = clampf(0.68 + float(tier - 1) * 0.06, 0.65, 0.92)
+	p.volume_db = linear_to_db(clampf(sfx_volume * vol_mult, 0.001, 1.0))
+	p.pitch_scale = clampf(1.0 + float(tier - 1) * 0.085, 1.0, 1.44)
 	p.play()
 
 
 func play_sand_shimmer(intensity: float = 1.0, active_collectors: int = 1) -> void:
-	## Smooth ASMR Granular Stream (Fase F.1):
+	## Smooth ASMR Granular Stream (Fase F.1 + M10.3 adaptive ducking):
 	## - Hard-guarded by explicit AudioState.PLAYING (zero infinite post-victory audio!).
 	## - Smoothly adapts gain & cadence to real flow rate without clipping when multiple vehicles pour.
-	## - Alternates 3 soft-envelope grain textures across 2 overlapping voices for continuous ASMR silkiness!
+	## - Ducks ambience softly during large avalanches so grain rustle remains crystal clear.
 	if audio_state != AudioState.PLAYING:
 		sand_blocked_by_state_count += 1
 		stop_sand_audio()
@@ -218,6 +247,7 @@ func play_sand_shimmer(intensity: float = 1.0, active_collectors: int = 1) -> vo
 	var now: int = Time.get_ticks_msec()
 	var norm_flow: float = clampf(intensity * 0.35 + float(maxi(1, active_collectors) - 1) * 0.14, 0.25, 1.0)
 	_sand_flow_smooth = lerpf(_sand_flow_smooth, norm_flow, 0.35)
+	set_ambient_duck(clampf((_sand_flow_smooth - 0.35) * 0.65, 0.0, 0.45))
 
 	# Overlap cleanly (~85ms to 58ms cadence against 110ms smooth Hann-windowed grain bursts -> silky continuous flow!)
 	var cadence_ms: int = int(lerpf(86.0, 58.0, _sand_flow_smooth))
@@ -259,9 +289,34 @@ func vibrate_sand_flow() -> void:
 	vibrate(GameFeelConfig.SAND_HAPTIC_DURATION_MS)
 
 
+func vibrate_select() -> void:
+	vibrate(GameFeelConfig.HAPTIC_SELECT_MS)
+
+
+func vibrate_blocked() -> void:
+	vibrate(GameFeelConfig.HAPTIC_BLOCKED_MS)
+
+
+func vibrate_vehicle_full(combo_tier: int = 1) -> void:
+	if combo_tier >= 3:
+		vibrate(GameFeelConfig.HAPTIC_CHAIN_PULSE_MS)
+		if not _players.is_empty() and _players[0] != null and _players[0].is_inside_tree():
+			var tree: SceneTree = _players[0].get_tree()
+			if tree != null:
+				tree.create_timer(0.065).timeout.connect(func() -> void:
+					vibrate(GameFeelConfig.HAPTIC_CHAIN_PULSE_MS)
+				)
+	else:
+		vibrate(GameFeelConfig.HAPTIC_VEHICLE_FULL_MS)
+
+
 func vibrate(ms: int = 28) -> void:
 	if not vibration_enabled:
 		return
+	var now: int = Time.get_ticks_msec()
+	if now - _last_haptic_any_ms < 45:
+		return
+	_last_haptic_any_ms = now
 	if OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios"):
 		Input.vibrate_handheld(ms)
 

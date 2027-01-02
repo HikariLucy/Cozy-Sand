@@ -35,6 +35,7 @@ var _mode_arcade_btn: Button = null
 var _mode_garage_btn: Button = null
 var _selected_mode: String = "arcade"
 var _garage_select_overlay: GarageLevelSelect = null
+var _pilot_m10_overlay: PilotM10Overlay = null
 
 # Crafted Modals (stored as {backdrop, card, body, ribbon})
 var _dest_shell: Dictionary = {}
@@ -84,7 +85,10 @@ func _ready() -> void:
 	_refresh_progress_ui()
 	CozyUIAnimator.start_breathing_pulse(_play_btn, 0.025, 0.95)
 
-	if GarageLevel.open_garage_select_on_menu_ready:
+	if GameLevel.pilot_return_to_selector and AppConfig.PILOT_M10_ENABLED:
+		GameLevel.pilot_return_to_selector = false
+		open_pilot_m10_overlay()
+	elif GarageLevel.open_garage_select_on_menu_ready:
 		GarageLevel.open_garage_select_on_menu_ready = false
 		_selected_mode = "garage"
 		_refresh_progress_ui()
@@ -160,10 +164,22 @@ func get_garage_level_select() -> GarageLevelSelect:
 	return _garage_select_overlay
 
 
+func get_pilot_m10_overlay() -> PilotM10Overlay:
+	return _pilot_m10_overlay
+
+
 func open_garage_selector() -> void:
 	close_all_modals(true)
 	if _garage_select_overlay != null:
 		_garage_select_overlay.open_selector(save_manager)
+
+
+func open_pilot_m10_overlay() -> void:
+	if not AppConfig.PILOT_M10_ENABLED:
+		return
+	close_all_modals(true)
+	if _pilot_m10_overlay != null:
+		_pilot_m10_overlay.open_overlay()
 
 
 func select_mode(mode_name: String) -> void:
@@ -205,6 +221,10 @@ func close_all_modals(instant: bool = false) -> void:
 		_travel_diary_view.visible = false
 	if _wardrobe_overlay != null:
 		_wardrobe_overlay.visible = false
+	if _garage_select_overlay != null:
+		_garage_select_overlay.visible = false
+	if _pilot_m10_overlay != null:
+		_pilot_m10_overlay.visible = false
 	var shells: Array[Dictionary] = [
 		_dest_shell, _levels_shell, _memories_shell,
 		_postcard_shell, _settings_shell, _confirm_reset_shell,
@@ -395,9 +415,28 @@ func _build_ui() -> void:
 	)
 	nav_row.add_child(diary_btn)
 
+	# Temporary friendly entry for M10.5 Pilot (12 isolated experimental levels, zero dev tools)
+	if AppConfig.PILOT_M10_ENABLED:
+		var pilot_center: CenterContainer = CenterContainer.new()
+		dock_vb.add_child(pilot_center)
+		var pilot_btn: Button = Button.new()
+		pilot_btn.name = "PilotM10EntryButton"
+		pilot_btn.text = "Piloto M10 • 12 Niveles Especiales"
+		pilot_btn.icon = CozyIcons.get_icon("star_filled", Color("#FFE878"), Color("#0A5B52"))
+		pilot_btn.add_theme_constant_override("icon_max_width", 26)
+		pilot_btn.add_theme_constant_override("h_separation", 8)
+		pilot_btn.custom_minimum_size = Vector2(552, 54)
+		pilot_btn.add_theme_font_size_override("font_size", 18)
+		CozyCraftWidgets.style_candy_button(pilot_btn, Color("#0E9F8E"), Color("#FFFFFF"), 18, 6, sfx, true)
+		pilot_btn.pressed.connect(func() -> void:
+			sfx.play("tap_ok")
+			open_pilot_m10_overlay()
+		)
+		pilot_center.add_child(pilot_btn)
+
 	# Bottom padding above miniature toy-car road
 	var road_pad: Control = Control.new()
-	road_pad.custom_minimum_size = Vector2(0, 44)
+	road_pad.custom_minimum_size = Vector2(0, 14 if AppConfig.PILOT_M10_ENABLED else 44)
 	road_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dock_vb.add_child(road_pad)
 
@@ -477,6 +516,15 @@ func _build_ui() -> void:
 		_refresh_progress_ui()
 	)
 	_nav_root.add_child(_garage_select_overlay)
+
+	if AppConfig.PILOT_M10_ENABLED:
+		_pilot_m10_overlay = PilotM10Overlay.new()
+		_pilot_m10_overlay.setup(sfx)
+		_pilot_m10_overlay.z_index = 1
+		_pilot_m10_overlay.pilot_level_selected.connect(func(lvl_data: Dictionary) -> void:
+			_launch_pilot_level(lvl_data)
+		)
+		_nav_root.add_child(_pilot_m10_overlay)
 
 	_retroactive_modal = RetroactiveMemoriesModal.new()
 	_retroactive_modal.setup(sfx)
@@ -639,7 +687,19 @@ func _launch_level(level_num: int) -> void:
 		save_manager.save_data()
 	if sfx != null:
 		sfx.set_audio_state(SoundFX.AudioState.TRANSITION)
+	GameLevel.pilot_level_data = {}
+	GameLevel.pilot_return_to_selector = false
 	GameLevel.selected_level_number = clampi(level_num, 1, LevelCatalog.LEVEL_COUNT)
+	AppConfig.transition_to_scene(self, GAME_LEVEL_SCENE)
+
+
+func _launch_pilot_level(level_data: Dictionary) -> void:
+	if level_data.is_empty():
+		return
+	if sfx != null:
+		sfx.set_audio_state(SoundFX.AudioState.TRANSITION)
+	GameLevel.pilot_level_data = level_data.duplicate(true)
+	GameLevel.pilot_return_to_selector = true
 	AppConfig.transition_to_scene(self, GAME_LEVEL_SCENE)
 
 
