@@ -43,3 +43,7 @@
 - **M10 — [Sand Adventure Reborn](M10-SAND-ADVENTURE-REBORN.md)** · Diseño documentado, implementación 0 %. Siguiente trabajo: M10.0, medir la versión M9 y preparar métricas locales. [Informe y comprobaciones](reports/M10.md).
 - **Decisión pendiente tras el piloto** · Probar 12 niveles en Android con Camila antes de aplicar la variante elegida a los 100 niveles de Arena.
 - **M11 — Android Release** · QA físico integral de los 200 niveles, firma de publicación offline y checklist final.
+
+## Dirección artística M10.UI (2027-01-02)
+
+Jesús seleccionó el estilo B — Diorama de miniaturas. [Guía visual](M10-UI-VISUAL-RENAISSANCE.md) y dos referencias artísticas originales disponibles. Implementación visual pendiente. El PR #10 contiene código de M10.0–M10.5 a fecha de corte `1f06916`; las evidencias y la APK M10.6 siguen pendientes de verificación. La rama documental de diseño no certifica nuevos resultados de pruebas ni altera código de juego.
