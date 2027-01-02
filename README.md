@@ -45,7 +45,7 @@
   - Ilustraciones formadas por miles de partículas individuales de arena (densidades Estándar `1×1`, Alta `2×2` y Ultra `3×3`) con física granular progresiva en GPU.
   - Condición auténtica de derrota al saturar los 5 espacios con colores inaccesibles en la base de extracción (`is_extraction_floor_sealed()`).
   - Un viaje narrativo protagonizado por **Camila** con **20 postales ilustradas coleccionables**, **10 distintivos de destino** y una **Ceremonia Gran Final** al completar el Nivel 100.
-  - Un futuro modo secundario independiente **Garage Challenge** (documentado en `docs/GARAGE-CHALLENGE.md`, planificado para M9).
+  - El modo independiente **Garage Challenge**, disponible en M9 y documentado en [Garage Challenge](docs/GARAGE-CHALLENGE.md).
 - **NO es** un sandbox libre de dibujo, un simulador genérico de partículas ni un modo creativo de usuario.
 
 ---
@@ -114,7 +114,7 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 
 ---
 
-## Roadmap Oficial (M0 – M10)
+## Roadmap Oficial (M0 – M11)
 
 | Hito | Nombre | Estado |
 | :--- | :--- | :--- |
@@ -128,20 +128,22 @@ New-Item -ItemType Directory -Force -Path build\android | Out-Null
 | **M7** | Complete Arcade Campaign — 100 niveles / 10 destinos / 20 postales | **Completado en PR #6** (Pre-release `v0.8.1-m7` — En auditoría) |
 | **M8** | Rewards, Memories & Progression (50 XP / 44 logros / 55 cosméticos) | **Completado en PR #7** (Pre-release `v0.9.0-m8` — Apilado sobre PR #6) |
 | **M9** | Garage Challenge & The Cozy Garage Collection (100 desafíos = 200 totales) | **Completado en PR #8** (Pre-release `v0.10.0-m9` — Apilado sobre PR #7) |
-| **M10** | Android Release | Planificado |
+| **M10** | [Sand Adventure Reborn](docs/M10-SAND-ADVENTURE-REBORN.md) · Piloto de 12 niveles, dificultad y respuesta audiovisual | Diseño documentado |
+| **M11** | Android Release | Planificado |
 
 ---
 
 ## Documentación Técnica
 
 - [AGENTS.md](AGENTS.md) — Reglas permanentes de ingeniería, autoría interna de niveles, flujo de ramas y releases.
-- [docs/ROADMAP.md](docs/ROADMAP.md) — Roadmap oficial detallado M0–M10.
+- [docs/ROADMAP.md](docs/ROADMAP.md) — Roadmap oficial detallado M0–M11.
 - [docs/STATUS.md](docs/STATUS.md) — Estado vivo del repositorio, PRs, pruebas y bloqueos.
 - [docs/LEVEL-CATALOG-100.md](docs/LEVEL-CATALOG-100.md) — Catálogo oficial verificado de los 100 niveles y sus soluciones.
 - [docs/DIFFICULTY-REPORT.md](docs/DIFFICULTY-REPORT.md) — Análisis cuantitativo de curva de dificultad y auditoría de atípicos (100 niveles).
 - [docs/reports/M7.md](docs/reports/M7.md) — Informe técnico completo de M7 (`v0.8.0-m7`).
 - [docs/reports/M7.1.md](docs/reports/M7.1.md) — Informe técnico completo de M7.1 (`v0.8.1-m7`).
 - [docs/reports/M8.md](docs/reports/M8.md) — Informe técnico completo de M8 (`v0.9.0-m8`).
+- [Plan M10](docs/M10-SAND-ADVENTURE-REBORN.md) y [seguimiento de pruebas](docs/reports/M10.md) — Comparación de estación fija y dinámica antes de rediseñar la campaña.
 - [docs/reports/M9.md](docs/reports/M9.md) — Informe técnico completo de M9 (`v0.10.0-m9`).
 - [docs/GARAGE-CHALLENGE.md](docs/GARAGE-CHALLENGE.md) — Diseño y arquitectura de *El Garaje de Camila*.
 - [docs/GARAGE-LEVEL-CATALOG.md](docs/GARAGE-LEVEL-CATALOG.md) — Catálogo verificado de los 100 desafíos del Garaje.
