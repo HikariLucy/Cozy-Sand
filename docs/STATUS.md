@@ -1,6 +1,6 @@
 # Cozy Sand — Estado del Proyecto (`STATUS.md`)
 
-**Última actualización:** 2026-12-30  
+**Última actualización:** 2027-01-01  
 **Repositorio oficial:** https://github.com/HikariLucy/Cozy-Sand  
 **Rama principal (`main`):** Consolidada con **M0 + M1 + M2 + M3 + M3 Hotfix + M4 (`eb87509`)**  
 **Cadena de Draft PRs apilados (sin merge automático):**
@@ -40,4 +40,6 @@
 
 - **Bloqueos técnicos:** Ninguno.
 - **Pendiente de validación humana:** Prueba física en Android de la APK `v0.10.0-m9` por Jesús y Camila + auditoría para autorizar la integración ordenada de PR #6 → PR #7 → PR #8 en `main`.
-- **Próximo hito planificado:** **M10 — Android Release** (QA físico integral de los 200 niveles, firma de publicación offline y checklist final).
+- **M10 — [Sand Adventure Reborn](M10-SAND-ADVENTURE-REBORN.md)** · Diseño documentado, implementación 0 %. Siguiente trabajo: M10.0, medir la versión M9 y preparar métricas locales. [Informe y comprobaciones](reports/M10.md).
+- **Decisión pendiente tras el piloto** · Probar 12 niveles en Android con Camila antes de aplicar la variante elegida a los 100 niveles de Arena.
+- **M11 — Android Release** · QA físico integral de los 200 niveles, firma de publicación offline y checklist final.
