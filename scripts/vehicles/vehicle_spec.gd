@@ -61,6 +61,15 @@ var waypoints: Array[Vector2] = []
 var waypoint_index: int = 0
 var lot_exit_waypoint_index: int = 1
 
+# M10.1 Dynamic Station ("Paseo de las Mareas") continuous loop state (unused in M9 fixed mode)
+var loop_s: float = -1.0
+var loop_laps: int = 0
+var loop_on_collect_pass: bool = false
+var prev_collect_grid_x: int = -1
+var loop_lap_start_hash: int = -1
+var loop_lap_start_collected: int = 0
+var loop_stagnant_laps: int = 0
+
 
 func _init(
 	p_id: String = "v0",
@@ -101,10 +110,21 @@ func reset_to_spawn() -> void:
 	waypoints.clear()
 	waypoint_index = 0
 	lot_exit_waypoint_index = 1
+	loop_s = -1.0
+	loop_laps = 0
+	loop_on_collect_pass = false
+	prev_collect_grid_x = -1
+	loop_lap_start_hash = -1
+	loop_lap_start_collected = 0
+	loop_stagnant_laps = 0
 
 
 func is_in_transit() -> bool:
 	return state == VehicleState.EXITING_LOT or state == VehicleState.TRAVELING_TO_SLOT or state == VehicleState.DEPARTING_STATION
+
+
+func is_looping_station() -> bool:
+	return state == VehicleState.IN_STATION and loop_s >= 0.0
 
 
 func get_dimensions() -> Vector3:

@@ -97,7 +97,7 @@ static func level_dict_to_json_dict(level_data: Dictionary) -> Dictionary:
 		var idx_for_dest: int = int(level_data.get("level_index", 1))
 		dest_id = str(DestinationCatalog.get_destination_for_level(maxi(1, idx_for_dest)).get("id", "dest_01_cherry_beach"))
 
-	return {
+	var out_json: Dictionary = {
 		"schema_version": SCHEMA_VERSION,
 		"level_id": str(level_data.get("level_id", "custom_level")),
 		"level_index": int(level_data.get("level_index", 0)),
@@ -127,6 +127,21 @@ static func level_dict_to_json_dict(level_data: Dictionary) -> Dictionary:
 		"verified_solutions": solutions,
 		"defeat_traps": traps,
 	}
+	if level_data.has("rules_version") and str(level_data["rules_version"]) != "":
+		(out_json["physics"] as Dictionary)["rules_version"] = str(level_data["rules_version"])
+	if level_data.has("station_strategy") and str(level_data["station_strategy"]) != "":
+		(out_json["physics"] as Dictionary)["station_strategy"] = str(level_data["station_strategy"])
+	if level_data.has("dash_profile") and str(level_data["dash_profile"]) != "":
+		(out_json["physics"] as Dictionary)["dash_profile"] = str(level_data["dash_profile"])
+	if level_data.has("tide_loop_speed"):
+		(out_json["physics"] as Dictionary)["tide_loop_speed"] = float(level_data["tide_loop_speed"])
+	if level_data.has("pilot_family") and str(level_data["pilot_family"]) != "":
+		out_json["pilot_family"] = str(level_data["pilot_family"])
+	if level_data.has("pilot_variant") and str(level_data["pilot_variant"]) != "":
+		out_json["pilot_variant"] = str(level_data["pilot_variant"])
+	if level_data.has("pilot_decision_prompt") and str(level_data["pilot_decision_prompt"]) != "":
+		out_json["pilot_decision_prompt"] = str(level_data["pilot_decision_prompt"])
+	return out_json
 
 
 static func json_dict_to_level_dict(json_data: Dictionary) -> Dictionary:
@@ -208,7 +223,7 @@ static func json_dict_to_level_dict(json_data: Dictionary) -> Dictionary:
 		if not primary_defeat.is_empty():
 			traps = [primary_defeat.duplicate()]
 
-	return {
+	var res_dict: Dictionary = {
 		"schema_version": int(json_data.get("schema_version", SCHEMA_VERSION)),
 		"level_id": str(json_data.get("level_id", "custom_level")),
 		"level_index": int(json_data.get("level_index", 0)),
@@ -234,6 +249,24 @@ static func json_dict_to_level_dict(json_data: Dictionary) -> Dictionary:
 		"solution_sequence": primary_solution,
 		"defeat_sequence": primary_defeat,
 	}
+	var rv_str: String = str(physics.get("rules_version", json_data.get("rules_version", "")))
+	if rv_str != "":
+		res_dict["rules_version"] = rv_str
+	var strat_str: String = str(physics.get("station_strategy", json_data.get("station_strategy", "")))
+	if strat_str != "":
+		res_dict["station_strategy"] = strat_str
+	var dash_str: String = str(physics.get("dash_profile", json_data.get("dash_profile", "")))
+	if dash_str != "":
+		res_dict["dash_profile"] = dash_str
+	if physics.has("tide_loop_speed") or json_data.has("tide_loop_speed"):
+		res_dict["tide_loop_speed"] = float(physics.get("tide_loop_speed", json_data.get("tide_loop_speed", GameFeelConfig.TIDE_LOOP_DEFAULT_SPEED)))
+	if json_data.has("pilot_family"):
+		res_dict["pilot_family"] = str(json_data["pilot_family"])
+	if json_data.has("pilot_variant"):
+		res_dict["pilot_variant"] = str(json_data["pilot_variant"])
+	if json_data.has("pilot_decision_prompt"):
+		res_dict["pilot_decision_prompt"] = str(json_data["pilot_decision_prompt"])
+	return res_dict
 
 
 static func save_level_json(level_data: Dictionary, path: String) -> bool:

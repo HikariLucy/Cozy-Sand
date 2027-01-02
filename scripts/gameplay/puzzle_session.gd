@@ -43,6 +43,21 @@ const SEALED_FLOOR_DEADLOCK_TICKS: int = 36
 const IDLE_COLLECTION_DEADLOCK_TICKS: int = 160
 const DEFAULT_COLLECTOR_FLOW: int = 10
 
+# M10.1-2 Strategy & Dynamic Promenade ("Paseo de las Mareas") geometry constants
+const STRATEGY_FIXED: String = "fixed"
+const STRATEGY_DYNAMIC: String = "dynamic"
+const RULES_M9_FIXED: String = "m9_fixed"
+const RULES_M10_TIDE_WALK: String = "m10_tide_walk"
+const TIDE_LEFT_X: float = -5.6
+const TIDE_RIGHT_X: float = 5.6
+const TIDE_COLLECT_Z: float = -10.35
+const TIDE_RETURN_Z: float = -7.35
+const TIDE_ARC_RADIUS: float = 1.50
+const TIDE_CENTER_Z: float = -8.85
+const TIDE_COLLECT_LEN: float = 11.20
+const TIDE_ARC_LEN: float = PI * 1.50
+const TIDE_LOOP_LEN: float = 22.40 + 2.0 * PI * 1.50
+
 var lot_bounds: Rect2 = Rect2(Vector2(-6.0, -2.9), Vector2(12.0, 9.0))
 var exit_road_x: float = 12.5
 
@@ -50,6 +65,13 @@ var level_id: String = ""
 var level_name: String = ""
 var level_index: int = 0
 var state: SessionState = SessionState.PLAYING
+var station_strategy: String = STRATEGY_FIXED
+var rules_version: String = RULES_M9_FIXED
+var dash_profile: String = GameFeelConfig.DASH_PROFILE_M9
+var tide_loop_speed: float = GameFeelConfig.TIDE_LOOP_DEFAULT_SPEED
+var auto_fast_forward: bool = false
+var is_fast_forwarding: bool = false
+var defeat_diagnosis: Dictionary = {}
 
 var sim: SandSimulation = null
 var vehicles: Array[VehicleSpec] = []
@@ -91,10 +113,83 @@ var max_vehicle_wait_ticks: int = 0
 const TECHNICAL_STALL_THRESHOLD_TICKS: int = 180
 
 
+func is_dynamic_station() -> bool:
+	return station_strategy == STRATEGY_DYNAMIC
+
+
+func is_mandatory_wait() -> bool:
+	if state != SessionState.PLAYING or paused or is_finishing_victory:
+		return false
+	if has_technical_traffic_stall():
+		return false
+	var station_full: bool = get_reserved_slot_count() >= STATION_SLOT_COUNT
+	if station_full:
+		return true
+	return not _has_any_unblocked_parked_vehicle()
+
+
+static func sample_tide_loop_pose(s_raw: float) -> Dictionary:
+	## Exact C1-continuous closed racetrack pose for "Paseo de las Mareas" (M10.1).
+	var s: float = fposmod(s_raw, TIDE_LOOP_LEN)
+	if s < TIDE_COLLECT_LEN:
+		var u: float = clampf(s / TIDE_COLLECT_LEN, 0.0, 1.0)
+		return {
+			"pos": Vector2(TIDE_LEFT_X + s, TIDE_COLLECT_Z),
+			"dir": Vector2(1.0, 0.0),
+			"on_collect": true,
+			"u": u,
+		}
+	var s1: float = s - TIDE_COLLECT_LEN
+	if s1 < TIDE_ARC_LEN:
+		var ang_e: float = -PI * 0.5 + (s1 / TIDE_ARC_LEN) * PI
+		return {
+			"pos": Vector2(TIDE_RIGHT_X + cos(ang_e) * TIDE_ARC_RADIUS, TIDE_CENTER_Z + sin(ang_e) * TIDE_ARC_RADIUS),
+			"dir": Vector2(-sin(ang_e), cos(ang_e)).normalized(),
+			"on_collect": false,
+			"u": 1.0,
+		}
+	var s2: float = s1 - TIDE_ARC_LEN
+	if s2 < TIDE_COLLECT_LEN:
+		return {
+			"pos": Vector2(TIDE_RIGHT_X - s2, TIDE_RETURN_Z),
+			"dir": Vector2(-1.0, 0.0),
+			"on_collect": false,
+			"u": 0.0,
+		}
+	var s3: float = s2 - TIDE_COLLECT_LEN
+	var ang_w: float = PI * 0.5 + (s3 / TIDE_ARC_LEN) * PI
+	return {
+		"pos": Vector2(TIDE_LEFT_X + cos(ang_w) * TIDE_ARC_RADIUS, TIDE_CENTER_Z + sin(ang_w) * TIDE_ARC_RADIUS),
+		"dir": Vector2(-sin(ang_w), cos(ang_w)).normalized(),
+		"on_collect": false,
+		"u": 0.0,
+	}
+
+
 func setup_level(level_data: Dictionary, density_profile_override: String = "") -> void:
 	level_id = str(level_data.get("level_id", "lvl"))
 	level_name = str(level_data.get("display_name", "Nivel"))
 	level_index = int(level_data.get("level_index", 0))
+
+	var req_rules: String = str(level_data.get("rules_version", ""))
+	var req_strat: String = str(level_data.get("station_strategy", ""))
+	if req_strat == STRATEGY_DYNAMIC or req_rules == RULES_M10_TIDE_WALK:
+		station_strategy = STRATEGY_DYNAMIC
+		rules_version = RULES_M10_TIDE_WALK
+	else:
+		station_strategy = STRATEGY_FIXED
+		rules_version = req_rules if req_rules != "" else RULES_M9_FIXED
+
+	var req_dash: String = str(level_data.get("dash_profile", ""))
+	if req_dash == GameFeelConfig.DASH_PROFILE_M10 or req_dash == GameFeelConfig.DASH_PROFILE_M9:
+		dash_profile = req_dash
+	else:
+		dash_profile = GameFeelConfig.DASH_PROFILE_M10 if (station_strategy == STRATEGY_DYNAMIC or rules_version == "m10_fixed") else GameFeelConfig.DASH_PROFILE_M9
+	tide_loop_speed = clampf(float(level_data.get("tide_loop_speed", GameFeelConfig.TIDE_LOOP_DEFAULT_SPEED)), 5.0, 12.0)
+	auto_fast_forward = bool(level_data.get("auto_fast_forward", false))
+	is_fast_forwarding = false
+	defeat_diagnosis.clear()
+
 	var grid_w: int = int(level_data.get("sim_width", 96))
 	var grid_h: int = int(level_data.get("sim_height", 96))
 	var seed_val: int = int(level_data.get("rng_seed", 2026001))
@@ -106,7 +201,8 @@ func setup_level(level_data: Dictionary, density_profile_override: String = "") 
 	sand_density_scale = int(d_prof["scale"])
 	var scale_sq: int = sand_density_scale * sand_density_scale
 	_border_thickness = 2 * sand_density_scale
-	_collector_flow = clampi(int(round(float(base_flow) * float(d_prof["flow_multiplier"]))), 1, 1024)
+	var flow_boost: float = 1.65 if station_strategy == STRATEGY_DYNAMIC else 1.0
+	_collector_flow = clampi(int(round(float(base_flow) * float(d_prof["flow_multiplier"]) * flow_boost)), 1, 1024)
 	_sim_fixed_dt = 1.0 / maxf(15.0, float(d_prof.get("sim_hz", 60.0)))
 	_profile_max_sim_steps = clampi(int(d_prof.get("max_sim_steps", 2)), 1, 4)
 
@@ -330,8 +426,10 @@ func _compute_lot_bounds() -> void:
 
 
 func get_perimeter_rect() -> Rect2:
-	var left: float = minf(STATION_SLOT_XS[0] - 3.2, lot_bounds.position.x - PERIM_OFFSET)
-	var right: float = maxf(STATION_SLOT_XS[STATION_SLOT_COUNT - 1] + 3.2, lot_bounds.position.x + lot_bounds.size.x + PERIM_OFFSET)
+	var min_left_pad: float = -9.5 if station_strategy == STRATEGY_DYNAMIC else (STATION_SLOT_XS[0] - 3.2)
+	var max_right_pad: float = 9.5 if station_strategy == STRATEGY_DYNAMIC else (STATION_SLOT_XS[STATION_SLOT_COUNT - 1] + 3.2)
+	var left: float = minf(min_left_pad, lot_bounds.position.x - PERIM_OFFSET)
+	var right: float = maxf(max_right_pad, lot_bounds.position.x + lot_bounds.size.x + PERIM_OFFSET)
 	var top: float = ROAD_Z
 	var bottom: float = lot_bounds.position.y + lot_bounds.size.y + PERIM_OFFSET
 	return Rect2(Vector2(left, top), Vector2(right - left, bottom - top))
@@ -339,10 +437,8 @@ func get_perimeter_rect() -> Rect2:
 
 func _build_route_to_slot(v: VehicleSpec, slot_idx: int, exit_pt: Vector2) -> void:
 	## Builds a smooth, rounded-corner clockwise one-way loop route:
-	## - perim_right: Southbound (+Z)
-	## - perim_bottom: Westbound (-X)
-	## - perim_left: Northbound (-Z)
-	## - ROAD_Z (-4.20): Eastbound (+X) -> smooth 90 deg turn North into Bay (STATION_Z = -7.20)
+	## - Fixed mode: perim ring -> ROAD_Z Eastbound -> 90 deg North into fixed bay.
+	## - Dynamic mode ("Paseo de las Mareas"): perim ring -> West staging (p_left, TIDE_COLLECT_Z) -> East into Tide-Walk entry (TIDE_LEFT_X, TIDE_COLLECT_Z).
 	## Because EVERY perimeter road is strictly one-way, head-on deadlocks are mathematically impossible.
 	var perim: Rect2 = get_perimeter_rect()
 	var p_left: float = perim.position.x
@@ -357,42 +453,60 @@ func _build_route_to_slot(v: VehicleSpec, slot_idx: int, exit_pt: Vector2) -> vo
 	var on_right: bool = absf(exit_pt.x - p_right) <= 0.15
 	var on_bottom: bool = absf(exit_pt.y - p_bottom) <= 0.15
 
-	if on_top:
-		if exit_pt.x <= slot_pos.x + 0.10:
-			# Direct Eastbound glide along ROAD_Z straight into bay!
-			if absf(exit_pt.x - slot_pos.x) > 0.15:
-				raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
-		else:
-			# Bay is to the West: follow clockwise one-way ring cleanly (no counterflow!)
+	if station_strategy == STRATEGY_DYNAMIC:
+		var entry_pt: Vector2 = Vector2(TIDE_LEFT_X, TIDE_COLLECT_Z)
+		if on_top:
 			raw_pts.append(Vector2(p_right, ROAD_Z))
+			raw_pts.append(Vector2(p_right, p_bottom))
+			raw_pts.append(Vector2(p_left, p_bottom))
+			raw_pts.append(Vector2(p_left, TIDE_COLLECT_Z))
+		elif on_right:
+			raw_pts.append(Vector2(p_right, p_bottom))
+			raw_pts.append(Vector2(p_left, p_bottom))
+			raw_pts.append(Vector2(p_left, TIDE_COLLECT_Z))
+		elif on_bottom:
+			raw_pts.append(Vector2(p_left, p_bottom))
+			raw_pts.append(Vector2(p_left, TIDE_COLLECT_Z))
+		else:
+			raw_pts.append(Vector2(p_left, TIDE_COLLECT_Z))
+		raw_pts.append(entry_pt)
+	else:
+		if on_top:
+			if exit_pt.x <= slot_pos.x + 0.10:
+				# Direct Eastbound glide along ROAD_Z straight into bay!
+				if absf(exit_pt.x - slot_pos.x) > 0.15:
+					raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
+			else:
+				# Bay is to the West: follow clockwise one-way ring cleanly (no counterflow!)
+				raw_pts.append(Vector2(p_right, ROAD_Z))
+				raw_pts.append(Vector2(p_right, p_bottom))
+				raw_pts.append(Vector2(p_left, p_bottom))
+				raw_pts.append(Vector2(p_left, ROAD_Z))
+				raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
+		elif on_left:
+			raw_pts.append(Vector2(p_left, ROAD_Z))
+			raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
+		elif on_bottom:
+			raw_pts.append(Vector2(p_left, p_bottom))
+			raw_pts.append(Vector2(p_left, ROAD_Z))
+			raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
+		elif on_right:
 			raw_pts.append(Vector2(p_right, p_bottom))
 			raw_pts.append(Vector2(p_left, p_bottom))
 			raw_pts.append(Vector2(p_left, ROAD_Z))
 			raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
-	elif on_left:
-		raw_pts.append(Vector2(p_left, ROAD_Z))
-		raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
-	elif on_bottom:
-		raw_pts.append(Vector2(p_left, p_bottom))
-		raw_pts.append(Vector2(p_left, ROAD_Z))
-		raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
-	elif on_right:
-		raw_pts.append(Vector2(p_right, p_bottom))
-		raw_pts.append(Vector2(p_left, p_bottom))
-		raw_pts.append(Vector2(p_left, ROAD_Z))
-		raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
-	else:
-		raw_pts.append(Vector2(p_left, ROAD_Z))
-		raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
-
-	raw_pts.append(slot_pos)
+		else:
+			raw_pts.append(Vector2(p_left, ROAD_Z))
+			raw_pts.append(Vector2(slot_pos.x, ROAD_Z))
+		raw_pts.append(slot_pos)
 
 	# Keep lot-exit turn compact (0.45) so even LONG_BUS clears lot_bounds completely before rotating onto road
 	var smoothed: Array[Vector2] = _smooth_polyline_corners(raw_pts, TURN_RADIUS, 0.45)
 	v.waypoints = smoothed
 	var path_len: float = _compute_polyline_length(v.position, smoothed)
-	v.dash_cruise_speed = GameFeelConfig.compute_dash_speed_for_distance(path_len)
-	v.current_speed = GameFeelConfig.DASH_LAUNCH_SPEED
+	var dp: Dictionary = GameFeelConfig.get_dash_profile_params(dash_profile)
+	v.dash_cruise_speed = GameFeelConfig.compute_dash_speed_for_profile(path_len, dash_profile)
+	v.current_speed = float(dp["launch_speed"])
 	_trip_start_sec[v.id] = _elapsed_session_sec
 	_trip_motion_sec[v.id] = 0.0
 	# Store exact merge entry point for clean merge-box reservation before entering perimeter road
@@ -484,19 +598,47 @@ func _activate_station_collector(v: VehicleSpec) -> void:
 	var inner_lo: int = _border_thickness
 	var inner_hi: int = sim.width - _border_thickness - 1
 	var inner_w: float = float(inner_hi - inner_lo)
-	var pref_x: int = inner_lo + int(round(((float(slot_idx) + 0.5) / float(STATION_SLOT_COUNT)) * inner_w))
+	var y_bot: int = sim.height - _border_thickness - 1
 
-	var col: SandCollector = SandCollector.new(
-		v.id,
-		v.color_id,
-		v.get_physical_capacity(),
-		_collector_flow,
-		inner_lo,
-		inner_hi,
-		sim.height - _border_thickness - 1,
-		pref_x
-	)
-	col.active = true
+	var col: SandCollector = null
+	if station_strategy == STRATEGY_DYNAMIC:
+		v.loop_s = 0.0
+		v.loop_laps = 0
+		v.loop_on_collect_pass = true
+		v.prev_collect_grid_x = inner_lo
+		v.loop_lap_start_hash = sim.get_state_hash()
+		v.loop_lap_start_collected = v.collected_sand
+		v.loop_stagnant_laps = 0
+		var pose0: Dictionary = sample_tide_loop_pose(0.0)
+		v.position = pose0["pos"]
+		v.direction = pose0["dir"]
+		var rad_cells: int = _compute_local_radius_cells(v.vehicle_type, inner_hi - inner_lo + 1)
+		col = SandCollector.new(
+			v.id,
+			v.color_id,
+			v.get_physical_capacity(),
+			_collector_flow,
+			inner_lo,
+			clampi(inner_lo + rad_cells, inner_lo, inner_hi),
+			y_bot,
+			inner_lo
+		)
+		col.tap_order = v.tap_order
+		col.active = true
+	else:
+		var pref_x: int = inner_lo + int(round(((float(slot_idx) + 0.5) / float(STATION_SLOT_COUNT)) * inner_w))
+		col = SandCollector.new(
+			v.id,
+			v.color_id,
+			v.get_physical_capacity(),
+			_collector_flow,
+			inner_lo,
+			inner_hi,
+			y_bot,
+			pref_x
+		)
+		col.active = true
+
 	slots[slot_idx]["collector"] = col
 	_sync_sim_collectors()
 	_last_events.append({
@@ -504,6 +646,47 @@ func _activate_station_collector(v: VehicleSpec) -> void:
 		"vehicle_id": v.id,
 		"slot": slot_idx,
 	})
+
+
+func _compute_local_radius_cells(vehicle_type: int, inner_span: int) -> int:
+	var ratio: float = GameFeelConfig.get_local_extraction_radius_ratio(vehicle_type)
+	return maxi(2, int(round(float(maxi(4, inner_span)) * ratio)))
+
+
+func _update_dynamic_collectors() -> void:
+	if station_strategy != STRATEGY_DYNAMIC:
+		return
+	var inner_lo: int = _border_thickness
+	var inner_hi: int = sim.width - _border_thickness - 1
+	var inner_span: int = maxi(1, inner_hi - inner_lo)
+	var y_bot: int = sim.height - _border_thickness - 1
+
+	for sl: Dictionary in slots:
+		if int(sl["state"]) != SlotState.OCCUPIED:
+			continue
+		var col: SandCollector = sl["collector"]
+		var v: VehicleSpec = find_vehicle(str(sl["occupant_id"]))
+		if col == null or v == null or not v.is_looping_station():
+			continue
+		if v.loop_s < TIDE_COLLECT_LEN:
+			var u: float = clampf(v.loop_s / TIDE_COLLECT_LEN, 0.0, 1.0)
+			var center_x: int = inner_lo + int(round(u * float(inner_span)))
+			var rad: int = _compute_local_radius_cells(v.vehicle_type, inner_span + 1)
+			# Swept extraction band between ticks guarantees zero skipped grains at any FPS or x1.75 speed!
+			var sweep_lo: int = center_x
+			var sweep_hi: int = center_x
+			if v.prev_collect_grid_x >= inner_lo and v.prev_collect_grid_x <= center_x:
+				sweep_lo = v.prev_collect_grid_x
+			v.prev_collect_grid_x = center_x
+			var x_lo: int = clampi(sweep_lo - rad, inner_lo, inner_hi)
+			var x_hi: int = clampi(sweep_hi + rad, inner_lo, inner_hi)
+			col.set_region(x_lo, x_hi, y_bot, center_x)
+			col.active = true
+			v.loop_on_collect_pass = true
+		else:
+			col.active = false
+			v.loop_on_collect_pass = false
+			v.prev_collect_grid_x = -1
 
 
 func _sync_sim_collectors() -> void:
@@ -517,7 +700,7 @@ func _sync_sim_collectors() -> void:
 
 func _start_vehicle_departure(v: VehicleSpec) -> void:
 	## Transitions slot OCCUPIED -> RELEASING.
-	## CRITICAL M3 RULE: Slot is NOT marked AVAILABLE until v physically exits the bay onto DEPART_ROAD_Z!
+	## CRITICAL M3/M10 RULE: Slot is NOT marked AVAILABLE until v physically clears the bay/promenade onto DEPART_ROAD_Z!
 	var slot_idx: int = v.assigned_slot
 	if slot_idx >= 0 and slot_idx < slots.size():
 		var col: SandCollector = slots[slot_idx]["collector"]
@@ -530,17 +713,31 @@ func _start_vehicle_departure(v: VehicleSpec) -> void:
 		slots[slot_idx]["state"] = SlotState.RELEASING
 		_sync_sim_collectors()
 
+	v.loop_s = -1.0
+	v.loop_on_collect_pass = false
+	v.prev_collect_grid_x = -1
 	v.state = VehicleSpec.VehicleState.DEPARTING_STATION
-	v.current_speed = GameFeelConfig.DASH_LAUNCH_SPEED
+	var dp: Dictionary = GameFeelConfig.get_dash_profile_params(dash_profile)
+	v.current_speed = float(dp["launch_speed"])
 	v.is_waiting_traffic = false
-	# Drive-through forward exit: pull straight North out of bay onto DEPART_ROAD_Z, then turn East off-screen!
-	var dep_raw: Array[Vector2] = [
-		v.position,
-		Vector2(v.position.x, DEPART_ROAD_Z),
-		Vector2(exit_road_x, DEPART_ROAD_Z),
-	]
+	var dep_raw: Array[Vector2] = []
+	if station_strategy == STRATEGY_DYNAMIC:
+		# Smooth diagonal peel-off North-East onto DEPART_ROAD_Z so trailing Tide-Walk vehicles keep flowing!
+		var peel_x: float = minf(exit_road_x - 2.0, v.position.x + 1.35)
+		dep_raw = [
+			v.position,
+			Vector2(peel_x, DEPART_ROAD_Z),
+			Vector2(exit_road_x, DEPART_ROAD_Z),
+		]
+	else:
+		# Drive-through forward exit: pull straight North out of bay onto DEPART_ROAD_Z, then turn East off-screen!
+		dep_raw = [
+			v.position,
+			Vector2(v.position.x, DEPART_ROAD_Z),
+			Vector2(exit_road_x, DEPART_ROAD_Z),
+		]
 	v.waypoints = _smooth_polyline_corners(dep_raw, TURN_RADIUS)
-	v.dash_cruise_speed = GameFeelConfig.compute_dash_speed_for_distance(_compute_polyline_length(v.position, v.waypoints))
+	v.dash_cruise_speed = GameFeelConfig.compute_dash_speed_for_profile(_compute_polyline_length(v.position, v.waypoints), dash_profile)
 	v.waypoint_index = 0
 	_quiet_deadlock_ticks = 0
 	_sealed_deadlock_ticks = 0
@@ -549,12 +746,13 @@ func _start_vehicle_departure(v: VehicleSpec) -> void:
 		"type": "vehicle_full_departing",
 		"vehicle_id": v.id,
 		"slot": slot_idx,
+		"collected": v.collected_sand,
 	})
 
 
 func _check_releasing_slots_physical_clearance() -> void:
 	## Promotes a slot from RELEASING -> AVAILABLE ONLY once its departing vehicle's entire OBB
-	## has physically cleared the bay footprint (front/rear clear of STATION_Z bay zone).
+	## has physically cleared the bay / promenade footprint.
 	for i: int in range(slots.size()):
 		var sl: Dictionary = slots[i]
 		if int(sl["state"]) != SlotState.RELEASING:
@@ -565,11 +763,6 @@ func _check_releasing_slots_physical_clearance() -> void:
 		if dv == null or not dv.is_active_in_world():
 			cleared = true
 		else:
-			# Verify departing vehicle's southernmost OBB corner is completely North of the bay zone
-			# OR its westernmost OBB corner is completely East of bay i's footprint!
-			var bay_x: float = STATION_SLOT_XS[i]
-			var bay_north_edge: float = STATION_Z - 1.90
-			var bay_east_edge: float = bay_x + 1.05
 			var corners: Array[Vector2] = dv.get_corners_2d(0.10)
 			var max_z: float = -INF
 			var min_x: float = INF
@@ -578,8 +771,15 @@ func _check_releasing_slots_physical_clearance() -> void:
 					max_z = c.y
 				if c.x < min_x:
 					min_x = c.x
-			if max_z <= bay_north_edge or min_x >= bay_east_edge:
-				cleared = true
+			if station_strategy == STRATEGY_DYNAMIC:
+				if max_z <= TIDE_COLLECT_Z - 1.05 or min_x >= TIDE_RIGHT_X + 2.4:
+					cleared = true
+			else:
+				var bay_x: float = STATION_SLOT_XS[i]
+				var bay_north_edge: float = STATION_Z - 1.90
+				var bay_east_edge: float = bay_x + 1.05
+				if max_z <= bay_north_edge or min_x >= bay_east_edge:
+					cleared = true
 
 		if cleared:
 			sl["state"] = SlotState.AVAILABLE
@@ -601,7 +801,28 @@ func consume_events() -> Array[Dictionary]:
 
 func update(delta: float, max_sim_steps: int = -1) -> void:
 	if paused or state != SessionState.PLAYING or delta <= 0.0:
+		is_fast_forwarding = false
 		return
+
+	# Dynamic strategy runs strictly on fixed-dt ticks for 30/60/120 FPS determinism and x1.75 fast-forward!
+	if station_strategy == STRATEGY_DYNAMIC:
+		is_fast_forwarding = auto_fast_forward and is_mandatory_wait()
+		var speed_mult: float = GameFeelConfig.TIDE_FAST_FORWARD_MULT if is_fast_forwarding else 1.0
+		var base_cap: int = _profile_max_sim_steps if max_sim_steps < 0 else maxi(max_sim_steps, _profile_max_sim_steps)
+		var eff_cap: int = maxi(4, int(ceil(float(base_cap) * speed_mult * 2.0)))
+		_sim_accum += delta * speed_mult
+		var max_accum: float = _sim_fixed_dt * float(eff_cap)
+		if _sim_accum > max_accum:
+			_sim_accum = max_accum
+		var steps: int = 0
+		while _sim_accum >= _sim_fixed_dt and steps < eff_cap and state == SessionState.PLAYING:
+			_sim_accum -= _sim_fixed_dt
+			step_fixed(_sim_fixed_dt)
+			steps += 1
+		return
+
+	# M9 Fixed strategy (100% preserved)
+	is_fast_forwarding = false
 	_elapsed_session_sec += delta
 
 	var t_tr: int = Time.get_ticks_usec()
@@ -615,14 +836,14 @@ func update(delta: float, max_sim_steps: int = -1) -> void:
 
 	var eff_max_steps: int = _profile_max_sim_steps if max_sim_steps < 0 else mini(max_sim_steps, _profile_max_sim_steps)
 	_sim_accum += delta
-	var max_accum: float = _sim_fixed_dt * float(maxi(1, eff_max_steps))
-	if _sim_accum > max_accum:
-		_sim_accum = max_accum
-	var steps: int = 0
-	while _sim_accum >= _sim_fixed_dt and steps < eff_max_steps:
+	var max_accum2: float = _sim_fixed_dt * float(maxi(1, eff_max_steps))
+	if _sim_accum > max_accum2:
+		_sim_accum = max_accum2
+	var steps2: int = 0
+	while _sim_accum >= _sim_fixed_dt and steps2 < eff_max_steps:
 		_sim_accum -= _sim_fixed_dt
 		step_logic_tick()
-		steps += 1
+		steps2 += 1
 
 
 func step_fixed(dt: float = 1.0 / 60.0) -> void:
@@ -651,6 +872,22 @@ func _ring_arc_progress(pos: Vector2) -> float:
 	var p_bottom: float = perim.position.y + perim.size.y
 	var w: float = p_right - p_left
 	var h: float = p_bottom - p_top
+
+	if station_strategy == STRATEGY_DYNAMIC:
+		if pos.y < p_top - 0.50:
+			return 2.0 * (w + h) + (p_top - pos.y) + maxf(0.0, pos.x - p_left)
+		var d_top_d: float = absf(pos.y - p_top)
+		var d_right_d: float = absf(pos.x - p_right)
+		var d_bottom_d: float = absf(pos.y - p_bottom)
+		var d_left_d: float = absf(pos.x - p_left)
+		var md: float = minf(minf(d_top_d, d_right_d), minf(d_bottom_d, d_left_d))
+		if md == d_left_d:
+			return 2.0 * w + h + clampf(p_bottom - pos.y, 0.0, h)
+		if md == d_bottom_d:
+			return w + h + clampf(p_right - pos.x, 0.0, w)
+		if md == d_right_d:
+			return w + clampf(pos.y - p_top, 0.0, h)
+		return clampf(pos.x - p_left, 0.0, w)
 
 	# Vehicles already turning North into their station bay have highest arrival priority
 	if pos.y < p_top - 0.50:
@@ -875,6 +1112,7 @@ func _update_vehicle_transits(delta: float) -> void:
 	_frame_active_vehicles.clear()
 	_frame_prio_map.clear()
 	var movers: Array[VehicleSpec] = []
+	var loopers: Array[VehicleSpec] = []
 	for v: VehicleSpec in vehicles:
 		if not v.is_active_in_world():
 			continue
@@ -882,6 +1120,12 @@ func _update_vehicle_transits(delta: float) -> void:
 		if v.is_in_transit():
 			movers.append(v)
 			_frame_prio_map[v.id] = _priority_key(v)
+		elif station_strategy == STRATEGY_DYNAMIC and v.is_looping_station():
+			loopers.append(v)
+
+	# 1. Advance dynamic Tide-Walk loopers first (continuous non-overtaking circulation)
+	if not loopers.is_empty():
+		_advance_tide_loop_vehicles(loopers, delta)
 
 	if movers.is_empty():
 		return
@@ -919,20 +1163,120 @@ func _update_vehicle_transits(delta: float) -> void:
 			v.wait_ticks = 0
 
 
+func _advance_tide_loop_vehicles(loopers: Array[VehicleSpec], delta: float) -> void:
+	## Deterministic, collision-free, non-overtaking circulation along "Paseo de las Mareas".
+	## Every looping vehicle advances along exact 1D loop coordinate s in [0, TIDE_LOOP_LEN)
+	## with strict minimum arc-length gap + exact 4-axis SAT guard against departing/entering traffic.
+	loopers.sort_custom(func(a: VehicleSpec, b: VehicleSpec) -> bool:
+		if absf(a.loop_s - b.loop_s) > 0.001:
+			return a.loop_s > b.loop_s
+		return a.tap_order < b.tap_order
+	)
+	var base_budget: float = tide_loop_speed * delta
+	for v: VehicleSpec in loopers:
+		var rem_budget: float = base_budget
+		var moved_any: bool = false
+		while rem_budget > 0.0001:
+			var step_s: float = minf(rem_budget, MAX_SUBSTEP_DIST)
+			var old_s: float = v.loop_s
+			var cand_s: float = fposmod(old_s + step_s, TIDE_LOOP_LEN)
+
+			# Strict non-overtaking arc spacing against every other looper ahead on the closed ring
+			var blocked_ring: bool = false
+			for other: VehicleSpec in loopers:
+				if other == v:
+					continue
+				var gap_now: float = fposmod(other.loop_s - old_s, TIDE_LOOP_LEN)
+				var gap_next: float = fposmod(other.loop_s - cand_s, TIDE_LOOP_LEN)
+				var min_arc: float = (v.get_length() + other.get_length()) * 0.5 + 0.85
+				if gap_now < min_arc + 1.5 and (gap_next < min_arc or gap_next > gap_now):
+					blocked_ring = true
+					break
+			if blocked_ring:
+				break
+
+			var pose: Dictionary = sample_tide_loop_pose(cand_s)
+			var cand_pos: Vector2 = pose["pos"]
+			var cand_dir: Vector2 = pose["dir"]
+
+			# Exact 4-axis SAT guard against every other active vehicle (including departing & entering vehicles)
+			var hit_other: bool = false
+			for other_a: VehicleSpec in _frame_active_vehicles:
+				if other_a == v:
+					continue
+				if VehicleBlocker.swept_step_collides(v, v.position, cand_pos, v.direction, cand_dir, other_a, 0.14):
+					hit_other = true
+					break
+			if hit_other:
+				break
+
+			v.loop_s = cand_s
+			v.position = cand_pos
+			v.direction = cand_dir
+			v.current_speed = tide_loop_speed
+			v.is_waiting_traffic = false
+			rem_budget -= step_s
+			moved_any = true
+
+			# Full lap completion check (wrapped past s=0)
+			if cand_s < old_s:
+				v.loop_laps += 1
+				var cur_hash: int = sim.get_state_hash()
+				if v.collected_sand == v.loop_lap_start_collected and cur_hash == v.loop_lap_start_hash and sim.active_particles == 0 and sim.active_chunks == 0:
+					v.loop_stagnant_laps += 1
+				else:
+					v.loop_stagnant_laps = 0
+					v.loop_lap_start_hash = cur_hash
+					v.loop_lap_start_collected = v.collected_sand
+				_last_events.append({
+					"type": "vehicle_lap_completed",
+					"vehicle_id": v.id,
+					"laps": v.loop_laps,
+					"fill_ratio": v.get_fill_ratio(),
+				})
+		if not moved_any:
+			v.current_speed = 0.0
+			v.is_waiting_traffic = true
+
+
+func _is_tide_entry_blocked(v: VehicleSpec) -> bool:
+	## Holds an arriving vehicle cleanly at the West staging lane (x = p_left, z = TIDE_COLLECT_Z)
+	## if any looping vehicle is currently crossing the West entry arc or starting the collect pass.
+	var v_half: float = v.get_length() * 0.5
+	var entry_pose: Dictionary = sample_tide_loop_pose(0.0)
+	var entry_pos: Vector2 = entry_pose["pos"]
+	for other: VehicleSpec in _frame_active_vehicles:
+		if other == v:
+			continue
+		if other.is_looping_station():
+			var req_ahead: float = v_half + other.get_length() * 0.5 + 1.65
+			var req_behind: float = v_half + other.get_length() * 0.5 + 2.25
+			if other.loop_s < req_ahead or other.loop_s > (TIDE_LOOP_LEN - req_behind):
+				return true
+			if other.position.distance_to(entry_pos) < (v.get_turning_radius() + other.get_turning_radius() + 1.2):
+				return true
+		elif other.state == VehicleSpec.VehicleState.DEPARTING_STATION:
+			if other.position.distance_to(entry_pos) < (v.get_turning_radius() + other.get_turning_radius() + 1.4):
+				return true
+	return false
+
+
 func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float) -> void:
-	# Snappy adaptive dash acceleration + smooth ease-out deceleration into the station bay
+	# Snappy adaptive dash acceleration + smooth ease-out deceleration into the station bay / promenade
+	var dp: Dictionary = GameFeelConfig.get_dash_profile_params(dash_profile)
 	var cruise_spd: float = v.get_effective_cruise_speed()
 	var target_spd: float = cruise_spd
 	var dist_to_end: float = _remaining_path_distance(v)
 	if v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT and dist_to_end < GameFeelConfig.BAY_BRAKE_DISTANCE:
 		var brake_u: float = clampf(dist_to_end / GameFeelConfig.BAY_BRAKE_DISTANCE, 0.0, 1.0)
-		target_spd = lerpf(GameFeelConfig.BAY_ARRIVAL_SPEED, cruise_spd, pow(brake_u, 0.65))
+		var end_spd: float = tide_loop_speed if station_strategy == STRATEGY_DYNAMIC else GameFeelConfig.BAY_ARRIVAL_SPEED
+		target_spd = lerpf(end_spd, cruise_spd, pow(brake_u, 0.65))
 
 	if not v.is_waiting_traffic:
-		v.current_speed = minf(target_spd, v.current_speed + GameFeelConfig.DASH_ACCEL_RATE * delta)
+		v.current_speed = minf(target_spd, v.current_speed + float(dp["accel_rate"]) * delta)
 	else:
 		# Responsive probe speed so waiting vehicles launch back to dash speed the instant road clears
-		v.current_speed = maxf(GameFeelConfig.DASH_WAIT_PROBE_SPEED, v.current_speed - GameFeelConfig.DASH_DECEL_RATE * delta)
+		v.current_speed = maxf(GameFeelConfig.DASH_WAIT_PROBE_SPEED, v.current_speed - float(dp["decel_rate"]) * delta)
 
 	var move_budget: float = v.current_speed * delta
 	var blocked_now: bool = false
@@ -981,10 +1325,19 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float
 				my_prio = _priority_key(v)
 				_frame_prio_map[v.id] = my_prio
 
+		# Dynamic Tide-Walk West entry merge guard (holds cleanly before West arc until loop gap opens)
+		if station_strategy == STRATEGY_DYNAMIC and v.state == VehicleSpec.VehicleState.TRAVELING_TO_SLOT:
+			var entry_hold_x: float = TIDE_LEFT_X - TIDE_ARC_RADIUS - v.get_length() * 0.5 - 0.55
+			if v.position.y <= TIDE_COLLECT_Z + 1.2 and v.position.x <= entry_hold_x and cand_pos.x > entry_hold_x:
+				if _is_tide_entry_blocked(v):
+					blocked_now = true
+					v.current_speed = 0.0
+					break
+
 		# Merge-box reservation BEFORE pulling out of station bay onto DEPART_ROAD_Z
 		# Holds nose at least 1.35u South of DEPART_ROAD_Z so passing Eastbound traffic is NEVER obstructed!
 		if v.state == VehicleSpec.VehicleState.DEPARTING_STATION:
-			var bay_hold_z: float = DEPART_ROAD_Z + 1.35 + v.get_length() * 0.5
+			var bay_hold_z: float = (DEPART_ROAD_Z + 1.10) if station_strategy == STRATEGY_DYNAMIC else (DEPART_ROAD_Z + 1.35 + v.get_length() * 0.5)
 			if v.position.y >= bay_hold_z and cand_pos.y < bay_hold_z:
 				if _is_merge_box_blocked(v, Vector2(v.position.x, DEPART_ROAD_Z), true):
 					blocked_now = true
@@ -1022,8 +1375,8 @@ func _advance_single_vehicle_safely(v: VehicleSpec, delta: float, my_prio: float
 				completed_motion_durations_ms.append(maxf(0.0, float(_trip_motion_sec[v.id]) * 1000.0))
 				_trip_motion_sec.erase(v.id)
 			v.state = VehicleSpec.VehicleState.IN_STATION
-			v.direction = VehicleSpec.DIR_N
-			v.current_speed = 0.0
+			v.direction = VehicleSpec.DIR_E if station_strategy == STRATEGY_DYNAMIC else VehicleSpec.DIR_N
+			v.current_speed = tide_loop_speed if station_strategy == STRATEGY_DYNAMIC else 0.0
 			v.is_waiting_traffic = false
 			v.stall_ticks = 0
 			v.wait_ticks = 0
@@ -1104,9 +1457,49 @@ func _remaining_path_distance(v: VehicleSpec) -> float:
 	return total
 
 
+func build_defeat_diagnosis(reason: String) -> Dictionary:
+	## Explains the exact simulation proof behind a defeat (accessible bottom colors vs occupied slot colors).
+	var accessible_counts: PackedInt32Array = sim.get_bottom_accessible_colors(
+		sim.height - _border_thickness - 1,
+		_border_thickness,
+		sim.width - _border_thickness - 1
+	)
+	var accessible_colors: Array[int] = []
+	for cid: int in range(1, 7):
+		if accessible_counts[cid] > 0:
+			accessible_colors.append(cid)
+	var station_colors: Array[int] = []
+	var wanted_mask: int = 0
+	for sl: Dictionary in slots:
+		var col: SandCollector = sl["collector"]
+		if col != null and not col.is_full():
+			if not station_colors.has(col.color_id):
+				station_colors.append(col.color_id)
+			if col.color_id >= 1 and col.color_id <= 30:
+				wanted_mask |= (1 << col.color_id)
+	var parked_left: int = 0
+	for v: VehicleSpec in vehicles:
+		if v.is_parked():
+			parked_left += 1
+	return {
+		"reason": reason,
+		"strategy": station_strategy,
+		"rules_version": rules_version,
+		"accessible_colors": accessible_colors,
+		"station_colors": station_colors,
+		"sealed_floor": sim.is_extraction_floor_sealed_for_colors(_border_thickness, wanted_mask),
+		"remaining_particles": sim.total_particles,
+		"parked_remaining": parked_left,
+		"occupied_slots": get_reserved_slot_count(),
+	}
+
+
 func step_logic_tick() -> void:
 	if state != SessionState.PLAYING:
 		return
+
+	if station_strategy == STRATEGY_DYNAMIC:
+		_update_dynamic_collectors()
 
 	sim.step()
 
@@ -1119,8 +1512,9 @@ func step_logic_tick() -> void:
 		var v: VehicleSpec = find_vehicle(col.collector_id)
 		if v != null:
 			v.collected_sand = col.collected_count
-			if col.state == SandCollector.CollectorState.COLLECTING:
+			if col.state == SandCollector.CollectorState.COLLECTING or col.last_extracted_count > 0:
 				any_collecting = true
+				v.loop_stagnant_laps = 0
 			if col.is_full():
 				_start_vehicle_departure(v)
 				any_collecting = true
@@ -1141,7 +1535,7 @@ func step_logic_tick() -> void:
 		return
 
 	# Check genuine Defeat (NEVER premature while vehicles are moving, departing/releasing, or collecting!)
-	if _has_vehicle_in_transit() or get_releasing_slot_count() > 0 or any_collecting:
+	if _has_vehicle_in_transit() or get_releasing_slot_count() > 0 or any_collecting or has_technical_traffic_stall():
 		_quiet_deadlock_ticks = 0
 		_sealed_deadlock_ticks = 0
 		_idle_deadlock_ticks = 0
@@ -1155,33 +1549,66 @@ func step_logic_tick() -> void:
 		_idle_deadlock_ticks = 0
 		return
 
-	# All 5 bays are stationary & waiting with zero legal moves left:
-	# 1) Completely still sand -> immediate defeat after DEADLOCK_QUIET_TICKS (~0.25s).
-	# 2) Sealed 2-row non-matching bottom floor -> upper-surface 2x2/3x3 micro-avalanches can NEVER
-	#    penetrate a packed non-matching floor, so defeat triggers cleanly in ~0.8s instead of stalling 30s+!
-	# 3) Residual trickle fallback -> if zero grains collected for IDLE_COLLECTION_DEADLOCK_TICKS (~3.2s)
-	#    and no matching grain is anywhere near the extraction floor, trigger defeat cleanly.
+	if station_strategy == STRATEGY_DYNAMIC:
+		# M10.2 Real Non-Timer-Only Defeat Proof for Paseo de las Mareas:
+		# 5/5 occupied can still be recoverable while looping vehicles return to matching bottom sand!
+		# Proof A: Packed bottom row has zero empty cells & zero grains matching ANY looping vehicle color.
+		# Proof B: Sand is completely settled AND every looping vehicle completed >= 1 full stabilized lap
+		#          with zero extraction and identical sand state hash (repeated deterministic state).
+		var wanted_mask: int = 0
+		var all_stagnant_cycle: bool = true
+		var looper_count: int = 0
+		for sl: Dictionary in slots:
+			if int(sl["state"]) == SlotState.OCCUPIED:
+				var col_d: SandCollector = sl["collector"]
+				var vd: VehicleSpec = find_vehicle(str(sl["occupant_id"]))
+				if col_d != null and not col_d.is_full() and col_d.color_id >= 1 and col_d.color_id <= 30:
+					wanted_mask |= (1 << col_d.color_id)
+				if vd != null and vd.is_looping_station():
+					looper_count += 1
+					if vd.loop_stagnant_laps < 1:
+						all_stagnant_cycle = false
+
+		if sim.is_extraction_floor_sealed_for_colors(_border_thickness, wanted_mask):
+			_sealed_deadlock_ticks += 1
+			if (sim.active_particles == 0 and sim.active_chunks == 0 and _sealed_deadlock_ticks >= DEADLOCK_QUIET_TICKS) or _sealed_deadlock_ticks >= SEALED_FLOOR_DEADLOCK_TICKS:
+				defeat_diagnosis = build_defeat_diagnosis("deadlock_sealed_floor")
+				state = SessionState.DEFEAT
+				_last_events.append({"type": "defeat", "reason": "deadlock_sealed_floor", "diagnosis": defeat_diagnosis})
+			return
+		_sealed_deadlock_ticks = 0
+
+		if sim.active_particles == 0 and sim.active_chunks == 0 and looper_count > 0 and all_stagnant_cycle:
+			defeat_diagnosis = build_defeat_diagnosis("deadlock_full_cycle_inaccessible")
+			state = SessionState.DEFEAT
+			_last_events.append({"type": "defeat", "reason": "deadlock_full_cycle_inaccessible", "diagnosis": defeat_diagnosis})
+		return
+
+	# Fixed-station M9 genuine Defeat proofs (preserved + enriched with defeat_diagnosis):
 	if sim.active_particles == 0 and sim.active_chunks == 0:
 		_quiet_deadlock_ticks += 1
 		if _quiet_deadlock_ticks >= DEADLOCK_QUIET_TICKS:
+			defeat_diagnosis = build_defeat_diagnosis("deadlock")
 			state = SessionState.DEFEAT
-			_last_events.append({"type": "defeat", "reason": "deadlock"})
+			_last_events.append({"type": "defeat", "reason": "deadlock", "diagnosis": defeat_diagnosis})
 		return
 
 	_quiet_deadlock_ticks = 0
 	if sim.is_extraction_floor_sealed(_border_thickness):
 		_sealed_deadlock_ticks += 1
 		if _sealed_deadlock_ticks >= SEALED_FLOOR_DEADLOCK_TICKS:
+			defeat_diagnosis = build_defeat_diagnosis("deadlock_sealed_floor")
 			state = SessionState.DEFEAT
-			_last_events.append({"type": "defeat", "reason": "deadlock_sealed_floor"})
+			_last_events.append({"type": "defeat", "reason": "deadlock_sealed_floor", "diagnosis": defeat_diagnosis})
 		return
 	else:
 		_sealed_deadlock_ticks = 0
 
 	_idle_deadlock_ticks += 1
 	if _idle_deadlock_ticks >= IDLE_COLLECTION_DEADLOCK_TICKS:
+		defeat_diagnosis = build_defeat_diagnosis("deadlock_no_collection")
 		state = SessionState.DEFEAT
-		_last_events.append({"type": "defeat", "reason": "deadlock_no_collection"})
+		_last_events.append({"type": "defeat", "reason": "deadlock_no_collection", "diagnosis": defeat_diagnosis})
 
 
 func _has_vehicle_in_transit() -> bool:
